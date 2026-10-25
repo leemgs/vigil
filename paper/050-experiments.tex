@@ -1,13 +1,12 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate the validity gate along three research questions:
+We evaluate the validity gate along two research questions:
 \begin{itemize}[leftmargin=*]
 \item \textbf{RQ1:} Does validity gating improve Product--Litigation Risk Entailment over non-VIGIL and no-gate baselines?
 \item \textbf{RQ2:} How much do the interval gate and treatment weighting each contribute, and how sensitive is the gain to treatment-edge errors?
-\item \textbf{RQ3:} Does the calibrated stopping rule control evidence-omission risk under temporal shift?
 \end{itemize}
-Severity triage and blinded report ratings evaluate the surrounding system rather than the gate; they are reported in Appendix~\ref{app:triage}.
+Evidence-coverage control of the stopping rule (Appendix~\ref{app:theory}), severity triage, and blinded report ratings (Appendix~\ref{app:triage}) evaluate the surrounding system rather than the gate.
 
 \subsection{Experimental Setup}
 \label{sec:setup}
@@ -27,7 +26,7 @@ All LLM-based systems share the same GPT-4o backbone and decoding settings.
 
 \paragraph{Automatic evaluation.}
 All reported automatic metrics freeze the treatment graph produced by the extractor; low-confidence edges are not human-reviewed at evaluation time.
-We report \plre{} precision/recall/F1, the stale-citation rate, edge-error propagation, and evidence-coverage omission risk under calibrated thresholds.
+We report \plre{} precision/recall/F1, the stale-citation rate, and edge-error propagation.
 
 \subsection{RQ1: Product--Litigation Risk Entailment}
 \label{sec:rq1}
@@ -96,9 +95,3 @@ Negative-treatment error propagation was measured by substituting gold labels on
 The extractor operates at the observed miss rate ($\approx$23\%, from 0.77 recall) and costs 2 \plre{} F1 points relative to gold-span substitution (0.80, stale 3.7\%).
 Masking a further 30\% of extracted negative-treatment edges ($\approx$46\% effective miss rate) returns F1 to the no-gate level (0.72) with 11.3\% stale citations, so the gate's benefit depends on treatment-edge quality.
 Stale citations persist even with gold edges because a closed authority can enter context through precedent chaining (\S\ref{sec:rag}) rather than as gated support, and because annotator validity judgments can disagree with interval closure on boundary cases.
-
-\subsection{RQ3: Evidence-Coverage Risk Control and Temporal Shift}
-\label{sec:rq3}
-
-Calibrating the evidence threshold to $\alpha \in \{0.05, 0.10, 0.20\}$ yields omission risk 0.043/0.082/0.171 in random splits.
-Under a temporal split (2023--24 $\to$ 2025) the achieved risk rises to 0.061/0.113/0.196, exceeding the target at $\alpha = 0.05$ and 0.10, which motivates rolling re-calibration (Appendix~\ref{app:theory}).

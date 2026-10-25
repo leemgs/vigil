@@ -219,6 +219,23 @@ Hybrid (BM25 + neural re-ranking) & 0.84 \\
 \section{Stopping Rule, Calibration, and Backbones}
 \label{app:theory}
 
+\paragraph{Coverage loss and stopping property.}
+Let $\Phi(R_t)$ count the unmet atomic sub-conditions of $\mathcal{G}$ (\S\ref{sec:goal}), and let $\mathcal{T}_c^H$ be the human-labeled High-risk theories of case $c$ that are retrievable, i.e., supported by at least one authority in $\mathcal{D}$ that is valid at $t_q$.
+The coverage loss at evidence threshold $\tau$ is
+\begin{equation}
+L_\tau(c) = \mathbf{1}\!\left[\exists\, T \in \mathcal{T}_c^H : T \notin R^*\right].
+\end{equation}
+
+\begin{observation}[Coverage-controlled stopping with escalation]
+\label{obs:stop}
+Assume the set of risk items under consideration is fixed within a run (the Reporter may rewrite mitigation text but does not introduce new risk atoms that expand $\Phi$).
+Under monotone evidence caching and attainable progress, $\Phi(R_t)$ is non-increasing, reaches zero in at most $\Phi(R_0)$ successful progress steps when all atoms are attainable, and otherwise returns the residual atoms at $T_{\max}$.
+If $\hat{\tau}$ is selected on exchangeable calibration cases by conformal risk control, then the next-case omission risk satisfies $\mathbb{E}[L_{\hat{\tau}}] \le \alpha$.
+\end{observation}
+
+The first clause follows almost directly from the definitions; the second is a standard application of conformal risk control~\citep{angelopoulos2023conformalrisk} to $L_\tau$, which is monotone in $\tau$.
+The guarantee governs evidence coverage only, holds only for exchangeable cases, and its tightness depends on the calibration-set size (150 cases).
+
 \paragraph{Proof of Observation~\ref{obs:stop} (first clause).}
 Let $\Phi(R_t) \in \mathbb{Z}_{\ge 0}$ count unmet atomic sub-conditions of $\mathcal{G}$: one per missing severity label, per under-supported evidence requirement, and per missing mitigation.
 (A1) \emph{Monotone evidence caching}: query expansion unions new hits with the prior evidence cache, so a satisfied evidence or mitigation atom stays satisfied and $\Phi(R_{t+1}) \le \Phi(R_t)$.
@@ -230,7 +247,7 @@ Hence, if every atom is attainable, $\Phi$ reaches 0 within $\Phi(R_0)$ steps; o
 For calibration cases $c_1, \ldots, c_n$ ($n = 150$), let $L_i(\tau) \in \{0, 1\}$ indicate that a retrievable, human-labeled High-risk theory of $c_i$ is omitted, and let $\hat{R}_n(\tau)$ be its mean, which does not increase as $\tau$ decreases.
 Following conformal risk control~\citep{angelopoulos2023conformalrisk}, $\hat{\tau} = \sup\{\tau : \frac{n}{n+1}\hat{R}_n(\tau) + \frac{1}{n+1} \le \alpha\}$ gives $\mathbb{E}[L_{n+1}(\hat{\tau})] \le \alpha$ for an exchangeable test case.
 For joint $(k, \tau)$ selection we use a Learn-then-Test grid~\citep{angelopoulos2021ltt} with fixed-sequence testing, which yields $\Pr[R(\hat{k}, \hat{\tau}) \le \alpha] \ge 1 - \delta$ instead.
-Table~\ref{tab:risk_control_temporal} gives achieved risk: random splits meet every budget, while the temporal split exceeds it at $\alpha \in \{0.05, 0.10\}$.
+Table~\ref{tab:risk_control_temporal} gives achieved risk: calibrating to $\alpha \in \{0.05, 0.10, 0.20\}$ yields 0.043/0.082/0.171 on random splits, meeting every budget, while a temporal split (2023--24 $\to$ 2025) yields 0.061/0.113/0.196, exceeding the budget at $\alpha \in \{0.05, 0.10\}$; this motivates rolling re-calibration in deployment.
 
 \begin{table}[h]
 \centering
@@ -282,7 +299,7 @@ Llama-3.1-70B stack & $0.76 \pm 0.02$ & $2.6 \pm 0.3$ \\
 Parameter & Value & Description \\
 \midrule
 $k$ & 3 & Min.\ documents per risk item \\
-$\tau$ & 0.62 & Default min.\ relevance (re-ranker score scaled to $[0, 1]$); recalibrated in RQ3 \\
+$\tau$ & 0.62 & Default min.\ relevance (re-ranker score scaled to $[0, 1]$); recalibrated in App.~\ref{app:theory} \\
 $T_{\max}$ & 5 & Max.\ loop iterations \\
 Controller, Analyzer & GPT-4o & Temperature 0.2 \\
 Edge classifier & GPT-4o & Temperature 0 \\
