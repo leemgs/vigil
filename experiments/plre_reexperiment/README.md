@@ -13,6 +13,7 @@
 | P0-3 날짜 필터 baseline과 B5 | `date_filter`, `b5`(iteration-matched; `PLRE_B5_MAX_TOKENS`로 token-matched) |
 | P0-4 Table 4 분해 (일부) | `gate_only`는 닫힌 판례만 제거하고 나머지 라벨은 숨김. "− treatment weighting"에 해당 |
 | P1 사후 검증 baseline | `posthoc_filter`: 게이트 없이 생성 → 닫힌 판례를 인용했으면 제거하고 1회 재생성 |
+| P1 오류 분석 (리뷰 W6) | `error_analysis.py`: 게이트가 결론을 바꾼 쌍(`gate_fixed`/`gate_broke`)과 게이트 오류(`gated_fp`/`gated_fn`)를 뽑아 CSV와 Markdown으로 정리. 법률적 오류 유형은 `manual_label` 열에 사람이 기입 |
 
 ## 원본(backup) 대비 수정한 결함
 
@@ -58,7 +59,8 @@ python run_plre_infer.py --input ../data/plre_test.jsonl --systems vigil_full,vi
 ./run_all.sh ../data/plre_test.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
 ```
 
-결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`입니다.
+결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`입니다.
+오류 분석의 분류(`gate_fixed` 등)는 예측과 인용 문서만으로 기계적으로 나눈 것입니다. 논문에 "오류 유형별 비율"을 보고하려면 `manual_label`을 사람이 채워야 합니다.
 
 ## 비용 감각
 

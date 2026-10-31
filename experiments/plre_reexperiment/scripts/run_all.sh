@@ -14,3 +14,4 @@ python run_plre_infer.py --input "$INPUT" \
 python run_b5_plre.py --input "$INPUT"
 python compute_metrics.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl" \
   --reference vigil_full --seed 0 --n-boot 10000 | tee ../outputs/metrics_seed0.txt
+python error_analysis.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl" --seed 0
