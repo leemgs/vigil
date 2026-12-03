@@ -68,7 +68,9 @@ Full validity-interval gating plus treatment weighting yields \plre{} F1 of 0.78
 Removing treatment weighting alone drops F1 by 0.03 and roughly doubles stale citations (7.8\%).
 Removing interval gating entirely (recovering flat semantic similarity) widens the gap to $\Delta$F1 $= -0.06$ and raises the stale-citation rate to 12.7\%---a three-fold increase.
 Without the gate, retrieval admits more lexically similar but already-closed authorities, altering the evidence that reaches the generator.
-This controlled degradation constitutes the paper's main methodological result.
+We treat this controlled degradation, reported as point estimates (Limitations), as the paper's main methodological evidence.
+The weighting result is not explained by Eq.~\eqref{eq:gate} alone: the indicator removes closed authorities whatever $w(\cdot)$ is, so the rise from 4.1\% to 7.8\% stale citations when $w(\cdot)$ is removed must come from how closed authorities reach the generator or are missed upstream.
+We have not decomposed these paths and leave that analysis open (Limitations).
 
 \begin{table}[t]
 \centering

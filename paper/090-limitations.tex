@@ -19,6 +19,10 @@ B5 on severity labels is a triage control only.
 B1 uses additive scores only, whereas the retained pre-labels used the composite bonus, so B1 is not scored against its own labels; the full-test column of Table~\ref{tab:severity} nonetheless mixes in pre-labels and is reported for scale only.
 The no-gate ablation already isolates the contribution of the validity indicator under otherwise identical retrieval and generation.
 
+\paragraph{Unexplained weighting effect.}
+Removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:ablation}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
+We have not broken stale citations down by the path through which a closed authority entered the context (precedent chaining, a missed closure, or other), so we cannot say why weighting matters for this rate.
+
 \paragraph{Distractor composition.}
 Stale-authority distractors constitute 19.7\% of \plre{} pairs by design: they test whether the gate removes closed support that lexical retrieval would otherwise promote.
 Gains partly reflect rejection of these distractors, and we do not report F1 on the non-distractor subset, so the effect of the gate on ranking among still-open authorities is not isolated.
