@@ -13,7 +13,7 @@ The remainder of this section describes the evaluated NLP components: LegalRisk-
 
 The LegalRisk-RAG pipeline adapts standard RAG to legal text in three respects.
 \textbf{Chunking} segments documents at logical structural boundaries---numbered claims, ``WHEREFORE'' clauses, section headings---rather than fixed token windows; each chunk retains a metadata header (case identifier, filing date, court level, section type).
-\textbf{Embedding:} we compared a dense retriever (text-embedding-3-large), RECAP-tuned LegalBERT~\citep{chalkidis2020legalbert}, and a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker on a 200-pair development set; the hybrid performed best and is the default.
+\textbf{Embedding:} we compared a dense retriever (text-embedding-3-large), RECAP-tuned LegalBERT~\citep{chalkidis2020legalbert}, and a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker on a 200-pair development set; the hybrid had the highest Recall@10 (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}) and is the default.
 \textbf{Dynamic context expansion (precedent chaining):} when a retrieved chunk references a prior case, the pipeline appends that opinion as secondary context and queries the temporal precedent graph for subsequent treatment, so that the Analyzer receives both semantic neighbors and validity metadata.
 
 \subsection{Goal-Conditioned Agentic Loop}
@@ -85,5 +85,5 @@ A pair $(p_i, T_j)$ is promoted to the risk register only when (i)~the entailmen
 \plre{} gold labels are constructed from anonymized product-attribute cards and docket-grounded theory cards, which the legal-research annotators authored from public product documentation and complaint allegations under a fixed guideline.
 Annotators judge a directional pair as positive only when the product attribute, legal theory, query date, and at least one valid supporting authority jointly establish exposure; negative pairs comprise ordinary mismatches and stale-authority distractors.
 Critically, the validity judgment encoded in the labels is produced by annotators reading docket and opinion text, independently of \sysname{}'s automatically extracted treatment graph, so the gate must recover label validity rather than presuppose it.
-Product archetypes are tracked in the split manifest, and year and litigation type are stratified to reduce temporal and topical leakage.
+Product archetypes are tracked in the split manifest; the stratified split is described in \S\ref{sec:setup}.
 The formulation is system-agnostic: \plre{} is directional entailment subject to an exogenous, time-indexed support constraint.

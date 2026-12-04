@@ -349,3 +349,67 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - §3의 P0 실험은 여전히 미실행입니다(bootstrap CI, non-distractor subset, 날짜 필터 baseline, Table 4 경로 분해). 본문에 약 1.5쪽 여유가 있어 결과를 넣을 수 있습니다.
 - `ARR_CHECKLIST.md`의 `[AUTHORS: …]` 5개 항목은 제출 폼 작성 전에 저자가 채워야 합니다.
 - 수치를 만들어 넣는 것은 연구윤리상 하지 않았습니다.
+
+---
+
+## 20. ACL 2027 최종 리뷰어 관점 점검 (2026-12-04)
+
+**투고처:** ACL 2027 (ARR 2027년 1월 사이클, 마감 2027-01-04 AoE).
+
+**제목: 변경하지 않음.** 현재 제목 "VIGIL: Validity-Interval Gating of Legal Precedent for Product–Litigation Risk Entailment"는 다음 세 가지와 모두 맞습니다.
+- 게이트 중심으로 재편한 본문(RQ1 PLRE, RQ2 게이트 ablation)
+- 기여 1번(treatment layer와 유효성 게이트)
+- 초록의 약어 풀이
+
+바꿀 근거가 없습니다.
+
+**예상 판정: Borderline / Weak Reject (Soundness 2.5–3, Excitement 3), 변동 없음.** 원고 수정만으로는 올릴 수 없고, 아래 P0 실험 결과가 들어가야 Borderline Accept 이상을 기대할 수 있습니다.
+
+### 이번에 직접 수정한 항목
+
+| 위치 | 문제 (리뷰어 지적 예상) | 수정 |
+|---|---|---|
+| Discussion | "citator 보정 후 flip은 3.8%뿐이므로 추출 layer가 이미 상용 citator를 따라간다"는 과한 해석입니다. 3.8%는 372쌍 중 약 14건입니다. F1 0.72→0.78 차이를 P/R과 양성 비율 28.4%로 역산하면 결정 약 13건 차이라, 둘이 **같은 규모**입니다. | "P2는 엣지 품질을 검증할 뿐, downstream에서 citator와 대체 가능함을 보이지는 않는다"로 바꿨습니다. |
+| Discussion | "날짜 필터를 **의도적으로** 평가하지 않았다"는 문장은 가장 싼 baseline을 피했다는 인상을 줍니다. | "아직 평가하지 않았고, 실증 비교가 필요하다(Limitations)"로 바꿨습니다. |
+| RQ1 | 0.72 vs 0.73(0.01 차이, 점추정)을 근거로 "loop가 stale 판례를 강화할 수 있다"고 추론했습니다. | 이 순서는 해석하지 않으며, 이득은 게이트가 있을 때만 나타난다고만 썼습니다. |
+| 초록 | "1,247 cases"라고 썼지만, §4는 이 수가 분쟁이 아니라 docket 수라고 정의합니다. | "dockets"로 고쳤습니다. |
+| §2 | R\*가 goal 술어를 "반드시 만족한다"고 썼지만, 실제로는 T_max에서 미충족 조건을 반환하고 멈춥니다. | "술어로 검사하며, 미충족 조건은 사람에게 넘긴다"로 고쳤습니다. |
+| §3.2 | "hybrid가 가장 좋았다"는 문장에 수치가 없었습니다. | 부록 수치(Recall@10 0.84 / 0.81 / 0.79)와 부록 참조를 넣었습니다. |
+| §3.5 vs §5.1 | PLRE 분할의 층화 기준이 서로 달랐습니다(§3.5는 연도·소송유형, §5.1은 archetype·연도). | §3.5는 §5.1을 가리키게 했습니다. 실제 기준은 아래 저자 확인 1번에서 확인해 주세요. |
+| Related Work | Chain-of-thought(Wei et al.)를 "agent framework"로 묶어 인용했습니다. | CoT와 agent framework를 구분해 서술했습니다. |
+| 부록 표(edge 오류 전파) | Gold 행의 실효 누락률이 "0%"로 적혀 있었지만, gold로 바꾼 것은 600개 span뿐이라 그래프 전체 누락률은 0이 아닙니다. | "—"로 바꾸고 각주로 이유를 밝혔습니다. |
+| Ethics: AI 사용 공개 | 저장소 이력에 따르면 AI가 문장 다듬기 외에 구성 재편과 참고문헌 점검도 했습니다. ACL AI writing 정책에 따라 공개 범위를 실제와 맞췄습니다. | "edit, restructure, polish, check bibliographic entries; 저자가 모든 변경을 검토하고 책임진다"로 고쳤습니다. **저자가 실제 사용 범위와 맞는지 확인해 주세요.** |
+
+빌드 결과:
+- 본문은 7쪽에서 끝나며, 8쪽까지 약 1.5쪽 여유가 있습니다. 전체는 16쪽입니다.
+- Overfull, 미정의 참조, bibtex 경고가 모두 0건입니다.
+- 초록은 약 150단어입니다.
+
+### Accept를 위한 필수 TODO (우선순위별)
+
+**P0: 없으면 reject 가능성이 높음 (실험 필요, `experiments/plre_reexperiment/`)**
+1. **Paired bootstrap 95% CI:** Table 3·4 비교(372쌍, F1과 stale %)에 넣고, 초록·결론의 "point estimates" 문구를 CI로 바꿉니다.
+2. **Non-distractor subset F1:** 19.7% stale distractor를 뺀 쌍에서 gate vs no-gate를 비교합니다(순환성 반론 대응).
+3. **PLRE 날짜 필터 baseline:** 이번 수정으로 Discussion이 "아직 평가하지 않음"을 명시하므로 반드시 채워야 합니다.
+4. **Table 4 가중치 이상치 경로 분해:** chaining 경로인지, 추출기가 놓친 closure인지 나눠야 합니다. 실제 파이프라인 로그가 필요합니다.
+
+**P1: 점수를 크게 올림**
+5. PLRE에서 B5(iteration-matched self-refinement)와 사후 인용 필터링(post-hoc filter) baseline을 실행합니다.
+6. Dispute-blocked 재분할과 leave-one-archetype-out 평가를 합니다.
+7. 오류 분석: `error_analysis.py` 결과를 주석해 본문에 사례 1개와 유형별 비율을 넣습니다.
+8. P2 flip 3.8%(약 14쌍)의 방향을 분해합니다(정답→오답인지, 오답→정답인지). 이번 Discussion 수정으로 리뷰어가 물을 가능성이 커졌습니다.
+
+**P2: 제출 전 마무리 (저자 정보 필요, 원고에 근거 없음)**
+9. PLRE κ = 0.71의 산출 표본(쌍 수, 주석자 수)을 밝힙니다.
+10. Controller 행동 6개(Search…Report)와 에이전트 4개의 대응을 한 문장으로 적습니다.
+11. 부록의 "Mapping threshold 0.72 (bi-encoder)"가 어디에 쓰이는지 적거나 삭제합니다.
+12. 총 연산량(API 호출·토큰, GPU 시간)을 채웁니다. ARR 체크리스트 C1에 해당합니다.
+13. `ARR_CHECKLIST.md`의 `[AUTHORS: …]` 5개 항목을 채웁니다.
+
+### 저자 확인 필요 (임의로 정하지 않음)
+1. PLRE 분할의 실제 층화 기준(archetype·연도 vs 연도·소송유형)
+2. 데이터셋 범위: privacy·publicity·product-liability 포함 여부(§4-3)
+3. AI 사용 공개 문구가 실제 사용 범위와 맞는지
+4. §4의 1, 2, 4, 5번 (예측값 보관 여부, 부록 수치 대조, archetype 명칭, 980 분쟁·43 피고)
+
+수치는 새로 만들지 않았습니다. 이번 수정은 서술 정합성, 과장 완화, 표기 정정, 인용 정정뿐입니다.

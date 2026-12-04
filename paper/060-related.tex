@@ -18,7 +18,7 @@ Commercial citators such as Shepard's~\citep{shepards2024} and KeyCite~\citep{ke
 
 \paragraph{RAG, knowledge conflicts, and agents.}
 RAG typically executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; work on knowledge conflicts and outdated parametric knowledge shows that generators may prefer stale but familiar evidence unless retrieval is constrained~\citep{longpre2021entity,chen2022rich,xie2024adaptive}.
-Agent frameworks benefit from iterative tool use yet stop when the model itself deems its answer satisfactory~\citep{yao2022react,shinn2023reflexion,wei2022chain,park2023generative,wang2024voyager,wang2024multiagent}.
+Chain-of-thought prompting~\citep{wei2022chain} and agent frameworks with iterative tool use~\citep{yao2022react,shinn2023reflexion,park2023generative,wang2024voyager,wang2024multiagent} typically leave termination to the model's own judgment that its answer is satisfactory.
 \sysname{} ties stopping to an externally inspectable predicate over evidence support and mitigation coverage, and employs conformal risk control~\citep{angelopoulos2023conformalrisk,angelopoulos2021ltt,geifman2017selective} narrowly for evidence omission rather than legal correctness.
 
 \paragraph{Foundation models, copyright, and fair use.}

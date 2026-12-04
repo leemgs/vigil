@@ -2,7 +2,7 @@
 \label{sec:problem}
 
 Let $\mathcal{D} = \{d_1, \ldots, d_n\}$ be public litigation documents with metadata and text, and let $P$ be a product specification describing architecture, data provenance, modality, and deployment context.
-\sysname{} returns a structured risk report $R^*$ and mitigation candidates $M^*$ that must satisfy an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}).
+\sysname{} returns a structured risk report $R^*$ and mitigation candidates $M^*$, checked against an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}); conditions that remain unmet are returned for human escalation.
 Report quality is not optimized directly; evidence-coverage control, severity-label agreement, and blinded report ratings are reported in Appendices~\ref{app:theory} and~\ref{app:triage}.
 The core difficulty is a domain gap: product specifications employ engineering terms (data pipelines, API distribution), whereas litigation documents speak in causes of action, procedural posture, and precedent.
 \plre{} (\S\ref{sec:plre}) therefore requires mapping engineering-language attributes onto legal-risk theories while conditioning the support set on authority that remains valid at the query date.

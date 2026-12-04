@@ -160,7 +160,7 @@ Mask rows additionally remove a random fraction of the extracted negative-treatm
 \toprule
 Setting & Eff.\ miss & F1 & $\Delta$F1 & Stale \% \\
 \midrule
-Gold edges (on spans) & 0\% & 0.80 & $+0.02$ & 3.7 \\
+Gold edges (on spans) & ---$^{\dagger}$ & 0.80 & $+0.02$ & 3.7 \\
 Extractor output & $\approx$23\% & 0.78 & --- & 4.1 \\
 \,+ mask 10\% & $\approx$31\% & 0.76 & $-0.02$ & 6.2 \\
 \,+ mask 23\% & $\approx$41\% & 0.74 & $-0.04$ & 8.9 \\
@@ -168,7 +168,7 @@ Extractor output & $\approx$23\% & 0.78 & --- & 4.1 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Edge-error propagation (\plre{} F1, held-out pairs). Effective miss rate $\approx 1 - 0.77(1 - x)$ for mask fraction $x$; $\Delta$F1 is relative to the extractor row.}
+\caption{Edge-error propagation (\plre{} F1, held-out pairs). Effective miss rate $\approx 1 - 0.77(1 - x)$ for mask fraction $x$; $\Delta$F1 is relative to the extractor row. $^{\dagger}$Gold labels replace extractor output on the 600 spans only, so the graph-wide miss rate is not zero and is not estimated.}
 \label{tab:edge_sensitivity}
 \end{table}
 

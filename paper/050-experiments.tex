@@ -33,7 +33,7 @@ We report \plre{} precision/recall/F1, the stale-citation rate, and edge-error p
 
 \plre{} uses anonymized product-attribute cards (five archetypes) paired with docket-grounded theory cards across 312 product-mapping cases (1{,}856 pairs; 28.4\% positive; 19.7\% stale-authority distractors; $\kappa = 0.71$).
 Table~\ref{tab:plre}: VIGIL Full reaches 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 versus non-VIGIL product--theory and legal-NLI baselines).
-VIGIL without gating (0.72) sits slightly below RAG-only (0.73), suggesting that the agentic loop without a validity filter can reinforce stale but lexically close precedent; in this ablation, the \plre{} gain comes with the gate.
+VIGIL without gating (0.72) is no better than RAG-only (0.73); we do not interpret this 0.01 ordering, but in this ablation the \plre{} gain appears only with the gate.
 Gains partly reflect rejection of stale distractors (19.7\% of pairs); this version reports F1 on the full held-out set only, not on the non-distractor subset (Limitations).
 Primary claims rest on the 372 held-out pairs.
 
