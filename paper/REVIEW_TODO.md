@@ -323,3 +323,29 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - **과한 문장:** "이 열화가 논문의 주된 방법론적 결과"를 "점추정으로 보고한 주된 방법론적 근거"로 낮췄습니다.
 
 남은 TODO는 §3과 동일합니다. P0 4번(Table 4 경로 분해)이 이 이상치의 실제 해법이며, 실제 파이프라인 로그가 필요합니다.
+
+---
+
+## 19. 최종 제출 전 재점검: 제출 규약·표 폭·분량·참고문헌 (2026-12-04)
+
+**Desk reject 요소: 없음** (최종 빌드 기준)
+- 분량: 본문(Conclusion까지)이 **7쪽**에서 끝납니다. ACL 2027 long 제한은 8쪽입니다. Limitations(필수)는 7쪽, Ethical Considerations는 8쪽, References는 9쪽부터, 부록이 그 뒤에 옵니다. 전체 16쪽입니다.
+- 서식: A4, `[review]` 모드로 줄 번호가 있고 익명 저자입니다. PDF Title·Author 메타데이터가 비어 있습니다. Type 3 폰트 0건입니다.
+- 익명성: 저자명, 개인 GitHub 링크, 감사의 글, 자기 인용 표현("our previous work")이 없습니다.
+- 여백·간격 조작(`\vspace{-}`, `baselinestretch` 등)이 없습니다. 표 내부의 `\tabcolsep` 조정만 있습니다.
+- 정의되지 않은 참조, `??`, bibtex 경고가 모두 0건입니다.
+
+**표·그림 폭:** 표 15개 모두 열 폭(`table*` 1개는 페이지 폭) 안에 들어갑니다.
+- `adjustbox`를 모두 제거한 원래 크기로 빌드해도 Overfull이 0건이므로, 축소 없이 들어갑니다.
+- 그림(이미지·TikZ)은 없습니다.
+
+**참고문헌(52편):** 모두 실존을 확인했습니다. 확인 경로는 Crossref, OpenAlex, arXiv, CEUR-WS입니다. 수정한 항목은 다음과 같습니다.
+- `gao2023retrieval`: arXiv 최신판(v5) 저자 목록에는 Qianyu Guo가 없어 삭제했습니다. v2–v4에는 있었습니다.
+- `holzenberger2020sara`: CEUR Workshop Proceedings Vol-2645, pp. 31–38을 추가했습니다.
+- `shinn2023reflexion` pp. 8634–8652, `geifman2017selective` pp. 4878–4887, `guha2023legalbench` NeurIPS 36 pp. 44123–44279를 추가했습니다.
+- 소송 3건(Getty 1:23-cv-00135 D. Del., NYT 1:23-cv-11195 S.D.N.Y., Kadrey 3:23-cv-03417 N.D. Cal.)의 사건번호와 법원은 맞습니다. 다만 CourtListener가 자동 접근을 막아(403) docket URL ID는 자동 확인하지 못했습니다. 제출 전에 브라우저로 두 링크를 한 번 열어 확인해 주세요.
+
+**Reject 방지를 위해 남은 필수 항목 (직접 수행 불가: 실제 데이터·API 실행 필요)**
+- §3의 P0 실험은 여전히 미실행입니다(bootstrap CI, non-distractor subset, 날짜 필터 baseline, Table 4 경로 분해). 본문에 약 1.5쪽 여유가 있어 결과를 넣을 수 있습니다.
+- `ARR_CHECKLIST.md`의 `[AUTHORS: …]` 5개 항목은 제출 폼 작성 전에 저자가 채워야 합니다.
+- 수치를 만들어 넣는 것은 연구윤리상 하지 않았습니다.

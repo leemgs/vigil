@@ -116,10 +116,10 @@ Anoushka Gade, Jorjeta~G. Jetcheva, and Hardi Trivedi. 2025.
 \newblock In \emph{2025 IEEE Conference on Artificial Intelligence (CAI)},
   pages 75--82. IEEE.
 
-\bibitem[{Gao et~al.(2023)Gao, Xiong, Gao, Jia, Pan, Bi, Dai, Sun, Guo, Wang,
-  and Wang}]{gao2023retrieval}
+\bibitem[{Gao et~al.(2023)Gao, Xiong, Gao, Jia, Pan, Bi, Dai, Sun, Wang, and
+  Wang}]{gao2023retrieval}
 Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi~Dai,
-  Jiawei Sun, Qianyu Guo, Meng Wang, and Haofen Wang. 2023.
+  Jiawei Sun, Meng Wang, and Haofen Wang. 2023.
 \newblock \href {https://arxiv.org/abs/2312.10997} {Retrieval-augmented
   generation for large language models: A survey}.
 \newblock \emph{Preprint}, arXiv:2312.10997.
@@ -130,7 +130,7 @@ Yonatan Geifman and Ran El-Yaniv. 2017.
   {https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html}
   {Selective classification for deep neural networks}.
 \newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, volume~30.
+  (NeurIPS)}, volume~30, pages 4878--4887.
 
 \bibitem[{{Getty Images (US), Inc.}(2023)}]{getty_stability_2023}
 {Getty Images (US), Inc.} 2023.
@@ -157,8 +157,8 @@ James Grimmelmann. 2016.
 Neel Guha, Julian Nyarko, Daniel~E. Ho, Christopher R{\'e}, et~al. 2023.
 \newblock {LegalBench}: A collaboratively built benchmark for measuring legal
   reasoning in large language models.
-\newblock In \emph{Advances in Neural Information Processing Systems (Datasets
-  and Benchmarks Track)}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (Datasets and Benchmarks Track)}, pages 44123--44279.
 
 \bibitem[{{Harvard Law School Library}(2024)}]{cap2024}
 {Harvard Law School Library}. 2024.
@@ -180,7 +180,8 @@ Nils Holzenberger, Andrew Blair-Stanek, and Benjamin Van~Durme. 2020.
 \newblock \href {https://arxiv.org/abs/2005.05257} {A dataset for statutory
   reasoning in tax law entailment and question answering}.
 \newblock In \emph{Proceedings of the Natural Legal Language Processing
-  Workshop 2020}.
+  Workshop 2020}, volume 2645 of \emph{CEUR Workshop Proceedings}, pages
+  31--38.
 
 \bibitem[{Huang et~al.(2021)Huang, Cao, Parulian, Ji, and
   Wang}]{huang2021efficient}
@@ -321,7 +322,7 @@ Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu
   {https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html}
   {Reflexion: Language agents with verbal reinforcement learning}.
 \newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, volume~36.
+  (NeurIPS)}, volume~36, pages 8634--8652.
 
 \bibitem[{{The New York Times Company}(2023)}]{nyt_openai_2023}
 {The New York Times Company}. 2023.
