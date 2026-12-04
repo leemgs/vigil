@@ -1,1 +1,10 @@
 .env
+
+# LaTeX build by-products (main.pdf, main.bbl, main.blg stay tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
