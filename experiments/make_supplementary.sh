@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Build an anonymous supplementary-material zip for double-blind review.
+#
+#   ./make_supplementary.sh [-o OUT.zip] [-x EXTRA_DIR]...
+#
+# Stages the evaluation harness (scripts, tests, data schema and templates) with
+# the English README, adds each EXTRA_DIR under extra/, scans every staged text
+# file for identifying strings, and zips only if the scan is clean.
+#
+# Extra directories are where the author-held artifacts go (dataset, annotation
+# guidelines, split files, SCOTUS testbed, ...). Nothing here creates them.
+#
+# Scan patterns: e-mail addresses, GitHub/GitLab user URLs, ORCID iDs, absolute
+# home paths and Signed-off-by lines, plus the names in $ANON_PATTERNS (an
+# extended regex, e.g. 'Smith|jsmith'). The author's own names MUST be added
+# there; the script cannot know them.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SRC="$HERE/plre_reexperiment"
+OUT="$HERE/dist/supplementary_anonymous.zip"
+EXTRAS=()
+
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+while getopts "o:x:h" opt; do
+  case "$opt" in
+    o) OUT="$OPTARG" ;;
+    x) EXTRAS+=("$OPTARG") ;;
+    h) usage 0 ;;
+    *) usage 2 ;;
+  esac
+done
+
+for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
+  [[ -d "$d" ]] || { echo "extra directory not found: $d" >&2; exit 1; }
+done
+
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+ROOT="$STAGE/supplementary"
+mkdir -p "$ROOT"
+
+cp -r "$SRC/scripts" "$SRC/tests" "$SRC/data" "$SRC/requirements.txt" "$ROOT/"
+cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
+for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
+  mkdir -p "$ROOT/extra"
+  cp -r "$d" "$ROOT/extra/$(basename "$d")"
+done
+find "$ROOT" \( -name '__pycache__' -o -name '.pytest_cache' -o -name 'outputs' -o -name '.git' -o -name '.DS_Store' \) \
+  -prune -exec rm -rf {} + 2>/dev/null || true
+
+if [[ ${#EXTRAS[@]} -gt 0 ]]; then
+  {
+    printf '\n## Additional material\n\n'
+    for d in "${EXTRAS[@]}"; do printf -- '- `extra/%s/`\n' "$(basename "$d")"; done
+  } >> "$ROOT/README.md"
+fi
+
+PATTERNS='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+PATTERNS+='|github\.com/[A-Za-z0-9_.-]+|gitlab\.com/[A-Za-z0-9_.-]+'
+PATTERNS+='|orcid\.org|[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]'
+PATTERNS+='|/home/[a-z]|/Users/[A-Za-z]|Signed-off-by|Co-Authored-By'
+[[ -n "${ANON_PATTERNS:-}" ]] && PATTERNS+="|${ANON_PATTERNS}"
+
+status=0
+echo "== scanning text files for identifying strings"
+if hits="$(grep -rInE --binary-files=without-match -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
+  printf '%s\n' "$hits" | sed "s|$ROOT/||" | cut -c1-200
+  status=1
+fi
+
+echo "== checking file metadata that grep cannot read"
+while IFS= read -r -d '' f; do
+  case "$f" in
+    *.pdf)
+      if command -v pdfinfo >/dev/null 2>&1; then
+        meta="$(pdfinfo "$f" 2>/dev/null | grep -E '^(Author|Creator|Producer|Title):' | sed 's/^[A-Za-z]*: *//' | tr -d '[:space:]' || true)"
+        [[ -n "$meta" ]] && { echo "PDF metadata present: ${f#"$ROOT"/}"; status=1; }
+      else
+        echo "not scanned (pdfinfo missing): ${f#"$ROOT"/}"
+      fi ;;
+    *.docx|*.xlsx|*.pptx|*.png|*.jpg|*.jpeg|*.zip|*.gz|*.parquet)
+      echo "not scanned (binary, check metadata by hand): ${f#"$ROOT"/}" ;;
+  esac
+done < <(find "$ROOT" -type f -print0)
+
+if [[ $status -ne 0 ]]; then
+  echo "FAILED: identifying strings or metadata found; no zip written." >&2
+  exit 1
+fi
+
+(cd "$ROOT" && find . -type f | sort) | sed 's|^\./||' > "$ROOT/MANIFEST.txt"
+mkdir -p "$(dirname "$OUT")"
+rm -f "$OUT"
+python3 - "$STAGE" "$OUT" <<'PY'
+import sys, zipfile
+from pathlib import Path
+stage, out = Path(sys.argv[1]), Path(sys.argv[2])
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in sorted((stage / "supplementary").rglob("*")):
+        if p.is_file():
+            zi = zipfile.ZipInfo.from_file(p, p.relative_to(stage))
+            zi.date_time = (1980, 1, 1, 0, 0, 0)  # drop modification times
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, p.read_bytes(), zipfile.ZIP_DEFLATED)
+PY
+echo "OK: $(wc -l < "$ROOT/MANIFEST.txt") files -> $OUT"

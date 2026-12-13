@@ -1,7 +1,7 @@
 # PLRE re-experiment toolkit (P0 experiments for ACL 2027)
 
 이 툴킷은 리뷰 대응에 필요한 P0·P1 실험을 실제 데이터로 돌리기 위한 것입니다(`paper/REVIEW_TODO.md` §3, §11).
-저장소 이력의 `backup/plre_reexperiment.zip`(커밋 `128228c`)을 복원하고, 아래 결함을 고쳤습니다.
+저장소의 `tool/plre_reexperiment.zip`(옛 `backup/`, 커밋 `128228c`에서 확인)을 복원하고, 아래 결함을 고쳤습니다.
 **이 저장소에는 실제 데이터와 결과가 없습니다.** 결과는 실제 372쌍으로 실행해야만 나옵니다.
 
 ## 무엇을 측정하나

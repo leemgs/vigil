@@ -6,9 +6,38 @@
 These experiments evaluate the surrounding risk-analysis system rather than the validity gate, and their samples are small; we report them for completeness.
 
 \paragraph{Baselines.}
-B1 Additive-only Rule (the pre-labeler's scoring matrix without its composite bonus, thresholds tuned on validation); B2 Single-Pass LLM; B3 RAG-only; B4 Single-Agent (\sysname{} without the goal-conditioned loop); and B5 Iteration-Matched Self-Refinement (Reflexion-style~\citep{shinn2023reflexion}, matched on \sysname{}'s mean budget of 2.4 iterations, not on tokens).
+B1 Additive-only Rule (the pre-labeler's scoring matrix of Table~\ref{tab:prelabel} without its composite bonus, with score-to-label thresholds tuned on validation); B2 Single-Pass LLM; B3 RAG-only; B4 Single-Agent (\sysname{} without the goal-conditioned loop); and B5 Iteration-Matched Self-Refinement (Reflexion-style~\citep{shinn2023reflexion}, matched on \sysname{}'s mean budget of 2.4 iterations, not on tokens).
 B2--B5 share the same GPT-4o backbone and decoding settings as \sysname{}.
 Severity-label F1 measures triage-label agreement over three labels (High/Medium/Low), not legal liability.
+
+\paragraph{Pre-labeler scoring matrix.}
+The automated pre-labeler (\S\ref{sec:annotation}) adds the scores of Table~\ref{tab:prelabel} for the evidence categories found in a docket.
+The critical-composite bonus applies only when copyright and model-training evidence co-occur.
+This keyword heuristic is a baseline and never ground truth: primary claims use human-adjudicated labels only.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{p{2.8cm}p{3.2cm}c}
+\toprule
+Evidence category & Key indicators & Score \\
+\midrule
+Critical composite & Copyright $\wedge$ training co-cited & $+50$ \\
+Copyright direct mention & NOS 820, copyright keyword & $+30$ \\
+Unauthorized collection & scrape, crawl, ingest, harvest & $+25$ \\
+Direct model training mention & train, LLM, transformer, diffusion & $+20$ \\
+Copyright / IP dispute & infringement, DMCA, fair use & $+10$ \\
+Commercial exploitation & profit, revenue, subscription & $+10$ \\
+Class action filing & class action, putative class & $+5$ \\
+Licensed data cooperation & contract, licensing, partnership & $-10$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Additive scoring matrix of the automated pre-labeler. B1 uses all rows except the critical composite.}
+\label{tab:prelabel}
+\end{table}
 
 \paragraph{Severity agreement.}
 Table~\ref{tab:severity} reports macro severity-label agreement on the human-adjudicated test cases ($n = 82$).
