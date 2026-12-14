@@ -9,7 +9,7 @@ These lines of work take legal text as the premise, treat the corpus as static, 
 \plre{} changes the inference unit: product attributes are mapped to legal-risk theories in a directional, product-conditioned, and temporal manner.
 
 \paragraph{Time-sensitive QA and temporal IR.}
-Time-sensitive QA conditions answers on the moment a question is asked~\citep{chen2021timeqa,zhang2021situatedqa,liska2022streamingqa,kasai2023realtimeqa}; temporal IR uses document time as a ranking signal~\citep{campos2014temporal,dhingra2022timeaware}.
+Time-sensitive QA conditions answers on the moment a question is asked~\citep{chen2021timeqa,zhang2021situatedqa,liska2022streamingqa,kasai2023realtimeqa}; temporal IR uses document time as a ranking signal~\citep{campos2014temporal}, and time-aware language models model text jointly with its timestamp~\citep{dhingra2022timeaware}.
 Temporally aware RAG adds time to retrieval by scoring or reranking evidence against document or fact timestamps~\citep{gade2025tempralm,qian2024timer4}.
 All of these treat time as a property of facts, documents, or queries.
 In \plre{}, time enters through supersession: a later document alters the evidential status of an earlier one.
@@ -17,7 +17,8 @@ Commercial citators such as Shepard's~\citep{shepards2024} and KeyCite~\citep{ke
 \sysname{} attaches validity intervals to extracted treatment edges and applies them as a retrieval-time gate.
 
 \paragraph{RAG, knowledge conflicts, and agents.}
-RAG typically executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; work on knowledge conflicts and outdated parametric knowledge shows that generators may prefer stale but familiar evidence unless retrieval is constrained~\citep{longpre2021entity,chen2022rich,xie2024adaptive}.
+RAG typically executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; work on knowledge conflicts examines how generators blend parametric memory with retrieved evidence: they can over-rely on memorized information~\citep{longpre2021entity}, are receptive to coherent external evidence yet show confirmation bias~\citep{xie2024adaptive}, and change their confidence only marginally when retrieved passages contradict one another~\citep{chen2022rich}.
+Supersession creates the last kind of conflict inside the corpus: both documents are retrievable, but only one remains good law.
 Chain-of-thought prompting~\citep{wei2022chain} and agent frameworks with iterative tool use~\citep{yao2022react,shinn2023reflexion,park2023generative,wang2024voyager,wang2024multiagent} typically leave termination to the model's own judgment that its answer is satisfactory.
 \sysname{} ties stopping to an externally inspectable predicate over evidence support and mitigation coverage, and employs conformal risk control~\citep{angelopoulos2023conformalrisk,angelopoulos2021ltt,geifman2017selective} narrowly for evidence omission rather than legal correctness.
 
