@@ -118,10 +118,10 @@ It recovers many explicit \textsc{Overrules}/\textsc{Supersedes} mentions but al
 
 \paragraph{Design.}
 P2 compares the extracted negative-treatment edges with a commercial citator.
-A stratified random sample of edges from the graph (1{,}812 nodes, 4{,}760 edges), oversampling negative treatment, was fixed by a released seed before any citator lookup.
+A stratified random sample of edges from the graph (1{,}812 nodes, 4{,}760 edges), oversampling negative treatment, was fixed by a seed set before any citator lookup.
 Citator signals were mapped to \sysname{}'s relation taxonomy through a pre-specified crosswalk by two annotators blind to \sysname{}'s predictions, with a third adjudicating.
 Two acceptance thresholds were frozen before sampling: negative-treatment micro-F1 $\ge 0.80$, and a missed-action rate no higher than the extractor's internal-gold miss rate ($\approx$23\%).
-No citator content is redistributed; the crosswalk, seeds, and agreement statistics are released.
+No citator content is redistributed; we plan to release the crosswalk, seeds, and agreement statistics.
 
 \paragraph{Results.}
 The audit sampled 400 treatment candidates, 162 of them negative treatment.
@@ -354,7 +354,7 @@ The Goal Checker is deterministic rule evaluation over $R_t$ (no LLM call).
 The controller and Analyzer use GPT-4o (\texttt{gpt-4o-2024-08-06}) at temperature 0.2 and the edge classifier the same snapshot at temperature 0; embeddings use \texttt{text-embedding-3-large} and, for deduplication only, Gemini \texttt{text-embedding-004}.
 The open-weights run uses Llama-3.1-70B (70B parameters) with \texttt{bge-large}, and the retriever comparison uses LegalBERT fine-tuned on RECAP text.
 Each case takes 2.4 loop iterations on average (at most $T_{\max} = 5$), and test-set evaluations use five runs.
-Exact package versions (BM25, re-ranker, conformal-calibration code) are pinned in the dependency file of the released code.
+The package requirements of the supplementary evaluation scripts are listed in their dependency file.
 
 \paragraph{Report ratings.}
 Two specialists, blind to system identity, rated 75 reports (the same 15 cases under each of five systems, presented in random order with identifiers stripped).
@@ -382,7 +382,7 @@ nDCG@10 gains are at most 0.13 points, because removal helps only when the stale
 LegalBERT is a weak host here and rarely retrieves the stale case.
 On partial overrulings, $w \in \{0.25, 0.5, 0.75\}$ gives identical rankings, so the pilot is uninformative about $w(\cdot)$.
 A post-hoc exclusion of four BM25 queries whose gold case was itself later overruled would let two hosts pass; because it was chosen after seeing results, the pre-specified verdict stands.
-The queries, relevance judgments, gold closures, corpus identifiers, and a scorer are released as a supersession-aware retrieval testbed.
+We plan to release the queries, relevance judgments, gold closures, corpus identifiers, and a scorer as a supersession-aware retrieval testbed.
 
 \begin{table*}[t]
 \centering

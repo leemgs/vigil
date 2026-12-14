@@ -35,7 +35,7 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 **B2 보완 초안:** `[AUTHORS: state the terms of use of the Caselaw Access Project data and of the Constitution Annotated table used in the P1 pilot (App. H), and confirm the pilot complies with them.]`
 
-**B4 초안 (불쾌 콘텐츠):** "Records are public U.S. federal court filings; we did not filter offensive content because the released data consist of docket metadata and machine-generated summaries. `[AUTHORS: confirm, or describe any screening performed.]`"
+**B4 초안 (불쾌 콘텐츠):** "Records are public U.S. federal court filings; we did not filter offensive content because the data we plan to release consist of docket metadata and machine-generated summaries. `[AUTHORS: confirm, or describe any screening performed.]`"
 
 ## C. 계산 실험
 
@@ -44,7 +44,7 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 | C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software") | 총 연산량이 원고에 없음 |
 | C2 실험 설정·하이퍼파라미터 | Yes | §5.1, App. G (Table: hyperparameters; "Runs and seeds") | 임계값은 validation으로 튜닝, `w(·)`는 고정 schedule |
 | C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), App. F (mean ± std over five runs), App. E | 주요 비교는 점추정이며 CI 없음. P0 실험 후 갱신 |
-| C4 사용 패키지·설정 | Yes (부분) | App. G | 패키지 버전은 공개 코드의 의존성 파일에만 있음 |
+| C4 사용 패키지·설정 | Yes (부분) | App. G | 패키지 요구사항은 보충 평가 스크립트의 의존성 파일(`>=` 범위, 고정 아님)에만 있음. 고정 목록은 저자가 생성 |
 
 **C1 사유 초안:** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. `[AUTHORS: total API calls or tokens, and GPU type and hours for the Llama-3.1-70B run.]`"
 
@@ -57,13 +57,13 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 | 항목 | 답 | 근거 위치 | 비고 |
 |---|---|---|---|
-| D1 지시문 전문 | **No** | §4.2, Ethical Considerations ("Annotators and raters") | 가이드라인은 데이터셋과 함께 공개하며, 논문에는 싣지 않음 |
+| D1 지시문 전문 | **No** | §4.2, Ethical Considerations ("Annotators and raters") | 가이드라인은 데이터셋과 함께 공개할 예정이며(원고에 "공개 예정"으로 명시), 논문에는 싣지 않음 |
 | D2 모집·보상 | Yes | Ethical Considerations ("Annotators and raters": institutional staff within regular paid duties) | |
 | D3 동의 | Yes | Ethical Considerations ("Annotators and raters": written task description, verbal consent recorded) | |
 | D4 윤리 심의 | Yes | Ethical Considerations ("Annotators and raters": determined not to be human-subjects research under institutional policy) | |
 | D5 주석자 인구통계 | **No** | — | 서술 없음 |
 
-**D1 사유 초안:** "The full annotation guidelines, including the task description given to annotators, are released with the dataset in the supplementary material."
+**D1 사유 초안:** "The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication."
 
 **D5 사유 초안:** `[AUTHORS: either report basic characteristics (e.g., legal-research specialists in <country>, years of experience), or justify omission, e.g., the group is small (three annotators, two raters) and reporting demographics could identify them.]`
 

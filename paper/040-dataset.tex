@@ -11,7 +11,7 @@ Cases were obtained via a retrospective keyword search of RECAP complaints and w
 The scope is intentionally broader than copyright-only trackers: it includes privacy, publicity, product-liability, and contract theories when AI systems are material to the dispute.
 One case corresponds to one docket: related and consolidated actions are retained as separate records, so counts are dockets, not disputes.
 Table~\ref{tab:dataset} summarizes the final annotated set (1{,}247 dockets after screening and deduplication); merging on dispute identity yields approximately 980 distinct disputes.
-The top-three defendants account for 41.3\% of dockets, reflecting the concentration of high-profile generative-AI litigation; we release the defendant-frequency table so that users can assess applicability to smaller vendors.
+The top-three defendants account for 41.3\% of dockets, reflecting the concentration of high-profile generative-AI litigation; we plan to release the defendant-frequency table with the dataset so that users can assess applicability to smaller vendors.
 
 \begin{table}[t]
 \centering
@@ -45,5 +45,5 @@ Three legal research specialists then independently review a stratified sample o
 During adjudication, annotators see docket text, product attributes, candidate theory cards, and query dates, but neither system identity nor the pre-labeler's score.
 The remaining 847 cases retain automated pre-labels; a 5\% spot-check yields 91\% agreement with at least one specialist.
 Inter-annotator agreement on the 400-case sample is mean pairwise Cohen's $\kappa = 0.74$ (Fleiss' $\kappa = 0.72$).
-Because retained labels can inflate metrics, we release per-record provenance, restrict all primary claims to the human-only evaluation, and treat retained-label results solely as scale-oriented comparisons.
-The dataset, guidelines, split files, seeds, and evaluation scripts are supplied as anonymized supplementary material.
+Because retained labels can inflate metrics, we record per-record provenance (to be released with the dataset), restrict all primary claims to the human-only evaluation, and treat retained-label results solely as scale-oriented comparisons.
+The evaluation scripts are supplied as anonymized supplementary material; the dataset, guidelines, split files, and seeds are planned for release upon publication.
