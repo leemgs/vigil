@@ -38,6 +38,11 @@
   - 같은 쌍에서 `w(·)` 제거 전후의 순위 변화
 - `seed`는 디코딩(temperature 0.2)과 예시 순서만 바꿉니다. 여러 seed의 mean ± std는 신뢰구간이 아닙니다. CI는 한 seed 안에서 쌍 단위 bootstrap으로 계산합니다.
 
+## 논문의 지표와의 대응
+
+논문의 **stale-citation rate**는 *인용 단위*(전체 인용 중 이미 효력이 끝난 판례를 가리키는 비율)입니다(저자 확인, 2026-12-14).
+`compute_metrics.py`의 `stale_cite`가 이에 해당하고, 이 값을 논문과 비교하십시오. `stale_pair`(stale 인용을 하나라도 포함한 결정의 비율)는 보조 지표이며 논문의 정의와 다릅니다.
+
 ## 데이터
 
 - `data/plre_test.jsonl`에 실제 held-out 372쌍을 넣습니다. 형식은 `data/SCHEMA.md`와 `data/README_DATA.md`를 따릅니다. `validity_status`는 treatment graph의 값입니다.
