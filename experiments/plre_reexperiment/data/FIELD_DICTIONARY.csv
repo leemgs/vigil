@@ -3,6 +3,10 @@ plre_*.jsonl,pair_id,string,yes,unique id,Primary key for a product-attribute ×
 plre_*.jsonl,dispute_id,string,recommended,stable id,Groups related dockets; used for leakage / blocked splits
 plre_*.jsonl,split,string,no,train|val|test,Split membership
 plre_*.jsonl,gold,string,yes,YES|NO,Gold PLRE label
+plre_*.jsonl,suggested_gold,string,no (yes for plre_test_100),YES|NO,Author-proposed label pending confirmation
+plre_*.jsonl,label_status,string,no (yes for plre_test_100),proposed|confirmed,Whether the label has been reviewed by the author
+plre_*.jsonl,proposal_rationale,string,no (yes for plre_test_100),,Reason for the proposed label
+plre_*.jsonl,confirmed_gold,string,no,YES|NO,Label confirmed by the author (written by apply_label_review.py)
 plre_*.jsonl,product_attribute,string,yes,,Engineering description of the product feature
 plre_*.jsonl,risk_theory,string,yes,,Legal risk theory name/description
 plre_*.jsonl,query_date,string,yes,YYYY-MM-DD,Date at which validity is evaluated
@@ -16,8 +20,19 @@ plre_*.jsonl,passages[].text,string,yes,,Passage text (cite span or chunk)
 plre_*.jsonl,passages[].validity_status,string,yes,open|closed|narrowed|cautionary|unknown,From treatment graph (or regex for ablation)
 plre_*.jsonl,passages[].case_name,string,no,,Optional metadata
 plre_*.jsonl,passages[].court,string,no,,Optional metadata
+plre_*.jsonl,passages[].docket,string,no,,Optional docket number for audit
+plre_*.jsonl,passages[].treatment_note,string,no,,Why the passage is closed/narrowed or that it post-dates the query date
 plre_*.jsonl,passages[].rank,int,no,,Retriever rank
 plre_*.jsonl,passages[].score,float,no,,Retriever score
+authorities_2020_2025.csv,doc_id,string,yes,,Joins to passages[].doc_id
+authorities_2020_2025.csv,case_name,string,yes,,Case name
+authorities_2020_2025.csv,court,string,yes,,Deciding court
+authorities_2020_2025.csv,docket,string,no,,Docket number and judge where checked
+authorities_2020_2025.csv,decision_date,string,yes,YYYY-MM-DD,Decision date
+authorities_2020_2025.csv,validity_status,string,yes,open|closed|narrowed|cautionary|unknown,Treatment status at the last query date
+authorities_2020_2025.csv,holding,string,yes,,Author-written summary of the holding
+authorities_2020_2025.csv,treatment_note,string,no,,Closing or narrowing reference, or other treatment note
+authorities_2020_2025.csv,verification,string,no,,Source used to verify the docket facts
 dispute_map.csv,docket_id,string,yes,,CourtListener / RECAP docket id
 dispute_map.csv,dispute_id,string,yes,,Canonical dispute key
 dispute_map.csv,case_name,string,no,,
