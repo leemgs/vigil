@@ -1,9 +1,10 @@
 \begin{abstract}
 Retrieval-augmented generation (RAG) treats semantically similar documents as interchangeable evidence, but in law a lexically close precedent may already have been narrowed, superseded, or overruled at the date that matters.
 We introduce Product--Litigation Risk Entailment (\plre), a directional task that asks whether an AI product's attributes entail exposure to a legal-risk theory under precedent valid at a given query date.
-Our system, \sysname{} (Validity-Interval Gating in Litigation), extracts treatment edges (overrules, supersedes, narrows) from later opinions, turns them into validity intervals, and validates them against gold citation spans (negative-treatment micro-F1 0.80) and a commercial citator (0.81).
+Our system, \sysname{} (Validity-Interval Gating in Litigation), extracts treatment edges from later opinions, turns them into validity intervals, and validates them against gold citation spans (negative-treatment micro-F1 0.80) and a commercial citator (0.81).
 A simple retrieval-time gate applies these intervals before generation.
 On VIGIL-Dataset (1{,}247 U.S.\ AI-litigation dockets, 312 product-mapping cases), validity gating raises held-out \plre{} F1 from 0.72 to 0.78 and cuts the stale-citation rate from 12.7\% to 4.1\% relative to the same pipeline without the gate (point estimates, not significance-tested).
+The 372-pair held-out file was lost to a hardware failure; a 100-pair set with author-proposed labels accompanies it for a controlled re-run.
 We provide the evaluation scripts as anonymized supplementary material and plan to release the dataset, label provenance, and guidelines upon publication.
 \sysname{} is decision support for qualified reviewers, not legal advice.
 \end{abstract}

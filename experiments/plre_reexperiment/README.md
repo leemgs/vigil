@@ -2,7 +2,12 @@
 
 이 툴킷은 리뷰 대응에 필요한 P0·P1 실험을 실제 데이터로 돌리기 위한 것입니다(`paper/REVIEW_TODO.md` §3, §11).
 저장소의 `tool/plre_reexperiment.zip`(옛 `backup/`, 커밋 `128228c`에서 확인)을 복원하고, 아래 결함을 고쳤습니다.
-**이 저장소에는 실제 데이터와 결과가 없습니다.** 결과는 실제 372쌍으로 실행해야만 나옵니다.
+**이 저장소에는 실험 결과가 없습니다.** 결과는 실제 데이터와 API 키로 실행해야만 나옵니다.
+
+원래 held-out 372쌍은 하드디스크 고장으로 소실되었고, 쌍 단위 예측값도 보관되어 있지 않습니다.
+그래서 통제 재실험용 **100쌍 소규모 평가셋**(`data/plre_test_100.jsonl`)을 새로 만들었습니다.
+이 셋의 라벨은 **저자 제안(`label_status: "proposed"`)** 이며, 확인 전에는 gold-label 결과로 보고하면 안 됩니다.
+자세한 내용은 아래 “100쌍 소규모 평가셋”과 `data/README_DATA.md`를 보십시오.
 
 ## 무엇을 측정하나
 
@@ -45,9 +50,22 @@
 
 ## 데이터
 
-- `data/plre_test.jsonl`에 실제 held-out 372쌍을 넣습니다. 형식은 `data/SCHEMA.md`와 `data/README_DATA.md`를 따릅니다. `validity_status`는 treatment graph의 값입니다.
+- `data/plre_test_100.jsonl` — 통제 재실험용 100쌍 소규모 평가셋. 5개 archetype × 20쌍, 제안 라벨 30 YES / 70 NO, stale distractor 20쌍. 모든 라벨에 `suggested_gold`, `label_status: "proposed"`, `proposal_rationale`이 붙어 있습니다.
+- `data/authorities_2020_2025.csv` — 위 100쌍이 인용하는 49개 판례·명령의 registry(법원, docket, 결정일, 효력 상태, 뒤집힌 근거, 확인 출처).
+- `data/label_review_sheet.{xlsx,csv,md}` — 라벨 확인용 시트. `confirmed_gold`를 채운 뒤 `scripts/apply_label_review.py`로 반영합니다.
+- `data/plre_test.jsonl` — (없음) 원래 372쌍 자리. 복구되면 여기에 넣습니다. 형식은 `data/SCHEMA.md`와 `data/README_DATA.md`를 따릅니다. `validity_status`는 treatment graph의 값입니다.
 - `data/plre_test.example.jsonl`은 형식을 보여 주기 위한 예시 3쌍이며, 사건명과 내용은 가상입니다.
 - 저장소 이력의 `plre_test_synthetic`(조작된 합성 데이터)은 **논문 결과에 절대 사용하지 마십시오.**
+
+## 100쌍 소규모 평가셋
+
+- **왜 100쌍인가:** 372쌍이 소실되어, 한 번의 리뷰 주기 안에 만들고 검토하고 돌릴 수 있는 크기로 다시 만들었습니다. 논문의 표에 있는 수치는 이 셋에서 나온 것이 아니며, 이 셋의 결과로 기존 표를 덮어쓰면 안 됩니다.
+- **구성:** `plre_00001`–`plre_00100`, archetype별 20쌍, 제안 라벨 30 YES / 70 NO, `is_stale_distractor: true` 20쌍(20%).
+- **라벨 상태:** 전부 제안입니다. `gold`는 하네스가 바로 돌 수 있도록 제안값으로 채워 두었지만, `label_status`는 `proposed`입니다. 저자가 확인한 뒤 `apply_label_review.py`로 `confirmed`로 바꿉니다.
+- **stale distractor:** 효력이 끝난(closed) 판례를 1순위로 배치해, 게이트 없는 시스템이 그 인용을 따라가면 오답이 되도록 설계했습니다. `closed`는 파기·취소·같은 사건의 후속 명령으로 대체·해당 쟁점에서 더 이상 인용되지 않는 경우를 말하며, 근거는 `authorities_2020_2025.csv`의 `treatment_note`에 적었습니다.
+- **쿼리 날짜 이후 판례:** 코퍼스는 고정되어 있고 쿼리 날짜는 과거이므로, 쿼리 날짜 이후 결정이 검색 결과에 섞일 수 있습니다. 그런 passage에는 `treatment_note`로 표시하고 1순위로는 두지 않았습니다. 날짜 필터 baseline이 의미를 가지려면 이런 문서가 필요합니다.
+- **privacy / publicity에는 distractor가 없습니다.** 이 분야에서 날짜까지 확인된 파기·취소 사례를 넣지 못해 0쌍으로 두었습니다. archetype별 non-distractor 분석에서 이 점을 밝혀 주십시오.
+- **검증:** `python scripts/validate_plre_100.py`가 행 수, archetype 수, 라벨 분포, 날짜, rank·score 단조성, distractor 규칙을 검사합니다. `pytest`에서도 함께 돌아갑니다.
 
 ## 실행
 
@@ -56,12 +74,13 @@ cd experiments/plre_reexperiment
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest -q tests          # 오프라인 검증(모의 LLM, API 호출 없음)
+python scripts/validate_plre_100.py  # 100쌍 평가셋 검사
 
 export OPENAI_API_KEY=...          # 또는 AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT (+ AZURE_OPENAI_DEPLOYMENT)
 export PLRE_MODEL=gpt-4o-2024-08-06
 cd scripts
-python run_plre_infer.py --input ../data/plre_test.jsonl --systems vigil_full,vigil_no_gate --limit 2   # 스모크 테스트
-./run_all.sh ../data/plre_test.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
+python run_plre_infer.py --input ../data/plre_test_100.jsonl --systems vigil_full,vigil_no_gate --limit 2   # 스모크 테스트
+./run_all.sh ../data/plre_test_100.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
 ```
 
 결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`입니다.
@@ -69,5 +88,5 @@ python run_plre_infer.py --input ../data/plre_test.jsonl --systems vigil_full,vi
 
 ## 비용 감각
 
-조건 5개 × seed 5개 × 372쌍이면 약 9,300회 호출입니다. 여기에 `posthoc_filter` 재생성분과 B5(반복 횟수만큼)가 추가됩니다.
+조건 5개 × seed 5개 × 100쌍이면 약 2,500회 호출입니다. 여기에 `posthoc_filter` 재생성분과 B5(반복 횟수만큼)가 추가됩니다.
 CI 자체는 seed 하나로 계산하므로, 예산이 부족하면 `PLRE_SEEDS=0`으로 먼저 돌려도 P0 판단에는 충분합니다.

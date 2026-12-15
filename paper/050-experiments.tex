@@ -19,6 +19,8 @@ The training split is used only to select few-shot exemplars and tune thresholds
 
 \plre{} pairs (1{,}856 total; 28.4\% positive; 19.7\% stale-authority distractors) are partitioned 1{,}112 / 372 / 372 (train / validation / test; $\approx$60/20/20), stratified by product archetype and year so that every archetype appears in every split.
 Few-shot exemplars and the entailment threshold use only train/validation; all reported metrics use the 372 held-out test pairs.
+That held-out file and the per-instance predictions were lost with the disk that stored them (\S\ref{sec:plre_recovery}), so the figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before the loss.
+The controlled re-run uses the 100-pair replacement described in \S\ref{sec:plre_recovery}; its labels are author-proposed and awaiting confirmation, so this version reports no metrics from it.
 
 \paragraph{Baselines.}
 For \plre{} we compare against baselines that isolate suspected confounds: product--theory cosine, LegalBERT product--theory NLI, COLIEE-style~\citep{rabelo2022coliee} precedent retrieval without interval closure, RAG-only generation, and \sysname{} without temporal gating.
