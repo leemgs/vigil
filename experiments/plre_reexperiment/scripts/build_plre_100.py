@@ -121,14 +121,14 @@ auth("t_hathitrust_2014", "hathitrust", "Authors Guild v. HathiTrust", "2d Cir."
      "disclosing or generating expressive text.",
      "755 F.3d 87 (2d Cir. 2014)")
 auth("t_sony_2000", "sony_connectix", "Sony Computer Entertainment, Inc. v. Connectix Corp.",
-     "9th Cir.", "No. 98-18071", "2000-02-10",
+     "9th Cir.", "No. 99-15852", "2000-02-10",
      "Intermediate copying of software to reverse engineer interoperability was fair use.",
      "narrowed",
      "Confined to interoperability and reverse engineering; distinguished for commercial "
      "corpus copying after Warhol (2023).",
      "203 F.3d 596 (9th Cir. 2000)")
 auth("t_sega_1992", "sega", "Sega Enterprises Ltd. v. Accolade, Inc.", "9th Cir.",
-     "No. 92-15655", "1992-10-20",
+     "", "1992-10-20",
      "Intermediate copying to study the functional requirements of a console was fair use.",
      "narrowed",
      "Same limits as Connectix; distinguished for corpus-scale copying.",
