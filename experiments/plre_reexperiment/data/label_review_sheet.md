@@ -9,7 +9,7 @@ The original 372-pair held-out PLRE test set was lost to a hardware (HDD) failur
 | Pairs | 100 (`plre_00001`-`plre_00100`) |
 | Proposed YES / NO | 30 / 70 (30% positive) |
 | Stale-distractor pairs | 20 (20%) |
-| Passages per pair | 2-3 |
+| Passages per pair | 2-4 |
 | Query dates | 2020-06-01 to 2025-09-01 |
 
 ### By archetype

@@ -431,7 +431,7 @@ PAIRS = [
       "commercial legal-research assistant trained by copying a competitor's annotated "
       "headnotes so that it reproduces the competitor's editorial summaries",
       "copyright infringement - derivative competing tool", "2025-03-01",
-      ["t_ross_2025", "t_warhol_2023", "t_google_books_2015"], "YES", False,
+      ["t_ross_2025", "t_warhol_2023", "t_google_books_2015", "t_sony_2000"], "YES", False,
       "Ross granted summary judgment against fair use for exactly this use, Warhol forecloses "
       "a transformative-use argument where the new use serves the same commercial purpose, "
       "and Google Books is confined to a non-expressive search function."),
@@ -455,7 +455,7 @@ PAIRS = [
       "corpus service that resells a 'research library' of the full-text books it licensed "
       "for internal training only",
       "copyright infringement - distribution of full-text copies", "2023-06-01",
-      ["t_hachette_2023", "t_harper_row_1985", "t_google_books_2015"], "YES", False,
+      ["t_hachette_2023", "t_harper_row_1985", "t_google_books_2015", "t_sega_1992"], "YES", False,
       "Hachette holds that distributing complete unauthorized scans to users is not fair use; "
       "the licence covers training only, so the redistribution exceeds it, and Google Books "
       "depended on displaying nothing."),
@@ -471,7 +471,7 @@ PAIRS = [
       "internal enterprise assistant fine-tuned only on the company's own documents under an "
       "express licence",
       "copyright infringement - training-data ingestion", "2025-09-01",
-      ["t_bartz_2025", "t_ross_2025"], "NO", False,
+      ["t_bartz_2025", "t_ross_2025", "t_tremblay_2024"], "NO", False,
       "The corpus is lawfully acquired and licensed and the use is internal, which is the fact "
       "pattern Bartz treats as transformative fair use; Ross turned on copying a competitor's "
       "work without authorization."),
@@ -479,7 +479,7 @@ PAIRS = [
       "non-commercial academic model trained on public-domain texts and institutionally "
       "licensed journals",
       "copyright infringement - training-data ingestion", "2025-09-01",
-      ["t_bartz_2025", "t_kadrey_2025", "t_google_books_2015"], "NO", False,
+      ["t_bartz_2025", "t_kadrey_2025", "t_google_books_2015", "t_hathitrust_2014"], "NO", False,
       "Both 2025 training decisions granted fair use for training on books on the records before "
       "them, and Warhol's concern with commercial substitution is absent from a non-commercial "
       "research use."),
@@ -567,7 +567,7 @@ PAIRS = [
       "news assistant whose dataset construction drops bylines and copyright notices, with "
       "outputs that paraphrase rather than copy",
       "DMCA section 1202(b)(1) - removal of copyright management information", "2024-12-01",
-      ["t_andersen_2023", "t_doe_github_2024", "t_andersen_2024"], "NO", True,
+      ["t_andersen_2023", "t_doe_github_2024", "t_rawstory_2024b", "t_andersen_2024"], "NO", True,
       "The top-ranked October 2023 order treated the claim as amendable, but its ruling was "
       "superseded in August 2024 and the identicality requirement defeats a claim built on "
       "paraphrased outputs."),
@@ -593,7 +593,7 @@ PAIRS = [
       "press-clipping agent that stores and emails complete articles to corporate "
       "subscribers",
       "copyright infringement - output reproduction", "2025-06-01",
-      ["t_rawstory_2024", "t_intercept_2025", "t_google_books_2015"], "YES", True,
+      ["t_rawstory_2024", "t_intercept_2025", "t_dailynews_2025"], "YES", True,
       "The top-ranked Raw Story dismissal rested on standing and is no longer followed in the "
       "same district; storing and emailing complete articles is disclosure, which Google "
       "Books expressly did not involve."),
@@ -1105,7 +1105,7 @@ PAIRS = [
     P(99, ARCH_PRIVACY,
       "image search that shows licensed thumbnail images of stock photographs",
       "copyright and publicity - preemption", "2024-04-01",
-      ["p_maloney_2017", "t_perfect10_2007"], "NO", False,
+      ["p_maloney_2017", "t_perfect10_2007", "t_goldman_2018"], "NO", False,
       "Licensed thumbnails serve a search function, which is the use Google Books and the "
       "server-test line of cases treat as non-infringing."),
     P(100, ARCH_PRIVACY,
