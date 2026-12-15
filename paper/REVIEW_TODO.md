@@ -461,3 +461,43 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - AI 사용 공개의 새 문장은 "스크립트를 아직 논문 데이터로 실행하지 않았다"고 말합니다. P0 실험을 실행하신 뒤에는 이 문장을 그에 맞게 고쳐야 합니다.
 
 **변동 없는 것:** 예상 판정은 P0 실험 전까지 Borderline / Weak Reject입니다(§3 참조).
+
+---
+
+## 24. 372쌍 소실 공개와 100쌍 소규모 평가셋 구축 (2026-12-15)
+
+작성자 확인: **원래 held-out 372쌍과 쌍 단위 예측값이 HDD 고장으로 소실**되었습니다. 복구되지 않았습니다.
+따라서 이전 표의 점추정은 "그때 계산한 값"이며, 이 릴리스만으로 다시 계산할 수 없습니다.
+이 사실을 원고에 숨기지 않고 밝히고, 통제 재실험용 100쌍 셋을 새로 만들어 함께 넣었습니다.
+
+**원고에 반영한 곳 (모두 익명 유지, 새 수치 없음)**
+- `005-abstract.tex`: 결과 문장 뒤에 소실과 100쌍 대체 셋을 한 문장으로 명시.
+- `040-dataset.tex`: 새 절 `The Held-Out PLRE File and Its Replacement`(§4.3, `sec:plre_recovery`)를 신설. 소실 범위(테스트 파일 + 예측값 + 파생 코퍼스), 표 수치의 지위, 100쌍 구성(20×5, 30% 양성, distractor 20쌍, 49개 판례), 라벨이 **저자 제안**이라는 점, 이 버전에는 그 셋의 결과가 없다는 점을 적었습니다.
+- `050-experiments.tex`: split 문단 뒤에 held-out 파일 소실과 통제 실험 셋의 라벨 상태를 2문장으로 명시.
+- `090-limitations.tex`: `Recoverability of the held-out set` 문단 신설. CI(향후 과제)가 이 파일 복구 또는 재구축을 전제한다는 점까지 적었습니다.
+- `100-conclusion.tex`: 마지막에 한 문장.
+
+**새 데이터·도구 (`experiments/plre_reexperiment/`)**
+- `data/plre_test_100.jsonl` — 100쌍. `plre_00001`~`plre_00100`, archetype별 20쌍, 제안 라벨 30 YES / 70 NO, `is_stale_distractor` 20쌍.
+  모든 행에 `suggested_gold`, `label_status: "proposed"`, `proposal_rationale`이 있습니다. `gold`는 하네스가 바로 돌 수 있도록 제안값으로 채워 두었습니다.
+- `data/authorities_2020_2025.csv` — 인용된 49개 판례·명령의 registry(법원, docket, 결정일, 효력 상태, closed/narrowed 근거, 확인 출처).
+- `data/label_review_sheet.{csv,xlsx,md}` — 라벨 확인 시트. xlsx는 헤더 고정, 열 폭, 줄바꿈, `suggested_gold`·`is_stale_distractor` 색 구분, 빈 `confirmed_gold`/`reviewer_notes` 열.
+- `scripts/build_plre_100.py`(생성), `scripts/validate_plre_100.py`(검증), `scripts/apply_label_review.py`(확인값 반영).
+- `tests/test_plre_100.py` — 8개 테스트 추가. 전체 21개 통과.
+- `data/README_DATA.md`, `data/SCHEMA.md`, `data/FIELD_DICTIONARY.csv`, `README.md`에 새 필드와 설계 이유를 문서화했습니다.
+
+**설계상 알아 둘 점 (리뷰어가 물을 수 있음)**
+1. **stale distractor는 "closed" 판례를 1순위로 둔 쌍입니다.** `closed`는 파기·취소·같은 사건의 후속 명령으로 대체·해당 쟁점에서 더 이상 인용되지 않는 경우로 정의했고, 문서마다 뒤집은 근거를 registry에 적었습니다.
+2. **privacy/publicity에는 distractor가 0쌍입니다.** 이 분야에서 날짜까지 확인된 파기·취소 결정을 넣지 못했습니다. archetype별 non-distractor 분석에서 이 비대칭을 밝혀야 합니다.
+3. **쿼리 날짜 이후 결정이 일부 passage에 섞여 있습니다.** 코퍼스가 고정이고 쿼리 날짜가 과거이기 때문입니다. 그런 passage는 `treatment_note`로 표시하고 1순위로 두지 않았습니다. 날짜 필터 baseline이 의미를 가지려면 필요합니다.
+4. **passage text는 판결문 전문이 아니라 필자가 쓴 1~2문장 요약입니다.** 사건명·법원·docket·결정일은 실제 값이며 registry의 `verification` 열에 확인 경로를 적었습니다. 논문에 인용할 docket은 제출 전에 한 번 더 열어 확인해 주십시오(CourtListener 자동 접근 차단 이력).
+5. **라벨은 제안입니다.** `label_status`가 `proposed`인 동안 이 셋의 결과는 gold-label 결과가 아닙니다.
+
+**저자(또는 도구)가 해야 할 남은 일**
+1. `label_review_sheet.xlsx`로 100개 라벨 확인 → `python scripts/apply_label_review.py --review data/label_review_sheet.csv`.
+2. `OPENAI_API_KEY`(또는 Azure) 설정 후 `./run_all.sh ../data/plre_test_100.jsonl` 실행. 이 환경에는 키가 없어 실행하지 않았습니다.
+3. `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 원고는 7쪽에서 끝나며 약 1.3쪽 여유가 있으므로 새 §4.3과 문단이 들어갑니다. 빌드 후 Overfull·미정의 참조·`??`를 다시 확인해 주십시오.
+4. 새 §4.3의 문장 중 "49 cited authorities"는 `authorities_2020_2025.csv` 행 수와 같습니다. 셋을 고치면 이 수와 초록의 표현을 함께 갱신하십시오.
+5. `ARR_CHECKLIST.md`의 C3(통계)와 B6(분할) 비고에 이 소실·대체 사실을 반영했습니다. 제출 폼의 재현성 항목에도 같은 취지를 적으십시오.
+
+**예상 판정:** 변동 없음(Borderline / Weak Reject). 소실 공개는 정직성에는 도움이 되지만, 리뷰어가 "핵심 수치를 재현할 수 없다"고 볼 위험이 커집니다. 100쌍 셋으로 P0 실험(CI, non-distractor, 날짜 필터, post-hoc filter)을 실제로 돌려 별도 통제 실험 표로 넣는 것이 유일한 만회 경로입니다.
