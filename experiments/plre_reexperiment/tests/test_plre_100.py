@@ -1,7 +1,8 @@
 """Checks on the 100-pair small PLRE evaluation set (no API calls).
 
 These tests protect the dataset contract: shape, archetype balance, proposed-label
-fields, distractor logic, and agreement with the authority registry.
+fields, distractor logic, agreement with the authority registry, and the state of
+the author's confirmed review.
 """
 from __future__ import annotations
 
@@ -17,7 +18,19 @@ import validate_plre_100 as validator  # noqa: E402
 
 DATA = ROOT / "data"
 ROWS_PATH = DATA / "plre_test_100.jsonl"
+CONFIRMED_PATH = DATA / "plre_test_100.confirmed.jsonl"
+SHEET_PATH = DATA / "label_review_sheet.csv"
 AUTH_PATH = DATA / "authorities_2020_2025.csv"
+
+
+def load_confirmed() -> list[dict]:
+    with CONFIRMED_PATH.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def load_sheet() -> list[dict]:
+    with SHEET_PATH.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def load_rows() -> list[dict]:
@@ -59,6 +72,32 @@ def test_labels_are_marked_as_proposed():
         assert row["label_status"] == "proposed"
         assert row["suggested_gold"] == row["gold"]
         assert row["proposal_rationale"].strip()
+
+
+def test_confirmed_file_passes_validator():
+    sys.argv = ["validate_plre_100.py", "--data", str(CONFIRMED_PATH)]
+    assert validator.main() == 0
+
+
+def test_confirmed_file_marks_every_row_confirmed():
+    rows = load_confirmed()
+    assert len(rows) == 100
+    for row in rows:
+        assert row["label_status"] == "confirmed"
+        assert row["confirmed_gold"] in {"YES", "NO"}
+        assert row["gold"] == row["confirmed_gold"]
+        assert row["suggested_gold"] in {"YES", "NO"}
+
+
+def test_confirmed_labels_match_the_review_sheet():
+    sheet = load_sheet()
+    confirmed = load_confirmed()
+    assert [r["pair_id"] for r in sheet] == [r["pair_id"] for r in confirmed]
+    for sheet_row, row in zip(sheet, confirmed):
+        assert sheet_row["label_status"] == "confirmed"
+        assert sheet_row["suggested_gold"] == row["suggested_gold"]
+        assert sheet_row["confirmed_gold"] == row["gold"]
+    assert sum(1 for r in sheet if r["reviewer_notes"].strip()) == 29
 
 
 def test_balance():

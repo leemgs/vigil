@@ -3,5 +3,6 @@ data/plre_*.jsonl
 !data/*.template.jsonl
 !data/plre_test.example.jsonl
 !data/plre_test_100.jsonl
+!data/plre_test_100.confirmed.jsonl
 __pycache__/
 .pytest_cache/

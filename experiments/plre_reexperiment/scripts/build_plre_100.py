@@ -21,6 +21,12 @@ Design (stated in README_DATA.md and in the paper):
   ``proposal_rationale``.  ``gold`` is set to the same proposed value so the
   existing harness can run; the author must confirm or correct the labels.
 
+After the author has reviewed the labels, the sheet writers below can render the
+reviewed state instead of the blank one: pass ``review=`` to ``write_csv``,
+``write_xlsx`` and ``write_markdown`` (see ``scripts/export_label_review.py``,
+which imports a filled workbook).  ``main()`` picks the review up from an
+existing ``data/label_review_sheet.csv`` so a rebuild does not drop it.
+
 Usage:
   python build_plre_100.py            # writes data/ artefacts
 """
@@ -1188,12 +1194,39 @@ def write_authorities(path: Path) -> None:
             w.writerow(a)
 
 
-def sheet_rows(rows: list[dict]) -> list[dict]:
+def read_review_csv(path: Path) -> dict[str, dict]:
+    """Load a filled review sheet (``pair_id``, ``confirmed_gold``, ``reviewer_notes``)."""
+    review: dict[str, dict] = {}
+    if not path.exists():
+        return review
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            value = (row.get("confirmed_gold") or "").strip().upper()
+            if not value and not (row.get("reviewer_notes") or "").strip():
+                continue
+            review[row["pair_id"]] = {
+                "confirmed_gold": value,
+                "reviewer_notes": (row.get("reviewer_notes") or "").strip(),
+            }
+    return review
+
+
+def read_review_meta(path: Path) -> dict:
+    """Read the provenance of the author's review (``label_review_meta.json``)."""
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sheet_rows(rows: list[dict], review: dict[str, dict] | None = None) -> list[dict]:
+    review = review or {}
     out = []
     for r in rows:
         top = r["passages"][0]
         ranked_closed = [p for p in r["passages"][:2]
                          if p["validity_status"] == "closed"]
+        rev = review.get(r["pair_id"], {})
+        confirmed = (rev.get("confirmed_gold") or "").upper()
         out.append({
             "pair_id": r["pair_id"],
             "product_archetype": r["product_archetype"],
@@ -1201,7 +1234,7 @@ def sheet_rows(rows: list[dict]) -> list[dict]:
             "risk_theory": r["risk_theory"],
             "query_date": r["query_date"],
             "suggested_gold": r["suggested_gold"],
-            "label_status": r["label_status"],
+            "label_status": "confirmed" if confirmed else r["label_status"],
             "is_stale_distractor": str(r["is_stale_distractor"]).lower(),
             "n_passages": len(r["passages"]),
             "top_case": top["case_name"],
@@ -1209,21 +1242,23 @@ def sheet_rows(rows: list[dict]) -> list[dict]:
             "top_validity": top["validity_status"],
             "closed_in_top2": "; ".join(sorted({p["doc_id"] for p in ranked_closed})),
             "proposal_rationale": r["proposal_rationale"],
-            "confirmed_gold": "",
-            "reviewer_notes": "",
+            "confirmed_gold": confirmed,
+            "reviewer_notes": rev.get("reviewer_notes", ""),
         })
     return out
 
 
-def write_csv(rows: list[dict], path: Path) -> None:
-    fields = list(sheet_rows(rows)[0].keys())
+def write_csv(rows: list[dict], path: Path, review: dict[str, dict] | None = None) -> None:
+    data = sheet_rows(rows, review)
+    fields = list(data[0].keys())
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
-        w.writerows(sheet_rows(rows))
+        w.writerows(data)
 
 
-def write_xlsx(rows: list[dict], path: Path) -> None:
+def write_xlsx(rows: list[dict], path: Path, review: dict[str, dict] | None = None,
+               reviewed_on: str | None = None) -> None:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -1231,7 +1266,9 @@ def write_xlsx(rows: list[dict], path: Path) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "labels"
-    data = sheet_rows(rows)
+    data = sheet_rows(rows, review)
+    n_confirmed = sum(1 for rec in data if rec["confirmed_gold"])
+    n_notes = sum(1 for rec in data if rec["reviewer_notes"])
     headers = list(data[0].keys())
     ws.append(headers)
     for rec in data:
@@ -1281,12 +1318,25 @@ def write_xlsx(rows: list[dict], path: Path) -> None:
         ws.cell(row=r, column=note_col).fill = PatternFill("solid", fgColor="F2F2F2")
 
     legend = wb.create_sheet("readme")
-    lines = [
-        ["PLRE 100-pair small evaluation set - label review sheet"],
-        [""],
-        ["Every label here is PROPOSED, not confirmed. gold == suggested_gold so the harness runs."],
-        ["Fill 'confirmed_gold' with YES or NO, and use 'reviewer_notes' for changes or doubts."],
-        ["Then run: python scripts/apply_label_review.py --review data/label_review_sheet.csv"],
+    lines = [["PLRE 100-pair small evaluation set - label review sheet"], [""]]
+    if n_confirmed:
+        lines.append([f"Reviewed by the author: {n_confirmed}/{len(data)} labels confirmed"
+                      + (f" on {reviewed_on}." if reviewed_on else ".")])
+        lines.append([f"Rows with reviewer_notes: {n_notes}. "
+                      f"Rows still awaiting review: {len(data) - n_confirmed}."])
+        lines.append(["The machine-readable version is data/plre_test_100.confirmed.jsonl."])
+        lines.append(["'gold' is now the confirmed label; 'suggested_gold' keeps the original "
+                      "proposal for the audit trail."])
+        lines.append(["To change a label, edit 'confirmed_gold' and re-run "
+                      "scripts/export_label_review.py."])
+    else:
+        lines.append(["Every label here is PROPOSED, not confirmed. "
+                      "gold == suggested_gold so the harness runs."])
+        lines.append(["Fill 'confirmed_gold' with YES or NO, and use 'reviewer_notes' "
+                      "for changes or doubts."])
+        lines.append(["Then run: python scripts/apply_label_review.py "
+                      "--review data/label_review_sheet.csv"])
+    lines += [
         [""],
         ["Colour key"],
         ["green", "suggested_gold = YES"],
@@ -1309,13 +1359,27 @@ def write_xlsx(rows: list[dict], path: Path) -> None:
     wb.save(path)
 
 
-def write_markdown(rows: list[dict], path: Path) -> None:
+def write_markdown(rows: list[dict], path: Path,
+                   review: dict[str, dict] | None = None,
+                   reviewed_on: str | None = None) -> None:
     total = len(rows)
-    yes = sum(1 for r in rows if r["suggested_gold"] == "YES")
+    review = review or {}
+    confirmed = {r["pair_id"]: (review.get(r["pair_id"], {}).get("confirmed_gold") or "").upper()
+                 for r in rows}
+    n_confirmed = sum(1 for v in confirmed.values() if v)
+    n_changed = sum(1 for r in rows
+                    if confirmed[r["pair_id"]] and confirmed[r["pair_id"]] != r["suggested_gold"])
+    n_notes = sum(1 for r in rows
+                  if (review.get(r["pair_id"], {}).get("reviewer_notes") or "").strip())
+    # A confirmed label replaces the proposal; unreviewed rows keep the proposal.
+    effective = {r["pair_id"]: confirmed[r["pair_id"]] or r["suggested_gold"] for r in rows}
+    proposed_yes = sum(1 for r in rows if r["suggested_gold"] == "YES")
+    yes = sum(1 for r in rows if effective[r["pair_id"]] == "YES")
     no = total - yes
     dist = sum(1 for r in rows if r["is_stale_distractor"])
     per_arch = Counter(r["product_archetype"] for r in rows)
-    per_arch_yes = Counter(r["product_archetype"] for r in rows if r["suggested_gold"] == "YES")
+    per_arch_yes = Counter(r["product_archetype"] for r in rows
+                           if effective[r["pair_id"]] == "YES")
     per_arch_dist = Counter(r["product_archetype"] for r in rows if r["is_stale_distractor"])
     quest = Counter(r["query_date"][:7] for r in rows)
 
@@ -1323,15 +1387,33 @@ def write_markdown(rows: list[dict], path: Path) -> None:
     lines.append("# PLRE 100-pair small evaluation set - label review sheet")
     lines.append("")
     lines.append("The original 372-pair held-out PLRE test set was lost to a hardware (HDD) "
-                 "failure. This is the replacement used for the controlled ARR re-run. "
-                 "**Every label below is proposed by the authors and is awaiting confirmation.**")
+                 "failure. This is the replacement used for the controlled ARR re-run.")
+    lines.append("")
+    if n_confirmed == total:
+        lines.append(f"**Every label has been reviewed and confirmed by the author "
+                     f"({n_confirmed}/{total})"
+                     + (f" on {reviewed_on}.**" if reviewed_on else ".**"))
+    elif n_confirmed:
+        lines.append(f"**The author has reviewed {n_confirmed}/{total} labels; "
+                     f"{total - n_confirmed} are still the proposed value.**")
+    else:
+        lines.append("**Every label below is proposed by the authors and is awaiting "
+                     "confirmation.**")
     lines.append("")
     lines.append("## Summary")
     lines.append("")
     lines.append("| Item | Value |")
     lines.append("|---|---|")
     lines.append(f"| Pairs | {total} (`plre_00001`-`plre_{total:05d}`) |")
-    lines.append(f"| Proposed YES / NO | {yes} / {no} ({yes/total:.0%} positive) |")
+    if n_confirmed:
+        lines.append(f"| Confirmed YES / NO | {yes} / {no} ({yes/total:.0%} positive) |")
+        lines.append(f"| Review | {n_confirmed}/{total} confirmed, {n_changed} proposal(s) "
+                     f"changed, {n_notes} row(s) with notes |")
+        if n_changed:
+            lines.append(f"| Proposed YES / NO | {proposed_yes} / {total - proposed_yes} "
+                         f"(before review) |")
+    else:
+        lines.append(f"| Proposed YES / NO | {yes} / {no} ({yes/total:.0%} positive) |")
     lines.append(f"| Stale-distractor pairs | {dist} ({dist/total:.0%}) |")
     lines.append(f"| Passages per pair | {min(len(r['passages']) for r in rows)}-"
                  f"{max(len(r['passages']) for r in rows)} |")
@@ -1346,8 +1428,25 @@ def write_markdown(rows: list[dict], path: Path) -> None:
         lines.append(f"| {arch} | {per_arch[arch]} | {per_arch_yes[arch]} | "
                      f"{per_arch[arch] - per_arch_yes[arch]} | {per_arch_dist[arch]} |")
     lines.append("")
-    lines.append("## How to review in about twenty minutes")
-    lines.append("")
+    if n_confirmed:
+        lines.append("## Review status")
+        lines.append("")
+        lines.append(f"* Confirmed rows: {n_confirmed}/{total}")
+        lines.append(f"* Rows whose label differs from the proposal: {n_changed}")
+        lines.append(f"* Rows with `reviewer_notes`: {n_notes} (see "
+                     "`label_review_sheet.csv` for the text of each note)")
+        lines.append("* Machine-readable confirmed set: `plre_test_100.confirmed.jsonl`"
+                     " (`label_status: \"confirmed\"`, `gold` = the confirmed label, "
+                     "`suggested_gold` kept for the audit trail)")
+        lines.append("")
+    if n_confirmed:
+        lines.append("## How to review in about twenty minutes")
+        lines.append("")
+        lines.append("*(Kept for the record; the review described in Review status is complete.)*")
+        lines.append("")
+    else:
+        lines.append("## How to review in about twenty minutes")
+        lines.append("")
     lines.append("1. Open `label_review_sheet.xlsx`; the header is frozen and `suggested_gold` "
                  "is colour coded (green YES, yellow NO).")
     lines.append("2. Read one row at a time: `product_attribute` + `risk_theory` + `query_date` "
@@ -1376,20 +1475,27 @@ def write_markdown(rows: list[dict], path: Path) -> None:
     lines.append("")
     lines.append("## Distractor pairs")
     lines.append("")
-    lines.append("| pair_id | archetype | top (closed) authority | proposed gold |")
+    lines.append("| pair_id | archetype | top (closed) authority | gold |")
     lines.append("|---|---|---|---|")
     for r in rows:
         if r["is_stale_distractor"]:
             top = r["passages"][0]
             lines.append(f"| {r['pair_id']} | {r['product_archetype']} | "
                          f"{top['case_name']} ({top['decision_date']}) | "
-                         f"{r['suggested_gold']} |")
+                         f"{effective[r['pair_id']]} |")
     lines.append("")
     lines.append("## Files")
     lines.append("")
-    lines.append("* `plre_test_100.jsonl` - the dataset (100 rows).")
-    lines.append("* `label_review_sheet.csv` / `.xlsx` - the same rows plus empty "
-                 "`confirmed_gold` and `reviewer_notes` columns.")
+    lines.append("* `plre_test_100.jsonl` - the dataset (100 rows), `label_status: "
+                 "\"proposed\"`.")
+    if n_confirmed:
+        lines.append("* `plre_test_100.confirmed.jsonl` - the same rows after the "
+                     "author's review; `label_status: \"confirmed\"`.")
+        lines.append("* `label_review_sheet.csv` / `.xlsx` - the same rows with the "
+                     "author's `confirmed_gold` and `reviewer_notes` filled in.")
+    else:
+        lines.append("* `label_review_sheet.csv` / `.xlsx` - the same rows plus empty "
+                     "`confirmed_gold` and `reviewer_notes` columns.")
     lines.append("* `authorities_2020_2025.csv` - the authority registry behind every passage, "
                  "with court, docket, treatment and the source used to verify it.")
     lines.append("* `SCHEMA.md`, `FIELD_DICTIONARY.csv` - field definitions.")
@@ -1408,9 +1514,11 @@ def main() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     write_jsonl(rows, DATA / "plre_test_100.jsonl")
     write_authorities(DATA / "authorities_2020_2025.csv")
-    write_csv(rows, DATA / "label_review_sheet.csv")
-    write_xlsx(rows, DATA / "label_review_sheet.xlsx")
-    write_markdown(rows, DATA / "label_review_sheet.md")
+    review = read_review_csv(DATA / "label_review_sheet.csv")
+    reviewed_on = read_review_meta(DATA / "label_review_meta.json").get("reviewed_on")
+    write_csv(rows, DATA / "label_review_sheet.csv", review=review)
+    write_xlsx(rows, DATA / "label_review_sheet.xlsx", review=review, reviewed_on=reviewed_on)
+    write_markdown(rows, DATA / "label_review_sheet.md", review=review, reviewed_on=reviewed_on)
     print(f"wrote {len(rows)} pairs, {len(AUTHORITIES)} authorities")
     print("gold:", Counter(r["gold"] for r in rows))
     print("distractors:", sum(1 for r in rows if r["is_stale_distractor"]))

@@ -6,7 +6,8 @@
 
 원래 held-out 372쌍은 하드디스크 고장으로 소실되었고, 쌍 단위 예측값도 보관되어 있지 않습니다.
 그래서 통제 재실험용 **100쌍 소규모 평가셋**(`data/plre_test_100.jsonl`)을 새로 만들었습니다.
-이 셋의 라벨은 **저자 제안(`label_status: "proposed"`)** 이며, 확인 전에는 gold-label 결과로 보고하면 안 됩니다.
+이 셋의 라벨은 2026-12-15 저자가 100개를 모두 검토해 **확정(100/100, `label_status: "confirmed"`)** 했습니다.
+라벨을 매길 사람이 저자이고 독립 주석자가 아니므로, 이 셋의 결과는 gold-label 결과가 아니라 소규모·저자 검토 라벨 결과로 보고해야 합니다.
 자세한 내용은 아래 “100쌍 소규모 평가셋”과 `data/README_DATA.md`를 보십시오.
 
 ## 무엇을 측정하나
@@ -50,9 +51,11 @@
 
 ## 데이터
 
-- `data/plre_test_100.jsonl` — 통제 재실험용 100쌍 소규모 평가셋. 5개 archetype × 20쌍, 제안 라벨 30 YES / 70 NO, stale distractor 20쌍. 모든 라벨에 `suggested_gold`, `label_status: "proposed"`, `proposal_rationale`이 붙어 있습니다.
+- `data/plre_test_100.jsonl` — 통제 재실험용 100쌍 소규모 평가셋(검토 전 상태). 5개 archetype × 20쌍, 라벨 30 YES / 70 NO, stale distractor 20쌍. 모든 행에 `suggested_gold`(제안), `label_status: "proposed"`, `proposal_rationale`이 붙어 있습니다.
+- `data/plre_test_100.confirmed.jsonl` — 저자 검토 반영본. `label_status: "confirmed"`, `gold` = 확정 라벨, `suggested_gold`는 감사 추적용으로 유지합니다. **하네스는 이 파일로 돌립니다.**
 - `data/authorities_2020_2025.csv` — 위 100쌍이 인용하는 49개 판례·명령의 registry(법원, docket, 결정일, 효력 상태, 뒤집힌 근거, 확인 출처).
-- `data/label_review_sheet.{xlsx,csv,md}` — 라벨 확인용 시트. `confirmed_gold`를 채운 뒤 `scripts/apply_label_review.py`로 반영합니다.
+- `data/label_review_sheet.{xlsx,csv,md}` — 저자가 채운 확인 시트(확정본). `confirmed_gold` 100건, `reviewer_notes` 29건이 들어 있습니다.
+- `data/label_review_meta.json` — 검토 출처(검토일, 되돌려받은 워크북 파일명, 확정·변경·메모 건수).
 - `data/plre_test.jsonl` — (없음) 원래 372쌍 자리. 복구되면 여기에 넣습니다. 형식은 `data/SCHEMA.md`와 `data/README_DATA.md`를 따릅니다. `validity_status`는 treatment graph의 값입니다.
 - `data/plre_test.example.jsonl`은 형식을 보여 주기 위한 예시 3쌍이며, 사건명과 내용은 가상입니다.
 - 저장소 이력의 `plre_test_synthetic`(조작된 합성 데이터)은 **논문 결과에 절대 사용하지 마십시오.**
@@ -61,11 +64,12 @@
 
 - **왜 100쌍인가:** 372쌍이 소실되어, 한 번의 리뷰 주기 안에 만들고 검토하고 돌릴 수 있는 크기로 다시 만들었습니다. 논문의 표에 있는 수치는 이 셋에서 나온 것이 아니며, 이 셋의 결과로 기존 표를 덮어쓰면 안 됩니다.
 - **구성:** `plre_00001`–`plre_00100`, archetype별 20쌍, 제안 라벨 30 YES / 70 NO, `is_stale_distractor: true` 20쌍(20%).
-- **라벨 상태:** 전부 제안입니다. `gold`는 하네스가 바로 돌 수 있도록 제안값으로 채워 두었지만, `label_status`는 `proposed`입니다. 저자가 확인한 뒤 `apply_label_review.py`로 `confirmed`로 바꿉니다.
+- **라벨 상태:** 저자 검토 완료입니다. 100개 라벨을 모두 확인해 100/100을 확정했고, 제안과 다른 라벨로 바뀐 행은 0개, 검토 메모가 붙은 행은 29개입니다. 확정값은 `data/plre_test_100.confirmed.jsonl`(`label_status: "confirmed"`)에 있고, `data/plre_test_100.jsonl`은 검토 전 제안 상태로 남겨 둡니다.
+- **검토 절차(재현):** 저자가 `label_review_sheet.xlsx`의 `confirmed_gold`·`reviewer_notes`를 채워 돌려주면, `python scripts/export_label_review.py --xlsx <되돌려받은 파일> --reviewed-on YYYY-MM-DD`로 시트(`.csv`/`.xlsx`/`.md`)를 확정본으로 다시 쓰고, `python scripts/apply_label_review.py --review data/label_review_sheet.csv`로 `plre_test_100.confirmed.jsonl`을 만듭니다.
 - **stale distractor:** 효력이 끝난(closed) 판례를 1순위로 배치해, 게이트 없는 시스템이 그 인용을 따라가면 오답이 되도록 설계했습니다. `closed`는 파기·취소·같은 사건의 후속 명령으로 대체·해당 쟁점에서 더 이상 인용되지 않는 경우를 말하며, 근거는 `authorities_2020_2025.csv`의 `treatment_note`에 적었습니다.
 - **쿼리 날짜 이후 판례:** 코퍼스는 고정되어 있고 쿼리 날짜는 과거이므로, 쿼리 날짜 이후 결정이 검색 결과에 섞일 수 있습니다. 그런 passage에는 `treatment_note`로 표시하고 1순위로는 두지 않았습니다. 날짜 필터 baseline이 의미를 가지려면 이런 문서가 필요합니다.
 - **privacy / publicity에는 distractor가 없습니다.** 이 분야에서 날짜까지 확인된 파기·취소 사례를 넣지 못해 0쌍으로 두었습니다. archetype별 non-distractor 분석에서 이 점을 밝혀 주십시오.
-- **검증:** `python scripts/validate_plre_100.py`가 행 수, archetype 수, 라벨 분포, 날짜, rank·score 단조성, distractor 규칙을 검사합니다. `pytest`에서도 함께 돌아갑니다.
+- **검증:** `python scripts/validate_plre_100.py`가 행 수, archetype 수, 라벨 분포, 날짜, rank·score 단조성, distractor 규칙을 검사합니다. 확정본은 `python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`로 같은 검사에 라벨 확정 상태까지 확인합니다. `pytest`에서도 함께 돌아갑니다.
 
 ## 실행
 
@@ -74,13 +78,14 @@ cd experiments/plre_reexperiment
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest -q tests          # 오프라인 검증(모의 LLM, API 호출 없음)
-python scripts/validate_plre_100.py  # 100쌍 평가셋 검사
+python scripts/validate_plre_100.py  # 100쌍 평가셋 검사(검토 전 제안본)
+python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl  # 확정본 검사
 
 export OPENAI_API_KEY=...          # 또는 AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT (+ AZURE_OPENAI_DEPLOYMENT)
 export PLRE_MODEL=gpt-4o-2024-08-06
 cd scripts
-python run_plre_infer.py --input ../data/plre_test_100.jsonl --systems vigil_full,vigil_no_gate --limit 2   # 스모크 테스트
-./run_all.sh ../data/plre_test_100.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
+python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems vigil_full,vigil_no_gate --limit 2   # 스모크 테스트
+./run_all.sh ../data/plre_test_100.confirmed.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
 ```
 
 결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`입니다.

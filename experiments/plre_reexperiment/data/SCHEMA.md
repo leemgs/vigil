@@ -34,20 +34,21 @@ the point it is cited for. The closing reference is recorded for each document i
 - PLRE: `YES` or `NO` (uppercase)
 - Triage severity (if used): `High` | `Medium` | `Low`
 
-## Label-proposal fields (used by `plre_test_100.jsonl`)
+## Label-proposal and review fields (used by `plre_test_100.jsonl` and `plre_test_100.confirmed.jsonl`)
 
 These are optional for the templates and required for the 100-pair set.
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `suggested_gold` | `"YES"` / `"NO"` | The label the authors propose |
-| `label_status` | `"proposed"` / `"confirmed"` | `proposed` until the author reviews it |
+| `suggested_gold` | `"YES"` / `"NO"` | The label the authors propose; kept in the confirmed file for the audit trail |
+| `label_status` | `"proposed"` / `"confirmed"` | `proposed` in `plre_test_100.jsonl`; `confirmed` on every row of `plre_test_100.confirmed.jsonl` |
 | `proposal_rationale` | string | One or two sentences giving the reason for the proposal |
-| `confirmed_gold` | `"YES"` / `"NO"` | Written by `apply_label_review.py` after review |
+| `confirmed_gold` | `"YES"` / `"NO"` | The label the author confirmed; written by `apply_label_review.py` |
 
 `gold` is set to the proposed value while `label_status` is `proposed`, so the
 harness can run; `apply_label_review.py` sets `gold` to `confirmed_gold` and flips
-`label_status` to `confirmed` on reviewed rows.
+`label_status` to `confirmed` on reviewed rows. In `plre_test_100.confirmed.jsonl`
+all 100 rows are confirmed (reviewed 2026-12-15; no proposal was changed).
 
 ## Passage metadata (optional)
 

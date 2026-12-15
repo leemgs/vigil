@@ -3,8 +3,8 @@ plre_*.jsonl,pair_id,string,yes,unique id,Primary key for a product-attribute ×
 plre_*.jsonl,dispute_id,string,recommended,stable id,Groups related dockets; used for leakage / blocked splits
 plre_*.jsonl,split,string,no,train|val|test,Split membership
 plre_*.jsonl,gold,string,yes,YES|NO,Gold PLRE label
-plre_*.jsonl,suggested_gold,string,no (yes for plre_test_100),YES|NO,Author-proposed label pending confirmation
-plre_*.jsonl,label_status,string,no (yes for plre_test_100),proposed|confirmed,Whether the label has been reviewed by the author
+plre_*.jsonl,suggested_gold,string,no (yes for plre_test_100),YES|NO,Author-proposed label; kept in the confirmed file for the audit trail
+plre_*.jsonl,label_status,string,no (yes for plre_test_100),proposed|confirmed,proposed in plre_test_100.jsonl; confirmed on every row of plre_test_100.confirmed.jsonl
 plre_*.jsonl,proposal_rationale,string,no (yes for plre_test_100),,Reason for the proposed label
 plre_*.jsonl,confirmed_gold,string,no,YES|NO,Label confirmed by the author (written by apply_label_review.py)
 plre_*.jsonl,product_attribute,string,yes,,Engineering description of the product feature

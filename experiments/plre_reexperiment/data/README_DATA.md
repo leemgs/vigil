@@ -3,7 +3,7 @@
 Two things live here: the empty templates for the original experiment, and the
 **100-pair small PLRE evaluation set** built for the controlled ARR re-run.
 
-## The 100-pair set (`plre_test_100.jsonl`)
+## The 100-pair set (`plre_test_100.jsonl`, `plre_test_100.confirmed.jsonl`)
 
 The original 372-pair held-out PLRE test set was lost when a disk failed, and the
 per-instance predictions were not retained. This set replaces it at a size that can
@@ -15,33 +15,51 @@ re-run and must not be substituted for those tables.
 |---|---|
 | Rows | 100 (`plre_00001`-`plre_00100`) |
 | Archetypes | 5 x 20: training-data ingestion, output reproduction, model-weight release, deployment / product liability, privacy / publicity |
-| Draft labels | 30 YES / 70 NO (30% positive, against 28.4% in the original 1,856 pairs) |
+| Labels | 30 YES / 70 NO (30% positive, against 28.4% in the original 1,856 pairs) |
+| Label status | reviewed by the author and confirmed 100/100 (2026-12-15) |
 | Stale-authority distractors | 20 pairs (20%, against 19.7% in the original set) |
 | Passages per pair | 2-4 |
 | Query dates | 2020-06 to 2025-09 |
 | Authorities | 49 documents, all real decisions/orders; see `authorities_2020_2025.csv` |
 
-### Every label is proposed, not confirmed
+### The labels are confirmed
 
-Each row carries:
+There are two files. `plre_test_100.jsonl` is the set as it was proposed;
+`plre_test_100.confirmed.jsonl` is the same 100 rows after the author's review, and
+it is the file to run.
 
-* `suggested_gold` - the label the authors propose (`YES` / `NO`);
-* `gold` - the same value, so the harness can run before review;
-* `label_status` - `"proposed"` for every row in this file;
-* `proposal_rationale` - one or two sentences saying why, naming the authority
-  that drives the answer.
+| Field | `plre_test_100.jsonl` | `plre_test_100.confirmed.jsonl` |
+|---|---|---|
+| `gold` | the proposed label | the confirmed label |
+| `suggested_gold` | the proposed label | kept, unchanged, for the audit trail |
+| `confirmed_gold` | absent | the confirmed label (equals `gold`) |
+| `label_status` | `"proposed"` | `"confirmed"` on all 100 rows |
+| `proposal_rationale` | one or two sentences naming the authority that drives the answer | same |
 
-The author is expected to review the labels and confirm or correct them. Use
-`label_review_sheet.xlsx` (or the `.csv`), then:
+The author reviewed all 100 rows on 2026-12-15 and confirmed every proposal as it
+stood: 0 labels changed, 29 rows carry a `reviewer_notes` entry (mostly confirming
+that a stale distractor or a narrowed top passage had been discounted correctly).
+The review is recorded in `label_review_sheet.csv` / `.xlsx` and in
+`label_review_meta.json` (review date, returned workbook, counts).
+
+The result is an author-reviewed set, not an independently annotated one: treat it
+as a small, single-reviewer result and do not describe it as a gold-label result.
+
+### How the review was applied
 
 ```bash
+# 1. import the workbook the author returned
+python scripts/export_label_review.py --xlsx <returned>.xlsx --reviewed-on 2026-12-15
+#    rewrites label_review_sheet.csv / .xlsx / .md and label_review_meta.json
+
+# 2. write the confirmed JSONL
 python scripts/apply_label_review.py --review data/label_review_sheet.csv
-# writes data/plre_test_100.confirmed.jsonl and sets label_status to "confirmed"
-# on the rows that were reviewed
+#    -> data/plre_test_100.confirmed.jsonl, label_status "confirmed" on reviewed rows
 ```
 
-Until that review happens, no result computed on this set should be described as
-a gold-label result.
+`build_plre_100.py` keeps the review when it rebuilds: it reads the existing
+`label_review_sheet.csv` and `label_review_meta.json`, so a regeneration does not
+quietly revert the sheet to the blank, proposed state.
 
 ### What the label means
 
@@ -82,6 +100,7 @@ each. Please re-check any docket you intend to cite in the paper.
 ```bash
 python scripts/build_plre_100.py      # regenerates the jsonl, the sheets and the registry
 python scripts/validate_plre_100.py   # 100 rows, counts, dates, ranks, distractor logic
+python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
 `validate_plre_100.py` exits non-zero on any inconsistency and is also run by the
