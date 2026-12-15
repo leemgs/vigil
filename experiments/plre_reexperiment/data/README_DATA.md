@@ -17,7 +17,7 @@ re-run and must not be substituted for those tables.
 | Archetypes | 5 x 20: training-data ingestion, output reproduction, model-weight release, deployment / product liability, privacy / publicity |
 | Draft labels | 30 YES / 70 NO (30% positive, against 28.4% in the original 1,856 pairs) |
 | Stale-authority distractors | 20 pairs (20%, against 19.7% in the original set) |
-| Passages per pair | 2-3 |
+| Passages per pair | 2-4 |
 | Query dates | 2020-06 to 2025-09 |
 | Authorities | 49 documents, all real decisions/orders; see `authorities_2020_2025.csv` |
 
