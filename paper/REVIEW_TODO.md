@@ -491,13 +491,56 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 2. **privacy/publicity에는 distractor가 0쌍입니다.** 이 분야에서 날짜까지 확인된 파기·취소 결정을 넣지 못했습니다. archetype별 non-distractor 분석에서 이 비대칭을 밝혀야 합니다.
 3. **쿼리 날짜 이후 결정이 일부 passage에 섞여 있습니다.** 코퍼스가 고정이고 쿼리 날짜가 과거이기 때문입니다. 그런 passage는 `treatment_note`로 표시하고 1순위로 두지 않았습니다. 날짜 필터 baseline이 의미를 가지려면 필요합니다.
 4. **passage text는 판결문 전문이 아니라 필자가 쓴 1~2문장 요약입니다.** 사건명·법원·docket·결정일은 실제 값이며 registry의 `verification` 열에 확인 경로를 적었습니다. 논문에 인용할 docket은 제출 전에 한 번 더 열어 확인해 주십시오(CourtListener 자동 접근 차단 이력).
-5. **라벨은 제안입니다.** `label_status`가 `proposed`인 동안 이 셋의 결과는 gold-label 결과가 아닙니다.
+5. **라벨은 제안입니다.** `label_status`가 `proposed`인 동안 이 셋의 결과는 gold-label 결과가 아닙니다. *(당시 상태입니다. 2026-12-15 저자가 100개를 모두 확인해 100/100 확정했습니다 — §25.)*
 
 **저자(또는 도구)가 해야 할 남은 일**
-1. `label_review_sheet.xlsx`로 100개 라벨 확인 → `python scripts/apply_label_review.py --review data/label_review_sheet.csv`.
+1. `label_review_sheet.xlsx`로 100개 라벨 확인 → `python scripts/apply_label_review.py --review data/label_review_sheet.csv`. *(완료: §25에서 100/100 확정.)*
 2. `OPENAI_API_KEY`(또는 Azure) 설정 후 `./run_all.sh ../data/plre_test_100.jsonl` 실행. 이 환경에는 키가 없어 실행하지 않았습니다.
 3. `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 원고는 7쪽에서 끝나며 약 1.3쪽 여유가 있으므로 새 §4.3과 문단이 들어갑니다. 빌드 후 Overfull·미정의 참조·`??`를 다시 확인해 주십시오.
 4. 새 §4.3의 문장 중 "49 cited authorities"는 `authorities_2020_2025.csv` 행 수와 같습니다. 셋을 고치면 이 수와 초록의 표현을 함께 갱신하십시오.
 5. `ARR_CHECKLIST.md`의 C3(통계)와 B6(분할) 비고에 이 소실·대체 사실을 반영했습니다. 제출 폼의 재현성 항목에도 같은 취지를 적으십시오.
 
 **예상 판정:** 변동 없음(Borderline / Weak Reject). 소실 공개는 정직성에는 도움이 되지만, 리뷰어가 "핵심 수치를 재현할 수 없다"고 볼 위험이 커집니다. 100쌍 셋으로 P0 실험(CI, non-distractor, 날짜 필터, post-hoc filter)을 실제로 돌려 별도 통제 실험 표로 넣는 것이 유일한 만회 경로입니다.
+
+---
+
+## 25. 100쌍 라벨 확정: 저자 검토 100/100 반영 (2026-12-15)
+
+저자가 `label_review_sheet.xlsx`의 `labels` 시트를 채워 돌려주었습니다.
+100행 모두 `confirmed_gold`(YES 30 / NO 70)와 `label_status: confirmed`가 채워졌고, `reviewer_notes` 29행이 붙었습니다.
+**제안 라벨과 다른 라벨로 바뀐 행은 0건**입니다. 즉 저자는 제안 100개를 그대로 승인했고, 메모로 근거를 남겼습니다.
+
+메모 29건의 성격
+- stale distractor 20쌍 전부(20건): 1순위 passage가 closed/superseded이며 rationale이 이를 올바로 배제했다는 확인.
+- 상위 passage가 narrowed인 8건: 좁혀졌지만 제안 라벨을 여전히 지지한다는 확인.
+- 상위 passage가 cautionary인 1건(plre_00069): 제안 rationale이 유효하다는 확인.
+
+**셋의 지위가 바뀐 점:** 라벨은 "제안 / 확인 대기"가 아니라 **저자 검토·확정(100/100)** 입니다.
+다만 라벨을 매긴 사람이 저자이고 독립 주석자가 아니므로, 논문에서는 계속 **소규모·단일 검토자(single-reviewer) 결과**로만 서술하고 gold-label 결과라고 쓰지 않습니다.
+
+**반영한 파일 (`experiments/plre_reexperiment/`)**
+- `data/label_review_sheet.{csv,xlsx,md}` — 저자가 채운 확정본으로 다시 썼습니다. xlsx readme 시트 문구도 확정 상태로 갱신(검토일 2026-12-15, 메모 29행, 변경 0건).
+- `data/plre_test_100.confirmed.jsonl` — `apply_label_review.py`로 생성. `label_status: "confirmed"` 100행, `gold` = 확정 라벨, `suggested_gold`는 감사 추적용으로 유지.
+- `data/plre_test_100.jsonl` — **검토 전 제안 상태 그대로** 둡니다. 두 파일의 관계를 `README_DATA.md`·`SCHEMA.md`에 표로 적었습니다.
+- `data/label_review_meta.json` — 검토 출처(검토일, 되돌려받은 워크북 파일명, 확정 100·변경 0·메모 29).
+- `.gitignore` — `data/plre_*.jsonl` 규칙에 `!data/plre_test_100.confirmed.jsonl` 예외를 추가해 확정본이 커밋되게 했습니다(브리프의 `data/.gitignore`는 실제로 `experiments/plre_reexperiment/.gitignore`입니다).
+- `scripts/export_label_review.py` (신규) — 채워 돌려받은 워크북을 검증(헤더·pair_id·confirmed_gold 값·dataset과의 일치)한 뒤 시트 3종을 확정 상태로 다시 씁니다.
+- `scripts/build_plre_100.py` — 시트 writer가 `review=`를 받아 확정 상태를 그릴 수 있게 했고, `main()`은 기존 `label_review_sheet.csv`·`label_review_meta.json`을 읽어 리빌드해도 검토 결과를 지우지 않습니다(리빌드 결과가 커밋본과 동일함을 확인).
+- `scripts/validate_plre_100.py` — 파일명이 `*.confirmed.jsonl`이면 확정 모드로 검사(`label_status == "confirmed"`, `confirmed_gold` 존재·`gold`와 일치). 제안본은 기존 규칙 그대로.
+- `tests/test_plre_100.py` — 3개 추가(확정본 검증 통과, 100행 전부 confirmed, 시트와 JSONL의 라벨 일치·메모 29건). **전체 24개 통과.**
+
+**원고 반영 (새 수치 없음, 익명 유지)**
+- `005-abstract.tex`, `100-conclusion.tex`: "author-proposed labels" → "author-reviewed, confirmed labels".
+- `040-dataset.tex` §4.3: 라벨 문단을 제안/미확인 서술에서 검토·확정(100/100, 메모 29행) 서술로 바꾸고, 검토 전 제안본도 함께 공개해 감사 가능하게 했다는 점을 적었습니다.
+- `050-experiments.tex`: "author-proposed and awaiting confirmation" → "author-reviewed and confirmed (100/100), 실험은 아직 미실행"으로 정확히 구분.
+- `090-limitations.tex`: "author-proposed rather than independently adjudicated" → "reviewed by their authors and confirmed (100/100) rather than independently adjudicated", 결과는 small·single-reviewer로 보고.
+- `ARR_CHECKLIST.md` C3·B6 사유 초안의 같은 표현도 갱신.
+
+**검증 결과:** `validate_plre_100.py`(제안본·확정본 모두) OK, `pytest -q` 24 passed. LLM 실험(`run_all.sh`)은 API 키가 없어 여전히 미실행이며, 이번 변경으로 새 수치를 만들지 않았습니다. `pdflatex`도 없어 `main.pdf`는 다시 빌드하지 않았습니다(이전 커밋들도 .tex만 갱신).
+
+**남은 일**
+1. `OPENAI_API_KEY` 설정 후 `./run_all.sh ../data/plre_test_100.confirmed.jsonl` (이제 확정본으로 실행).
+2. 서버에 `pdflatex`가 있는 환경에서 빌드해 Overfull·미정의 참조·`??` 확인.
+3. 논문에 이 셋의 결과를 넣을 때는 "author-reviewed, single-reviewer, 100 pairs"로 명시하고 기존 372쌍 표와 합치지 말 것.
+
+**예상 판정:** 변동 없음(Borderline / Weak Reject). 라벨 확정은 "라벨이 미확인"이라는 지적을 없애지만, 단일 검토자·100쌍이라는 규모 한계와 핵심 수치 재현 불가는 그대로 남습니다. 통제 실험을 실제로 돌려 별도 표로 넣는 것이 여전히 유일한 만회 경로입니다.

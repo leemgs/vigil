@@ -48,10 +48,10 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 **C1 사유 초안:** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. `[AUTHORS: total API calls or tokens, and GPU type and hours for the Llama-3.1-70B run.]`"
 
-**C3 사유 초안:** "Main comparisons are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); run-level mean ± std over five seeds are reported in App. E–F. The 372-pair held-out file and the per-instance predictions behind the PLRE and stale-citation figures were lost to a hardware failure and cannot presently be recomputed; a 100-pair replacement with author-proposed labels is included for a controlled re-run, and no result from it is reported in this version (\S4.3, Limitations 'Recoverability of the held-out set')."
+**C3 사유 초안:** "Main comparisons are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); run-level mean ± std over five seeds are reported in App. E–F. The 372-pair held-out file and the per-instance predictions behind the PLRE and stale-citation figures were lost to a hardware failure and cannot presently be recomputed; a 100-pair replacement with author-reviewed, confirmed labels (100/100) is included for a controlled re-run, and no result from it is reported in this version (\S4.3, Limitations 'Recoverability of the held-out set')."
 → P0 bootstrap CI를 넣으면 "Yes"로 바꿉니다.
 
-**B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an unconfirmed, author-proposed label per row and is reported separately from the original point estimates."
+**B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an author-reviewed, confirmed label per row (100/100) and is reported separately from the original point estimates."
 
 **C4 보완 권장:** BM25 구현, re-ranker 모델, conformal 보정 코드의 이름과 버전을 App. G에 한 줄로 적습니다. `[AUTHORS: package names/versions]`
 

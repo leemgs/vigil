@@ -22,7 +22,7 @@ The no-gate ablation already isolates the contribution of the validity indicator
 \paragraph{Recoverability of the held-out set.}
 The 372 held-out \plre{} pairs and the per-instance predictions were stored on a disk that failed and were not recovered.
 The \plre{} and stale-citation figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before that loss; they cannot presently be recomputed from this release, and the paired-bootstrap intervals listed below as future work require either recovering the file or re-running the pipeline on a rebuilt set.
-The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels are author-proposed rather than independently adjudicated, so results on it will be reported as small and author-proposed and will not be merged with the 372-pair point estimates.
+The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels were reviewed by their authors and confirmed (100/100) rather than independently adjudicated, so results on it will be reported as small, single-reviewer results and will not be merged with the 372-pair point estimates.
 
 \paragraph{Unexplained weighting effect.}
 Removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:ablation}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
