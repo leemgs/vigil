@@ -31,6 +31,10 @@ rates, and paired bootstrap 95% confidence intervals of differences, on all
 pairs and on the subset without stale-authority distractors.
 `error_analysis.py` lists pairs where the gate changed the outcome and the gated
 system's errors, with an empty column for manual error-type labels.
+`analyze_label_effect.py` uses the same predictions to compare `vigil_full` with
+`gate_only` pair by pair -- both show identical passages, so their difference is
+the prompt-level label display alone -- and writes the decomposition of the
+gated false positives reported in the paper's appendix.
 
 This is a controlled single-call re-run. It is not the full multi-step system
 described in the paper, and numbers produced here must not be compared with the
@@ -42,7 +46,8 @@ the labels are author-reviewed (single reviewer), not independently annotated.
 
 ```
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
-           error_analysis.py  regex_gate_passages.py  run_all.sh
+           error_analysis.py  analyze_label_effect.py
+           regex_gate_passages.py  run_all.sh
            config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
 data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
