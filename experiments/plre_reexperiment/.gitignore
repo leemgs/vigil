@@ -6,3 +6,4 @@ data/plre_*.jsonl
 !data/plre_test_100.confirmed.jsonl
 __pycache__/
 .pytest_cache/
+.venv/

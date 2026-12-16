@@ -8,12 +8,15 @@ We report point estimates and do not claim statistical significance for any comp
 The contribution is the validated gate construction and its downstream effect under matched retrieval, not a leaderboard win under every possible baseline.
 
 \paragraph{Statistical uncertainty.}
-All comparisons are point estimates without confidence intervals or significance tests.
+The pipeline comparisons of Tables~\ref{tab:plre} and~\ref{tab:ablation} are point estimates without confidence intervals or significance tests.
 The primary \plre{} gap (0.78 vs.\ 0.72 F1 on 372 pairs) and the severity gap (0.79 vs.\ 0.75 on 82 cases; Appendix~\ref{app:triage}) are small enough that paired bootstrap intervals are needed before either can be called reliable.
+Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372.
 Run-level mean$\pm$std over five seeds (Appendix~\ref{app:theory}) vary decoding and exemplar order only and are not a substitute for per-instance uncertainty.
 
 \paragraph{Baselines not evaluated on \plre.}
-B5 (iteration-matched self-refinement), token-matched refinement, pure document-date filters, learned temporal re-rankers, and post-hoc citation filtering (applying the same intervals after generation and regenerating) were not run on the \plre{} task, so the benefit of gating before rather than after generation is not measured.
+B5 (iteration-matched self-refinement), token-matched refinement, pure document-date filters, learned temporal re-rankers, and post-hoc citation filtering (applying the same intervals after generation and regenerating) were not run on the 372-pair task, so the benefit of gating before rather than after generation is not measured there.
+B5, a document-date filter, and post-hoc citation filtering were run on the 100-pair controlled re-run (\S\ref{sec:controlled}); on that set gate only and B5 reach the same F1, so the gate's advantage there is efficiency (100 calls against 300) and the removal of stale citations rather than higher accuracy.
+A token-matched refinement and learned temporal re-rankers remain unrun.
 A pure date filter cannot encode supersession by later opinions (the endpoint $e_v$ is not a property of document $v$), so it is not a substitute for treatment extraction; we leave a head-to-head comparison to follow-on work.
 B5 on severity labels is a triage control only.
 B1 uses additive scores only, whereas the retained pre-labels used the composite bonus, so B1 is not scored against its own labels; the full-test column of Table~\ref{tab:severity} nonetheless mixes in pre-labels and is reported for scale only.
@@ -22,7 +25,12 @@ The no-gate ablation already isolates the contribution of the validity indicator
 \paragraph{Recoverability of the held-out set.}
 The 372 held-out \plre{} pairs and the per-instance predictions were stored on a disk that failed and were not recovered.
 The \plre{} and stale-citation figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before that loss; they cannot presently be recomputed from this release, and the paired-bootstrap intervals listed below as future work require either recovering the file or re-running the pipeline on a rebuilt set.
-The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels were reviewed by their authors and confirmed (100/100) rather than independently adjudicated, so results on it will be reported as small, single-reviewer results and will not be merged with the 372-pair point estimates.
+The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels were reviewed by their authors and confirmed (100/100) rather than independently adjudicated, so results on it are reported in \S\ref{sec:controlled} as small, single-reviewer results and are not merged with the 372-pair point estimates.
+
+\paragraph{The controlled re-run does not reproduce the F1 gain.}
+In the single-call harness the removal step reproduces (F1 0.896 with closed authorities dropped against 0.857 ungated; citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
+We cannot say whether this comes from the treatment labels themselves (narrowed and cautionary support read as exposure), from the removal of the agentic loop inside which the weighting was tuned, or from the single-decision format.
+With one seed and one harness these explanations cannot be separated, and the run therefore supports the gate as a retrieval-time filter rather than the weighting mechanism; we report the discrepancy instead of adjusting the pipeline estimates, which remain point estimates from a file that no longer exists.
 
 \paragraph{Unexplained weighting effect.}
 Removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:ablation}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
@@ -53,4 +61,5 @@ Hosted snapshots can be retired, so bit-identical re-runs require that snapshot;
 Because many underlying opinions pre-date the knowledge cutoff of both models, we cannot rule out that either had seen parts of the corpus during pre-training; the open-weights run does not remove this confound.
 
 \paragraph{Future work.}
-Larger human adjudication, paired-bootstrap CIs on the main tables, non-distractor and dispute-blocked audits, B5/token-matched, date-filter, post-hoc-filter and temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.
+Larger human adjudication, paired-bootstrap CIs on the main tables, non-distractor and dispute-blocked audits, token-matched and learned temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.
+The non-distractor audit and the B5, date-filter, and post-hoc-filter controls are reported for the 100-pair set in \S\ref{sec:controlled}; repeating them with more seeds and an independently labelled set is the next step.

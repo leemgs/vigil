@@ -5,6 +5,7 @@ Our system, \sysname{} (Validity-Interval Gating in Litigation), extracts treatm
 A simple retrieval-time gate applies these intervals before generation.
 On VIGIL-Dataset (1{,}247 U.S.\ AI-litigation dockets, 312 product-mapping cases), validity gating raises held-out \plre{} F1 from 0.72 to 0.78 and cuts the stale-citation rate from 12.7\% to 4.1\% relative to the same pipeline without the gate (point estimates, not significance-tested).
 The 372-pair held-out file was lost to a hardware failure; a 100-pair set with author-reviewed, confirmed labels accompanies this submission for a controlled re-run.
+In that single-call re-run, dropping closed authorities raised F1 from 0.86 to 0.90 and removed stale citations, whereas the label-carrying condition fell to 0.81, so we report the gate as a retrieval-time filter and not the weighting mechanism as reproduced.
 We provide the evaluation scripts as anonymized supplementary material and plan to release the dataset, label provenance, and guidelines upon publication.
 \sysname{} is decision support for qualified reviewers, not legal advice.
 \end{abstract}

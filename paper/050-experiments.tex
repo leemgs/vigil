@@ -20,7 +20,7 @@ The training split is used only to select few-shot exemplars and tune thresholds
 \plre{} pairs (1{,}856 total; 28.4\% positive; 19.7\% stale-authority distractors) are partitioned 1{,}112 / 372 / 372 (train / validation / test; $\approx$60/20/20), stratified by product archetype and year so that every archetype appears in every split.
 Few-shot exemplars and the entailment threshold use only train/validation; all reported metrics use the 372 held-out test pairs.
 That held-out file and the per-instance predictions were lost with the disk that stored them (\S\ref{sec:plre_recovery}), so the figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before the loss.
-The controlled re-run uses the 100-pair replacement described in \S\ref{sec:plre_recovery}; its labels are author-reviewed and confirmed (100/100), but the re-run itself has not been executed, so this version reports no metrics from it.
+The controlled re-run uses the 100-pair replacement described in \S\ref{sec:plre_recovery}; its labels are author-reviewed and confirmed (100/100), and we ran it under a single-call harness at seed 0 (\S\ref{sec:controlled}).
 
 \paragraph{Baselines.}
 For \plre{} we compare against baselines that isolate suspected confounds: product--theory cosine, LegalBERT product--theory NLI, COLIEE-style~\citep{rabelo2022coliee} precedent retrieval without interval closure, RAG-only generation, and \sysname{} without temporal gating.
@@ -100,3 +100,44 @@ Negative-treatment error propagation was measured by substituting gold labels on
 The extractor operates at the observed miss rate ($\approx$23\%, from 0.77 recall) and costs 2 \plre{} F1 points relative to gold-span substitution (0.80, stale 3.7\%).
 Masking a further 30\% of extracted negative-treatment edges ($\approx$46\% effective miss rate) returns F1 to the no-gate level (0.72) with 11.3\% stale citations, so the gate's benefit depends on treatment-edge quality.
 Stale citations persist even with gold edges because a closed authority can enter context through precedent chaining (\S\ref{sec:rag}) rather than as gated support, and because annotator validity judgments can disagree with interval closure on boundary cases.
+
+\subsection{Controlled Single-Call Re-Run on the 100-Pair Set}
+\label{sec:controlled}
+
+The replacement set of \S\ref{sec:plre_recovery} allows one comparison the lost file no longer does: every condition can be run on the same pairs through one harness.
+Each condition receives the same pair, issues a single chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seed 0), and returns a label with the document identifiers it relied on; the post-hoc condition issues one regeneration when its first answer cites a closed authority.
+The harness is deliberately narrower than the pipeline behind Tables~\ref{tab:plre} and~\ref{tab:ablation}: there is no precedent chaining and no severity triage, and \sysname{} Full is shown only the passages that survive the gate.
+We therefore report it as a separate controlled result, we do not revise the point estimates of \S\ref{sec:rq1}--\ref{sec:rq2} on its basis, and we read its labels as author-reviewed rather than independently adjudicated.
+Stale is the citation-level stale-citation rate of \S\ref{sec:setup}; intervals are paired bootstrap 95\% CIs over the 100 pairs (10{,}000 resamples).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+Condition & P & R & F1 & Stale & $\Delta$F1 vs.\ Full \\
+\midrule
+\sysname{} Full (gate $+$ labels) & 0.690 & 0.967 & 0.806 & 0.0 & --- \\
+Gate only (closed removed) & 0.811 & 1.000 & \textbf{0.896} & 0.0 & $+0.090$ $[+0.023, +0.174]$ \\
+No gate & 0.750 & 1.000 & 0.857 & 0.9 & $+0.052$ $[-0.012, +0.127]$ \\
+Date filter only & 0.769 & 1.000 & 0.870 & 0.8 & $+0.064$ $[+0.003, +0.136]$ \\
+Post-hoc filter & 0.769 & 1.000 & 0.870 & 0.0 & $+0.064$ $[+0.005, +0.136]$ \\
+B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032, +0.164]$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Controlled single-call re-run on the 100-pair set (seed 0): precision, recall, \plre{} F1, and stale-citation rate (\% of citations) for six conditions on identical pairs and passages.
+$\Delta$F1 is the paired bootstrap 95\% CI of the condition minus \sysname{} Full (10{,}000 resamples).
+Non-distractor subset, error buckets, and cost in App.~\ref{app:controlled}.}
+\label{tab:controlled}
+\end{table}
+
+Three results stand out.
+First, removing closed authorities at retrieval reproduces the gate's core claim: gate only raises F1 from 0.857 to 0.896 and removes every stale citation (0.9\% of citations without the gate), so the closed support that lexical retrieval promotes is what the removal step takes away.
+Second, the label-carrying condition does not: \sysname{} Full reaches the lowest F1 of the six (0.806; $\Delta$F1 $= -0.090$ $[-0.174, -0.023]$ against gate only) because it answers YES on 13 of the 70 negative pairs (App.~\ref{app:controlled}), four of them stale-distractor pairs, so a narrowed or cautionary treatment label moves the decision toward exposure even when the authority does not carry the theory.
+Third, the ungated conditions are close to the gate: B5 reaches the same 0.896 as gate only, but needs three iterations per pair (300 calls against 100) and still cites a closed authority in 1.4\% of citations, while the date filter lies between the two.
+On the 80 non-distractor pairs the ordering is unchanged (gate only 0.906, \sysname{} Full 0.842; $\Delta$F1 $= -0.064$ $[-0.136, -0.014]$), so the loss is not an artefact of the distractor pairs.
+The re-run therefore supports the gate as a retrieval-time filter and does not support treatment weighting in this single-call form; we report the discrepancy rather than reconcile it, and Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates unchanged.
+The whole re-run is 901 API calls and about 281k prompt plus 42k completion tokens (App.~\ref{app:controlled}).

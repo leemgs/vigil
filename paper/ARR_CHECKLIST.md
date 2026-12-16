@@ -41,17 +41,17 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 | 항목 | 답 | 근거 위치 | 비고 |
 |---|---|---|---|
-| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software") | 총 연산량이 원고에 없음 |
+| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software") | GPT-4o API 총 연산량은 통제 실험분(901호출, 입력 281,202 / 출력 41,636 토큰)만 보고됨. Llama-3.1-70B GPU 시간은 없음 |
 | C2 실험 설정·하이퍼파라미터 | Yes | §5.1, App. G (Table: hyperparameters; "Runs and seeds") | 임계값은 validation으로 튜닝, `w(·)`는 고정 schedule |
-| C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty", "Recoverability of the held-out set"), App. F (mean ± std over five runs), App. E | 주요 비교는 점추정이며 CI 없음. 372쌍 held-out 파일과 예측값은 HDD 고장으로 소실되어 재계산할 수 없음. P0 실험 후 갱신 |
+| C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), §5.4 Table 3, App. I, App. F, App. E | 372쌍 비교는 여전히 점추정이고 CI 없음. 100쌍 통제 실험은 paired bootstrap 95% CI 보고(Table 3, App. I). P0 CI 항목은 100쌍에 대해 완료, 372쌍에는 불가(파일 소실) |
 | C4 사용 패키지·설정 | Yes (부분) | App. G | 패키지 요구사항은 보충 평가 스크립트의 의존성 파일(`>=` 범위, 고정 아님)에만 있음. 고정 목록은 저자가 생성 |
 
 **C1 사유 초안:** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. `[AUTHORS: total API calls or tokens, and GPU type and hours for the Llama-3.1-70B run.]`"
 
-**C3 사유 초안:** "Main comparisons are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); run-level mean ± std over five seeds are reported in App. E–F. The 372-pair held-out file and the per-instance predictions behind the PLRE and stale-citation figures were lost to a hardware failure and cannot presently be recomputed; a 100-pair replacement with author-reviewed, confirmed labels (100/100) is included for a controlled re-run, and no result from it is reported in this version (\S4.3, Limitations 'Recoverability of the held-out set')."
-→ P0 bootstrap CI를 넣으면 "Yes"로 바꿉니다.
+**C3 사유 초안:** "The tables built on the 372-pair held-out set are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); that file and its per-instance predictions were lost to a hardware failure. A 100-pair replacement with author-reviewed, confirmed labels (100/100) is included, and the single-call controlled re-run on it (\S5.4, App. I) reports paired bootstrap 95% CIs and a non-distractor subset. In that re-run the gate reduced F1 loss and stale citations relative to the ungated conditions but the label-carrying condition did not reproduce the pipeline's F1 gain, which we report as a qualifying result."
+→ 372쌍 CI는 파일 복구 없이는 불가. 100쌍 CI는 완료.
 
-**B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an author-reviewed, confirmed label per row (100/100) and is reported separately from the original point estimates."
+**B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an author-reviewed, confirmed label per row (100/100) and is reported separately from the original point estimates as a small, single-reviewer controlled re-run."
 
 **C4 보완 권장:** BM25 구현, re-ranker 모델, conformal 보정 코드의 이름과 버전을 App. G에 한 줄로 적습니다. `[AUTHORS: package names/versions]`
 
@@ -79,10 +79,12 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 ## 제출 전 저자 할 일 요약
 
-1. **C1:** 총 연산량(API 호출·토큰, GPU 종류·시간)을 기재합니다.
+1. **C1:** 총 연산량(API 호출·토큰, GPU 종류·시간)을 기재합니다. 통제 실험분 호출·토큰은 확보됨(App. I) — Llama-3.1-70B GPU 시간은 여전히 필요합니다.
 2. **B2:** CAP·CONAN 이용 조건을 확인하고 Ethics에 한 문장을 추가합니다.
 3. **D5:** 주석자 특성을 보고하거나 생략 사유를 적습니다.
 4. **C4:** 패키지 이름과 버전을 App. G에 넣습니다(권장).
-5. **C3:** P0 bootstrap CI를 마치면 답을 "Yes"로 갱신합니다.
-6. **라벨 확인(2026-12-15 추가):** `experiments/plre_reexperiment/data/label_review_sheet.xlsx`로 100쌍의 제안 라벨을 확인하고 `scripts/apply_label_review.py`로 반영합니다. 확인 전에는 이 셋의 결과를 gold-label 결과로 쓰지 않습니다.
+5. **C3:** ~~P0 bootstrap CI를 마치면 답을 "Yes"로 갱신합니다.~~ **완료(2026-12-16):** 100쌍 통제 실험에 paired bootstrap 95% CI를 넣었습니다(Table 3, App. I). 372쌍 표는 파일 소실로 점추정 유지.
+6. **라벨 확인(2026-12-15 추가, 완료):** 100쌍 라벨은 저자 검토로 100/100 확정되었습니다. 결과는 "author-reviewed, single-reviewer, 100 pairs"로만 표기합니다.
 7. **재현성(2026-12-15 추가):** 372쌍 held-out 파일과 예측값이 소실되었습니다(§4.3). 논문의 점추정을 재계산할 계획이 없다면 재현성 항목에 그 사실과 100쌍 대체 셋의 지위를 그대로 적으십시오.
+8. **AI 사용 공개(2026-12-16 갱신):** 보충 스크립트가 이제 논문 데이터(100쌍)로 실행되었으므로 Ethics의 "실행된 적 없음" 문장을 "authors' direction으로 실행, 그 결과는 §5.4/App. I에서만 나옴"으로 바꿨습니다. 제출 전에 이 표현을 다시 확인하십시오.
+9. **pdflatex 빌드(남음):** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 빌드 후 새 표(Table 3) 폭, `tab:controlled`·`sec:controlled`·`app:controlled` 참조, `??`를 확인하십시오.

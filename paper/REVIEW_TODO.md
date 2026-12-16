@@ -544,3 +544,56 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 3. 논문에 이 셋의 결과를 넣을 때는 "author-reviewed, single-reviewer, 100 pairs"로 명시하고 기존 372쌍 표와 합치지 말 것.
 
 **예상 판정:** 변동 없음(Borderline / Weak Reject). 라벨 확정은 "라벨이 미확인"이라는 지적을 없애지만, 단일 검토자·100쌍이라는 규모 한계와 핵심 수치 재현 불가는 그대로 남습니다. 통제 실험을 실제로 돌려 별도 표로 넣는 것이 여전히 유일한 만회 경로입니다.
+
+---
+
+## 26. 통제 재실험 실제 실행: seed 0, 100쌍 6개 조건 (2026-12-16)
+
+`data/plre_test_100.confirmed.jsonl`(저자 검토 확정 100/100)로 단일 호출 하네스 통제 실험을 **실제로 실행**했습니다.
+모델 `openai/gpt-4o-2024-08-06`, temperature 0.2, seed 0, 조건당 100쌍 1회 호출, paired bootstrap 10,000회.
+**기존 372쌍 표(Table 1·2)의 값은 그대로 두었습니다.** 이 실험은 별도 절·표로만 보고합니다.
+
+### 실행한 것
+1. `run_plre_infer.py`: `vigil_full`, `gate_only`, `vigil_no_gate`, `date_filter`, `posthoc_filter` (각 100쌍)
+2. `run_b5_plre.py`: `b5` 3회 반복(100쌍 × 3 = 300호출)
+3. `compute_metrics.py --seed 0 --n-boot 10000` → `outputs/metrics_seed0.txt`
+4. `error_analysis.py --seed 0` → `outputs/error_analysis_seed0.{md,csv}`
+5. 총 901호출, 프롬프트 281,202 토큰 / 완성 41,636 토큰, OpenRouter 청구 약 $1.11.
+
+### 결과 (전체 100쌍, seed 0)
+| 조건 | P | R | F1 | stale_cite | stale_pair |
+|---|---|---|---|---|---|
+| vigil_full | 0.690 | 0.967 | 0.806 | 0.000 | 0.000 |
+| gate_only | 0.811 | 1.000 | **0.896** | 0.000 | 0.000 |
+| vigil_no_gate | 0.750 | 1.000 | 0.857 | 0.009 | 0.010 |
+| date_filter | 0.769 | 1.000 | 0.870 | 0.008 | 0.010 |
+| posthoc_filter | 0.769 | 1.000 | 0.870 | 0.000 | 0.000 |
+| b5 | 0.811 | 1.000 | **0.896** | 0.014 | 0.020 |
+
+- paired bootstrap 95% CI (vigil_full 기준): vs gate_only −0.090 [−0.174, −0.023] (0 제외), vs no_gate −0.052 [−0.127, +0.012] (0 포함), vs b5 −0.090 [−0.164, −0.032], vs date_filter −0.064 [−0.136, −0.003], vs posthoc −0.064 [−0.136, −0.005].
+- non-distractor 80쌍: vigil_full 0.842, gate_only 0.906, no_gate 0.857, b5 0.889, date_filter/posthoc 0.873. vigil_full − gate_only = −0.064 [−0.136, −0.014].
+- 오류 분석: gate_fixed 2(그중 distractor 1), gate_broke 6(4), both_wrong 8(1), gated_fp 13(4), gated_fn 1(1). posthoc 1쌍 재생성. unknown_cited: no_gate 2, posthoc 2.
+
+### 해석 (원고에 그대로 반영한 결론)
+- **닫힌 판례 제거(gate_only)는 가설을 지지합니다**: F1 0.857→0.896, 인용 단위 stale 0.9%→0%, 100호출.
+- **유효성 라벨을 보여 주는 vigil_full은 F1이 가장 낮습니다**(0.806). 70개 NO 중 13개를 YES로 오판(그중 distractor 4쌍). narrowed/cautionary 라벨이 "노출 있음" 쪽으로 미는 효과로 보이나, 단일 seed·단일 하네스라 원인 분리 불가.
+- **B5는 gate_only와 동일 F1(0.896)이지만 3배 호출(300)** + stale 1.4%. 즉 이 하네스에서 gate의 이점은 정확도가 아니라 효율과 stale 제거입니다.
+- 따라서 원고는 "gate는 검색 단계 필터로 지지, treatment weighting은 이 형태로 재현되지 않음"으로 정직하게 보고합니다.
+
+### 원고 반영 파일
+- `005-abstract.tex`: 통제 재실험 한 문장(0.86→0.90, 라벨 조건 0.81).
+- `040-dataset.tex` §4.3: "이 버전은 결과 없음" → §5.4로 연결.
+- `050-experiments.tex`: §5.4 `Controlled Single-Call Re-Run on the 100-Pair Set`(`sec:controlled`) 신설 + Table 3(`tab:controlled`) + 해석 3문단. §5.1의 "미실행" 문장 수정.
+- `090-limitations.tex`: Statistical uncertainty(CI는 통제 실험만), Baselines not evaluated(B5·날짜·post-hoc은 100쌍에서 실행), Recoverability, 신설 문단 "The controlled re-run does not reproduce the F1 gain", Future work 갱신.
+- `100-conclusion.tex`: "결과 없음" → 통제 실험 요약.
+- `085-ethics.tex`: AI 보조 스크립트가 이제 논문 데이터로 실행되었음을 공개(다른 표 수치는 여전히 이 스크립트에서 나오지 않음).
+- `110-appendix.tex`: App. I `Controlled Single-Call Re-Run: Full Results`(`app:controlled`) — non-distractor 표, 오류 bucket 표, unknown_cited·비용.
+
+### 남은 일
+1. **`pdflatex` 미설치**로 `main.pdf` 재빌드 못 함. 빌드 후 Overfull·미정의 참조(`tab:controlled`, `sec:controlled`, `app:controlled`)·`??` 확인 필요.
+2. seed 추가 실행(예산 약 $2.9 남음, seed 1~4는 약 $2.2) — 5 seed mean±std는 CI가 아니므로 필수는 아님.
+3. `error_analysis_seed0.csv`의 `manual_label` 열은 비어 있음(법률 오류 유형 수동 분류 미실시).
+4. 독립 주석자 라벨 확보(현재 단일 검토자).
+5. `label_review_sheet` 등 데이터 파일은 변경 없음.
+
+**예상 판정:** 변동 없음(Borderline / Weak Reject). 통제 실험은 "실행 없음" 지적을 없애고 CI를 제공하지만, 결과가 논문 헤드라인과 반대 방향(vigil_full 최하위)이라 weighting 주장은 약해집니다. 다만 gate 자체(F1 +0.04, stale 0%, 1/3 호출)는 이 셋에서 재현됩니다.
