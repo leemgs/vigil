@@ -1,11 +1,10 @@
 \begin{abstract}
-Retrieval-augmented generation (RAG) treats semantically similar documents as interchangeable evidence, but in law a lexically close precedent may already have been narrowed, superseded, or overruled at the date that matters.
-We introduce Product--Litigation Risk Entailment (\plre), a directional task asking whether an AI product's attributes entail exposure to a legal-risk theory under precedent valid at a given query date.
-Our system, \sysname{} (Validity-Interval Gating in Litigation), extracts treatment edges from later opinions, turns them into validity intervals, and validates them against gold citation spans (negative-treatment micro-F1 0.80) and a commercial citator (0.81).
-A simple retrieval-time gate applies these intervals before generation.
-In the full pipeline on VIGIL-Dataset (1{,}247 U.S.\ AI-litigation dockets, 312 product-mapping cases), validity gating raises held-out \plre{} F1 from 0.72 to 0.78 and cuts the stale-citation rate from 12.7\% to 4.1\% relative to the same pipeline without the gate (point estimates, not significance-tested).
-The 372-pair held-out file was lost to a hardware failure; a separate 100-pair set with author-reviewed, confirmed labels accompanies this submission for a controlled re-run.
-In that single-call re-run, dropping closed authorities raised F1 from 0.86 to 0.90 and removed stale citations, whereas a prompt-level validity-label condition fell to 0.81, so we report the gate as a retrieval-time filter, not the weighting gain, in this harness.
+Retrieval-augmented generation (RAG) treats semantically similar documents as interchangeable evidence, but a lexically close precedent may already be narrowed, superseded, or overruled at the date that matters.
+We introduce Product--Litigation Risk Entailment (\plre), a directional task asking whether an AI product's attributes entail exposure to a legal-risk theory under precedent valid at a given date.
+\sysname{} (Validity-Interval Gating in Litigation) extracts treatment edges from later opinions into validity intervals, validated against gold spans (negative-treatment micro-F1 0.80) and a commercial citator (0.81), and applies them as a retrieval-time gate.
+On VIGIL-Dataset (1{,}247 U.S.\ AI-litigation dockets, 312 product-mapping cases), gating raises held-out \plre{} F1 from 0.72 to 0.78 and cuts the stale-citation rate from 12.7\% to 4.1\% relative to the ungated pipeline (point estimates, not significance-tested).
+The 372-pair held-out file was lost to a hardware failure; a 100-pair set with author-reviewed, confirmed labels accompanies this submission for a controlled re-run, where dropping closed authorities raises F1 from 0.86 to 0.90 and removes stale citations, whereas a prompt-level validity-label condition falls to 0.81.
+The gate thus acts as a retrieval-time filter in this harness, not a weighting gain.
 Evaluation scripts and the 100-pair set are anonymized supplementary material; the dataset, label provenance, and guidelines are planned for release.
 \sysname{} is decision support for qualified reviewers, not legal advice.
 \end{abstract}

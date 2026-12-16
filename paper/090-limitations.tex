@@ -30,7 +30,7 @@ The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) 
 \paragraph{The controlled re-run reproduces the gate but not the label-carrying gain.}
 In the single-call harness the removal step reproduces (F1 0.896 with closed authorities dropped against 0.857 ungated; citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
 We cannot say whether this comes from the treatment labels themselves (narrowed and cautionary support read as exposure), from the removal of the agentic loop inside which the weighting was tuned, from the single-decision format, or from the fact that prompt-level label display is not the numeric weighting $w(\cdot)$ of Eq.~\eqref{eq:gate}.
-With one seed and one harness these explanations cannot be separated, and the run therefore supports the gate as a retrieval-time filter rather than the prompt-level validity-label condition (the harness's only stand-in for weighting); the numeric weighting of Eq.~\eqref{eq:gate} is untested there.
+With one seed and one harness these explanations cannot be separated, so the run supports the gate as a retrieval-time filter rather than the prompt-level validity-label condition (its stand-in for weighting); numeric weighting in Eq.~\eqref{eq:gate} is untested there.
 We report the discrepancy instead of adjusting the pipeline estimates, which remain point estimates from a file that no longer exists.
 
 \paragraph{Unexplained weighting effect.}
@@ -40,7 +40,7 @@ In the controlled re-run both gated conditions have zero stale citations, so the
 
 \paragraph{Distractor composition.}
 Stale-authority distractors constitute 19.7\% of \plre{} pairs by design: they test whether the gate removes closed support that lexical retrieval would otherwise promote.
-Gains partly reflect rejection of these distractors, and we do not report F1 on the non-distractor subset, so the effect of the gate on ranking among still-open authorities is not isolated.
+Gains partly reflect rejection of these distractors; on the 372-pair set we report no non-distractor subset, so the gate's effect among still-open authorities is isolated only on the 80 non-distractor pairs of the separate 100-pair set (\S\ref{sec:controlled}).
 
 \paragraph{Split structure.}
 Case and \plre{} splits are stratified by year and litigation type (or product archetype), not by dispute identity.
@@ -53,7 +53,7 @@ Negative-treatment recall is 0.77 on gold spans (citator missed-action rate 20.4
 Protocol~P1 (external-stack transfer of the gating modifier) is reported only as a pilot; the pilot does not meet the pre-specified acceptance criterion and we therefore make no transfer claim.
 Annotators and report raters were institutional staff; external replications can use the guidelines we plan to release.
 Conformal coverage weakens under temporal shift, motivating rolling recalibration in deployment.
-The dataset is U.S.-federal and skewed toward large defendants (top three account for 41.3\% of cases).
+The dataset is U.S.-federal and skewed toward large defendants (top three account for 41.3\% of cases); the gate is validated only on U.S.\ case law, and transfer to other jurisdictions or regulatory corpora is untested.
 
 \paragraph{Reproducibility.}
 Primary experimental runs were conducted after the December 2025 cutoff of the dataset window.

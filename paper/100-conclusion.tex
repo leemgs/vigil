@@ -2,7 +2,7 @@
 \label{sec:conclusion}
 
 We introduced \plre{} and \sysname{}, whose extracted treatment layer gates retrieval by operative authority.
-In the full pipeline on 372 held-out pairs, gating lifts \plre{} F1 by 0.06 and cuts stale citations from 12.7\% to 4.1\% relative to flat similarity; these are point estimates, and confidence intervals on that set, together with non-distractor and date-filter comparisons on it, remain future work.
+In the full pipeline on 372 held-out pairs, gating lifts \plre{} F1 by 0.06 and cuts stale citations from 12.7\% to 4.1\% relative to flat similarity; these are point estimates, and confidence intervals plus non-distractor and date-filter comparisons on the 372-pair set remain future work.
 The layer reaches negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator.
 The held-out file behind the pipeline estimates was lost to a hardware failure; a separate 100-pair replacement whose labels the authors reviewed and confirmed (100/100) accompanies this version.
 In the controlled single-call re-run, dropping closed authorities raised F1 from 0.86 to 0.90 and removed stale citations, while the label-carrying condition fell to 0.81, below every ungated condition.

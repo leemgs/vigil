@@ -2,7 +2,7 @@
 \label{sec:discussion}
 
 The central empirical result is that a validated treatment layer applied as a hard retrieval gate changes \plre{} behavior under matched conditions: stale citations fall from 12.7\% to 4.1\% and F1 rises by 0.06 relative to the identical pipeline without gating (Table~\ref{tab:ablation}).
-In the 100-pair re-run, gate only reproduces this (F1 0.857 to 0.896, no stale citations); B5 matches it at three times the calls (1.4\% stale) and a date filter lies between (\S\ref{sec:controlled}).
+The 100-pair re-run reproduces the gate gain (F1 0.857 to 0.896, no stale citations); B5 matches it at three times the calls and a date filter lies between (\S\ref{sec:controlled}).
 It does not support the prompt-level validity-label condition (0.806 F1), the harness's only stand-in for weighting (Limitations).
 Independent checks place negative-treatment micro-F1 at 0.80 (gold spans) and 0.81 (commercial citator).
 The 372-pair pipeline figures are point estimates; only the 100-pair re-run carries paired bootstrap intervals (Limitations).
@@ -11,7 +11,7 @@ Two controls bound the claim.
 First, without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), suggesting that extra test-time compute alone does not explain the gain; B5 on the 100-pair set is reported in \S\ref{sec:controlled}.
 Second, a surface-form keyword heuristic recovers many explicit \textsc{Overrules}/\textsc{Supersedes} mentions but almost no material narrowing (negative-treatment F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 held-out pairs ($\approx$14 pairs).
 That flip count is of the same order as the decisions behind the 0.06 F1 gain, so we read P2 as validating edge quality, not as showing that extracted and citator intervals are interchangeable downstream.
-On the 100-pair re-run a document-date filter reaches 0.870 F1 and 0.8\% stale citations, between gate only and no gate; a 372-pair comparison and learned temporal re-rankers remain unrun (Limitations).
+A 372-pair date-filter comparison and learned temporal re-rankers remain unrun (Limitations).
 External-stack transfer (Protocol~P1) remains a pilot that fails its pre-specified criterion (Appendix~\ref{app:p1}) and is not claimed.
 
 Severity triage and report ratings (Appendix~\ref{app:triage}) evaluate the surrounding system on small samples ($n = 82$ and 15) and are secondary to \plre{}.

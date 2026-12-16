@@ -6,9 +6,8 @@ VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation designed for
 \subsection{Construction and Statistics}
 \label{sec:construction}
 
-The dataset compiles CourtListener/RECAP filings and supplementary legal-news signals spanning January 2020 to December 2025, with the majority of filings concentrated in 2023--2025.
-Cases were obtained via a retrospective keyword search of RECAP complaints and were manually screened to confirm that AI development, training, or deployment was at issue.
-The scope is intentionally broader than copyright-only trackers: it includes privacy, publicity, product-liability, and contract theories when AI systems are material to the dispute.
+The dataset compiles CourtListener/RECAP filings and supplementary legal-news signals from January 2020 to December 2025 (mostly 2023--2025), obtained by a retrospective keyword search of RECAP complaints and manually screened to confirm that AI development, training, or deployment was at issue.
+Scope is broader than copyright-only trackers: privacy, publicity, product-liability, and contract theories are included when AI systems are material to the dispute.
 One case corresponds to one docket: related and consolidated actions are retained as separate records, so counts are dockets, not disputes.
 Table~\ref{tab:dataset} summarizes the final annotated set (1{,}247 dockets after screening and deduplication); merging on dispute identity yields approximately 980 distinct disputes.
 The top-three defendants account for 41.3\% of dockets, reflecting the concentration of high-profile generative-AI litigation; we plan to release the defendant-frequency table with the dataset so that users can assess applicability to smaller vendors.

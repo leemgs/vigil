@@ -46,3 +46,4 @@ ANON_PATTERNS='<저자 이름|아이디|소속 키워드>' ./make_supplementary.
 - `ANON_PATTERNS`에 저자명·아이디·소속 패턴을 넣어 `make_supplementary.sh`를 실행했습니다. 결과 zip은 36개 파일이며, 텍스트 파일 스캔(이메일·GitHub URL·ORCID·홈 경로·Signed-off-by·지정 패턴)에서 0건, 수동 확인 대상인 `label_review_sheet.xlsx`의 docProps 메타데이터(`creator=openpyxl`, 앱 이름만 기록)도 식별 정보 없음을 확인했습니다.
 - zip README를 실제 구성에 맞게 고쳤습니다. 이전에는 "보충 자료에 결과 없음"과 "held-out 쌍은 추가 자료에 없는 한 포함되지 않음"으로만 적혀 있었는데, 이제 이 zip에 **100쌍 대체 평가셋(확정본)** 과 라벨 검토 시트가 들어 있으며 모델 예측·집계 결과는 들어 있지 않음을 명시합니다. 실행 예시도 `./run_all.sh ../data/plre_test_100.confirmed.jsonl`로 안내해 리뷰어가 바로 재실행할 수 있게 했습니다.
 - 원고 초록·§4.2의 보충 자료 문장도 "평가 스크립트와 100쌍 대체 평가셋"으로 맞췄습니다.
+- 2026-12-16 4차: 논문 본문·체크리스트 최종 수정 후 `make_supplementary.sh`를 `ANON_PATTERNS`와 함께 다시 실행해 36개 파일・텍스트 스캔 0건을 재확인했습니다.

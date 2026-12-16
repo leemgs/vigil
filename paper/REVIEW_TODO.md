@@ -6,7 +6,7 @@
 또는 저장소 이력의 이전 원고(`paper_old/088_appendix.tex`, `065_evaluation.tex`;
 커밋 `128228c`)에 저자가 이미 보고한 값입니다. 새로 만든 수치는 없습니다.
 
-> **2026-12-16 최종 상태:** 최신 작업·해결 항목·제출 전 체크리스트는 맨 아래 **§28**을 보십시오. 앞 절들은 날짜별 이력이므로 당시 표 번호(예: 통제 실험을 Table 3으로 적은 부분)가 현재 빌드와 다를 수 있습니다. 현재 표 번호는 Table 1 treatment, Table 2 dataset, Table 3 PLRE, Table 4 ablation, Table 5 controlled입니다.
+> **2026-12-16 최종 상태:** 최신 작업·해결 항목·제출 전 체크리스트는 맨 아래 **§29**를 보십시오. 앞 절들은 날짜별 이력이므로 당시 표 번호(예: 통제 실험을 Table 3으로 적은 부분)가 현재 빌드와 다를 수 있습니다. 현재 표 번호는 Table 1 treatment, Table 2 dataset, Table 3 PLRE, Table 4 ablation, Table 5 controlled입니다.
 
 ---
 
@@ -646,6 +646,33 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - `make_supplementary.sh`: 36 files → 익명 zip, identifying-string scan 0.
 
 ### 내일 제출 전 저자가 직접 할 최소 체크리스트
-1. **PDF 빌드:** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다(저장소의 `main.pdf`는 12-15 빌드본). 최신 `.tex`로 빌드해 경고 0·`??` 0을 확인하십시오.
-2. **분량·서식:** 본문(Conclusion까지)이 8쪽 이내인지, Limitations는 결론 뒤 번호 없는 섹션, Ethical Considerations·References·부록 순서인지 확인하십시오. 이번 수정은 본문 순증 약 150단어(표 캡션 포함)라 기존 8쪽 오른쪽 단 여유(약 0.25쪽) 안에 들어갈 것으로 추정하지만 PDF 빌드로 확인해야 합니다. 넘치면 §5.4의 중복 문장부터 줄이십시오.
+1. **PDF 빌드(완료, §29):** `pdflatex`로 `main.pdf`를 재빌드해 오류 0·Overfull 0·`??` 0·미정의 참조 0을 확인했습니다.
+2. **분량·서식(완료, §29):** Conclusion이 8쪽에서 끝나며 Limitations는 결론 뒤 번호 없는 섹션으로 8쪽 오른단에서 시작해 9쪽으로 이어지고, Ethical Considerations 10쪽·References 11쪽·부록이 그 뒤를 잇습니다(총 19쪽).
 3. **제출 폼·보충:** ARR 제출 폼의 C1 나머지 실험 로그는 저자 기록대로 적고, `ANON_PATTERNS`를 넣어 만든 익명 zip을 supplementary로 업로드한 뒤, Table 5(`Gate only`·`B5` bold 포함)와 초록의 수치를 눈으로 한 번 더 확인하십시오.
+
+---
+
+## 29. ACL/ARR 최종 감사·기여 프레이밍·재빌드 (2026-12-16)
+
+`origin/main`(`495a116`) 위에서 ACL/ARR desk-reject 예방 점검, 기여·질적 서술 개선, 실제 `pdflatex` 재빌드를 수행했습니다. 새 실험이나 API 호출, 새 수치 생성은 없었습니다.
+
+**발견·수정한 형식 결함**
+- **Table 5 축소:** `table*`로 바꾼 뒤에도 `\begin{adjustbox}{max width=\columnwidth}`가 남아 있어 열 폭(218pt) 기준으로 70% 축소(6.3pt)되어 인쇄되고 있었습니다. `max width=\textwidth`로 고쳐 정상 크기(9pt)로 인쇄되게 했습니다. 나머지 18개 표는 모두 정상 크기(9pt)임을 PDF 글꼴 크기로 확인했습니다(작은 대문자 글리프 크기는 정상).
+- **표·그림·수식·참조 무결성:** label 53개 중복 0, 미정의 `\ref`/`\eqref` 0, 인용 키 52 = `references.bib` 52(누락·미인용 0), `??` 0, Overfull 0, Type 3 폰트 0, `[review]` 옵션·줄번호·익명 제목 확인, PDF Author/Title 메타데이터 비어 있음.
+- **금지 편법 없음:** `\vspace`·`\baselinestretch`·`\enlarge...`·`\resizebox`·`\fontsize` 없음. 표 안의 `\small`과 `\setlength{\tabcolsep}`만 사용.
+- **섹션 순서:** Conclusion(8쪽) → Limitations(8쪽 오른단 시작·9쪽) → Ethical Considerations(10쪽) → References(11쪽) → Appendix. 본문은 8쪽 제한 안에서 끝나며 8쪽 아래에 약 10줄 여유가 있습니다.
+
+**기여·질적 서술 개선**
+- **초록:** 241 → 215단어로 압축하며 372쌍 파이프라인 결과(소실 전 점추정)와 100쌍 통제 재실험(닫힌 판례 제거가 이득, 프롬프트 라벨 조건은 비재현)을 함께 제시하고, 이 하네스에서 게이트가 검색 시점 필터로 작동한다는 해석을 명시했습니다.
+- **서론 기여 목록:** 기여 1에 100쌍 통제 재실험의 결과(닫힌 판례 제거가 이득, 프롬프트 라벨 표시는 아님)를 포함하고, 기여 2에 372쌍 파이프라인(소실 전 점추정)과 별도의 100쌍 저자 검토 대체 셋을 명시했습니다. 말미 문단은 372쌍 소실로 인한 점추정 지위와 100쌍 셋이 부분집합이 아님을 분명히 했습니다.
+- **법률 도메인 일반화 방어:** Limitations에 "미국 연방 판례로만 검증했고 다른 관할권·규제 코퍼스로의 전이는 미검증"이라고 명시하고, 서론의 기존 범위 한정 문장과 함께 읽히도록 했습니다.
+- **모순 서술 수정:** RQ1의 "100-pair subset" 표현을 "non-distractor analysis on the separate 100-pair set"으로 바로잡고, Limitations의 "non-distractor subset 미보고" 서술을 372쌍 한정으로 명확히 했으며, Conclusion의 후속 과제 표현도 372쌍 한정으로 정리했습니다.
+- **문장 다듬기:** 중복 문장·군더더기 약 70단어를 덜어내어 Table 5 정상화에도 본문이 8쪽에서 여유 있게 끝나게 했습니다(서론·§3.4·§4.1·§4.3·§5.1·§5.4·Discussion·Conclusion).
+
+**검증 결과 (2026-12-16)**
+- `pytest -q`: 24 passed.
+- `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`: OK (100 rows, confirmed, 30 YES / 70 NO, 20 distractors, 49 authorities, 29 reviewer notes).
+- `make_supplementary.sh` (`ANON_PATTERNS` 포함): 36 files, identifying-string scan 0건. `label_review_sheet.xlsx` docProps는 `creator=openpyxl`뿐.
+- `pdflatex` 빌드(TinyTeX pdfTeX 1.40.29, 기존 `main.bbl` 사용): 19쪽, Conclusion 8쪽 종료, Limitations 8쪽 오른단~9쪽, Ethical Considerations 10쪽, References 11쪽, Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0. `main.pdf`를 같은 내용으로 재생성해 커밋했습니다. 남은 경고는 부록 표의 `[h]` float 배치 경고뿐입니다.
+
+**남은 저자 확인 사항(변동 없음):** §28의 C1 나머지 실험 로그, C4 원 파이프라인 패키지, B4 비공개 파이프라인 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.

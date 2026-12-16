@@ -38,14 +38,14 @@ Retrieval for a query at date $t_q$ first obtains semantically relevant candidat
 \end{aligned}
 \end{equation}
 Here $w(\cdot)$ is a fixed monotone schedule: positively treated or still-open authorities receive weight 1.0; cautionary authorities (labeled \textsc{Distinguishes}, or bearing weak negative treatment without interval closure) receive 0.75; material \textsc{Narrows} receives 0.50; fully closed (overruled or superseded) authorities are already excluded by the indicator.
-The operator separates legal authority from topical similarity: a stale but lexically close case may still appear as context (for example through precedent chaining, \S\ref{sec:rag}), yet it cannot support a risk decision without passing the validity check.
-Equation~\eqref{eq:gate} is therefore a constrained retrieval operator over $(q, t_q)$: a host retriever scores semantic relevance as usual, and \plre{} receives only support whose legal status remains operative at $t_q$.
+A stale but lexically close case may still appear as context through precedent chaining (\S\ref{sec:rag}), but cannot support a risk decision without passing the validity check.
+Equation~\eqref{eq:gate} thus restricts a host retriever's semantic ranking to support whose legal status remains operative at $t_q$.
 
 \paragraph{Why not a date filter?}
 Once intervals are known, Eq.~\eqref{eq:gate} is a metadata filter any vector store can apply.
 The difficulty is upstream and conceptual: $e_v$ is set by later documents that overrule, supersede, or narrow $v$, so it is not recoverable from $v$'s own filing date.
 A pure date filter therefore cannot implement the same operator, but whether it recovers the gain is empirical.
-On the 100-pair re-run a document-date filter reaches F1 0.870 (0.8\% stale), between gate only (0.896; 0.0\%) and no gate (0.857; 0.9\%; \S\ref{sec:controlled}).
+On the 100-pair re-run a document-date filter lies between gate only and no gate (F1 0.870, 0.8\% stale; \S\ref{sec:controlled}).
 Table~\ref{tab:treatment} addresses extraction reliability: negative-treatment micro-F1 is 0.80 on 600 gold spans and 0.81 against a commercial citator on 400 sampled edges (Protocol~P2; missed-action rate 20.4\%; 3.8\% of the 372 held-out \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
 
 \begin{table}[t]
