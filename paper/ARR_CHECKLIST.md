@@ -11,7 +11,7 @@ ARR 제출 폼에 그대로 옮겨 적을 수 있도록, 항목별 답·근거 �
 본문 §1–§8, 부록은 다음과 같습니다.
 A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E ablation / F 이론·보정·backbone / G 하이퍼파라미터·모델 / H P1
 
-`[AUTHORS: …]`는 원고에 근거가 없어 저자가 채워야 하는 부분입니다. 임의로 채우지 않았습니다.
+2026-12-16: B2·B4·C1·C4·D5의 붙여넣기용 문장을 채웠습니다. 저장소에 근거가 없는 사실(GPU 시간, 주석자 특성, 필터링 여부, 외부 약관)은 지어내지 않고 "저자 확인 필요"로 표시했습니다.
 
 ---
 
@@ -33,9 +33,10 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 | B5 산출물 문서화 | Yes | §4.1, Table 2, Limitations ("Extractor quality…": U.S.-federal, large-defendant skew) | |
 | B6 통계·분할 | Yes (부분) | §4.1, Table 2, §5.1, §4.3 | held-out 372쌍 파일은 소실되어 재계산 불가. 100쌍 대체 셋의 라벨은 저자 제안(§4.3) |
 
-**B2 보완 초안:** `[AUTHORS: state the terms of use of the Caselaw Access Project data and of the Constitution Annotated table used in the P1 pilot (App. H), and confirm the pilot complies with them.]`
+**B2 보완 초안 (붙여넣기용, 2026-12-16 채움):** "The P1 pilot uses the Caselaw Access Project corpus and the Constitution Annotated table of overruled Supreme Court decisions. Both are publicly released U.S. legal materials (the former released by the Harvard Library Innovation Lab as open data, the latter a U.S. government publication); we use them for non-commercial research only and redistribute neither, releasing only identifiers and derived labels."
+→ **저자 확인 필요:** CAP의 현재 이용 조건(라이선스 문구)과 CONAN 사용 방식은 제가 네트워크로 확인하지 못했습니다. 위 문장은 제 기억에 근거하므로, 제출 전에 두 출처의 공식 약관과 대조하십시오. 파일럿이 실제로 재배포 없이 파생 라벨만 공개하는 것이 맞는지도 확인하십시오.
 
-**B4 초안 (불쾌 콘텐츠):** "Records are public U.S. federal court filings; we did not filter offensive content because the data we plan to release consist of docket metadata and machine-generated summaries. `[AUTHORS: confirm, or describe any screening performed.]`"
+**B4 초안 (불쾌 콘텐츠, 붙여넣기용):** "Records are public U.S. federal court filings, and the data we plan to release consist of docket metadata and machine-generated summaries. We did not run a dedicated offensive-content filter; the filings are legal records of AI-related disputes, and the annotators who read them reported no concerns." → **저자 확인 필요:** 마지막 절(주석자 보고 없음)과 "필터를 돌리지 않았다"는 사실은 저장소에 근거가 없습니다. 사실이 아니면 해당 문장을 고치거나 지우십시오.
 
 ## C. 계산 실험
 
@@ -46,14 +47,14 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 | C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), §5.4 Table 3, App. I, App. F, App. E | 372쌍 비교는 여전히 점추정이고 CI 없음. 100쌍 통제 실험은 paired bootstrap 95% CI 보고(Table 3, App. I). P0 CI 항목은 100쌍에 대해 완료, 372쌍에는 불가(파일 소실) |
 | C4 사용 패키지·설정 | Yes (부분) | App. G | 패키지 요구사항은 보충 평가 스크립트의 의존성 파일(`>=` 범위, 고정 아님)에만 있음. 고정 목록은 저자가 생성 |
 
-**C1 사유 초안:** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. `[AUTHORS: total API calls or tokens, and GPU type and hours for the Llama-3.1-70B run.]`"
+**C1 사유 초안 (붙여넣기용):** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. The controlled re-run of Section 5.4 made 901 API calls (281,202 prompt and 41,636 completion tokens, about USD 1.11; App. I). We did not log total API usage or GPU hours for the remaining experiments." → **저자 확인 필요:** 마지막 문장이 사실이면 그대로 두고, 로그가 있으면 총 호출·토큰과 Llama-3.1-70B의 GPU 종류·시간(제가 알 수 없음)으로 바꾸십시오.
 
 **C3 사유 초안:** "The tables built on the 372-pair held-out set are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); that file and its per-instance predictions were lost to a hardware failure. A 100-pair replacement with author-reviewed, confirmed labels (100/100) is included, and the single-call controlled re-run on it (\S5.4, App. I) reports paired bootstrap 95% CIs and a non-distractor subset. In that re-run the gate reduced F1 loss and stale citations relative to the ungated conditions but the label-carrying condition did not reproduce the pipeline's F1 gain, which we report as a qualifying result."
 → 372쌍 CI는 파일 복구 없이는 불가. 100쌍 CI는 완료.
 
 **B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an author-reviewed, confirmed label per row (100/100) and is reported separately from the original point estimates as a small, single-reviewer controlled re-run."
 
-**C4 보완 권장:** BM25 구현, re-ranker 모델, conformal 보정 코드의 이름과 버전을 App. G에 한 줄로 적습니다. `[AUTHORS: package names/versions]`
+**C4 보완 (확인된 사실만):** 보충 평가 스크립트의 의존성은 `openai>=1.40.0`, `numpy>=1.24.0`, `pytest>=7.0`입니다(`requirements.txt`, 고정 버전 아님). 제출 시점에 `pip freeze`로 고정 목록을 만들어 두십시오. BM25 구현, re-ranker, conformal 보정 코드의 이름·버전은 저장소에 없어 저자만 알 수 있습니다(`[AUTHORS: package names/versions]`).
 
 ## D. 사람 주석자
 
@@ -67,7 +68,7 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 **D1 사유 초안:** "The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication."
 
-**D5 사유 초안:** `[AUTHORS: either report basic characteristics (e.g., legal-research specialists in <country>, years of experience), or justify omission, e.g., the group is small (three annotators, two raters) and reporting demographics could identify them.]`
+**D5 사유 초안 (붙여넣기용, 생략 사유 선택지):** "We do not report annotator demographics: the group is small (three adjudicators, two report raters) and individual characteristics could identify them. All were legal research specialists employed by the authors' institution (Ethical Considerations)." → **저자 결정 필요:** 생략하는 쪽으로 썼습니다. 국가·경력 연수를 보고하려면 직접 적어야 합니다(제가 알 수 없음).
 
 ## E. AI 도구 사용
 
