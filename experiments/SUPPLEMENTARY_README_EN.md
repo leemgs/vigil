@@ -2,11 +2,15 @@
 
 This archive accompanies an anonymous submission. It contains the code used to
 compare retrieval-time validity gating with ungated conditions on PLRE pairs,
-and the tests that check that code. It contains no results.
+the tests that check that code, and the 100-pair replacement evaluation set
+with its author-reviewed labels and review sheets. It contains no model
+predictions or aggregate results; the numbers in the paper's controlled re-run
+follow from running the harness described below on
+`data/plre_test_100.confirmed.jsonl`.
 
 ## What the harness does
 
-For each held-out PLRE pair (product attribute, legal-risk theory, query date,
+For each PLRE pair (product attribute, legal-risk theory, query date,
 retrieved passages with a validity status), one LLM call produces a YES/NO label
 and the passages it relies on. Conditions differ only in which passages the
 model is shown and whether it sees validity labels:
@@ -30,7 +34,9 @@ system's errors, with an empty column for manual error-type labels.
 
 This is a controlled single-call re-run. It is not the full multi-step system
 described in the paper, and numbers produced here must not be compared with the
-paper's main tables as if they came from the same system.
+paper's main tables as if they came from the same system. The 100-pair set is a
+separate replacement for the lost 372-pair held-out file, not a subset of it;
+the labels are author-reviewed (single reviewer), not independently annotated.
 
 ## Layout
 
@@ -39,7 +45,11 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            error_analysis.py  regex_gate_passages.py  run_all.sh
            config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
-data/      SCHEMA.md, field dictionary, file templates, and a three-pair
+data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
+           plre_test_100.jsonl (pre-review proposals, kept for audit),
+           label_review_sheet.{csv,xlsx,md}, label_review_meta.json,
+           authorities_2020_2025.csv (the 49 cited authorities),
+           SCHEMA.md, FIELD_DICTIONARY.csv, file templates, and a three-pair
            example with fictional case names
 ```
 
@@ -51,19 +61,28 @@ python -m pytest -q tests            # offline checks, no API access needed
 
 export OPENAI_API_KEY=...            # or the Azure variables read by scripts/llm_client.py
 cd scripts
-./run_all.sh ../data/plre_test.jsonl # needs the held-out pairs in the format of data/SCHEMA.md
+./run_all.sh ../data/plre_test_100.confirmed.jsonl   # the controlled re-run
 ```
 
-Exact versions used for the controlled re-run (Python 3.12.16 and the
-packages in `requirements.txt` with their transitive dependencies) are pinned
-in `requirements-lock.txt`.
+The harness writes predictions to `outputs/`; that directory is not part of
+this archive. Exact versions used for the controlled re-run (Python 3.12.16
+and the packages in `requirements.txt` with their transitive dependencies) are
+pinned in `requirements-lock.txt`.
 
 Environment variables in `scripts/config.py` control the model name, the
 temperatures, the seeds, and the iteration or token budget of `b5`.
-Predictions are written per system and seed to `outputs/`.
 
 ## Data
 
-`data/plre_test.example.jsonl` shows the format with three fictional pairs. It is
-not evaluation data. The held-out pairs themselves are not part of this archive
-unless listed under "Additional material" below.
+`data/plre_test_100.confirmed.jsonl` is the 100-pair set with the author's
+confirmed labels (`label_status: "confirmed"` on all 100 rows; 30 YES / 70 NO,
+20 stale-authority distractors, five archetypes of 20 pairs each).
+`data/plre_test_100.jsonl` preserves the pre-review proposed labels for audit.
+`data/label_review_sheet.csv` records the review verdict and the reviewer notes.
+The passage texts are short author-written summaries of the holdings; case
+names, courts, dockets, and decision dates are those of the real public
+authorities listed in `data/authorities_2020_2025.csv`.
+
+`data/plre_test.example.jsonl` shows the format with three fictional pairs. It
+is not evaluation data. The original 372-pair held-out set is not part of this
+archive.

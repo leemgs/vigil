@@ -11,7 +11,8 @@
 | 자료 | 원고 위치 | 현재 표현 | 저장소 현황 |
 |---|---|---|---|
 | 평가 스크립트 | 초록, §4.2, 부록 G | 보충 자료로 제공 | **있음.** `make_supplementary.sh`로 익명 zip 생성 |
-| 사전 라벨러 점수표 | §4.2 | 본문 부록 A(Table 5) | **있음 (본문에 수록)** |
+| 100쌍 대체 평가셋과 라벨 검토 시트 | 초록, §4.3, §5.4, App. I | 보충 자료로 제공(이번 제출에 동봉) | **있음.** `data/plre_test_100.confirmed.jsonl`(확정 100/100), `plre_test_100.jsonl`(제안본), `label_review_sheet.*`, `authorities_2020_2025.csv`, `label_review_meta.json`이 zip에 포함 |
+| 사전 라벨러 점수표 | §4.2 | 본문 부록 A(Table 6) | **있음 (본문에 수록)** |
 | 데이터셋, 라벨 출처, split 파일, seed | 초록, §4.2 | 공개 예정 | 없음 (공개 시점에 저자가 준비) |
 | 주석 지침, IRB 면제 판단 기록 | §4.2, Ethics, Limitations | 데이터셋과 함께 공개 예정 | 없음 |
 | 방어자 빈도표 | §4.1 | 데이터셋과 함께 공개 예정 | 없음 |
@@ -26,7 +27,7 @@
 특히 다음 문장은 데이터셋 공개를 전제로 쓰여 있습니다.
 - Ethics: 데이터셋을 CC-BY-4.0으로 배포한다는 문장, 레코드에 당사자·변호인 이름이 들어 있다는 문장.
 - 서론 기여 3번: "VIGIL-Dataset … 공개 예정".
-- 초록: "plan to release the dataset, label provenance, and guidelines".
+- 초록: "plan to release VIGIL-Dataset, label provenance, and guidelines".
 
 ## 익명 zip 만들기
 
@@ -39,3 +40,9 @@ ANON_PATTERNS='<저자 이름|아이디|소속 키워드>' ./make_supplementary.
 - 이메일, GitHub·GitLab 사용자 URL, ORCID, 홈 경로, `Signed-off-by` 줄과 `ANON_PATTERNS`의 이름을 모든 텍스트 파일에서 검사하고,
   하나라도 나오면 zip을 만들지 않습니다. **`ANON_PATTERNS`에 저자 이름·아이디·소속을 반드시 넣으십시오.**
 - PDF의 Author·Title 메타데이터도 검사합니다. 이미지·Office·압축 파일은 검사하지 못하므로 목록을 보고 직접 확인하십시오.
+
+## 최종 검증 메모 (2026-12-16)
+
+- `ANON_PATTERNS`에 저자명·아이디·소속 패턴을 넣어 `make_supplementary.sh`를 실행했습니다. 결과 zip은 36개 파일이며, 텍스트 파일 스캔(이메일·GitHub URL·ORCID·홈 경로·Signed-off-by·지정 패턴)에서 0건, 수동 확인 대상인 `label_review_sheet.xlsx`의 docProps 메타데이터(`creator=openpyxl`, 앱 이름만 기록)도 식별 정보 없음을 확인했습니다.
+- zip README를 실제 구성에 맞게 고쳤습니다. 이전에는 "보충 자료에 결과 없음"과 "held-out 쌍은 추가 자료에 없는 한 포함되지 않음"으로만 적혀 있었는데, 이제 이 zip에 **100쌍 대체 평가셋(확정본)** 과 라벨 검토 시트가 들어 있으며 모델 예측·집계 결과는 들어 있지 않음을 명시합니다. 실행 예시도 `./run_all.sh ../data/plre_test_100.confirmed.jsonl`로 안내해 리뷰어가 바로 재실행할 수 있게 했습니다.
+- 원고 초록·§4.2의 보충 자료 문장도 "평가 스크립트와 100쌍 대체 평가셋"으로 맞췄습니다.

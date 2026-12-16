@@ -13,6 +13,7 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 2026-12-16: B2·B4·C1·C4·D5의 붙여넣기용 문장을 채웠습니다.
 2026-12-16 2차(실측 검증): 저장소 산출물·공식 약관·실행 환경 `pip freeze`로 5개 항목을 다시 대조했습니다. 통제 실험 호출 수는 저장된 예측 파일의 호출 기록 합계가 **801회**임을 확인해 원고(App. I, §5.4)와 체크리스트의 901회를 801회로 정정했습니다. 직·간접 근거가 없는 사실(나머지 실험의 API 사용량, Llama-3.1-70B의 GPU 종류·시간)은 추측하지 않고 "로그 미보존"으로 정리했습니다.
+2026-12-16 3차(최종 품질 개선): 논문 본문·부록·참고문헌·보충 README의 정합성을 재점검했습니다. 통제 실험 비용을 list price 기준 **about USD 1.12**로 통일하고(281,202×$2.50/M + 41,636×$10/M = $1.119), 통제 실험 표 번호를 **Table 5**(Table 3 → 5)로 바로잡았습니다. 통제 실험의 label-carrying 조건은 Eq. (1)의 수치 가중 $w(\cdot)$가 아니라 프롬프트에 유효성 라벨을 보여 주는 조건임을 초록·서론·§5.4·Discussion·Limitations·결론에서 같은 표현으로 명시했습니다. 보충 zip 안내를 실제 포함 파일(100쌍 확정본)에 맞게 고쳤습니다.
 
 ---
 
@@ -53,18 +54,18 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 | 항목 | 답 | 근거 위치 | 비고 |
 |---|---|---|---|
-| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software"), §5.4, App. I ("Citations of unseen identifiers and cost"), App. F | 통제 실험만 **801호출**(이전 901 표기 정정), 입력 281,202 / 출력 41,636 토큰, list price 약 $1.12(원고 "about USD 1.11"). 예측 파일의 호출별 usage 합계와 정확히 일치. 나머지 실험의 API 사용량·GPU 시간·하드웨어는 **로그 미보존**. Llama-3.1-70B는 파라미터 수(70B)만 보고 |
+| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software"), §5.4, App. I ("Citations of unseen identifiers and cost"), App. F | 통제 실험만 **801호출**(이전 901 표기 정정), 입력 281,202 / 출력 41,636 토큰, list price 약 $1.12(원고 "about USD 1.12"). 예측 파일의 호출별 usage 합계와 정확히 일치. 나머지 실험의 API 사용량·GPU 시간·하드웨어는 **로그 미보존**. Llama-3.1-70B는 파라미터 수(70B)만 보고 |
 | C2 실험 설정·하이퍼파라미터 | Yes | §5.1, App. G (Table: hyperparameters; "Runs and seeds") | 임계값은 validation으로 튜닝, `w(·)`는 고정 schedule |
-| C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), §5.4 Table 3, App. I, App. F, App. E | 372쌍 비교는 여전히 점추정이고 CI 없음. 100쌍 통제 실험은 paired bootstrap 95% CI 보고(Table 3, App. I). P0 CI 항목은 100쌍에 대해 완료, 372쌍에는 불가(파일 소실) |
+| C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), §5.4 Table 5, App. I, App. F, App. E | 372쌍 비교는 여전히 점추정이고 CI 없음. 100쌍 통제 실험은 paired bootstrap 95% CI 보고(Table 5, App. I). P0 CI 항목은 100쌍에 대해 완료, 372쌍에는 불가(파일 소실) |
 | C4 사용 패키지·설정 | Yes (부분, 실측 목록 확보) | App. G, `experiments/plre_reexperiment/requirements.txt`, `experiments/plre_reexperiment/requirements-lock.txt` (신규) | 통제 재실험 환경 Python 3.12.16의 `pip freeze` 고정 버전을 lock 파일로 커밋. BM25·re-ranker·conformal 구현·패키지는 저장소에 없음 |
 
-**C1 사유 초안 (붙여넣기용, 2026-12-16 실측 대조):** "Parameter counts are reported for the open model (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and the provider does not disclose their parameter counts. The controlled single-call re-run of Section 5.4 (100 pairs, seed 0, six conditions) made 801 API calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations), with 281,202 prompt tokens and 41,636 completion tokens, about USD 1.11 at the snapshot's list price (App. I). For the remaining experiments (the multi-step pipeline, severity triage, report ratings, and the Llama-3.1-70B run), no usage or hardware logs are preserved in the released repository, so total API calls, tokens, GPU type, and GPU hours cannot be reported."
+**C1 사유 초안 (붙여넣기용, 2026-12-16 실측 대조):** "Parameter counts are reported for the open model (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and the provider does not disclose their parameter counts. The controlled single-call re-run of Section 5.4 (100 pairs, seed 0, six conditions) made 801 API calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations), with 281,202 prompt tokens and 41,636 completion tokens, about USD 1.12 at the snapshot's list price (App. I). For the remaining experiments (the multi-step pipeline, severity triage, report ratings, and the Llama-3.1-70B run), no usage or hardware logs are preserved in the released repository, so total API calls, tokens, GPU type, and GPU hours cannot be reported."
 
 **C1 검증한 근거:**
 - `experiments/plre_reexperiment/outputs/metrics_seed0.txt`에는 F1·stale·bootstrap CI만 있고 토큰·비용·호출 수 필드는 없습니다.
 - 같은 폴더의 `outputs/preds_*_seed0.jsonl`에 호출별 usage가 남아 있습니다: 4개 추론 조건(`vigil_full`, `gate_only`, `vigil_no_gate`, `date_filter`) 각 100회 + `posthoc_filter` 100회 + 재생성 1회 + B5 `history` 3회×100 = **801 호출**. `tokens_in`/`tokens_out` 합계는 비-B5 154,038 / 15,676, B5 127,164 / 25,960 → 합계 **281,202 prompt / 41,636 completion**으로 원고·App. I와 정확히 일치합니다.
 - 원고 App. I과 §5.4의 901호출은 6개 조건×100 + 재생성 1 + B5 300을 이중 계산한 산술 오류였습니다. 두 곳을 801회로 정정했습니다.
-- 비용: gpt-4o-2024-08-06 list price($2.50/M prompt, $10/M completion) 기준 281,202×2.50e-6 + 41,636×10e-6 = **$1.119**(약 $1.12)로, 원고의 "about USD 1.11"과 같은 수준입니다. 실행 당시 OpenRouter 청구 요약도 약 $1.11이었으나, 청구 원장 파일 자체는 저장소에 보관하지 않았습니다.
+- 비용: gpt-4o-2024-08-06 list price($2.50/M prompt, $10/M completion) 기준 281,202×2.50e-6 + 41,636×10e-6 = **$1.119**(약 $1.12)이며, 원고와 이 체크리스트 모두 "about USD 1.12"(list price 기준)로 통일했습니다. 실행 당시 OpenRouter 청구 요약은 약 $1.11이었으나, 청구 원장 파일 자체는 저장소에 보관하지 않았습니다.
 - 저장소 전체(`paper/`, `experiments/`, `tool/*.zip`, `scripts/`, `README*`, `.venv` 제외)에서 `Llama|70B|GPU|A100|H100|V100|vLLM|runtime|hours|cost|budget` 검색: GPU 종류·GPU 시간·런타임 로그는 0건. Llama-3.1-70B 근거는 App. G·App. F의 "70B parameters", `bge-large`, "mean over five runs"뿐입니다.
 - 나머지 실험의 API 호출·토큰·GPU 시간은 **로그 미보존**(저장소에 기록 없음)으로 정리했습니다. 저자 쪽에 별도 로그가 있으면 해당 수치로 교체하십시오.
 
@@ -108,12 +109,12 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 ## 제출 전 저자 할 일 요약
 
-1. **C1 (확인·정정 완료, 남은 것은 저자 로그):** 통제 실험분은 **801호출, 281,202 / 41,636 토큰, 약 $1.11**로 저장된 예측 파일과 대조해 원고(App. I·§5.4)를 정정했습니다. 나머지 실험의 API 호출·토큰, Llama-3.1-70B의 GPU 종류·시간은 저장소에 **로그 미보존**입니다 — 저자 쪽에 로그가 있으면 제출 전에 추가합니다.
+1. **C1 (확인·정정 완료, 남은 것은 저자 로그):** 통제 실험분은 **801호출, 281,202 / 41,636 토큰, about USD 1.12 (list price)**로 저장된 예측 파일과 대조해 원고(App. I·§5.4)를 정정했습니다. 나머지 실험의 API 호출·토큰, Llama-3.1-70B의 GPU 종류·시간은 저장소에 **로그 미보존**입니다 — 저자 쪽에 로그가 있으면 제출 전에 추가합니다.
 2. **B2 (완료):** CAP·CONAN 공식 이용 조건을 확인했고(Ethics "Data governance"에 한 문장 추가), B2 초안을 확정 문구로 바꿨습니다.
 3. **D5 (완료):** 인구통계는 수집하지 않았고 소규모·기관 직원 식별 우려로 생략하는 사유를 적었습니다. 100쌍 대체 셋의 저자 단일 검토를 구분해 명시했습니다.
 4. **C4 (완료):** 통제 재실험 환경의 고정 버전을 `requirements-lock.txt`로 커밋하고 App. G에 반영했습니다. 원 파이프라인의 BM25·re-ranker·conformal 패키지는 저장소에 없어 저자 확인 항목으로 남겼습니다.
-5. **C3:** ~~P0 bootstrap CI를 마치면 답을 "Yes"로 갱신합니다.~~ **완료(2026-12-16):** 100쌍 통제 실험에 paired bootstrap 95% CI를 넣었습니다(Table 3, App. I). 372쌍 표는 파일 소실로 점추정 유지.
+5. **C3:** ~~P0 bootstrap CI를 마치면 답을 "Yes"로 갱신합니다.~~ **완료(2026-12-16):** 100쌍 통제 실험에 paired bootstrap 95% CI를 넣었습니다(Table 5, App. I). 372쌍 표는 파일 소실로 점추정 유지.
 6. **라벨 확인(2026-12-15 추가, 완료):** 100쌍 라벨은 저자 검토로 100/100 확정되었습니다. 결과는 "author-reviewed, single-reviewer, 100 pairs"로만 표기합니다.
 7. **재현성(2026-12-15 추가):** 372쌍 held-out 파일과 예측값이 소실되었습니다(§4.3). 논문의 점추정을 재계산할 계획이 없다면 재현성 항목에 그 사실과 100쌍 대체 셋의 지위를 그대로 적으십시오.
 8. **AI 사용 공개(2026-12-16 갱신):** 보충 스크립트가 이제 논문 데이터(100쌍)로 실행되었으므로 Ethics의 "실행된 적 없음" 문장을 "authors' direction으로 실행, 그 결과는 §5.4/App. I에서만 나옴"으로 바꿨습니다. 제출 전에 이 표현을 다시 확인하십시오.
-9. **pdflatex 빌드(남음):** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 2026-12-16 수정분(§5.4·App. G·App. I의 901→801 정정, Ethics의 B2·B4 문장 추가)을 반영해 빌드한 뒤 표 폭, `tab:controlled`·`sec:controlled`·`app:controlled` 참조, `??`를 확인하십시오.
+9. **pdflatex 빌드(남음, 제출 전 필수):** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 저장소의 `main.pdf`는 2026-12-15 빌드본이라 최신 `.tex`(12-16 §5.4·App. I·Ethics 수정과 이번 최종 품질 개선)을 반영하지 않았습니다. 빌드한 뒤 (a) PDF 빌드가 경고 없이 끝나는지, (b) 본문이 8쪽 이내이고 Limitations·Ethical Considerations·References·부록 순서가 맞는지, (c) `??`·미정의 참조·표 폭(특히 Table 5와 App. I 표)·초록 분량을 확인하십시오.

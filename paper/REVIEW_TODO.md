@@ -6,6 +6,8 @@
 또는 저장소 이력의 이전 원고(`paper_old/088_appendix.tex`, `065_evaluation.tex`;
 커밋 `128228c`)에 저자가 이미 보고한 값입니다. 새로 만든 수치는 없습니다.
 
+> **2026-12-16 최종 상태:** 최신 작업·해결 항목·제출 전 체크리스트는 맨 아래 **§28**을 보십시오. 앞 절들은 날짜별 이력이므로 당시 표 번호(예: 통제 실험을 Table 3으로 적은 부분)가 현재 빌드와 다를 수 있습니다. 현재 표 번호는 Table 1 treatment, Table 2 dataset, Table 3 PLRE, Table 4 ablation, Table 5 controlled입니다.
+
 ---
 
 ## 1. 예상 심사 결과
@@ -620,3 +622,30 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - `pytest -q` 24개 통과, `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl` OK.
 - `pdflatex`가 없어 `main.pdf`는 다시 빌드하지 못했습니다. 이번 수정분(§5.4·App. G·App. I의 801 정정, Ethics의 B2·B4 문장)을 빌드에 반영하고 `??`·Overfull을 확인해야 합니다.
 - C1의 나머지 실험 로그와 C4의 원 파이프라인 패키지 버전, B4의 비공개 파이프라인 콘텐츠 심사 여부는 저자만 확인할 수 있습니다.
+
+---
+
+## 28. 최종 품질 개선: 정합성·문체·보충자료 최종 검증 (2026-12-16)
+
+내일 제출을 앞두고 `origin/main`(`20245bb`) 위에서 논문·부록·체크리스트·보충 README를 전면 재점검했습니다. 새 실험이나 API 호출은 하지 않았고, 모든 수치는 저장소 산출물(`outputs/metrics_seed0.txt`, `error_analysis_seed0.md`, `preds_*_seed0.jsonl`, `data/plre_test_100.confirmed.jsonl`, `authorities_2020_2025.csv`)과 원고 기존 값만 대조해 정리했습니다.
+
+### 이번에 해결한 것 (원고)
+- **372쌍 표와 100쌍 통제 실험의 관계 명시:** §4.3, §5.1, §5.2, Table 3·4·5 캡션, §5.4, Discussion, Limitations, Conclusion에서 372쌍 표는 소실 전 파이프라인 점추정이고 100쌍 통제 실험은 별도 셋·별도 단일 호출 하네스라 서로 대체하거나 비교하지 않는다고 일관되게 밝혔습니다. 100쌍 셋이 372쌍의 부분집합이 아님도 §5.4에 명시했습니다.
+- **"gate as retrieval filter"와 "prompt-level validity labels" 구분:** 하네스의 `vigil_full`은 닫힌 판례를 제거하고 남은 판례에 유효성 라벨(open/narrowed/cautionary)을 프롬프트에 보여 주는 조건이며 Eq. (1)의 수치 가중 $w(\cdot)$와는 다릅니다. 이 점을 초록·서론·§5.4·Discussion·Limitations·결론에 같은 표현으로 명시하고, "treatment weighting이 재현되지 않았다"는 과한 표현을 "prompt-level validity-label condition(the harness's weighting stand-in); numeric weighting은 이 하네스에서 미검증"으로 정리했습니다.
+- **날짜 필터·B5·post-hoc 정합성:** Discussion이 "날짜 필터는 평가하지 않았다"고 적고 있던 모순을 고쳐, 100쌍 통제 실험의 날짜 필터(0.870 F1, 0.8% stale), B5(0.896, 1.4%), gate only(0.896, 0.0%), no gate(0.857, 0.9%)를 §3.4·Discussion에 반영했습니다. 372쌍에서는 여전히 미실행임도 함께 적었습니다.
+- **수치·서술 오류 수정:** (a) App. I의 비용을 list price 기준 about USD 1.12로 통일($1.119; 이전 "about USD 1.11"은 OpenRouter 청구 요약과 혼재). (b) App. I non-distractor 캡션의 "the two remaining ungated stale citations"를 실제 집계대로 no gate 1·date filter 1·B5 2(모두 distractor 쌍)로 정정. (c) App. I의 "The two archetypes without distractor pairs (privacy and publicity)"를 실제 1개 archetype(privacy / publicity)으로 정정. (d) App. I paired difference의 부호 기준(Full minus condition)을 명시. (e) App. I 오류 사례 목록에 실제 인용 판례(Harper & Row, iTutorGroup)를 반영. (f) §4.3의 오참조 §5.1 → §5.4(`sec:controlled`) 수정. (g) §4.3의 라벨 검토 서술을 실제 파일 구조(검토 메모는 `label_review_sheet.csv`에 29건, JSONL에는 proposed/confirmed/rationale)에 맞게 수정. (h) "unreviewed proposals remain published"를 "pre-review proposal file remains published"로 정정.
+- **참고문헌·인용 정확성:** CaseHOLD(Zheng et al. 2021)를 "encoder"로 잘못 분류한 문장을 "encoders and benchmarks"로 고치고, "overruling detection as a classification task over case text"에 CaseHOLD를 인용하던 부분을 legal citation edge classification(Sadeghian et al. 2018)으로 바로잡았습니다. `\cite`/`\citep` 키 52개 = `references.bib` 52개, 미사용·누락 0건, 중복 key/title/DOI 0건, 필수 필드 누락 0건을 재확인했습니다(키 목록 변경 없음).
+- **문체·표기:** "stale-cite"를 "stale-citation rate"로 통일, Table 3·4와 통제 실험의 지위를 문장에서도 구분, Limitations 절 제목을 내용과 맞게 "The controlled re-run reproduces the gate but not the label-carrying gain"으로 수정(근거: gate only는 재현되고 label 조건은 재현되지 않음), §5.4 캡션의 "identical pairs and passages"를 "the same pairs"로 하고 Table 5에 "Not the lost 372-pair set... numbers are not comparable" 명시, §5.4의 "a single chat completion"이 B5(3회)·post-hoc 재생성 예외를 포함하도록 조건 문장을 정리했습니다.
+- **보충 자료:** `experiments/SUPPLEMENTARY_README_EN.md`를 실제 zip 구성에 맞게 수정(100쌍 확정본·제안본·검토 시트·49개 판례 registry 포함, 모델 예측·집계 결과 없음; 실행 예시 `./run_all.sh ../data/plre_test_100.confirmed.jsonl`). `run_all.sh` 기본 입력도 이 파일로 바꿈. `make_supplementary.sh`를 `ANON_PATTERNS`와 함께 실행해 36개 파일 익명 zip 생성, 텍스트 스캔 0건, `label_review_sheet.xlsx` docProps(`creator=openpyxl`) 식별 정보 없음을 확인.
+- **체크리스트:** `ARR_CHECKLIST.md` 비용·Table 5 번호·최종 빌드 체크리스트 갱신, `SUPPLEMENTARY_CHECKLIST.md`에 100쌍 평가셋 포함 현황과 최종 검증 메모 추가.
+
+### 검증 결과
+- `pytest -q` (plre_reexperiment `.venv`): 24 passed.
+- `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`: 100 rows validated, confirmed (30 YES / 70 NO, 20 distractors).
+- 정적 LaTeX 점검: label 중복 0, 미정의 ref 0, `\cite`-`bib` 불일치 0, brace/env/`$` 불균형 0, 익명성 침해 문자열 0.
+- `make_supplementary.sh`: 36 files → 익명 zip, identifying-string scan 0.
+
+### 내일 제출 전 저자가 직접 할 최소 체크리스트
+1. **PDF 빌드:** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다(저장소의 `main.pdf`는 12-15 빌드본). 최신 `.tex`로 빌드해 경고 0·`??` 0을 확인하십시오.
+2. **분량·서식:** 본문(Conclusion까지)이 8쪽 이내인지, Limitations는 결론 뒤 번호 없는 섹션, Ethical Considerations·References·부록 순서인지 확인하십시오. 이번 수정은 본문 순증 약 150단어(표 캡션 포함)라 기존 8쪽 오른쪽 단 여유(약 0.25쪽) 안에 들어갈 것으로 추정하지만 PDF 빌드로 확인해야 합니다. 넘치면 §5.4의 중복 문장부터 줄이십시오.
+3. **제출 폼·보충:** ARR 제출 폼의 C1 나머지 실험 로그는 저자 기록대로 적고, `ANON_PATTERNS`를 넣어 만든 익명 zip을 supplementary로 업로드한 뒤, Table 5(`Gate only`·`B5` bold 포함)와 초록의 수치를 눈으로 한 번 더 확인하십시오.
