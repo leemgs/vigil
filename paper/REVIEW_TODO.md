@@ -558,7 +558,7 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 2. `run_b5_plre.py`: `b5` 3회 반복(100쌍 × 3 = 300호출)
 3. `compute_metrics.py --seed 0 --n-boot 10000` → `outputs/metrics_seed0.txt`
 4. `error_analysis.py --seed 0` → `outputs/error_analysis_seed0.{md,csv}`
-5. 총 901호출, 프롬프트 281,202 토큰 / 완성 41,636 토큰, OpenRouter 청구 약 $1.11.
+5. 총 801호출(초기 기재 901호출은 산술 오류이며 §27에서 정정), 프롬프트 281,202 토큰 / 완성 41,636 토큰, OpenRouter 청구 약 $1.11.
 
 ### 결과 (전체 100쌍, seed 0)
 | 조건 | P | R | F1 | stale_cite | stale_pair |
@@ -597,3 +597,26 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 5. `label_review_sheet` 등 데이터 파일은 변경 없음.
 
 **예상 판정:** 변동 없음(Borderline / Weak Reject). 통제 실험은 "실행 없음" 지적을 없애고 CI를 제공하지만, 결과가 논문 헤드라인과 반대 방향(vigil_full 최하위)이라 weighting 주장은 약해집니다. 다만 gate 자체(F1 +0.04, stale 0%, 1/3 호출)는 이 셋에서 재현됩니다.
+
+---
+
+## 27. ARR 체크리스트 5개 항목 실측 검증·정비 (2026-12-16)
+
+사용자 요청으로 `paper/ARR_CHECKLIST.md`의 B2·B4·C1·C4·D5를 저장소 산출물과 공식 출처로 다시 대조했습니다.
+
+### 정정한 사실 오류
+- **C1 호출 수 901 → 801.** `experiments/plre_reexperiment/outputs/preds_*_seed0.jsonl`의 호출별 usage를 합산했습니다: 4개 추론 조건 각 100회 + `posthoc_filter` 100회 + 재생성 1회 + B5 `history` 3회×100 = **801회**. 토큰 합계는 비-B5 입력 154,038 / 출력 15,676, B5 입력 127,164 / 출력 25,960으로 **281,202 / 41,636**이며 원고·App. I와 정확히 일치합니다. 901은 6개 조건×100에 B5 300을 겹쳐 센 산술 오류였습니다. `050-experiments.tex` §5.4와 `110-appendix.tex` App. I의 수치를 801로 고쳤습니다.
+- **B6 비고의 라벨 상태.** 100쌍 대체 셋 라벨을 "저자 제안"으로 적고 있던 구 문장을 §25·§4.3의 현재 서술(저자 검토·확정 100/100)에 맞췄습니다.
+- **섹션 목록.** 상단 부록 목록에 App. I(통제 재실험)를 추가했습니다.
+
+### 항목별 확인 결과
+- **C1 (연산량):** `outputs/metrics_seed0.txt`에는 토큰·비용·호출 수 필드가 없고, 위 `preds_*_seed0.jsonl`의 호출별 usage로 합계를 확인했습니다. 비용은 gpt-4o-2024-08-06 list price 기준 $1.119(약 $1.11~1.12)로 원고의 "about USD 1.11"과 같은 수준입니다(OpenRouter 청구 요약도 약 $1.11이나 청구 원장은 저장소에 없음). 저장소 전체(`paper/`, `experiments/`, `tool/*.zip`, 스크립트, README)에서 `Llama|70B|GPU|A100|H100|V100|vLLM|runtime|hours|cost|budget` 검색 결과 GPU 종류·시간·런타임 로그는 0건이며, Llama-3.1-70B는 "70B parameters"·`bge-large`·5회 실행 서술만 있습니다. 나머지 실험의 API 사용량과 Llama-3.1-70B GPU 시간은 **로그 미보존**으로 정리하고 C1 사유 초안도 "no usage or hardware logs are preserved in the released repository"로 바꿨습니다.
+- **C4 (패키지):** 유일한 의존성 파일은 `experiments/plre_reexperiment/requirements.txt`(`openai>=1.40.0`, `numpy>=1.24.0`, `pytest>=7.0`)입니다. 통제 재실험 `.venv`의 `pip freeze`를 **`experiments/plre_reexperiment/requirements-lock.txt`**(Python 3.12.16; `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 이행 의존성 17개)로 커밋했습니다. `openpyxl 3.1.5`는 라벨 검토 워크북용으로 시스템 Python에만 있고 `.venv`·`requirements.txt`에는 없습니다. BM25·neural re-ranker·conformal calibration의 구현·패키지명·버전은 저장소에 없어(App. G에는 인용·서술만 있음) 추측하지 않고 "저장소에 기록 없음"으로 적었습니다. App. G 문장에 lock 파일 언급을 추가하고, `make_supplementary.sh`·`SUPPLEMENTARY_README_EN.md`가 lock 파일을 함께 익명 zip에 넣도록 했습니다.
+- **B2 (이용 조건):** 공식 페이지에서 확인했습니다. `https://case.law/terms/`(2024-03-13 발효)는 Caselaw Data와 metadata를 **CC0 1.0 Public Domain Designation**으로 공개하고, 구속력 없는 Community Norms로 출처 표시와 개선물의 동일 조건 공유를 요청합니다. `lil.law.harvard.edu` 2024-03-26 공지는 기존 접근 제한 만료와 "fully released without restriction on access or use"를 확인합니다. Constitution Annotated는 2 U.S.C. §168에 따라 Library of Congress가 만드는 미 연방정부 저작물(2022년판, S. Doc. 117-12, GPO)로 17 U.S.C. §105상 미국 내 저작권 보호를 받지 않으며, `https://www.loc.gov/legal/understanding-copyright/`는 별도 표시가 없는 LOC U.S. Government works를 CC0 1.0 Universal로 제공한다고 밝힙니다. B2 초안을 공식 약관에 맞게 다시 쓰고 Ethics "Data governance"에 CAP·CONAN 이용 조건·재배포 범위 문장을 추가했습니다. 남은 확인은 실제 공개할 P1 산출물 목록이 초안의 "derived pilot artifacts"와 같은지 여부뿐입니다.
+- **B4 (불쾌 콘텐츠):** `plre_test_100.confirmed.jsonl`은 공개 미국 판례·명령 49건을 다루는 필자 요약(비인용)이며, `label_review_sheet.csv`의 `reviewer_notes` 29건은 stale distractor 20·narrowed 8·cautionary 1에 대한 법적 효력 확인뿐이고 내용상 문제 제기는 없습니다. 저장소에 유해·불쾌 콘텐츠 필터 코드·로그는 없습니다. "주석자들이 문제 없음이라고 보고했다"는 미근거 문장을 "29개 검토 메모 중 내용 관련 문제 제기는 없다"는 사실 서술로 바꾸고, 공개 법원 기록에 민감·불쾌 표현이 있을 수 있다는 한계와 별도 필터 미적용을 Ethics "Data governance"에 함께 적었습니다. 비공개 원 파이프라인에서 별도 콘텐츠 심사를 했다면 저자 확인이 필요합니다.
+- **D5 (주석자 정보):** Ethics "Annotators and raters"는 판정 3인·보고서 평가 2인이 기관 직원이며 참가자 정보가 기관 고용 상태 외에는 수집되지 않았음을 기술합니다. 따라서 "인구통계를 수집하지 않아 보고하지 않으며, 소규모 그룹이라 국가·경력 연수 등 특성이 식별로 이어질 수 있다"는 사유 초안으로 정비했습니다. 100쌍 대체 셋 라벨은 독립 주석자가 아니라 저자 단일 검토(§4.3·§5.4·Limitations의 "small, single-reviewer result")임을 구분해 적었고, 기관명·국명·저자명은 쓰지 않아 double-blind 익명성을 유지했습니다.
+
+### 검증·남은 일
+- `pytest -q` 24개 통과, `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl` OK.
+- `pdflatex`가 없어 `main.pdf`는 다시 빌드하지 못했습니다. 이번 수정분(§5.4·App. G·App. I의 801 정정, Ethics의 B2·B4 문장)을 빌드에 반영하고 `??`·Overfull을 확인해야 합니다.
+- C1의 나머지 실험 로그와 C4의 원 파이프라인 패키지 버전, B4의 비공개 파이프라인 콘텐츠 심사 여부는 저자만 확인할 수 있습니다.

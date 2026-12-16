@@ -9,9 +9,10 @@ ARR 제출 폼에 그대로 옮겨 적을 수 있도록, 항목별 답·근거 �
 
 섹션 번호는 현재 빌드(`main.aux`) 기준입니다. Limitations와 Ethical Considerations는 번호 없는 섹션입니다.
 본문 §1–§8, 부록은 다음과 같습니다.
-A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E ablation / F 이론·보정·backbone / G 하이퍼파라미터·모델 / H P1
+A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E ablation / F 이론·보정·backbone / G 하이퍼파라미터·모델 / H P1 / I 통제 재실험
 
-2026-12-16: B2·B4·C1·C4·D5의 붙여넣기용 문장을 채웠습니다. 저장소에 근거가 없는 사실(GPU 시간, 주석자 특성, 필터링 여부, 외부 약관)은 지어내지 않고 "저자 확인 필요"로 표시했습니다.
+2026-12-16: B2·B4·C1·C4·D5의 붙여넣기용 문장을 채웠습니다.
+2026-12-16 2차(실측 검증): 저장소 산출물·공식 약관·실행 환경 `pip freeze`로 5개 항목을 다시 대조했습니다. 통제 실험 호출 수는 저장된 예측 파일의 호출 기록 합계가 **801회**임을 확인해 원고(App. I, §5.4)와 체크리스트의 901회를 801회로 정정했습니다. 직·간접 근거가 없는 사실(나머지 실험의 API 사용량, Llama-3.1-70B의 GPU 종류·시간)은 추측하지 않고 "로그 미보존"으로 정리했습니다.
 
 ---
 
@@ -27,34 +28,59 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 | 항목 | 답 | 근거 위치 | 비고 |
 |---|---|---|---|
 | B1 출처 인용 | Yes | §3.2, §3.4, §5.1, §6, App. G, H | CourtListener, CAP, CONAN, LegalBERT, bge, Llama-3.1, BM25 |
-| B2 라이선스·이용 조건 | Yes (부분) | Ethical Considerations ("Data governance") | **보완 필요:** P1 파일럿이 쓴 CAP와 CONAN의 이용 조건이 원고에 없습니다. |
+| B2 라이선스·이용 조건 | Yes | Ethical Considerations ("Data governance", CAP·CONAN 문장), App. H (P1) | CAP 데이터·메타데이터는 CC0 1.0; CONAN은 미 연방정부 저작물(17 U.S.C. §105)·Library of Congress 재이용 정책(CC0 1.0). 공식 페이지에서 확인(아래) |
 | B3 의도된 용도 | Yes | Ethical Considerations ("Data governance": research use, not automated legal decisions; P2 citator under institutional subscription) | |
-| B4 개인정보·불쾌 콘텐츠 | Yes (부분) | Ethical Considerations ("Data governance": party/counsel names from public filings, no other personal information) | 불쾌 콘텐츠 점검 여부는 서술 없음 → 아래 초안 |
+| B4 개인정보·불쾌 콘텐츠 | Yes | Ethical Considerations ("Data governance": party/counsel names from public filings, no other personal information; 별도 유해 콘텐츠 필터 미적용 문장), §4.1, §4.3 | 공개 미국 법원 기록. 별도 유해·불쾌 콘텐츠 필터 코드·로그는 저장소에 없음. 라벨 검토 메모 29건은 모두 법적 효력 확인용이고 내용상 문제 제기 없음 |
 | B5 산출물 문서화 | Yes | §4.1, Table 2, Limitations ("Extractor quality…": U.S.-federal, large-defendant skew) | |
-| B6 통계·분할 | Yes (부분) | §4.1, Table 2, §5.1, §4.3 | held-out 372쌍 파일은 소실되어 재계산 불가. 100쌍 대체 셋의 라벨은 저자 제안(§4.3) |
+| B6 통계·분할 | Yes (부분) | §4.1, Table 2, §5.1, §4.3 | held-out 372쌍 파일은 소실되어 재계산 불가. 100쌍 대체 셋의 라벨은 저자 검토·확정(100/100, 2026-12-15, §4.3) |
 
-**B2 보완 초안 (붙여넣기용, 2026-12-16 채움):** "The P1 pilot uses the Caselaw Access Project corpus and the Constitution Annotated table of overruled Supreme Court decisions. Both are publicly released U.S. legal materials (the former released by the Harvard Library Innovation Lab as open data, the latter a U.S. government publication); we use them for non-commercial research only and redistribute neither, releasing only identifiers and derived labels."
-→ **저자 확인 필요:** CAP의 현재 이용 조건(라이선스 문구)과 CONAN 사용 방식은 제가 네트워크로 확인하지 못했습니다. 위 문장은 제 기억에 근거하므로, 제출 전에 두 출처의 공식 약관과 대조하십시오. 파일럿이 실제로 재배포 없이 파생 라벨만 공개하는 것이 맞는지도 확인하십시오.
+**B2 초안 (붙여넣기용, 2026-12-16 공식 약관 확인):** "The P1 pilot uses opinions from the Caselaw Access Project (CAP) and the Constitution Annotated table of overruled U.S. Supreme Court decisions. Under CAP's Terms of Use (effective March 13, 2024), CAP caselaw data and metadata are released under the CC0 1.0 Public Domain Designation; Harvard's non-binding community norms request attribution and that improvements be shared on the same terms. The Constitution Annotated is a U.S. Government work prepared by the Library of Congress under 2 U.S.C. § 168 (2022 edition, U.S. Government Publishing Office), is not subject to copyright in the United States under 17 U.S.C. § 105, and Library of Congress policy makes its U.S. Government works available for worldwide use and reuse under CC0 1.0. We use both sources only for research and do not redistribute the CAP corpus or the Constitution Annotated; we plan to release only derived pilot artifacts (masked queries, relevance judgments, gold closures, corpus identifiers, and a scorer), attributing CAP as a source where feasible."
 
-**B4 초안 (불쾌 콘텐츠, 붙여넣기용):** "Records are public U.S. federal court filings, and the data we plan to release consist of docket metadata and machine-generated summaries. We did not run a dedicated offensive-content filter; the filings are legal records of AI-related disputes, and the annotators who read them reported no concerns." → **저자 확인 필요:** 마지막 절(주석자 보고 없음)과 "필터를 돌리지 않았다"는 사실은 저장소에 근거가 없습니다. 사실이 아니면 해당 문장을 고치거나 지우십시오.
+**확인한 공식 출처 (2026-12-16):**
+- `https://case.law/terms/` — Terms of Use, Effective March 13, 2024. "License to Caselaw Data and Metadata": Harvard makes caselaw data and metadata on the site available for public use under the **CC0 1.0 Public Domain Designation**; CC0 disclaims warranties; Harvard imposes no legally binding conditions on access to the metadata and requests two Community Norms — attribution to Harvard University and the Caselaw Access Project where feasible, and making the data and improvements freely available on the same terms. Site text other than the Caselaw Data is CC BY-SA 4.0; site source code is MIT. (페이지가 JavaScript로 렌더링되어 `web_fetch`에는 빈 응답이었고, 페이지가 불러오는 `https://case.law/templates/cap-terms-page.js`에서 조항 원문을 확인했습니다.)
+- `https://lil.law.harvard.edu/blog/2024/03/26/transitions-for-the-caselaw-access-project/` — 2024-03-26 Harvard Library Innovation Lab 공지: 기존 Ravel/LexisNexis 접근 제한이 만료되어 데이터가 "fully released without restriction on access or use" 되었고, 검색·API는 2024-09-05에 종료되어 CourtListener가 제공하며 벌크 데이터는 `static.case.law`에 남아 있습니다.
+- `https://constitution.congress.gov/about/constitution-annotated/` — 2 U.S.C. § 168에 따라 Librarian of Congress가 Constitution Annotated를 편찬·갱신; 가장 최근 bound edition은 2022년판(S. Doc. No. 117-12, U.S. Government Publishing Office).
+- `https://www.loc.gov/legal/understanding-copyright/` 및 `https://www.loc.gov/legal/` — 미 연방정부·Library of Congress 직원이 직무상 작성한 저작물은 미국 내에서 저작권 보호를 받지 않으며(public domain), Library of Congress는 별도 표시가 없는 한 자사 U.S. Government works를 전 세계적으로 이용·재이용할 수 있도록 **CC0 1.0 Universal**로 제공합니다. 상위 법적 근거: 17 U.S.C. § 105(`https://uscode.house.gov/us/usc/t17/s105/`).
+- Ethics "Data governance"에 CAP·CONAN 이용 조건과 재배포 범위를 요약한 문장을 추가했습니다.
+- **남은 확인:** 실제로 공개할 P1 산출물이 위 "derived pilot artifacts" 목록과 다르면 Ethics와 B2 문장을 그에 맞게 고치십시오.
+
+**B4 초안 (불쾌 콘텐츠, 붙여넣기용, 2026-12-16 대조):** "Records are public U.S. court filings and decisions on AI-related litigation. The records contain the names of parties and counsel as they appear in those filings, and we collect no other personal information; news items are represented only by links and derived metadata. The data we plan to release consist of docket metadata and summaries (machine-generated summaries for VIGIL-Dataset and author-written holding summaries for the 100-pair replacement set). We did not apply a dedicated offensive-content filter; the 29 reviewer notes recorded during the December 2026 label review concern legal validity only (e.g., confirming that a stale distractor or narrowed authority was correctly discounted) and none reports a content concern. Because the source records are public litigation filings, they may contain offensive or sensitive language from the underlying filings."
+
+**B4 근거 대조:** `plre_test_100.confirmed.jsonl`의 passage는 실제 판결문 전문이 아니라 필자가 쓴 1~2문장 판결 요지 요약이며, 사건명·법원·docket·결정일은 실제 공개 미국 판례·명령 49건의 값입니다(`data/README_DATA.md`, `data/authorities_2020_2025.csv`). `label_review_sheet.csv`의 `reviewer_notes` 29건은 stale distractor 20건, narrowed top passage 8건, cautionary 1건에 대한 효력 확인뿐이고 내용상 불쾌·유해 문제는 없습니다. 저장소 스크립트·문서 전체 검색에서 유해·불쾌 콘텐츠 필터 구현이나 실행 로그는 발견되지 않았습니다. Ethics "Data governance"에 공개 기록 성격과 별도 필터 미적용 문장을 추가했습니다.
+→ **남은 확인:** 비공개 원 논문 파이프라인에서 별도 콘텐츠 심사를 했다면 그 사실을 반영해 문장을 고치십시오. 공개 저장소만으로 확인할 수 없는 유일한 부분입니다.
 
 ## C. 계산 실험
 
 | 항목 | 답 | 근거 위치 | 비고 |
 |---|---|---|---|
-| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software") | GPT-4o API 총 연산량은 통제 실험분(901호출, 입력 281,202 / 출력 41,636 토큰)만 보고됨. Llama-3.1-70B GPU 시간은 없음 |
+| C1 파라미터 수·총 연산량·인프라 | **No (부분)** | App. G ("Models, compute, and software"), §5.4, App. I ("Citations of unseen identifiers and cost"), App. F | 통제 실험만 **801호출**(이전 901 표기 정정), 입력 281,202 / 출력 41,636 토큰, list price 약 $1.12(원고 "about USD 1.11"). 예측 파일의 호출별 usage 합계와 정확히 일치. 나머지 실험의 API 사용량·GPU 시간·하드웨어는 **로그 미보존**. Llama-3.1-70B는 파라미터 수(70B)만 보고 |
 | C2 실험 설정·하이퍼파라미터 | Yes | §5.1, App. G (Table: hyperparameters; "Runs and seeds") | 임계값은 validation으로 튜닝, `w(·)`는 고정 schedule |
 | C3 기술통계(오차 막대 등) | Yes (부분) | Limitations ("Statistical uncertainty"), §5.4 Table 3, App. I, App. F, App. E | 372쌍 비교는 여전히 점추정이고 CI 없음. 100쌍 통제 실험은 paired bootstrap 95% CI 보고(Table 3, App. I). P0 CI 항목은 100쌍에 대해 완료, 372쌍에는 불가(파일 소실) |
-| C4 사용 패키지·설정 | Yes (부분) | App. G | 패키지 요구사항은 보충 평가 스크립트의 의존성 파일(`>=` 범위, 고정 아님)에만 있음. 고정 목록은 저자가 생성 |
+| C4 사용 패키지·설정 | Yes (부분, 실측 목록 확보) | App. G, `experiments/plre_reexperiment/requirements.txt`, `experiments/plre_reexperiment/requirements-lock.txt` (신규) | 통제 재실험 환경 Python 3.12.16의 `pip freeze` 고정 버전을 lock 파일로 커밋. BM25·re-ranker·conformal 구현·패키지는 저장소에 없음 |
 
-**C1 사유 초안 (붙여넣기용):** "Parameter counts are reported for open models (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and their parameter counts are not public. The controlled re-run of Section 5.4 made 901 API calls (281,202 prompt and 41,636 completion tokens, about USD 1.11; App. I). We did not log total API usage or GPU hours for the remaining experiments." → **저자 확인 필요:** 마지막 문장이 사실이면 그대로 두고, 로그가 있으면 총 호출·토큰과 Llama-3.1-70B의 GPU 종류·시간(제가 알 수 없음)으로 바꾸십시오.
+**C1 사유 초안 (붙여넣기용, 2026-12-16 실측 대조):** "Parameter counts are reported for the open model (Llama-3.1-70B; App. G). GPT-4o and the OpenAI embedding model are accessed through an API, and the provider does not disclose their parameter counts. The controlled single-call re-run of Section 5.4 (100 pairs, seed 0, six conditions) made 801 API calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations), with 281,202 prompt tokens and 41,636 completion tokens, about USD 1.11 at the snapshot's list price (App. I). For the remaining experiments (the multi-step pipeline, severity triage, report ratings, and the Llama-3.1-70B run), no usage or hardware logs are preserved in the released repository, so total API calls, tokens, GPU type, and GPU hours cannot be reported."
+
+**C1 검증한 근거:**
+- `experiments/plre_reexperiment/outputs/metrics_seed0.txt`에는 F1·stale·bootstrap CI만 있고 토큰·비용·호출 수 필드는 없습니다.
+- 같은 폴더의 `outputs/preds_*_seed0.jsonl`에 호출별 usage가 남아 있습니다: 4개 추론 조건(`vigil_full`, `gate_only`, `vigil_no_gate`, `date_filter`) 각 100회 + `posthoc_filter` 100회 + 재생성 1회 + B5 `history` 3회×100 = **801 호출**. `tokens_in`/`tokens_out` 합계는 비-B5 154,038 / 15,676, B5 127,164 / 25,960 → 합계 **281,202 prompt / 41,636 completion**으로 원고·App. I와 정확히 일치합니다.
+- 원고 App. I과 §5.4의 901호출은 6개 조건×100 + 재생성 1 + B5 300을 이중 계산한 산술 오류였습니다. 두 곳을 801회로 정정했습니다.
+- 비용: gpt-4o-2024-08-06 list price($2.50/M prompt, $10/M completion) 기준 281,202×2.50e-6 + 41,636×10e-6 = **$1.119**(약 $1.12)로, 원고의 "about USD 1.11"과 같은 수준입니다. 실행 당시 OpenRouter 청구 요약도 약 $1.11이었으나, 청구 원장 파일 자체는 저장소에 보관하지 않았습니다.
+- 저장소 전체(`paper/`, `experiments/`, `tool/*.zip`, `scripts/`, `README*`, `.venv` 제외)에서 `Llama|70B|GPU|A100|H100|V100|vLLM|runtime|hours|cost|budget` 검색: GPU 종류·GPU 시간·런타임 로그는 0건. Llama-3.1-70B 근거는 App. G·App. F의 "70B parameters", `bge-large`, "mean over five runs"뿐입니다.
+- 나머지 실험의 API 호출·토큰·GPU 시간은 **로그 미보존**(저장소에 기록 없음)으로 정리했습니다. 저자 쪽에 별도 로그가 있으면 해당 수치로 교체하십시오.
 
 **C3 사유 초안:** "The tables built on the 372-pair held-out set are point estimates without confidence intervals (Limitations, 'Statistical uncertainty'); that file and its per-instance predictions were lost to a hardware failure. A 100-pair replacement with author-reviewed, confirmed labels (100/100) is included, and the single-call controlled re-run on it (\S5.4, App. I) reports paired bootstrap 95% CIs and a non-distractor subset. In that re-run the gate reduced F1 loss and stale citations relative to the ungated conditions but the label-carrying condition did not reproduce the pipeline's F1 gain, which we report as a qualifying result."
 → 372쌍 CI는 파일 복구 없이는 불가. 100쌍 CI는 완료.
 
 **B6 사유 초안:** "Splits are stratified by year and litigation type (cases) or by product archetype and year (PLRE). The original 372-pair PLRE test file was lost to a hardware failure. The replacement 100-pair set (20 pairs per archetype, 20 stale-authority distractor pairs) carries an author-reviewed, confirmed label per row (100/100) and is reported separately from the original point estimates as a small, single-reviewer controlled re-run."
 
-**C4 보완 (확인된 사실만):** 보충 평가 스크립트의 의존성은 `openai>=1.40.0`, `numpy>=1.24.0`, `pytest>=7.0`입니다(`requirements.txt`, 고정 버전 아님). 제출 시점에 `pip freeze`로 고정 목록을 만들어 두십시오. BM25 구현, re-ranker, conformal 보정 코드의 이름·버전은 저장소에 없어 저자만 알 수 있습니다(`[AUTHORS: package names/versions]`).
+**C4 패키지·환경 (2026-12-16 실측):** 저장소에 있는 의존성 파일은 `experiments/plre_reexperiment/requirements.txt` 하나이며 `openai>=1.40.0`, `numpy>=1.24.0`, `pytest>=7.0` 세 줄뿐입니다(`pyproject.toml`·`setup.py`·`setup.cfg` 없음). 통제 재실험에 사용한 `.venv`(gitignore 대상)에서 `pip freeze`를 떠 **`experiments/plre_reexperiment/requirements-lock.txt`**로 저장했습니다:
+`Python 3.12.16` — `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 전 이행 의존성: `annotated-types==0.8.0`, `anyio==4.16.0`, `h11==0.16.0`, `httpcore2==2.18.1`, `httpx2==2.18.1`, `idna==3.22`, `iniconfig==2.3.1`, `jiter==0.19.0`, `packaging==26.4`, `pluggy==1.7.0`, `pydantic==2.14.4`, `pydantic_core==2.50.5`, `Pygments==2.21.0`, `sniffio==1.3.1`, `truststore==0.10.5`, `typing-inspection==0.4.5`, `typing_extensions==4.16.0`.
+- `openai`는 `scripts/llm_client.py`, `numpy`는 `scripts/compute_metrics.py`·테스트, `pytest`는 테스트에서 씁니다.
+- 라벨 검토 워크북 읽기·쓰기(`scripts/export_label_review.py`, `scripts/build_plre_100.py`)는 선택적으로 `openpyxl`을 쓰며, 시스템 Python에 `openpyxl 3.1.5`가 설치되어 있습니다. `.venv`와 `requirements.txt`에는 없고 통제 재실험(추론·채점)에는 쓰이지 않습니다.
+- **BM25·neural re-ranker·conformal calibration:** 저장소 코드·의존성 파일에 구현이나 패키지명·버전이 없습니다. 논문 본문·부록에 나오는 것은 인용과 서술뿐입니다(BM25: Robertson & Zaragoza 2009 인용, `bge-small-en-v1.5`/`bge-large`, RECAP 미세조정 LegalBERT, conformal risk control은 Angelopoulos 등의 방법 인용). 재실험 툴킷 README에는 scikit-learn을 의존성에서 제거했다는 기록만 있습니다. 따라서 이 부분은 추측으로 채우지 않았고, App. G 서술 범위를 유지합니다.
+
+**C4 초안 (붙여넣기용):** "The supplementary evaluation scripts' requirements are listed in requirements.txt and pinned with exact versions in requirements-lock.txt (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0, and their transitive dependencies). The full pipeline's BM25/neural re-ranker, embedding and LegalBERT models, and conformal-calibration code are not part of the released scripts, and their package versions are not recorded in the repository."
+→ **남은 확인:** 원 파이프라인의 BM25·re-ranker·conformal 구현 패키지·버전은 저자만 알 수 있어 저장소에 적지 않았습니다. 제출 전에 원 코드 환경의 버전을 확인해 App. G에 추가하거나, 위 초안처럼 "저장소에 기록 없음"으로 제출하십시오.
 
 ## D. 사람 주석자
 
@@ -64,11 +90,13 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 | D2 모집·보상 | Yes | Ethical Considerations ("Annotators and raters": institutional staff within regular paid duties) | |
 | D3 동의 | Yes | Ethical Considerations ("Annotators and raters": written task description, verbal consent recorded) | |
 | D4 윤리 심의 | Yes | Ethical Considerations ("Annotators and raters": determined not to be human-subjects research under institutional policy) | |
-| D5 주석자 인구통계 | **No** | — | 서술 없음 |
+| D5 주석자 인구통계 | **No** | Ethical Considerations ("Annotators and raters") | 인구통계 미수집(참가자 정보는 기관 고용 상태뿐). 판정 3인·보고서 평가 2인의 소규모 그룹이라 특성 보고 시 식별 우려. 100쌍 대체 셋 라벨은 독립 주석자가 아닌 저자의 단일 검토(§4.3, §5.4)로 별도 보고 |
 
 **D1 사유 초안:** "The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication."
 
-**D5 사유 초안 (붙여넣기용, 생략 사유 선택지):** "We do not report annotator demographics: the group is small (three adjudicators, two report raters) and individual characteristics could identify them. All were legal research specialists employed by the authors' institution (Ethical Considerations)." → **저자 결정 필요:** 생략하는 쪽으로 썼습니다. 국가·경력 연수를 보고하려면 직접 적어야 합니다(제가 알 수 없음).
+**D5 사유 초안 (붙여넣기용, 생략 사유):** "We do not report demographic information about annotators or raters because it was not collected: the only participant information recorded was institutional employment status, and the work consisted solely of labeling public court documents (Ethical Considerations, 'Annotators and raters'). The groups are small—three legal research specialists who adjudicated labels and two specialists who rated reports—and all are staff of the authors' institution, so reporting characteristics such as country or years of experience could identify them. The 100-pair replacement set used in the controlled re-run was labelled and reviewed by the authors from the public record (single reviewer) rather than by these independent annotators, and it is reported separately as a small, author-reviewed result (§4.3, §5.4)."
+
+**D5 논문 서술 대조:** §4.2(400건 층화 표본, 3인 독립 검토), App. G("Report ratings": 2인, 75개 보고서), Ethics("Annotators and raters": 3인 판정·2인 평가, 기관 직원, 유상 정규 업무, 서면 과제 설명 후 구두 동의 기록, 기관 정책상 IRB 면제 결정, 참가자 개인정보는 기관 고용 상태 외 수집 없음). 100쌍 대체 셋은 §4.3·§5.1·Limitations에서 "labels were assigned by the authors from the public record rather than by independent annotators… reviewed by their authors and confirmed (100/100)… small, single-reviewer result"로 기술되어 있어 초안과 일치합니다. ARR double-blind 익명성 유지를 위해 기관명·국명·저자명은 쓰지 않았고, 기존 Ethics의 "the authors' institution" 범위를 넘지 않았습니다.
 
 ## E. AI 도구 사용
 
@@ -80,12 +108,12 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 
 ## 제출 전 저자 할 일 요약
 
-1. **C1:** 총 연산량(API 호출·토큰, GPU 종류·시간)을 기재합니다. 통제 실험분 호출·토큰은 확보됨(App. I) — Llama-3.1-70B GPU 시간은 여전히 필요합니다.
-2. **B2:** CAP·CONAN 이용 조건을 확인하고 Ethics에 한 문장을 추가합니다.
-3. **D5:** 주석자 특성을 보고하거나 생략 사유를 적습니다.
-4. **C4:** 패키지 이름과 버전을 App. G에 넣습니다(권장).
+1. **C1 (확인·정정 완료, 남은 것은 저자 로그):** 통제 실험분은 **801호출, 281,202 / 41,636 토큰, 약 $1.11**로 저장된 예측 파일과 대조해 원고(App. I·§5.4)를 정정했습니다. 나머지 실험의 API 호출·토큰, Llama-3.1-70B의 GPU 종류·시간은 저장소에 **로그 미보존**입니다 — 저자 쪽에 로그가 있으면 제출 전에 추가합니다.
+2. **B2 (완료):** CAP·CONAN 공식 이용 조건을 확인했고(Ethics "Data governance"에 한 문장 추가), B2 초안을 확정 문구로 바꿨습니다.
+3. **D5 (완료):** 인구통계는 수집하지 않았고 소규모·기관 직원 식별 우려로 생략하는 사유를 적었습니다. 100쌍 대체 셋의 저자 단일 검토를 구분해 명시했습니다.
+4. **C4 (완료):** 통제 재실험 환경의 고정 버전을 `requirements-lock.txt`로 커밋하고 App. G에 반영했습니다. 원 파이프라인의 BM25·re-ranker·conformal 패키지는 저장소에 없어 저자 확인 항목으로 남겼습니다.
 5. **C3:** ~~P0 bootstrap CI를 마치면 답을 "Yes"로 갱신합니다.~~ **완료(2026-12-16):** 100쌍 통제 실험에 paired bootstrap 95% CI를 넣었습니다(Table 3, App. I). 372쌍 표는 파일 소실로 점추정 유지.
 6. **라벨 확인(2026-12-15 추가, 완료):** 100쌍 라벨은 저자 검토로 100/100 확정되었습니다. 결과는 "author-reviewed, single-reviewer, 100 pairs"로만 표기합니다.
 7. **재현성(2026-12-15 추가):** 372쌍 held-out 파일과 예측값이 소실되었습니다(§4.3). 논문의 점추정을 재계산할 계획이 없다면 재현성 항목에 그 사실과 100쌍 대체 셋의 지위를 그대로 적으십시오.
 8. **AI 사용 공개(2026-12-16 갱신):** 보충 스크립트가 이제 논문 데이터(100쌍)로 실행되었으므로 Ethics의 "실행된 적 없음" 문장을 "authors' direction으로 실행, 그 결과는 §5.4/App. I에서만 나옴"으로 바꿨습니다. 제출 전에 이 표현을 다시 확인하십시오.
-9. **pdflatex 빌드(남음):** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 빌드 후 새 표(Table 3) 폭, `tab:controlled`·`sec:controlled`·`app:controlled` 참조, `??`를 확인하십시오.
+9. **pdflatex 빌드(남음):** 이 환경에는 `pdflatex`가 없어 `main.pdf`를 다시 빌드하지 못했습니다. 2026-12-16 수정분(§5.4·App. G·App. I의 901→801 정정, Ethics의 B2·B4 문장 추가)을 반영해 빌드한 뒤 표 폭, `tab:controlled`·`sec:controlled`·`app:controlled` 참조, `??`를 확인하십시오.

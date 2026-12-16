@@ -40,7 +40,7 @@ trap 'rm -rf "$STAGE"' EXIT
 ROOT="$STAGE/supplementary"
 mkdir -p "$ROOT"
 
-cp -r "$SRC/scripts" "$SRC/tests" "$SRC/data" "$SRC/requirements.txt" "$ROOT/"
+cp -r "$SRC/scripts" "$SRC/tests" "$SRC/data" "$SRC/requirements.txt" "$SRC/requirements-lock.txt" "$ROOT/"
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
   mkdir -p "$ROOT/extra"

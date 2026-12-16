@@ -354,7 +354,7 @@ The Goal Checker is deterministic rule evaluation over $R_t$ (no LLM call).
 The controller and Analyzer use GPT-4o (\texttt{gpt-4o-2024-08-06}) at temperature 0.2 and the edge classifier the same snapshot at temperature 0; embeddings use \texttt{text-embedding-3-large} and, for deduplication only, Gemini \texttt{text-embedding-004}.
 The open-weights run uses Llama-3.1-70B (70B parameters) with \texttt{bge-large}, and the retriever comparison uses LegalBERT fine-tuned on RECAP text.
 Each case takes 2.4 loop iterations on average (at most $T_{\max} = 5$), and test-set evaluations use five runs.
-The package requirements of the supplementary evaluation scripts are listed in their dependency file.
+The package requirements of the supplementary evaluation scripts are listed in their dependency file, and the exact versions used for the controlled re-run (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0) are pinned in \texttt{requirements-lock.txt}.
 
 \paragraph{Report ratings.}
 Two specialists, blind to system identity, rated 75 reports (the same 15 cases under each of five systems, presented in random order with identifiers stripped).
@@ -471,5 +471,5 @@ gated false negative & 1 & 1 \\
 A closed authority is never shown to \sysname{} Full, so its zero stale-citation rate is a property of the harness rather than a measurement of what the generator would cite if the authority were present; that comparison is only meaningful for the ungated conditions.
 Two ungated conditions cite document identifiers that appear in no passage (2 pairs for no gate, 2 for the post-hoc filter); such citations are counted separately and are not stale citations by construction.
 The post-hoc filter regenerated on 1 pair of 100.
-The six conditions together made 901 calls (100 per inference condition, 101 for the post-hoc filter, 300 for the three B5 iterations) with 281{,}202 prompt and 41{,}636 completion tokens, billed at about USD 1.11 at the list price of the snapshot used.
+The six conditions together made 801 calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations) with 281{,}202 prompt and 41{,}636 completion tokens, billed at about USD 1.11 at the list price of the snapshot used.
 

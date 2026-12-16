@@ -54,6 +54,10 @@ cd scripts
 ./run_all.sh ../data/plre_test.jsonl # needs the held-out pairs in the format of data/SCHEMA.md
 ```
 
+Exact versions used for the controlled re-run (Python 3.12.16 and the
+packages in `requirements.txt` with their transitive dependencies) are pinned
+in `requirements-lock.txt`.
+
 Environment variables in `scripts/config.py` control the model name, the
 temperatures, the seeds, and the iteration or token budget of `b5`.
 Predictions are written per system and seed to `outputs/`.
