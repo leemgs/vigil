@@ -134,8 +134,9 @@ Yonatan Geifman and Ran El-Yaniv. 2017.
 
 \bibitem[{{Getty Images (US), Inc.}(2023)}]{getty_stability_2023}
 {Getty Images (US), Inc.} 2023.
-\newblock {Getty Images (US), Inc. v. Stability AI, Inc.}, case no.
-  1:23-cv-00135.
+\newblock \href
+  {https://www.courtlistener.com/docket/66788385/getty-images-us-inc-v-stability-ai-inc/}
+  {{Getty Images (US), Inc. v. Stability AI, Inc.}, case no. 1:23-cv-00135}.
 \newblock U.S. District Court, D.~Delaware.
 \newblock Filed February 2023; later refiled in N.D.~California.
 
