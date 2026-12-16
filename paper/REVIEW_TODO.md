@@ -783,6 +783,7 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 - `paper/040-dataset.tex` §4.2: 보충자료 문장에 "통제 재실험의 예측·집계 결과"를 추가.
 - `paper/050-experiments.tex`: §5.1·§5.4의 "seed 0" 서술을 두 seed로, Table 5 캡션에 seed 1 안내, **"\paragraph{Second seed.}"** 신설(순위 재현과 2-seed 평균±표준편차), 마지막 비용 문장을 1,601호출·646k 토큰으로 정정.
 - `paper/090-limitations.tex`: "one seed estimates no run-to-run variance" 2곳을 두 seed 기준으로 고치고, 라벨 효과 문단에 seed 1 재현(15 FP·9 라벨 기인·9:1·p=0.021)을 덧붙였습니다.
+- `paper/060-related.tex`·`paper/070-discussion.tex`: 추가한 문단이 본문 8쪽을 넘기지 않도록 중복 서술 3곳을 줄였습니다(CourtListener/CAP 문장 압축, Discussion의 "independent checks" 문장 삭제(Limitations에 같은 수치), "372-pair figures are point estimates" 문장 축약). §5.4의 non-distractor 문장과 B5 호출 수 서술도 같은 이유로 압축해 App. I로 넘겼습니다.
 - `paper/110-appendix.tex` App. I: 첫 문단(재실행), 비용 문단(두 seed 합계·실청구), **Table "controlled re-run at both seeds"** 신설, "\paragraph{What the second seed changes.}", App. I.1에 "\paragraph{The second seed on the same comparison}", `tab:scope`의 불확실성 행, `tab:label_pairs` 캡션.
 - `paper/ARR_CHECKLIST.md`: C1 표·사유 초안·근거를 1,601호출/562,439·83,545토큰/$2.24로 갱신하고 seed 1·multi-seed 집계 근거를 추가.
 - `paper/SUPPLEMENTARY_CHECKLIST.md`: "통제 재실험 모델 예측·집계 결과" 행 신설, 5차 검증 메모.
@@ -793,7 +794,7 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 - `pytest -q`: **40 passed**(31 + multi-seed 4 + seed-1 라벨 효과 5).
 - `validate_plre_100.py`: OK(100행, archetype 20×5, 30 YES/70 NO, distractor 20).
 - `make_supplementary.sh` (`ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`): **61 files**, 식별 문자열 0건, 바이너리 수동 확인 대상은 `label_review_sheet.xlsx` 하나.
-- `pdflatex`(3 pass + bibtex): **22쪽**. 본문 Conclusion 8쪽 종료(Limitations 9쪽 시작), Overfull **0**, 미정의 참조 0, `??` 0, PDF Author/Title 비어 있음, 익명성 침해 문자열 0(`@` 13건은 전부 `Recall@10`).
+- `pdflatex`(3 pass + bibtex): **21쪽**. 본문 Conclusion 8쪽 종료(마지막 줄 “prompt-level form.”, Limitations 9쪽 시작), Overfull **0**, 미정의 참조·인용 0, `??` 0, PDF Author/Title 비어 있음, 익명성 침해 문자열 0(`@`는 전부 `Recall@10`).
 - Table 5(seed 0)와 Table 4(372쌍) 수치는 변경하지 않았습니다.
 
 ### 31-5. 남은 것

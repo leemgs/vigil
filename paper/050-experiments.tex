@@ -104,7 +104,7 @@ Stale citations persist even with gold edges because a closed authority can ente
 \label{sec:controlled}
 
 The replacement set of \S\ref{sec:plre_recovery} runs every condition on the same pairs through one harness.
-For each pair a chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2) returns a label and the document identifiers it relied on; the whole harness is run twice, at seed 0 and seed 1, which differ in the seed argument and exemplar order only.
+For each pair a chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seeds 0 and 1) returns a label and the document identifiers it relied on.
 Conditions differ only in passages shown and label display (labels only for \sysname{} Full); B5 iterates three times and the post-hoc condition regenerates once after citing a closed authority.
 Here weighting is prompt-level only: each surviving passage shows its validity label (open, narrowed, or cautionary), not the numeric weight $w(\cdot)$ of Eq.~\eqref{eq:gate}; we call this the label-carrying condition.
 The harness has no precedent chaining and no severity triage, and is narrower than the pipeline behind Tables~\ref{tab:plre} and~\ref{tab:ablation}.
@@ -141,13 +141,10 @@ First, gate only raises F1 from 0.857 to 0.896 and removes every stale citation 
 Second, the label-carrying condition does not: \sysname{} Full reaches the lowest F1 (0.806; $\Delta$F1 $= -0.090$ $[-0.174, -0.023]$ against gate only).
 It answers YES on 13 of the 70 negative pairs (four of them stale-distractor pairs), and because gate only sees the same passages with the same model, seven of those 13 are pairs that the evidence settles correctly once the labels are removed (Appendix~\ref{app:label}).
 The display raises the YES rate from 0.37 to 0.42 without adding a true positive in either context (Appendix~\ref{app:label}): a status label says an authority is operative, not that it supports the theory.
-Third, conditions without validity labels are close to the gate: B5 reaches the same 0.896 as gate only, but needs three iterations per pair (300 calls against 100) and still cites a closed authority in 1.4\% of citations, while the date filter lies between the two.
-On the 80 non-distractor pairs the ordering is unchanged (gate only 0.906, \sysname{} Full 0.842; \sysname{} Full minus gate only $= -0.064$ $[-0.136, -0.014]$), so the loss is not an artefact of the distractor pairs.
+Third, conditions without validity labels are close to the gate: B5 matches gate only (0.896) at three iterations per pair but still cites a closed authority in 1.4\% of citations, and the date filter lies between the two.
+The ordering also holds on the 80 non-distractor pairs (App.~\ref{app:controlled}).
 
 \paragraph{Second seed.}
-Repeating the whole harness at seed 1 reproduces the ordering without exception: gate only 0.909, B5 0.882, date filter 0.870, post-hoc 0.857, no gate 0.845, and \sysname{} Full 0.784, again the weakest condition (App.~\ref{app:controlled}).
-Averaged over the two seeds the F1 is 0.902 $\pm$ 0.007 (gate only), 0.889 $\pm$ 0.007 (B5), 0.870 $\pm$ 0.000 (date filter), 0.863 $\pm$ 0.006 (post-hoc), 0.851 $\pm$ 0.006 (no gate), and 0.795 $\pm$ 0.011 (\sysname{} Full).
-Both the removal gain and the label-display loss therefore survive a change of decoding path, and the spread over seeds is small next to either difference.
-On this set the label effect holds at $p = 0.021$ rather than $p = 0.18$, so what the second seed adds is that both directions rest on paired flips that run the same way twice, not that either size is now known (App.~\ref{app:label}).
+A rerun at seed 1 keeps the ordering (gate only 0.909, \sysname{} Full 0.784) and the across-seed means are 0.902 $\pm$ 0.007 for gate only against 0.795 $\pm$ 0.011 for \sysname{} Full, so neither direction rests on one decoding path (App.~\ref{app:controlled}).
 We therefore read the re-run as support for the gate as a retrieval-time filter and against carrying the same information into the prompt as a label; numeric weighting in Eq.~\eqref{eq:gate} remains untested here, and Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates unchanged.
 The re-run uses 1{,}601 API calls and about 646k tokens across the two seeds (App.~\ref{app:controlled}).
