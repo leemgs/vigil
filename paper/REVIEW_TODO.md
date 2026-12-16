@@ -746,3 +746,57 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 2. 외부/맹검 2인으로 100쌍 중 30~50쌍 재검토 — P0-3의 유일한 실질 해결.
 3. seed 1~4 추가(약 $2.2) — P1-1. 단 CI는 seed 간 분산이 아니라 쌍 단위라 효과는 제한적.
 4. 372쌍 재구축·파이프라인 재실행 — P0-1의 완전 해결, 이번 리뷰 주기에는 불가.
+
+## 31. seed 1 추가 실행과 예측·집계 보충자료 공개 (2026-12-16 밤)
+
+§30-7의 1·3번(예측 공개, seed 추가)을 실행한 기록입니다. seed 2는 예산 때문에 돌리지 않았습니다.
+
+### 31-1. 예산과 실행
+
+- OpenRouter 관리 키(`is_provisioning_key: true`)로 임시 추론 키 **`vigil-extra-seeds`**(`limit: 2.2` USD)를 발급했습니다. 발급 직후 잔여 한도 2.2, 관리 키가 보는 워크스페이스 주간 예산은 5 USD 중 2.088 사용·2.912 잔여(`resets_at 2026-12-21`)였습니다. `semantos` 작업과 예산을 나누기 위해 키 단위 한도를 2.2로 고정했습니다.
+- `PLRE_MODEL=openai/gpt-4o-2024-08-06`, `OPENAI_BASE_URL=https://openrouter.ai/api/v1`, `PLRE_SEEDS=1`, temperature 0.2. 키는 `/workspace` 밖 임시 env 파일로만 두었고 git에는 들어가지 않았습니다.
+- seed 1 실청구 **$1.1002**(잔여 $1.0998) → 브리프가 정한 조건(잔여 $1.15 이상이면 seed 2)에 미달해 **seed 0, 1 2-seed로 마무리**했습니다.
+- 실행 자체는 5개 조건 병렬 + B5 2분할로 끊어 돌렸습니다(이 작업 환경은 셸 호출이 끝나면 백그라운드 프로세스가 함께 종료되어, 파일 단위 재개 기능으로 이어 붙였습니다). 각 파일 100쌍·`pair_id` 중복 0·누락 0을 확인했습니다.
+
+### 31-2. 결과 (전체 100쌍)
+
+| 조건 | F1 seed 0 | F1 seed 1 | 평균±표준편차 | stale seed 0 / 1 |
+|---|---|---|---|---|
+| `vigil_full` | 0.806 | 0.784 | **0.795±0.011** | 0.0 / 0.0 |
+| `gate_only` | 0.896 | 0.909 | **0.902±0.007** | 0.0 / 0.0 |
+| `vigil_no_gate` | 0.857 | 0.845 | 0.851±0.006 | 0.9 / 0.0 |
+| `date_filter` | 0.870 | 0.870 | 0.870±0.000 | 0.8 / 0.0 |
+| `posthoc_filter` | 0.870 | 0.857 | 0.863±0.006 | 0.0 / 0.0 |
+| `b5` | 0.896 | 0.882 | 0.889±0.007 | 1.4 / 1.4 |
+
+- 순위는 바뀌지 않았습니다(gate_only 최강, `vigil_full` 최약). `vigil_full` − gate_only는 −0.090(seed 0) / −0.125(seed 1)로 두 seed의 표준편차(0.011/0.007)보다 큽니다.
+- non-distractor 80쌍(seed 1): gate_only 0.906, no gate·date·post-hoc 0.857, `vigil_full` 0.814, B5 0.873 — 순위 유지.
+- 라벨 효과 재현(seed 1): 짝지은 결정 **9:1**(seed 0은 7:2), exact McNemar **p=0.021**(seed 0 p=0.18). 15 FP 중 라벨 기인 9 + 둘 다 오답 6, 라벨 기인 9쌍 중 약한 라벨 문맥 5·open만 4. gate_only vs no_gate는 **5교정/0파괴**(p=0.06).
+- 라벨 기인 9쌍 = seed 0의 7쌍 중 6쌍(`plre_00032`는 seed 1에서 두 조건 모두 NO) + `plre_00034`·`plre_00036`·`plre_00079`.
+- 사용량: seed 0 = 801호출/281,202 prompt/41,636 completion, seed 1 = 800호출(post-hoc 재생성 0건)/281,237/41,909. 합계 1,601호출·645,984토큰·list price 약 $2.24.
+
+### 31-3. 원고·보충자료 변경 목록
+
+- `experiments/make_supplementary.sh`: `plre_reexperiment/outputs/`의 `preds_*.jsonl`·`metrics_seed*.txt`·`metrics_multiseed.txt`·`label_effect_seed*.{md,csv}`·`error_analysis_seed*.{md,csv}`를 `outputs/`로 스테이징(이전에는 prune 목록이 `outputs`를 통째로 지워 zip에 결과가 없었습니다). 모든 파일은 같은 식별 문자열 스캔을 받습니다.
+- `experiments/plre_reexperiment/.gitignore`: `outputs/`를 계속 git 제외하되, zip에만 들어간다는 주석을 달았습니다.
+- `experiments/SUPPLEMENTARY_README_EN.md`: "예측·집계 없음" 문장을 "두 seed의 예측과 집계 포함"으로 바꾸고, `outputs/` 파일 목록 표·seed 산포의 성격(CI 아님)·`multi_seed_summary.py`를 추가했습니다.
+- `paper/040-dataset.tex` §4.2: 보충자료 문장에 "통제 재실험의 예측·집계 결과"를 추가.
+- `paper/050-experiments.tex`: §5.1·§5.4의 "seed 0" 서술을 두 seed로, Table 5 캡션에 seed 1 안내, **"\paragraph{Second seed.}"** 신설(순위 재현과 2-seed 평균±표준편차), 마지막 비용 문장을 1,601호출·646k 토큰으로 정정.
+- `paper/090-limitations.tex`: "one seed estimates no run-to-run variance" 2곳을 두 seed 기준으로 고치고, 라벨 효과 문단에 seed 1 재현(15 FP·9 라벨 기인·9:1·p=0.021)을 덧붙였습니다.
+- `paper/110-appendix.tex` App. I: 첫 문단(재실행), 비용 문단(두 seed 합계·실청구), **Table "controlled re-run at both seeds"** 신설, "\paragraph{What the second seed changes.}", App. I.1에 "\paragraph{The second seed on the same comparison}", `tab:scope`의 불확실성 행, `tab:label_pairs` 캡션.
+- `paper/ARR_CHECKLIST.md`: C1 표·사유 초안·근거를 1,601호출/562,439·83,545토큰/$2.24로 갱신하고 seed 1·multi-seed 집계 근거를 추가.
+- `paper/SUPPLEMENTARY_CHECKLIST.md`: "통제 재실험 모델 예측·집계 결과" 행 신설, 5차 검증 메모.
+- `experiments/plre_reexperiment/scripts/multi_seed_summary.py` 신규 + `tests/test_multi_seed_summary.py`(4개) 신규, `tests/test_label_effect.py`에 seed 1 수치 고정 5개 추가.
+
+### 31-4. 검증 결과
+
+- `pytest -q`: **40 passed**(31 + multi-seed 4 + seed-1 라벨 효과 5).
+- `validate_plre_100.py`: OK(100행, archetype 20×5, 30 YES/70 NO, distractor 20).
+- `make_supplementary.sh` (`ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`): **61 files**, 식별 문자열 0건, 바이너리 수동 확인 대상은 `label_review_sheet.xlsx` 하나.
+- `pdflatex`(3 pass + bibtex): **22쪽**. 본문 Conclusion 8쪽 종료(Limitations 9쪽 시작), Overfull **0**, 미정의 참조 0, `??` 0, PDF Author/Title 비어 있음, 익명성 침해 문자열 0(`@` 13건은 전부 `Recall@10`).
+- Table 5(seed 0)와 Table 4(372쌍) 수치는 변경하지 않았습니다.
+
+### 31-5. 남은 것
+
+- seed 2~4는 예산(약 $1.1/seed)과 세션 한도 때문에 돌리지 않았습니다. 2-seed 표준편차는 최대 0.011이라 순위 판단에는 충분하지만, "seed 5개"를 약속한 서술은 없습니다.
+- §30-6의 나머지 저자 확인 항목(κ 산출 대상, C1 잔여 로그, B4 비공개 콘텐츠 심사)은 그대로입니다.

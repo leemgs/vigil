@@ -407,7 +407,8 @@ LegalBERT & 2.30 & 0.4\% & $+0.00$ $[+0.00, +0.00]$ & $-0.4^{*}$ $[-0.8, -0.1]$ 
 \label{app:controlled}
 
 The harness, the six conditions, and the main table are described in \S\ref{sec:controlled}.
-Every condition was run once per pair on the 100-pair replacement set (\S\ref{sec:plre_recovery}), whose labels the authors reviewed and confirmed (100/100); no seed was repeated, so no run-to-run variance is estimated.
+Every condition was run once per pair on the 100-pair replacement set (\S\ref{sec:plre_recovery}), whose labels the authors reviewed and confirmed (100/100), and the whole harness was then repeated at seed 1.
+The two runs differ in the seed argument and in the exemplar order only, so their spread is decoding variation and not a confidence interval; Tables~\ref{tab:controlled}--\ref{tab:controlled_errors} report seed 0, Table~\ref{tab:controlled_seed1} gives seed 1 and the across-seed mean.
 
 \paragraph{Non-distractor subset.}
 Table~\ref{tab:controlled_nondist} repeats the point estimates on the 80 pairs that contain no stale-authority distractor.
@@ -470,9 +471,42 @@ Appendix~\ref{app:label} gives a non-overlapping decomposition of the 13 false p
 
 \paragraph{Citations of unseen identifiers and cost.}
 A closed authority is never shown to \sysname{} Full, so its zero stale-citation rate is a property of the harness rather than a measurement of what the generator would cite if the authority were present; that comparison is only meaningful for the ungated conditions.
-Two ungated conditions cite document identifiers that appear in no passage (2 pairs for no gate, 2 for the post-hoc filter); such citations are counted separately and are not stale citations by construction.
-The post-hoc filter regenerated on 1 pair of 100.
-The six conditions together made 801 calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations) with 281{,}202 prompt and 41{,}636 completion tokens, billed at about USD 1.12 at the list price of the snapshot used.
+Two ungated conditions cite document identifiers that appear in no passage (2 pairs for no gate, 2 for the post-hoc filter, and 4 and 4 at seed 1); such citations are counted separately and are not stale citations by construction.
+The post-hoc filter regenerated on 1 pair of 100 at seed 0 and on none at seed 1.
+At seed 0 the six conditions made 801 calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations) with 281{,}202 prompt and 41{,}636 completion tokens; the seed-1 repetition made 800 calls with 281{,}237 prompt and 41{,}909 completion tokens.
+The two seeds together are 1{,}601 calls and 645{,}984 tokens, about USD 2.24 at the list price of the snapshot used (the provider billed USD 1.11 and USD 1.10 for the two runs).
+
+The predictions of both runs, the per-seed reports, and the across-seed summary are published with the harness so that every number below can be re-derived without API access.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+Condition & F1 s0 & F1 s1 & F1 mean $\pm$ std & Stale s0 & Stale s1 \\
+\midrule
+\sysname{} Full (gate $+$ labels) & 0.806 & 0.784 & 0.795 $\pm$ 0.011 & 0.0 & 0.0 \\
+Gate only (closed removed) & \textbf{0.896} & \textbf{0.909} & \textbf{0.902} $\pm$ 0.007 & 0.0 & 0.0 \\
+No gate & 0.857 & 0.845 & 0.851 $\pm$ 0.006 & 0.9 & 0.0 \\
+Date filter only & 0.870 & 0.870 & 0.870 $\pm$ 0.000 & 0.8 & 0.0 \\
+Post-hoc filter & 0.870 & 0.857 & 0.863 $\pm$ 0.006 & 0.0 & 0.0 \\
+B5 (three iterations) & \textbf{0.896} & 0.882 & 0.889 $\pm$ 0.007 & 1.4 & 1.4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The 100-pair controlled re-run at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations).
+The spread is decoding variation only (seed argument and exemplar order), not a confidence interval.
+Precision and recall move the same way: \sysname{} Full averages 0.675/0.967 against 0.822/1.000 for gate only and 0.741/1.000 for no gate.}
+\label{tab:controlled_seed1}
+\end{table}
+
+\paragraph{What the second seed changes.}
+The ordering of Table~\ref{tab:controlled} is reproduced in full: gate only is again the strongest condition and \sysname{} Full the weakest, and the differences are larger than the across-seed spread of either condition (\sysname{} Full minus gate only is $-0.090$ at seed 0 and $-0.125$ at seed 1).
+On the 80 non-distractor pairs the seed-1 ordering holds as well (gate only 0.906, no gate and date filter and post-hoc 0.857, \sysname{} Full 0.814).
+The label-free conditions change place among themselves, as their equal F1 at seed 0 already suggested: B5 falls from 0.896 to 0.882 and the post-hoc filter from 0.870 to 0.857, which is the same magnitude as the across-seed spread and not a difference we interpret.
+Stale citations, which the fixed retrieval-time filter zeros by construction, fall to zero for no gate at seed 1 as well; only B5 keeps them at 1.4\%.
 
 \subsection{Why the label-carrying condition loses}
 \label{app:label}
@@ -503,7 +537,7 @@ The re-run therefore fixes the direction of both effects on this set; it does no
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Paired decisions of \sysname{} Full (labels shown) against gate only (same passages, labels hidden) on the 100-pair set, seed 0. Exact McNemar $p = 0.18$ on the nine discordant pairs.}
+\caption{Paired decisions of \sysname{} Full (labels shown) against gate only (same passages, labels hidden) on the 100-pair set, seed 0 ($7$ against $2$, exact McNemar $p = 0.18$); at seed 1 the same table is $9$ against $1$ ($p = 0.021$).}
 \label{tab:label_pairs}
 \end{table}
 
@@ -568,7 +602,7 @@ Table~\ref{tab:scope} states what separates the 372-pair pipeline results from t
 \midrule
 Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
-Uncertainty & Point estimates; predictions lost with the file & Paired bootstrap intervals; one seed \\
+Uncertainty & Point estimates; predictions lost with the file & Paired bootstrap intervals; two seeds; predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
 Answers & Magnitudes of this configuration & Removal versus label display; not those magnitudes \\
 \bottomrule
@@ -607,9 +641,15 @@ plre\_00094 & no & Rosenbach, Cothron (open) & YES / YES / YES \\
 \label{tab:label_flips}
 \end{table}
 
+\paragraph{The second seed on the same comparison.}
+The label-display result repeats and is sharper at seed 1: \sysname{} Full answers YES on 15 of the 70 negative pairs (9 label-induced, 6 both-wrong) and the paired decisions are 9 against 1, exact McNemar $p = 0.021$.
+The nine label-induced pairs are six of the seed-0 seven (\texttt{plre\_00032} is answered NO by both conditions at this seed) plus \texttt{plre\_00034}, \texttt{plre\_00036}, and \texttt{plre\_00079}, which seed 0 answered NO on both conditions; five of the nine show a narrowed or cautionary passage and four only open ones, so the additive-shift reading of Table~\ref{tab:label_strata} holds at both seeds.
+The removal contrast also repeats: gate only corrects 5 decisions that no gate gets wrong and breaks none ($p = 0.06$), against 4 corrected and 1 broken at seed 0.
+What the second seed does not change is the reason for caution: the two directions are still measured on the same single prompt per condition and on paired flip counts below ten.
+
 \paragraph{What this does and does not establish.}
 The label tokens and the system prompt that introduces them are changed together, so the analysis cannot separate the effect of the field from the effect of the sentence that describes the vocabulary, nor can it rule out that a single YES/NO decision explains part of the shift.
-One seed and one prompt per condition are also too few to estimate run-to-run variance, and the flip counts are small (Table~\ref{tab:label_pairs}).
+Two seeds and one prompt per condition are also too few to estimate run-to-run variance more than coarsely, and the flip counts are small (Table~\ref{tab:label_pairs}).
 What the record supports is narrower and still useful: when the same evidence is presented with authority statuses attached, this model attributes exposure that it declines to attribute without them, and it does so even where the statuses are all \emph{open}.
 That is the difference between gating retrieval and annotating a prompt, and it is the reason we report the gate, not the label, as the mechanism behind the controlled re-run.
 
