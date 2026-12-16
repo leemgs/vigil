@@ -676,3 +676,73 @@ RQ2를 다시 읽어 직접 고칠 수 있는 문제 두 가지를 찾아 고쳤
 - `pdflatex` 빌드(TinyTeX pdfTeX 1.40.29, 기존 `main.bbl` 사용): 19쪽, Conclusion 8쪽 종료, Limitations 8쪽 오른단~9쪽, Ethical Considerations 10쪽, References 11쪽, Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0. `main.pdf`를 같은 내용으로 재생성해 커밋했습니다. 남은 경고는 부록 표의 `[h]` float 배치 경고뿐입니다.
 
 **남은 저자 확인 사항(변동 없음):** §28의 C1 나머지 실험 로그, C4 원 파이프라인 패키지, B4 비공개 파이프라인 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.
+
+---
+
+## 30. 엄격한 ACL 리뷰어/AC 관점 재점검과 라벨-효과 분석 (2026-12-16 밤)
+
+`origin/main`(`c0d9e6a`) 위에서 수행했습니다. 새 API 호출·새 수치 생성 없이, 저장소의 실제 산출물(`outputs/preds_*_seed0.jsonl`, `outputs/metrics_seed0.txt`, `outputs/error_analysis_seed0.*`, `data/plre_test_100.confirmed.jsonl`)만으로 분석했습니다. **372쌍 표(Table 3·4)의 수치는 한 글자도 바꾸지 않았습니다.**
+
+### 30-1. 예상 판정
+
+- **변동 없음: Borderline / Weak Reject.** (Soundness 2.5–3, Excitement 3)
+- 이번 작업으로 좋아진 점: 재현 가능한 유일한 실험(100쌍)에서 **"왜 라벨 조건이 지는가"를 이제 측정으로 설명**합니다. 이전에는 "narrowed 라벨이 노출 쪽으로 민다고 보이나 원인 분리 불가"라는 추측이었습니다. 이제 같은 passage·같은 모델에서 라벨만 제거한 반사실(7/13쌍이 정답으로 바뀜)과 층화 표를 제시합니다. 리뷰어가 "저자들이 자기 결과를 설명하지 못한다"고 공격할 지점이 줄었습니다.
+- 나빠지지 않은 점도 분명합니다: 핵심 표(372쌍) 재현 불가, 30 positive·1 seed, 저자 단일 검토 라벨은 그대로입니다. **이 세 가지가 남아 있는 한 Accept는 어렵습니다.**
+
+### 30-2. 예상 거절 사유 TOP 5 (P0/P1/P2 진단)
+
+| 순위 | 사유 | 근거(수치·문서) | 이번 조치 | 남은 주체 |
+|---|---|---|---|---|
+| **P0-1** | 핵심 정량 결과 재현 불가 | Table 3·4의 0.78/0.72, 12.7%→4.1%는 2025년 계산값. `plre_test.jsonl`·per-instance 예측 소실(§4.3). CI·유의성 없음 | 원고가 이미 명시. 이번에 "무엇을 대신할 수 있고 무엇은 못 하는가"를 Limitations 한 문단 + App. I.2 표로 고정 | **저자**: 372쌍 복구 또는 재구축 후 파이프라인 재실행(유일한 완전 해결) |
+| **P0-2** | 유일하게 재현되는 실험에서 헤드라인 메커니즘이 반대 | Table 5: vigil_full 0.806 < gate_only 0.896. 게다가 gate_only vs no_gate 이득도 4교정/1파괴, exact McNemar p=0.38 | 프레이밍을 "retrieval-time removal은 지지, prompt-level label은 반대"로 고정하고, **비유의성을 Limitations·App. I.1에 명시**(리뷰어가 직접 계산해 지적하기 전에) | 저자(수용 여부 결정). 실험 추가는 5 seed·ID 셋 필요 |
+| **P0-3** | 라벨 출처가 약함(양쪽 모두) | 100쌍: 저자 제안→저자 확인 100/100(§4.3). 372쌍: 주석자 작성이나 파일 소실로 감사 불가. κ=0.71은 산출 대상이 서술되지 않음 | Limitations에 "100쌍은 독립 adjudication이 없어 저자 기대를 따르는 편향을 배제할 수 없다"고 명시 | **저자**: 100쌍 중 30~50쌍을 외부/맹검 2인 재검토, 또는 κ 산출 근거 명시 |
+| **P1-1** | 통계력·반복 부족 | 30 positive, seed 1, snapshot `gpt-4o-2024-08-06` 1종. 95% CI 폭 ≈0.1 | Limitations "Power"에 명시 | 저자(seed 1~4 추가 ≈$2.2, 예산 잔액 약 $2.9) |
+| **P1-2** | 일반화 범위 | 미국 연방 판례 한정, archetype 5종, 상위 3 피고 41.3%, dispute-blocked 분할 미실시 | Limitations "Extractor quality, transfer, and raters"·"Split structure"에 기존 명시 | 저자(leave-one-archetype-out, dispute-blocked 재분할) |
+
+P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n=82, report rating n=15, P2 citator 비공개로 재현 불가, Llama 스택 baseline 미실행. 모두 기존 Limitations에 이미 적혀 있고 이번에 새로 생긴 문제는 아닙니다.
+
+### 30-3. 이번에 즉시 해결한 것 — "라벨 노출이 왜 FP를 만드는가"를 측정으로 승화
+
+핵심 착안: `vigil_full`과 `gate_only`는 **같은 passage를 같은 순서로, 같은 모델·같은 temperature·같은 seed**로 봅니다. 차이는 passage의 `validity=` 필드와 그 어휘를 설명하는 시스템 프롬프트뿐입니다. 따라서 두 조건의 차이는 **프롬프트 수준 라벨 표시 효과 그 자체**입니다.
+
+측정 결과(신규, `outputs/label_effect_seed0.md`, 부록 I.1):
+
+- **짝지은 결정**: 둘 다 YES 35, full만 YES 7, gate_only만 YES 2, 둘 다 NO 56. YES 비율 0.42 vs 0.37. exact McNemar **p=0.180**.
+- **13개 FP의 비중복 분해**: **라벨 기인 7쌍**(같은 passage로 gate_only는 정답 NO) + **둘 다 오답 6쌍**(어떤 gated/ungated 조건도 NO를 못 냄). stale distractor는 7/1.
+- **라벨 기인 7쌍 중 narrowed/cautionary가 문맥에 있는 쌍 4, open만 있는 쌍 3** → 손실은 "약한 라벨"에 국한되지 않습니다. 이전 원고 문장("narrowed/cautionary 라벨이 노출 쪽으로 민다")은 이 측정으로 **정정**했습니다.
+- **층화 FP율**(70 부정 쌍): 약한 라벨 문맥 30쌍에서 7 vs 4(0.233 vs 0.133), open만 40쌍에서 6 vs 3(0.150 vs 0.075). **두 층 모두 +3**, 즉 가산적 YES 이동입니다.
+- **FP 7쌍이 인용한 판례**: Warhol(open) 2쌍, Doe v. GitHub(narrowed) 1, Google Books(narrowed)+Harper & Row(open) 1, Mobley/iTutorGroup(open) 1, Mata/Park(open) 1, Rosenbach/Cothron(open) 1. 모두 **법적으로 정확하지만 이 제품에는 면책적인** 권위입니다.
+- **해석(원고 반영)**: 유효성 라벨은 "그 권위가 아직 유효하다"를 말할 뿐 "그 이론을 지지한다"를 말하지 않습니다. 프롬프트가 narrowed를 *weaker support*라고 부르면 모델은 "지지가 약하게 존재한다"로 읽고, 사전 검증된(passages were vetted) 문구가 YES 문턱을 낮춥니다. 검색 시점 제거는 입력 자체를 바꾸므로 이 실패 모드가 없습니다. → **"gate at retrieval, don't annotate the prompt."**
+- **정직성 보강**: 같은 이유로 gate_only vs no_gate 이득(0.857→0.896)도 **4교정/1파괴, McNemar p=0.38**임을 Limitations·App. I.1에 명시했습니다. 이 세트는 두 효과의 **방향**을 고정하고 **크기**는 주지 않습니다.
+
+### 30-4. 원고·툴킷 변경 목록
+
+- `paper/110-appendix.tex`: **App. I.1 신설** — 짝지은 결정 표, 13 FP 비중복 분해 표, 층화 FP율 표, 라벨 기인 7쌍 표, 해설, "이것으로 확립되는 것/안 되는 것". **App. I.2 신설** — 372쌍 vs 100쌍의 라벨·하네스·불확실성·재현성·답하는 질문 비교 표. Table 19(오류 분석) 캡션에 bucket 중복 사실과 I.1 안내 추가.
+- `paper/090-limitations.tex`: **"What the 100-pair set can and cannot stand in for"** 신설(라벨 출처 차이, 3인 specialist vs 저자 검토, 하네스 차이, 통계력, 역할). "The controlled re-run reproduces the gate but not the label-carrying gain" 문단을 측정 기반으로 재작성(7/13, 4/3, McNemar, 남은 미분리 요인). "Statistical uncertainty"에 gate 대비 4교정/1파괴 p=0.38 추가.
+- `paper/050-experiments.tex` §5.4: 라벨 조건 문단을 반사실 수치로 교체하고 "13개 중 7개는 라벨을 빼면 정답" 명시. 372쌍 반복 서술 2곳을 압축해 본문 8쪽 유지.
+- `paper/070-discussion.tex`, `paper/100-conclusion.tex`: 같은 사실을 한 문장씩 반영.
+- `paper/main.tex`: `multirow` 추가(App. I.1 표).
+- `experiments/plre_reexperiment/scripts/analyze_label_effect.py` 신규: API 없이 preds+확정 라벨만으로 위 표 전부 재생성(반사실, 비중복 분해, 층화, McNemar, gate 대비 4/1).
+- `experiments/plre_reexperiment/tests/test_label_effect.py` 신규: 논문에 인용한 수치(13·7·6·4·3, 29/13/1/57 vs 30/7/0/63, p=0.180, 30/40 층화, 4/1)를 고정. 파일이 바뀌면 테스트가 깨져 원고가 낡지 않게 했습니다.
+- `scripts/run_all.sh`, `README.md`, `experiments/SUPPLEMENTARY_README_EN.md`: 새 스크립트를 실행 순서·문서에 반영.
+
+### 30-5. 검증 결과 (2026-12-16)
+
+- `pytest -q`: **31 passed**(기존 24 + 라벨-효과 7).
+- `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`: OK(100행, confirmed, 30 YES/70 NO, distractor 20, 49 authorities, 29 notes).
+- `make_supplementary.sh` (`ANON_PATTERNS` 포함): **38 files** → 익명 zip, 식별 문자열 0건(`label_review_sheet.xlsx`는 바이너리로 수동 확인: `creator=openpyxl`만).
+- `pdflatex`(TinyTeX pdfTeX 1.40.29, 3 pass + bibtex): **21쪽**. 본문 **Conclusion이 8쪽 마지막 줄에서 종료**, Limitations 9쪽 시작, Ethical Considerations 11쪽, References 12쪽, 부록 이어짐. **Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0, 인용 키 52 = bib 52, PDF Author/Title 메타데이터 비어 있음, 익명성 침해 문자열 0**(`@` 13건은 전부 `Recall@10`).
+- Table 5의 수치는 그대로(0.806/0.896/0.857/0.870/0.870/0.896), 새 표의 수치는 `outputs/label_effect_seed0.md`와 1:1 대응.
+
+### 30-6. 저자 확인이 필요한 사실관계 (임의로 정하지 않음)
+
+1. **κ = 0.71의 산출 대상**: §5.2의 `κ = 0.71`이 PLRE 쌍 라벨에 대한 3인 주석자 간 일치인지, 다른 대상인지. 원고는 이번에 "§5.2가 보고하는 κ"라고만 적었습니다(대상 단정 회피). 3인이 실제로 쌍 라벨을 만들었다면 그렇게, 아니라면 문장을 고쳐야 합니다.
+2. **100쌍 예측 공개 여부(권장)**: `outputs/preds_*_seed0.jsonl`을 보충자료에 넣으면 리뷰어가 Table 5와 App. I.1을 **직접 재계산**할 수 있습니다(익명성 문제 없음). 다만 `.gitignore`의 `outputs/`, `make_supplementary.sh`의 prune 목록, §4.2의 보충자료 문장을 함께 바꿔야 하므로 **저자 결정 사항**으로 남겼습니다. 개인정보·비공개 자료는 포함되지 않습니다.
+3. 남은 C1 실험 로그·C4 원 파이프라인 패키지·B4 비공개 파이프라인 콘텐츠 심사 여부는 §27·§29와 동일하게 저자만 확인할 수 있습니다.
+
+### 30-7. 다음 한 걸음(효과 순)
+
+1. 100쌍 예측 공개(1문장 + 설정 2곳 수정) — 재현성 지적을 가장 싸게 줄임.
+2. 외부/맹검 2인으로 100쌍 중 30~50쌍 재검토 — P0-3의 유일한 실질 해결.
+3. seed 1~4 추가(약 $2.2) — P1-1. 단 CI는 seed 간 분산이 아니라 쌍 단위라 효과는 제한적.
+4. 372쌍 재구축·파이프라인 재실행 — P0-1의 완전 해결, 이번 리뷰 주기에는 불가.

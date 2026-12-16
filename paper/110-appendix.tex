@@ -463,7 +463,8 @@ gated false negative & 1 & 1 \\
 \end{tabular}
 \end{adjustbox}
 \caption{Error analysis of \sysname{} Full against no gate on the 100-pair set (seed 0).
-``Fixed''/``broke'' count pairs in which the two conditions disagree and the gated answer is right or wrong respectively; the last two rows count all gated errors.}
+``Fixed''/``broke'' count pairs in which the two conditions disagree and the gated answer is right or wrong respectively; the last two rows count all gated errors, so a pair can fall in more than one row and the middle rows do not sum to the error total.
+Appendix~\ref{app:label} gives a non-overlapping decomposition of the 13 false positives into those the label display causes and those no gated condition avoids.}
 \label{tab:controlled_errors}
 \end{table}
 
@@ -472,4 +473,143 @@ A closed authority is never shown to \sysname{} Full, so its zero stale-citation
 Two ungated conditions cite document identifiers that appear in no passage (2 pairs for no gate, 2 for the post-hoc filter); such citations are counted separately and are not stale citations by construction.
 The post-hoc filter regenerated on 1 pair of 100.
 The six conditions together made 801 calls (100 for each of the five inference conditions, one regeneration for the post-hoc filter, and 300 for the three B5 iterations) with 281{,}202 prompt and 41{,}636 completion tokens, billed at about USD 1.12 at the list price of the snapshot used.
+
+\subsection{Why the label-carrying condition loses}
+\label{app:label}
+
+\sysname{} Full and gate only receive the same passages in the same order from the same model at the same temperature and seed; the differences are the \texttt{validity=} field on each passage and the system prompt that explains the label vocabulary (\S\ref{sec:controlled}).
+The paired decisions are in Table~\ref{tab:label_pairs}: the display moves seven negative pairs from NO to YES and two pairs the other way, raising the YES rate from 0.37 to 0.42 and adding six false positives while losing one true positive.
+The single lost positive is the distractor pair of \S\ref{sec:controlled} in which the removal step leaves support the model reads as insufficient, so it is a cost of removal rather than of the labels.
+An exact McNemar test on the nine discordant pairs gives $p = 0.18$; the paired bootstrap interval in Table~\ref{tab:controlled} is what excludes zero on F1, and we read the direction here as consistent rather than established.
+The same caution applies to the removal effect that the re-run is said to reproduce: gate only corrects four decisions and breaks one against no gate (exact McNemar $p = 0.38$).
+The re-run therefore fixes the direction of both effects on this set; it does not establish the size of either.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+& & \multicolumn{2}{c}{Gate only} \\
+\cmidrule(lr){3-4}
+& & YES & NO \\
+\midrule
+\multirow{2}{*}{\sysname{} Full} & YES & 35 & 7 \\
+& NO & 2 & 56 \\
+\midrule
+\multicolumn{2}{l}{TP / FP / FN / TN} & 29/13/1/57 & 30/7/0/63 \\
+\multicolumn{2}{l}{YES rate} & 0.42 & 0.37 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Paired decisions of \sysname{} Full (labels shown) against gate only (same passages, labels hidden) on the 100-pair set, seed 0. Exact McNemar $p = 0.18$ on the nine discordant pairs.}
+\label{tab:label_pairs}
+\end{table}
+
+\paragraph{Which false positives the display causes.}
+Table~\ref{tab:label_buckets} splits the 13 false positives of \sysname{} Full.
+Seven are \emph{label-induced}: gate only answers NO on the identical passage set.
+The other six are answered YES by at least one ungated condition too, so they set the floor that removal alone does not clear and belong to no label story.
+The label-induced seven are not confined to the weak status values: four have a narrowed or cautionary passage in context and three have only open passages.
+Consequently the false-positive gap between the two conditions is the same in both strata of Table~\ref{tab:label_strata} ($7$ against $4$ where a weak passage is shown, $6$ against $3$ where only open passages are), which is why we describe the effect as an additive shift toward YES rather than a reaction to \emph{narrowed} or \emph{cautionary} in particular.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Bucket & Pairs & Distractors & Weak status in context & Open only \\
+\midrule
+label-induced & 7 & 3 & 4 & 3 \\
+both-wrong & 6 & 1 & 3 & 3 \\
+\midrule
+total & 13 & 4 & 7 & 6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{False positives of \sysname{} Full, decomposed. ``Label-induced'': gate only answers NO on the same passages. ``Weak status'': at least one shown passage is narrowed or cautionary.}
+\label{tab:label_buckets}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+Context of the negative pair & $n$ & FP Full & Rate & FP Gate only & Rate \\
+\midrule
+narrowed/cautionary shown & 30 & 7 & 0.233 & 4 & 0.133 \\
+open passages only & 40 & 6 & 0.150 & 3 & 0.075 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{False-positive rates over the 70 negative pairs, by whether the shown context contains a narrowed or cautionary passage.}
+\label{tab:label_strata}
+\end{table}
+
+\subsection{Scope of the two evaluation sets}
+\label{app:scope}
+
+Table~\ref{tab:scope} states what separates the 372-pair pipeline results from the 100-pair controlled re-run, so that neither is read as a substitute for the other.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}p{1.65cm}p{2.7cm}p{2.7cm}@{}}
+\toprule
+& 372-pair pipeline (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair re-run (Tab.~\ref{tab:controlled}) \\
+\midrule
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
+Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
+Uncertainty & Point estimates; predictions lost with the file & Paired bootstrap intervals; one seed \\
+Recoverable & No & Yes: predictions, pairs, labels \\
+Answers & Magnitudes of this configuration & Removal versus label display; not those magnitudes \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{What the 372-pair pipeline results and the 100-pair controlled re-run each establish. No pair is shared between the two sets and no result is transferred between them.}
+\label{tab:scope}
+\end{table}
+
+\paragraph{The seven label-induced pairs.}
+Table~\ref{tab:label_flips} lists them with the statuses shown, the identifiers cited, and the verdict of the label-free conditions.
+In each, the surviving passages are what the pair's recorded rationale treats as insufficient for exposure: attributed fragment display that \textit{Authors Guild v.\ Google} approved, a section-1202 identicality holding in \textit{Doe v.\ GitHub}, the \textit{Mata} and \textit{Park} sanctions for unverified citations against a workflow that verifies each one, an agency theory dismissed in \textit{Mobley}, and a consent-and-retention policy against the accrual rule of \textit{Rosenbach} and \textit{Cothron}.
+A validity label answers a different question from entailment: it says the authority is still operative, and calling a narrowed authority \emph{weaker support} tells the model that support exists at reduced strength.
+On a passage set that is legally on point but substantively exculpatory, that cue is what turns a correct NO into a YES, and it is a cue that retrieval-time removal never gives, because removal changes the input the model reasons over instead of describing it.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llp{3.5cm}l@{}}
+\toprule
+Pair & Dist. & Cited authority (status) & No gate / date / B5 \\
+\midrule
+plre\_00015 & yes & Warhol (open) & NO / NO / NO \\
+plre\_00016 & yes & Warhol (open) & NO / NO / NO \\
+plre\_00027 & yes & Doe v.\ GitHub (narrowed) & NO / NO / NO \\
+plre\_00032 & no & Google Books (narrowed), Harper \& Row (open) & NO / NO / NO \\
+plre\_00070 & no & Mobley, iTutorGroup (open) & YES / YES / YES \\
+plre\_00073 & no & Mata, Park (open) & NO / NO / YES \\
+plre\_00094 & no & Rosenbach, Cothron (open) & YES / YES / YES \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The seven negative pairs that \sysname{} Full answers YES and gate only answers NO on the same passages. ``Dist.'': stale-authority distractor pair. The last column gives the verdict of the label-free conditions.}
+\label{tab:label_flips}
+\end{table}
+
+\paragraph{What this does and does not establish.}
+The label tokens and the system prompt that introduces them are changed together, so the analysis cannot separate the effect of the field from the effect of the sentence that describes the vocabulary, nor can it rule out that a single YES/NO decision explains part of the shift.
+One seed and one prompt per condition are also too few to estimate run-to-run variance, and the flip counts are small (Table~\ref{tab:label_pairs}).
+What the record supports is narrower and still useful: when the same evidence is presented with authority statuses attached, this model attributes exposure that it declines to attribute without them, and it does so even where the statuses are all \emph{open}.
+That is the difference between gating retrieval and annotating a prompt, and it is the reason we report the gate, not the label, as the mechanism behind the controlled re-run.
 
