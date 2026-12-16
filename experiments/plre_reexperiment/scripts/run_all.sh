@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-INPUT="${1:-../data/plre_test.jsonl}"
+INPUT="${1:-../data/plre_test_100.confirmed.jsonl}"
 if [[ ! -f "$INPUT" ]]; then
-  echo "Missing $INPUT: put the 372 held-out pairs there (see ../data/README_DATA.md)." >&2
+  echo "Missing $INPUT: pass a pair file, e.g. ../data/plre_test_100.confirmed.jsonl (see ../data/README_DATA.md)." >&2
   exit 1
 fi
 

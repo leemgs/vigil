@@ -3,14 +3,14 @@
 
 \paragraph{What this paper does and does not claim.}
 Our primary claim is mechanistic: an extracted treatment layer, validated against gold spans and a commercial citator (negative-treatment micro-F1 0.80 / 0.81), can be applied as a hard validity gate at retrieval time.
-Doing so changes \plre{} outcomes and stale-citation rates relative to the identical pipeline without the gate (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale-cite $12.7\% \to 4.1\%$).
+Doing so changes \plre{} outcomes and stale-citation rates relative to the identical pipeline without the gate (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale-citation rate $12.7\% \to 4.1\%$).
 We report point estimates and do not claim statistical significance for any comparison.
 The contribution is the validated gate construction and its downstream effect under matched retrieval, not a leaderboard win under every possible baseline.
 
 \paragraph{Statistical uncertainty.}
 The pipeline comparisons of Tables~\ref{tab:plre} and~\ref{tab:ablation} are point estimates without confidence intervals or significance tests.
 The primary \plre{} gap (0.78 vs.\ 0.72 F1 on 372 pairs) and the severity gap (0.79 vs.\ 0.75 on 82 cases; Appendix~\ref{app:triage}) are small enough that paired bootstrap intervals are needed before either can be called reliable.
-Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372.
+Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372; it also uses one seed and one harness, so it estimates no run-to-run variance.
 Run-level mean$\pm$std over five seeds (Appendix~\ref{app:theory}) vary decoding and exemplar order only and are not a substitute for per-instance uncertainty.
 
 \paragraph{Baselines not evaluated on \plre.}
@@ -25,16 +25,18 @@ The no-gate ablation already isolates the contribution of the validity indicator
 \paragraph{Recoverability of the held-out set.}
 The 372 held-out \plre{} pairs and the per-instance predictions were stored on a disk that failed and were not recovered.
 The \plre{} and stale-citation figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before that loss; they cannot presently be recomputed from this release, and the paired-bootstrap intervals listed below as future work require either recovering the file or re-running the pipeline on a rebuilt set.
-The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels were reviewed by their authors and confirmed (100/100) rather than independently adjudicated, so results on it are reported in \S\ref{sec:controlled} as small, single-reviewer results and are not merged with the 372-pair point estimates.
+The 100-pair set we built for the controlled re-run (\S\ref{sec:plre_recovery}) replaces the missing file at a size that can be checked and run within one review cycle, but its labels were reviewed by their authors and confirmed (100/100) rather than independently adjudicated, so results on it are reported in \S\ref{sec:controlled} as small, author-reviewed (single-reviewer) results and are not merged with the 372-pair point estimates.
 
-\paragraph{The controlled re-run does not reproduce the F1 gain.}
+\paragraph{The controlled re-run reproduces the gate but not the label-carrying gain.}
 In the single-call harness the removal step reproduces (F1 0.896 with closed authorities dropped against 0.857 ungated; citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
-We cannot say whether this comes from the treatment labels themselves (narrowed and cautionary support read as exposure), from the removal of the agentic loop inside which the weighting was tuned, or from the single-decision format.
-With one seed and one harness these explanations cannot be separated, and the run therefore supports the gate as a retrieval-time filter rather than the weighting mechanism; we report the discrepancy instead of adjusting the pipeline estimates, which remain point estimates from a file that no longer exists.
+We cannot say whether this comes from the treatment labels themselves (narrowed and cautionary support read as exposure), from the removal of the agentic loop inside which the weighting was tuned, from the single-decision format, or from the fact that prompt-level label display is not the numeric weighting $w(\cdot)$ of Eq.~\eqref{eq:gate}.
+With one seed and one harness these explanations cannot be separated, and the run therefore supports the gate as a retrieval-time filter rather than the prompt-level validity-label condition (the harness's only stand-in for weighting); the numeric weighting of Eq.~\eqref{eq:gate} is untested there.
+We report the discrepancy instead of adjusting the pipeline estimates, which remain point estimates from a file that no longer exists.
 
 \paragraph{Unexplained weighting effect.}
 Removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:ablation}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
 We have not broken stale citations down by the path through which a closed authority entered the context (precedent chaining, a missed closure, or other), so we cannot say why weighting matters for this rate.
+In the controlled re-run both gated conditions have zero stale citations, so the path cannot be examined there either.
 
 \paragraph{Distractor composition.}
 Stale-authority distractors constitute 19.7\% of \plre{} pairs by design: they test whether the gate removes closed support that lexical retrieval would otherwise promote.
@@ -61,5 +63,5 @@ Hosted snapshots can be retired, so bit-identical re-runs require that snapshot;
 Because many underlying opinions pre-date the knowledge cutoff of both models, we cannot rule out that either had seen parts of the corpus during pre-training; the open-weights run does not remove this confound.
 
 \paragraph{Future work.}
-Larger human adjudication, paired-bootstrap CIs on the main tables, non-distractor and dispute-blocked audits, token-matched and learned temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.
+Larger human adjudication, paired-bootstrap CIs on the 372-pair main tables, non-distractor and dispute-blocked audits, token-matched and learned temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.
 The non-distractor audit and the B5, date-filter, and post-hoc-filter controls are reported for the 100-pair set in \S\ref{sec:controlled}; repeating them with more seeds and an independently labelled set is the next step.

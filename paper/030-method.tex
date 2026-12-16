@@ -44,8 +44,9 @@ Equation~\eqref{eq:gate} is therefore a constrained retrieval operator over $(q,
 \paragraph{Why not a date filter?}
 Once intervals are known, Eq.~\eqref{eq:gate} is a metadata filter any vector store can apply.
 The difficulty is upstream and conceptual: $e_v$ is set by later documents that overrule, supersede, or narrow $v$, so it is not recoverable from $v$'s own filing date.
-A pure recency or document-date filter therefore cannot implement the same operator; the empirical question is whether treatment edges can be extracted reliably enough to use.
-Table~\ref{tab:treatment} addresses that question: negative-treatment micro-F1 is 0.80 on 600 gold spans and 0.81 against a commercial citator on 400 sampled edges (Protocol~P2; missed-action rate 20.4\%; 3.8\% of held-out \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
+A pure date filter therefore cannot implement the same operator, but whether it recovers the gain is empirical.
+On the 100-pair re-run a document-date filter reaches F1 0.870 (0.8\% stale), between gate only (0.896; 0.0\%) and no gate (0.857; 0.9\%; \S\ref{sec:controlled}).
+Table~\ref{tab:treatment} addresses extraction reliability: negative-treatment micro-F1 is 0.80 on 600 gold spans and 0.81 against a commercial citator on 400 sampled edges (Protocol~P2; missed-action rate 20.4\%; 3.8\% of the 372 held-out \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
 
 \begin{table}[t]
 \centering

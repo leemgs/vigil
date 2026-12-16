@@ -2,9 +2,9 @@
 \label{sec:related}
 
 \paragraph{Legal NLP and domain models.}
-Legal NLP has studied judgment prediction~\citep{chalkidis2019neural}, statutory reasoning~\citep{holzenberger2020sara}, legal benchmarks such as LexGLUE~\citep{chalkidis2022lexglue} and LegalBench~\citep{guha2023legalbench}, case retrieval and entailment~\citep{rabelo2022coliee}, and summarization~\citep{huang2021efficient,manor2019plain}, often with domain-adapted encoders including LEGAL-BERT~\citep{chalkidis2020legalbert}, CaseHOLD~\citep{zheng2021legalbert}, and Lawformer~\citep{xiao2021lawformer}.
+Legal NLP has studied judgment prediction~\citep{chalkidis2019neural}, statutory reasoning~\citep{holzenberger2020sara}, legal benchmarks such as LexGLUE~\citep{chalkidis2022lexglue} and LegalBench~\citep{guha2023legalbench}, case retrieval and entailment~\citep{rabelo2022coliee}, and summarization~\citep{huang2021efficient,manor2019plain}, often with domain-adapted encoders and benchmarks such as LEGAL-BERT~\citep{chalkidis2020legalbert}, the CaseHOLD legal-holding task~\citep{zheng2021legalbert}, and Lawformer~\citep{xiao2021lawformer}.
 Audits show that LLMs and commercial legal RAG tools still hallucinate~\citep{dahl2024hallucinating,magesh2024hallucination}.
-Prior work also studies overruling detection as a classification task over case text~\citep{zheng2021legalbert}; we instead extract treatment edges to build time-indexed validity intervals and apply them as a retrieval gate.
+Prior work also frames legal citation analysis as edge classification over citation graphs~\citep{sadeghian2018semantic}; we instead extract treatment edges to build time-indexed validity intervals and apply them as a retrieval gate.
 These lines of work take legal text as the premise, treat the corpus as static, and do not test whether retrieved authority remained operative at a given date.
 \plre{} changes the inference unit: product attributes are mapped to legal-risk theories in a directional, product-conditioned, and temporal manner.
 

@@ -18,16 +18,16 @@ Conformal calibration draws on human-adjudicated cases from the training and val
 The training split is used only to select few-shot exemplars and tune thresholds; no LLM is fine-tuned.
 
 \plre{} pairs (1{,}856 total; 28.4\% positive; 19.7\% stale-authority distractors) are partitioned 1{,}112 / 372 / 372 (train / validation / test; $\approx$60/20/20), stratified by product archetype and year so that every archetype appears in every split.
-Few-shot exemplars and the entailment threshold use only train/validation; all reported metrics use the 372 held-out test pairs.
+Few-shot exemplars and the entailment threshold use only train/validation; all pipeline metrics in \S\ref{sec:rq1}--\ref{sec:rq2} use the 372 held-out test pairs.
 That held-out file and the per-instance predictions were lost with the disk that stored them (\S\ref{sec:plre_recovery}), so the figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} are the values computed before the loss.
-The controlled re-run uses the 100-pair replacement described in \S\ref{sec:plre_recovery}; its labels are author-reviewed and confirmed (100/100), and we ran it under a single-call harness at seed 0 (\S\ref{sec:controlled}).
+The controlled re-run uses the 100-pair replacement of \S\ref{sec:plre_recovery} (author-reviewed, confirmed 100/100) under a single-call harness at seed 0 (\S\ref{sec:controlled}).
 
 \paragraph{Baselines.}
 For \plre{} we compare against baselines that isolate suspected confounds: product--theory cosine, LegalBERT product--theory NLI, COLIEE-style~\citep{rabelo2022coliee} precedent retrieval without interval closure, RAG-only generation, and \sysname{} without temporal gating.
 All LLM-based systems share the same GPT-4o backbone and decoding settings.
 
 \paragraph{Automatic evaluation.}
-All reported automatic metrics freeze the treatment graph produced by the extractor; low-confidence edges are not human-reviewed at evaluation time.
+Pipeline metrics freeze the treatment graph produced by the extractor; low-confidence edges are not human-reviewed at evaluation time.
 We report \plre{} precision/recall/F1, the stale-citation rate, and edge-error propagation.
 The stale-citation rate is the share of all citations in a system's outputs that point to an authority already closed at the query date ($t_q \ge e_v$); it is computed over citations, not over decisions.
 
@@ -36,9 +36,8 @@ The stale-citation rate is the share of all citations in a system's outputs that
 
 \plre{} uses anonymized product-attribute cards (five archetypes) paired with docket-grounded theory cards across 312 product-mapping cases (1{,}856 pairs; 28.4\% positive; 19.7\% stale-authority distractors; $\kappa = 0.71$).
 Table~\ref{tab:plre}: VIGIL Full reaches 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 versus non-VIGIL product--theory and legal-NLI baselines).
-VIGIL without gating (0.72) is no better than RAG-only (0.73); we do not interpret this 0.01 ordering, but in this ablation the \plre{} gain appears only with the gate.
-Gains partly reflect rejection of stale distractors (19.7\% of pairs); this version reports F1 on the full held-out set only, not on the non-distractor subset (Limitations).
-Primary claims rest on the 372 held-out pairs.
+VIGIL without gating (0.72) is no better than RAG-only (0.73); we do not interpret this ordering, but the \plre{} gain appears only with the gate.
+Gains partly reflect rejection of stale distractors (19.7\% of pairs); the 372-pair result reports F1 on the full held-out set only (100-pair subset in \S\ref{sec:controlled}; Limitations).
 
 \begin{table}[t]
 \centering
@@ -59,14 +58,14 @@ VIGIL Full & \textbf{0.77} & \textbf{0.80} & \textbf{0.78} \\
 \end{tabular}
 \end{adjustbox}
 \caption{\plre{} comparison against external legal-NLI and precedent-retrieval baselines (LegalBERT NLI: product--theory NLI).
-Held-out test pairs only.}
+Held-out 372-pair test set; pre-loss pipeline run (\S\ref{sec:plre_recovery}).}
 \label{tab:plre}
 \end{table}
 
 \subsection{RQ2: Temporal Gate Ablation and Edge Errors}
 \label{sec:rq2}
 
-Table~\ref{tab:ablation} decomposes the RQ1 gain into the two mechanisms of Eq.~\eqref{eq:gate}.
+Table~\ref{tab:ablation} decomposes the RQ1 gain into the two mechanisms of Eq.~\eqref{eq:gate}; \S\ref{sec:controlled} reports the controlled re-run.
 Full validity-interval gating plus treatment weighting yields \plre{} F1 of 0.78 and a stale-citation rate of 4.1\%.
 Removing treatment weighting alone drops F1 by 0.03 and roughly doubles stale citations (7.8\%).
 Removing interval gating entirely (recovering flat semantic similarity) widens the gap to $\Delta$F1 $= -0.06$ and raises the stale-citation rate to 12.7\%---a three-fold increase.
@@ -90,7 +89,7 @@ $-$ interval gating (flat sim.) & 0.72 & $-0.06$ & 12.7 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Temporal precedent-graph ablation (main claim).
+\caption{Temporal precedent-graph ablation (372-pair pre-loss pipeline run).
 Both mechanisms of Eq.~\eqref{eq:gate} are removed in sequence; the bottom row recovers flat semantic similarity.
 F1 is \plre{} F1; Stale is the stale-citation rate of \S\ref{sec:setup}: the share of all citations that point to already-closed precedent ($t_q \ge e_v$).}
 \label{tab:ablation}
@@ -104,10 +103,12 @@ Stale citations persist even with gold edges because a closed authority can ente
 \subsection{Controlled Single-Call Re-Run on the 100-Pair Set}
 \label{sec:controlled}
 
-The replacement set of \S\ref{sec:plre_recovery} allows one comparison the lost file no longer does: every condition can be run on the same pairs through one harness.
-Each condition receives the same pair, issues a single chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seed 0), and returns a label with the document identifiers it relied on; the post-hoc condition issues one regeneration when its first answer cites a closed authority.
-The harness is deliberately narrower than the pipeline behind Tables~\ref{tab:plre} and~\ref{tab:ablation}: there is no precedent chaining and no severity triage, and \sysname{} Full is shown only the passages that survive the gate.
-We therefore report it as a separate controlled result, we do not revise the point estimates of \S\ref{sec:rq1}--\ref{sec:rq2} on its basis, and we read its labels as author-reviewed rather than independently adjudicated.
+The replacement set of \S\ref{sec:plre_recovery} runs every condition on the same pairs through one harness.
+All conditions read the same 100 pairs; for each pair a chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seed 0) returns a label and the document identifiers it relied on.
+Conditions differ only in passages shown and label display (labels only for \sysname{} Full); B5 iterates three times and the post-hoc condition regenerates once after citing a closed authority.
+Here weighting is prompt-level only: each surviving passage shows its validity label (open, narrowed, or cautionary), not the numeric weight $w(\cdot)$ of Eq.~\eqref{eq:gate}; we call this the label-carrying condition.
+The harness is also narrower than the pipeline behind Tables~\ref{tab:plre} and~\ref{tab:ablation}: there is no precedent chaining and no severity triage.
+The 100-pair set is a different, author-reviewed set, not a subset of the 372 pairs; we report it separately and do not treat its labels as independently adjudicated.
 Stale is the citation-level stale-citation rate of \S\ref{sec:setup}; intervals are paired bootstrap 95\% CIs over the 100 pairs (10{,}000 resamples).
 
 \begin{table*}[t]
@@ -128,16 +129,18 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Controlled single-call re-run on the 100-pair set (seed 0): precision, recall, \plre{} F1, and stale-citation rate (\% of citations) for six conditions on identical pairs and passages.
+\caption{Controlled single-call re-run on the 100-pair replacement set (seed 0): precision, recall, \plre{} F1, and stale-citation rate (\% of citations) for six conditions on the same pairs.
+Not the lost 372-pair set (Tables~\ref{tab:plre}--\ref{tab:ablation}); numbers are not comparable.
 $\Delta$F1 is the paired bootstrap 95\% CI of the condition minus \sysname{} Full (10{,}000 resamples).
 Non-distractor subset, error buckets, and cost in App.~\ref{app:controlled}.}
 \label{tab:controlled}
 \end{table*}
 
 Three results stand out.
-First, removing closed authorities at retrieval reproduces the gate's core claim: gate only raises F1 from 0.857 to 0.896 and removes every stale citation (0.9\% of citations without the gate), so the closed support that lexical retrieval promotes is what the removal step takes away.
-Second, the label-carrying condition does not: \sysname{} Full reaches the lowest F1 of the six (0.806; $\Delta$F1 $= -0.090$ $[-0.174, -0.023]$ against gate only) because it answers YES on 13 of the 70 negative pairs (App.~\ref{app:controlled}), four of them stale-distractor pairs, so a narrowed or cautionary treatment label moves the decision toward exposure even when the authority does not carry the theory.
-Third, the ungated conditions are close to the gate: B5 reaches the same 0.896 as gate only, but needs three iterations per pair (300 calls against 100) and still cites a closed authority in 1.4\% of citations, while the date filter lies between the two.
-On the 80 non-distractor pairs the ordering is unchanged (gate only 0.906, \sysname{} Full 0.842; $\Delta$F1 $= -0.064$ $[-0.136, -0.014]$), so the loss is not an artefact of the distractor pairs.
-The re-run therefore supports the gate as a retrieval-time filter and does not support treatment weighting in this single-call form; we report the discrepancy rather than reconcile it, and Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates unchanged.
-The whole re-run is 901 API calls and about 281k prompt plus 42k completion tokens (App.~\ref{app:controlled}).
+First, removing closed authorities at retrieval supports the gate's core claim: gate only raises F1 from 0.857 to 0.896 and removes every stale citation (0.9\% of citations without the gate), so the closed support that retrieval promotes is what the removal step takes away.
+Second, the label-carrying condition does not: \sysname{} Full reaches the lowest F1 of the six (0.806; $\Delta$F1 $= -0.090$ $[-0.174, -0.023]$ against gate only) because it answers YES on 13 of the 70 negative pairs (App.~\ref{app:controlled}), four of them stale-distractor pairs, consistent with narrowed or cautionary labels pulling the decision toward exposure (Limitations).
+Third, conditions without validity labels are close to the gate: B5 reaches the same 0.896 as gate only, but needs three iterations per pair (300 calls against 100) and still cites a closed authority in 1.4\% of citations, while the date filter lies between the two.
+On the 80 non-distractor pairs the ordering is unchanged (gate only 0.906, \sysname{} Full 0.842; \sysname{} Full minus gate only $= -0.064$ $[-0.136, -0.014]$), so the loss is not an artefact of the distractor pairs.
+The re-run supports the gate as a retrieval-time filter, not the prompt-level validity-label condition (the harness's weighting stand-in); numeric weighting in Eq.~\eqref{eq:gate} remains untested here.
+We report the discrepancy rather than reconcile it, and Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates unchanged.
+The whole re-run is 801 API calls and about 281k prompt plus 42k completion tokens (App.~\ref{app:controlled}).

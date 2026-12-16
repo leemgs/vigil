@@ -89,6 +89,7 @@ python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems
 ```
 
 결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`입니다.
+통제 재실험(seed 0, 100쌍, 2026-12-16)에 쓴 `.venv`의 `pip freeze` 결과는 `requirements-lock.txt`에 고정해 두었습니다(Python 3.12.16, `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 이행 의존성). 라벨 검토 워크북(`export_label_review.py`)만 선택적으로 `openpyxl`을 쓰며, 이 패키지는 통제 재실험 환경에는 설치되어 있지 않습니다.
 오류 분석의 분류(`gate_fixed` 등)는 예측과 인용 문서만으로 기계적으로 나눈 것입니다. 논문에 "오류 유형별 비율"을 보고하려면 `manual_label`을 사람이 채워야 합니다.
 
 ## 비용 감각
