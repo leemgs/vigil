@@ -2,10 +2,12 @@
 
 This archive accompanies an anonymous submission. It contains the code used to
 compare retrieval-time validity gating with ungated conditions on PLRE pairs,
-the tests that check that code, and the 100-pair replacement evaluation set
-with its author-reviewed labels and review sheets. It contains no model
-predictions or aggregate results; the numbers in the paper's controlled re-run
-follow from running the harness described below on
+the tests that check that code, the 100-pair replacement evaluation set with its
+author-reviewed labels and review sheets, and the per-instance model predictions
+with the aggregate results that the paper's controlled re-run (§5.4, App. I)
+reports, for both decoding seeds (0 and 1). Every number in that section can
+therefore be re-derived from this archive alone, either from the published
+files under `outputs/` or by re-running the harness on
 `data/plre_test_100.confirmed.jsonl`.
 
 ## What the harness does
@@ -35,18 +37,26 @@ system's errors, with an empty column for manual error-type labels.
 `gate_only` pair by pair -- both show identical passages, so their difference is
 the prompt-level label display alone -- and writes the decomposition of the
 gated false positives reported in the paper's appendix.
+`multi_seed_summary.py` reads the predictions of more than one seed and prints
+precision, recall, F1 and stale rates per seed together with their mean and
+standard deviation, which is how the across-seed spread of §5.4 is computed.
+`export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
+workbook from the pair files.
 
 This is a controlled single-call re-run. It is not the full multi-step system
 described in the paper, and numbers produced here must not be compared with the
 paper's main tables as if they came from the same system. The 100-pair set is a
 separate replacement for the lost 372-pair held-out file, not a subset of it;
 the labels are author-reviewed (single reviewer), not independently annotated.
+The two seeds vary decoding (temperature 0.2 with a seed argument and a
+different exemplar order) only; their spread is not a confidence interval and
+does not cover label, harness, or subset variation.
 
 ## Layout
 
 ```
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
-           error_analysis.py  analyze_label_effect.py
+           multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            regex_gate_passages.py  run_all.sh
            config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
@@ -56,6 +66,7 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            authorities_2020_2025.csv (the 49 cited authorities),
            SCHEMA.md, FIELD_DICTIONARY.csv, file templates, and a three-pair
            example with fictional case names
+outputs/   the published run of §5.4 (see "Published results" below)
 ```
 
 ## Running
@@ -69,13 +80,31 @@ cd scripts
 ./run_all.sh ../data/plre_test_100.confirmed.jsonl   # the controlled re-run
 ```
 
-The harness writes predictions to `outputs/`; that directory is not part of
-this archive. Exact versions used for the controlled re-run (Python 3.12.16
-and the packages in `requirements.txt` with their transitive dependencies) are
-pinned in `requirements-lock.txt`.
+The harness writes predictions to `outputs/`. Running it again overwrites the
+published files there, so copy the directory first if you want to keep them.
+Exact versions used for the controlled re-run (Python 3.12.16 and the packages
+in `requirements.txt` with their transitive dependencies) are pinned in
+`requirements-lock.txt`.
 
 Environment variables in `scripts/config.py` control the model name, the
-temperatures, the seeds, and the iteration or token budget of `b5`.
+temperatures, the seeds (`PLRE_SEEDS=0,1` for both), and the iteration or token
+budget of `b5`.
+
+## Published results
+
+`outputs/` holds the run reported in §5.4 and App. I, one file per condition and
+seed, so the numbers can be checked without spending API budget:
+
+| File | Content |
+|---|---|
+| `preds_{condition}_seed{0,1}.jsonl` | one row per pair: gold and predicted label, confidence, cited and shown document ids, token counts (B5 also keeps its per-iteration drafts) |
+| `metrics_seed{0,1}.txt` | `compute_metrics.py` report at that seed: P/R/F1, stale rates, unknown citations, F1 over the seeds present, and paired bootstrap 95% intervals against `vigil_full` |
+| `metrics_multiseed.txt` | `multi_seed_summary.py`: P/R/F1 and stale rates per seed, their mean and standard deviation, and the per-seed difference against `vigil_full` |
+| `label_effect_seed{0,1}.md` / `.csv` | `analyze_label_effect.py`: the paired `vigil_full` vs `gate_only` confusion, the exact McNemar test, and the decomposition of the gated false positives |
+| `error_analysis_seed0.md` / `.csv` | `error_analysis.py`: pairs where the gate changed the decision, with an empty column for manual error-type labels |
+
+Regenerating them needs API access and the same model snapshot; the row order
+of the prediction files follows the pair file.
 
 ## Data
 

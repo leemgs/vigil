@@ -1,7 +1,9 @@
 """Guards the numbers reported for the label-display counterfactual.
 
 The paper's Appendix I quotes these counts; if a prediction file or the pair
-file changes, this test fails instead of leaving the text stale.
+file changes, this test fails instead of leaving the text stale.  The seed-0
+block pins the numbers of Table~\ref{tab:label_pairs}; the seed-1 block pins the
+replication that §5.4 and App.~I report.
 """
 from __future__ import annotations
 
@@ -22,16 +24,25 @@ def load_jsonl(path: Path) -> list[dict]:
 
 @pytest.fixture(scope="module")
 def result():
+    return _analyse_seed(0)
+
+
+def _analyse_seed(seed: int):
     from analyze_label_effect import OTHER_SYSTEMS, analyse
 
     data = load_jsonl(HERE / "data" / "plre_test_100.confirmed.jsonl")
     preds = {}
     for system in ("vigil_full", "gate_only", *OTHER_SYSTEMS):
-        path = HERE / "outputs" / f"preds_{system}_seed0.jsonl"
+        path = HERE / "outputs" / f"preds_{system}_seed{seed}.jsonl"
         if not path.exists():
             pytest.skip(f"missing {path.name}")
         preds[system] = {row["pair_id"]: row for row in load_jsonl(path)}
-    return analyse(data, preds, 0)
+    return analyse(data, preds, seed)
+
+
+@pytest.fixture(scope="module")
+def result_seed1():
+    return _analyse_seed(1)
 
 
 def test_set_shape(result):
@@ -80,3 +91,43 @@ def test_gate_gain_against_no_gate(result):
     assert len(vu["fixed"]) == 4
     assert vu["broken"] == ["plre_00012"]
     assert abs(vu["mcnemar_p"] - 0.375) < 0.001
+
+
+# --- seed 1: the replication reported in §5.4 and App. I -------------------
+
+
+def test_seed1_condition_scores(result_seed1):
+    full, gate = result_seed1["counts"]["vigil_full"], result_seed1["counts"]["gate_only"]
+    assert (full["tp"], full["fp"], full["fn"], full["tn"]) == (29, 15, 1, 55)
+    assert (gate["tp"], gate["fp"], gate["fn"], gate["tn"]) == (30, 6, 0, 64)
+    assert round(full["f1"], 3) == 0.784
+    assert round(gate["f1"], 3) == 0.909
+
+
+def test_seed1_false_positive_decomposition(result_seed1):
+    assert len(result_seed1["fps"]) == 15
+    assert len(result_seed1["label_induced"]) == 9
+    assert len(result_seed1["both_wrong"]) == 6
+    assert result_seed1["weak_induced"] == 5
+    assert result_seed1["open_only_induced"] == 4
+    assert result_seed1["non_distractor_label_induced"] == 6
+
+
+def test_seed1_flips_and_mcnemar(result_seed1):
+    assert result_seed1["a_yes_b_no"] == 9
+    assert result_seed1["a_no_b_yes"] == 1
+    assert abs(result_seed1["mcnemar_p"] - 0.0215) < 0.001
+
+
+def test_seed1_strata(result_seed1):
+    weak, open_only = result_seed1["strata"]
+    assert (weak["n_vigil_full"], weak["fp_vigil_full"]) == (30, 8)
+    assert (open_only["n_vigil_full"], open_only["fp_vigil_full"]) == (40, 7)
+    assert (weak["fp_gate_only"], open_only["fp_gate_only"]) == (3, 3)
+
+
+def test_seed1_gate_gain_against_no_gate(result_seed1):
+    vu = result_seed1["vs_ungated"]
+    assert len(vu["fixed"]) == 5
+    assert vu["broken"] == []
+    assert abs(vu["mcnemar_p"] - 0.0625) < 0.001

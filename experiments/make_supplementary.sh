@@ -4,8 +4,10 @@
 #   ./make_supplementary.sh [-o OUT.zip] [-x EXTRA_DIR]...
 #
 # Stages the evaluation harness (scripts, tests, data schema and templates) with
-# the English README, adds each EXTRA_DIR under extra/, scans every staged text
-# file for identifying strings, and zips only if the scan is clean.
+# the English README, adds the published predictions and aggregate results of
+# the controlled re-run (experiments/plre_reexperiment/outputs), adds each
+# EXTRA_DIR under extra/, scans every staged text file for identifying strings,
+# and zips only if the scan is clean.
 #
 # Extra directories are where the author-held artifacts go (dataset, annotation
 # guidelines, split files, SCOTUS testbed, ...). Nothing here creates them.
@@ -48,6 +50,22 @@ for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
 done
 find "$ROOT" \( -name '__pycache__' -o -name '.pytest_cache' -o -name 'outputs' -o -name '.git' -o -name '.DS_Store' \) \
   -prune -exec rm -rf {} + 2>/dev/null || true
+
+# Per-instance predictions and aggregate results of the controlled re-run. They
+# are git-ignored in the working repository (outputs/), so they are staged here
+# from the local run and travel only inside this zip. Every file is covered by
+# the identifying-string scan below.
+ROUNDIR="$SRC/outputs"
+if [[ -d "$ROUNDIR" ]]; then
+  mkdir -p "$ROOT/outputs"
+  for pat in 'preds_*.jsonl' 'metrics_seed*.txt' 'metrics_multiseed.txt' \
+             'label_effect_seed*.md' 'label_effect_seed*.csv' \
+             'error_analysis_seed*.md' 'error_analysis_seed*.csv'; do
+    for f in "$ROUNDIR"/$pat; do
+      [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/"
+    done
+  done
+fi
 
 if [[ ${#EXTRAS[@]} -gt 0 ]]; then
   {

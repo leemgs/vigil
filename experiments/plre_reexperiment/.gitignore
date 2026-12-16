@@ -1,3 +1,6 @@
+# Local run artifacts: predictions, metrics and analyses stay out of git. They are
+# staged into the anonymous zip by ../make_supplementary.sh, which is how the
+# published results of the controlled re-run reach a reviewer.
 outputs/
 data/plre_*.jsonl
 !data/*.template.jsonl

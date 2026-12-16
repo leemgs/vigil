@@ -90,6 +90,7 @@ python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems
 ```
 
 결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 I.1의 표가 이 출력입니다).
+통제 재실험은 **seed 0과 seed 1 두 번** 돌렸습니다(100쌍, 2026-12-16). seed별 요약은 `outputs/metrics_seed{0,1}.txt`, 두 seed를 나란히 놓은 집계는 `python scripts/multi_seed_summary.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1 --out ../outputs/metrics_multiseed.txt`로 만들며(`outputs/metrics_multiseed.txt`), 표준편차는 디코딩 변동일 뿐 신뢰구간이 아닙니다. 예측·집계 파일은 익명 보충자료 zip에도 들어갑니다(`../make_supplementary.sh`, 저장소에는 커밋하지 않음).
 통제 재실험(seed 0, 100쌍, 2026-12-16)에 쓴 `.venv`의 `pip freeze` 결과는 `requirements-lock.txt`에 고정해 두었습니다(Python 3.12.16, `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 이행 의존성). 라벨 검토 워크북(`export_label_review.py`)만 선택적으로 `openpyxl`을 쓰며, 이 패키지는 통제 재실험 환경에는 설치되어 있지 않습니다.
 오류 분석의 분류(`gate_fixed` 등)는 예측과 인용 문서만으로 기계적으로 나눈 것입니다. 논문에 "오류 유형별 비율"을 보고하려면 `manual_label`을 사람이 채워야 합니다.
 
