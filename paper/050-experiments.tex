@@ -70,7 +70,7 @@ Full validity-interval gating plus treatment weighting yields \plre{} F1 of 0.78
 Removing treatment weighting alone drops F1 by 0.03 and roughly doubles stale citations (7.8\%).
 Removing interval gating entirely (recovering flat semantic similarity) widens the gap to $\Delta$F1 $= -0.06$ and raises the stale-citation rate to 12.7\%---a three-fold increase.
 Without the gate, retrieval admits more lexically similar but already-closed authorities, altering the evidence that reaches the generator.
-We treat this controlled degradation, reported as point estimates (Limitations), as the paper's main methodological evidence.
+We treat this controlled ablation, reported as point estimates (Limitations), as our main pipeline-level evidence.
 The weighting result is not explained by Eq.~\eqref{eq:gate} alone: the indicator removes closed authorities whatever $w(\cdot)$ is, so the rise from 4.1\% to 7.8\% stale citations when $w(\cdot)$ is removed must come from how closed authorities reach the generator or are missed upstream.
 We have not decomposed these paths and leave that analysis open (Limitations).
 
@@ -137,7 +137,7 @@ Non-distractor subset, error buckets, and cost in App.~\ref{app:controlled}.}
 \end{table*}
 
 Three results stand out.
-First, gate only raises F1 from 0.857 to 0.896 and removes every stale citation (0.9\% without the gate), supporting the claim that removing closed authorities at retrieval drives the gain.
+First, gate only raises F1 from 0.857 to 0.896 and leaves no stale citation (the ungated run produces one), supporting the claim that removing closed authorities at retrieval drives the gain.
 Second, the label-carrying condition does not: \sysname{} Full reaches the lowest F1 (0.806; $\Delta$F1 $= -0.090$ $[-0.174, -0.023]$ against gate only).
 It answers YES on 13 of the 70 negative pairs (four of them stale-distractor pairs), and because gate only sees the same passages with the same model, seven of those 13 are pairs that the evidence settles correctly once the labels are removed (Appendix~\ref{app:label}).
 The display raises the YES rate from 0.37 to 0.42 without adding a true positive in either context (Appendix~\ref{app:label}): a status label says an authority is operative, not that it supports the theory.
@@ -147,4 +147,4 @@ The ordering also holds on the 80 non-distractor pairs (App.~\ref{app:controlled
 \paragraph{Second seed.}
 A rerun at seed 1 keeps the ordering (gate only 0.909, \sysname{} Full 0.784) and the across-seed means are 0.902 $\pm$ 0.007 for gate only against 0.795 $\pm$ 0.011 for \sysname{} Full, so neither direction rests on one decoding path (App.~\ref{app:controlled}).
 We therefore read the re-run as support for the gate as a retrieval-time filter and against carrying the same information into the prompt as a label; numeric weighting in Eq.~\eqref{eq:gate} remains untested here, and Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates unchanged.
-The re-run uses 1{,}601 API calls and about 646k tokens across the two seeds (App.~\ref{app:controlled}).
+The re-run uses 1{,}601 API calls and about 646k tokens across both seeds (App.~\ref{app:controlled}).

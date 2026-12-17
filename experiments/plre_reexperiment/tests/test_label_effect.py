@@ -131,3 +131,19 @@ def test_seed1_gate_gain_against_no_gate(result_seed1):
     assert len(vu["fixed"]) == 5
     assert vu["broken"] == []
     assert abs(vu["mcnemar_p"] - 0.0625) < 0.001
+
+
+# --- per-archetype ordering: the claim of App. I.1 --------------------------
+
+
+def test_label_penalty_holds_in_every_archetype(result, result_seed1):
+    """App. I.1 states the label-carrying condition is below gate only in four
+    of five archetypes and equal in the fifth, at both seeds."""
+    for res in (result, result_seed1):
+        arch = res["archetypes"]
+        assert len(arch) == 5
+        assert all(row["n"] == 20 and row["n_pos"] == 6 for row in arch)
+        below = [row for row in arch if row["f1_vigil_full"] < row["f1_gate_only"] - 1e-9]
+        assert len(below) == 4
+        equal = {row["archetype"] for row in arch} - {row["archetype"] for row in below}
+        assert equal == {"model-weight release"}

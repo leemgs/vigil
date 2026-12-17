@@ -17,6 +17,8 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 2026-12-16 4차(ACL/ARR 최종 감사·재빌드): Table 5가 `table*` 안에서도 `max width=\columnwidth` 때문에 70%(6.3pt)로 축소되어 있던 것을 `max width=\textwidth`로 고쳐 정상 크기(9pt)로 인쇄되게 했습니다. 초록·서론의 기여 항목이 372쌍 원 파이프라인(소실 전 점추정)과 100쌍 통제 재실험(닫힌 판례 제거가 이득, 프롬프트 라벨 조건은 비재현)을 함께 아우르도록 다듬었고, Limitations에 미국 연방 판례 외로의 전이는 미검증이라고 명시했습니다. RQ1·Limitations의 non-distractor 서술을 100쌍 결과와 모순되지 않게 정리했습니다. 이 작업 환경에 설치한 `pdflatex`(TinyTeX, pdfTeX 1.40.29)로 `main.pdf`를 실제 재빌드해, Conclusion이 8쪽에서 끝나고 Limitations·Ethical Considerations·References·부록이 그 뒤 순서대로 이어지는 것(전체 19쪽), Overfull 0·미정의 참조 0·`??` 0·Type 3 폰트 0·인용 키 52=bib 52·익명성 침해 0을 확인했습니다.
 2026-12-16 5차(리뷰어 관점 재점검·라벨 효과 분석): App. I.1(`Why the label-carrying condition loses`)과 I.2(`Scope of the two evaluation sets`)를 신설했습니다. 부록 letter는 그대로이고(I 통제 재실험), 그 아래 subsection만 늘었습니다. Table 5의 수치는 변동 없고, Limitations에 "What the 100-pair set can and cannot stand in for"와 gate 대비 4교정/1파괴(McNemar p=0.38)를 추가했습니다. 빌드 결과는 **21쪽**, Conclusion 8쪽 종료, Overfull 0·`??` 0·미정의 참조 0으로 4차와 동일 기준을 만족합니다.
 
+2026-12-17 6차(제출 직전 정밀 점검): 재현 실험의 stale-citation 이득이 **107건 중 1건(seed 0), seed 1 0건**임을 예측 파일에서 확인해 초록·§5.4·결론의 "removes (every) stale citation"을 "leaves no stale citation(the ungated run produces one)"으로 정밀화하고, Limitations에 "측정되는 것은 닫힌 판례의 검색 집합 제거이지 stale 감소량이 아니며 그 감소는 372쌍 파이프라인에서만 측정된다"를 명시했습니다. 과장 표현 3곳("isolates the gain"→"attributes", PLRE "benchmark"→"task", §5.3 "controlled degradation"→"controlled ablation")을 줄이고, archetype별 재분석(4/5에서 두 seed 모두 full<gate, 1개 동률)을 App. I.1에 추가했습니다. 최종 모드 `aclpubcheck --paper_type long` **All Clear**, 본문 8쪽 종료·22쪽·Overfull 0·익명 유지.
+
 ---
 
 ## A. 모든 제출물
@@ -122,4 +124,5 @@ A 트리아지·보고서 평가 / B 엣지 추출 / C P2 / D 오류 전파 / E 
 7. **재현성(2026-12-15 추가):** 372쌍 held-out 파일과 예측값이 소실되었습니다(§4.3). 논문의 점추정을 재계산할 계획이 없다면 재현성 항목에 그 사실과 100쌍 대체 셋의 지위를 그대로 적으십시오.
 8. **AI 사용 공개(2026-12-16 갱신):** 보충 스크립트가 이제 논문 데이터(100쌍)로 실행되었으므로 Ethics의 "실행된 적 없음" 문장을 "authors' direction으로 실행, 그 결과는 §5.4/App. I에서만 나옴"으로 바꿨습니다. 제출 전에 이 표현을 다시 확인하십시오.
 9. **pdflatex 빌드(완료, 2026-12-16 5차):** `pdflatex`로 확인했습니다: (a) 오류 0 · Overfull 0 · 미정의 참조 0 · `??` 0, (b) Conclusion이 8쪽 마지막 줄에서 끝나고 Limitations 9쪽·Ethical Considerations 11쪽·References 12쪽·부록 순서가 이어짐(총 21쪽), (c) Table 5는 정상 크기(9pt)로 인쇄되고 초록은 약 215단어이며 PDF Author/Title 메타데이터는 비어 있음(익명). 남은 메시지는 부록 표의 float 배치 경고뿐입니다.
-10. **100쌍 모델 예측 공개 여부(저자 결정):** `outputs/preds_*_seed0.jsonl`을 보충자료에 넣으면 리뷰어가 Table 5와 App. I.1을 직접 재계산할 수 있습니다. 공개하려면 `.gitignore`, `make_supplementary.sh`, §4.2 문장을 함께 수정해야 하므로 이번에는 보류했습니다(§30-6-2).
+10. **100쌍 모델 예측 공개 여부(저자 결정):** `outputs/preds_*_seed0.jsonl`을 보충자료에 넣으면 리뷰어가 Table 5와 App. I.1을 직접 재계산할 수 있습니다. 공개하려면 `.gitignore`, `make_supplementary.sh`, §4.2 문장을 함께 수정해야 하므로 이번에는 보류했습니다(§30-6-2). → **2026-12-17 기준 공개 완료**: 두 seed 예측·집계·label_effect md가 익명 zip에 들어 있고, §4.2가 그 사실을 적고 있습니다.
+11. **제출 직전 남은 항목:** `paper/REVIEWER_ACCEPT_TODO.md`(P0/P1/P2)를 그대로 볼 것. P0는 저자만 해결할 수 있습니다(372쌍 재구축·재실행, 방향 수용 결정, 외부 맹검 재검토).

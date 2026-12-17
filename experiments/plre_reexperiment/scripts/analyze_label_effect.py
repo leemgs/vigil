@@ -145,6 +145,32 @@ def analyse(data_rows: list[dict], preds: dict[str, dict[str, dict]], seed: int)
         return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": prec, "recall": rec, "f1": f1}
 
     ungated = "vigil_no_gate" if "vigil_no_gate" in preds else None
+
+    def f1_on(sysname: str, subset: list[str]) -> float:
+        tp = sum(1 for p in subset if a[p]["gold"] == "YES" and preds[sysname][p]["pred"] == "YES")
+        fp = sum(1 for p in subset if a[p]["gold"] == "NO" and preds[sysname][p]["pred"] == "YES")
+        fn = sum(1 for p in subset if a[p]["gold"] == "YES" and preds[sysname][p]["pred"] == "NO")
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / (tp + fn) if tp + fn else 0.0
+        return 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+
+    def archetype_table() -> list[dict[str, Any]]:
+        """Is the label penalty carried by one product archetype?"""
+        names = sorted({str(data[p].get("product_archetype", "unknown")) for p in pids})
+        rows = []
+        for name in names:
+            sel = [p for p in pids if str(data[p].get("product_archetype", "unknown")) == name]
+            row: dict[str, Any] = {
+                "archetype": name,
+                "n": len(sel),
+                "n_pos": sum(1 for p in sel if a[p]["gold"] == "YES"),
+                f"f1_{SYS_A}": f1_on(SYS_A, sel),
+                f"f1_{SYS_B}": f1_on(SYS_B, sel),
+            }
+            if ungated:
+                row[f"f1_{ungated}"] = f1_on(ungated, sel)
+            rows.append(row)
+        return rows
     vs_ungated = None
     if ungated:
         u = preds[ungated]
@@ -186,6 +212,7 @@ def analyse(data_rows: list[dict], preds: dict[str, dict[str, dict]], seed: int)
         "flips": flips,
         "fp_rows": {p: fp_row(p) for p in fps},
         "strata": stratum_table(),
+        "archetypes": archetype_table(),
         "fn_pairs": [p for p in pids if a[p]["gold"] == "YES" and a[p]["pred"] == "NO"],
         "fn_other": {
             p: {s: preds[s][p]["pred"] for s in OTHER_SYSTEMS if s in preds}
@@ -348,6 +375,30 @@ def render_md(r: dict[str, Any], data_rows: list[dict]) -> str:
         w("|---|---|")
         w("| %s | %s |" % (", ".join(vu["fixed"]) or "--", ", ".join(vu["broken"]) or "--"))
         w("")
+
+    arch = r.get("archetypes") or []
+    if arch:
+        w("## 8. Per-archetype ordering\n")
+        w("| product archetype | n | YES | vigil full F1 | gate only F1 | no gate F1 |")
+        w("|---|---|---|---|---|---|")
+        for row in arch:
+            w("| %s | %d | %d | %.3f | %.3f | %s |" % (
+                row["archetype"], row["n"], row["n_pos"],
+                row[f"f1_{SYS_A}"], row[f"f1_{SYS_B}"],
+                ("%.3f" % row["f1_vigil_no_gate"]) if "f1_vigil_no_gate" in row else "-",
+            ))
+        w("")
+        below = [row for row in arch if row[f"f1_{SYS_A}"] < row[f"f1_{SYS_B}"] - 1e-9]
+        ties = [row["archetype"] for row in arch if abs(row[f"f1_{SYS_A}"] - row[f"f1_{SYS_B}"]) <= 1e-9]
+        w(
+            "The label-carrying condition is below gate only in %d of the %d archetypes and "
+            "equal in %s. Every archetype holds %d pairs with %d positives, so these cells "
+            "support the ordering across archetypes, not the size of the gap in any one.\n"
+            % (
+                len(below), len(arch), ", ".join(ties) if ties else "none",
+                arch[0]["n"], arch[0]["n_pos"],
+            )
+        )
 
     return "\n".join(out) + "\n"
 

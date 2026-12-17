@@ -801,3 +801,56 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 
 - seed 2~4는 예산(약 $1.1/seed)과 세션 한도 때문에 돌리지 않았습니다. 2-seed 표준편차는 최대 0.011이라 순위 판단에는 충분하지만, "seed 5개"를 약속한 서술은 없습니다.
 - §30-6의 나머지 저자 확인 항목(κ 산출 대상, C1 잔여 로그, B4 비공개 콘텐츠 심사)은 그대로입니다.
+
+## 32. 제출 직전 정밀 점검: stale 서술 정밀화 + archetype 강건성 (2026-12-17)
+
+`origin/main`(`03fc11b`) 위에서, 새 API 호출 없이 저장소 산출물(`outputs/preds_*_seed{0,1}.jsonl`, `data/plre_test_100.confirmed.jsonl`)만으로 점검했습니다. **Table 3·4·5의 수치는 바꾸지 않았습니다.**
+
+### 32-1. 발견하고 고친 것 — stale-citation 서술이 사실보다 컸습니다
+
+- `vigil_no_gate`의 인용은 seed 0에서 **107건**, 그중 stale은 **1건**(0.9%). seed 1에서는 **0건**입니다.
+- 그런데 원고는 초록 "removes stale citations", §5.4 "removes every stale citation (0.9% without the gate)", 결론 "removed stale citations"라고 적고 있었습니다. 숫자 1건을 복수·전칭으로 읽히게 하는 서술이라, 리뷰어가 부록 표만 보고도 지적할 수 있는 지점이었습니다.
+- 수정: 초록·결론 "leaves no stale citation", §5.4 "leaves no stale citation (the ungated run produces one)".
+- Limitations("The controlled re-run reproduces the gate…")에 다음 문장을 추가했습니다: "That stale contrast is one citation in 107 at seed 0 and none at seed 1, so the re-run shows that the gate keeps a closed authority out of the retrieved set rather than a measurable reduction of stale citations; the reduction itself is measured only in the 372-pair pipeline of Table 4." → 재현되는 실험에서 stale 이득은 사실상 측정되지 않는다는 사실을 저자가 먼저 밝히는 편이, 리뷰어가 발견할 때보다 손해가 적습니다.
+
+### 32-2. 과장 표현 3곳
+
+- §1 기여: "isolates the gain to removing closed authorities" → "attributes the gain to …" (100쌍 제거 효과 자체가 4교정/1파괴, p=0.38이라 "isolate"는 과함).
+- §1 기여: "an initial product-conditioned legal-risk entailment **benchmark**" → "**task**" (1,856쌍은 공개 예정이 없고 372쌍 파일은 소실 상태이므로 benchmark라는 말이 약속을 앞섬).
+- §5.3: "We treat this controlled **degradation** … the paper's main methodological evidence" → "controlled **ablation** … **our main pipeline-level evidence**" (degradation은 이득을 가리키는 문장에 어긋난 단어이고, 재현 가능한 주 근거는 이제 100쌍 재실험이므로 층위를 구분).
+
+### 32-3. archetype 강건성 재분석 (신규, API 호출 0)
+
+"라벨 조건의 손실이 특정 archetype 하나에서 온 것 아닌가"라는 질문에 데이터로 답했습니다.
+
+| archetype (n=20, positive 6) | seed 0 full / gate | seed 1 full / gate |
+|---|---|---|
+| deployment / product liability | 0.667 / 0.750 | 0.632 / 0.750 |
+| model-weight release | 1.000 / 1.000 | 1.000 / 1.000 |
+| output reproduction | 0.769 / 1.000 | 0.714 / 1.000 |
+| privacy / publicity | 0.857 / 0.923 | 0.857 / 0.923 |
+| training-data ingestion | 0.800 / 0.857 | 0.800 / 0.923 |
+
+→ 4/5 archetype에서 두 seed 모두 full이 낮고, 나머지 1개는 동률입니다. **archetype 하나의 이상치가 아닙니다.** 6 positive씩이라 크기는 해석하지 않는다고 본문에 적었습니다.
+
+### 32-4. 변경 파일
+
+- `paper/005-abstract.tex`, `paper/010-introduction.tex`, `paper/050-experiments.tex`, `paper/090-limitations.tex`, `paper/100-conclusion.tex`: 위 32-1·32-2 서술.
+- `paper/110-appendix.tex` App. I.1: "Is the penalty one archetype?" 단락(표 수치 + `outputs/label_effect_seed*.md` 안내).
+- `experiments/plre_reexperiment/scripts/analyze_label_effect.py`: `archetype_table()`와 md §8 절 추가(오프라인, 예측 파일만 사용). `outputs/label_effect_seed{0,1}.md` 재생성.
+- `experiments/plre_reexperiment/tests/test_label_effect.py`: `test_label_penalty_holds_in_every_archetype`(두 seed에서 5 archetype, 20쌍/6 positive, 4개에서 full<gate, 1개 동률) 추가.
+- `paper/REVIEWER_ACCEPT_TODO.md`: P0/P1/P2 실행 목록 신설.
+- `paper/REVIEW_TODO.md`: 이 절.
+
+### 32-5. 검증 결과
+
+- `pytest -q`: **41 passed**(기존 40 + archetype 1).
+- `validate_plre_100.py`: 100행·30 YES/70 NO·distractor 20 그대로.
+- `pdflatex`(3 pass, 기존 `main.bbl` 유지): **22쪽**, 본문 **Conclusion이 8쪽 마지막 줄 종료**(y=775, 이전과 동일), Limitations 9쪽, Ethical Considerations 11쪽, References 12쪽. **Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0.**
+- 최종(final) 모드 별도 빌드로 `aclpubcheck --paper_type long`: **All Clear**(글꼴·여백·페이지 제한·저자 표기 검사 통과).
+- PDF 메타데이터 title/author 비어 있음, 원고·보충자료 식별 문자열 0건.
+- `make_supplementary.sh`(ANON_PATTERNS 포함): 61 files, 익명 zip 재생성(예측·집계·재생성된 label_effect md 포함).
+
+### 32-6. 남은 것
+
+- `paper/REVIEWER_ACCEPT_TODO.md`의 P0-1(372쌍 재구축·재실행), P0-2(방향 수용 결정), P0-3(외부 맹검 재검토), P1-2(κ 산출 대상)는 저자만 할 수 있습니다.
