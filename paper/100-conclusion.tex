@@ -8,3 +8,4 @@ The held-out file behind the pipeline estimates was lost to a hardware failure; 
 In the controlled single-call re-run, dropping closed authorities raised F1 from 0.86 to 0.90 and left no stale citation, while the label-carrying condition fell to 0.81, below every ungated condition.
 Seven of its thirteen false positives are pairs the identical passages answer correctly without labels, so the cost lies in displaying validity, not in the validity values.
 We report that qualifying result as it stands: the re-run supports the gate as a retrieval-time filter, not the weighting gain in this prompt-level form.
+For RAG and temporal-NLP research, this separation offers a concrete design lesson: excluding superseded documents before generation eliminates stale citations without harming reasoning, whereas exposing validity tags in the prompt can induce false positives even on identical passages.
