@@ -644,16 +644,16 @@ Thus overall gate only against no gate corrects 4 and breaks 1 at seed 0 and cor
 & \multicolumn{2}{c}{Identical input} & \multicolumn{2}{c}{Different input} \\
 Contrast & pairs & chg.\ s0/s1 & pairs & chg.\ s0/s1 \\
 \midrule
-gate only vs no gate & 80 & 3/3 & 20 & 2/2 \\
-\sysname{} Full vs no gate & 80 & 3/3 & 20 & 5/4 \\
-date filter vs no gate & 89 & 3/4 & 11 & 0/0 \\
-post-hoc vs no gate & 99/100 & 1/1 & 1/0 & 0/0 \\
-B5 vs no gate & 100 & 5/5 & 0 & 0/0 \\
-\sysname{} Full vs gate only & 100 & 9/10 & 0 & 0/0 \\
+gate vs.\ none & 80 & 3/3 & 20 & 2/2 \\
+Full vs.\ none & 80 & 3/3 & 20 & 5/4 \\
+date vs.\ none & 89 & 3/4 & 11 & 0/0 \\
+post-hoc vs.\ none & 99/100 & 1/1 & 1/0 & 0/0 \\
+B5 vs.\ none & 100 & 5/5 & 0 & 0/0 \\
+Full vs.\ gate & 100 & 9/10 & 0 & 0/0 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Input-matched decomposition of every condition contrast at seeds 0 and 1 ($n = 100$ pairs). ``Identical input'': the two conditions showed the same passage set; ``chg.'': pairs whose prediction differs, given seed~0/seed~1. ``Pairs'' is the same at both seeds except post-hoc, shown as seed~0/seed~1. A difference on an identical-input pair is prompt wording or decoding, not passage removal.}
+\caption{Input-matched decomposition of every condition contrast (``none'': no gate; ``gate'': gate only; ``date'': date filter) at seeds 0 and 1 ($n = 100$ pairs). ``Identical input'': the two conditions showed the same passage set; ``chg.'': pairs whose prediction differs, given seed~0/seed~1. ``Pairs'' is the same at both seeds except post-hoc, shown as seed~0/seed~1. A difference on an identical-input pair is prompt wording or decoding, not passage removal.}
 \label{tab:input_matched}
 \end{table}
 
@@ -664,16 +664,16 @@ B5 vs no gate & 100 & 5/5 & 0 & 0/0 \\
 \begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lccc}
 \toprule
-Pairs & $n$ & changed s0 & changed s1 \\
+Pairs & $n$ & chg.\ s0 & chg.\ s1 \\
 \midrule
-closed passage removed & 20 & 2 (1 fix / 1 break) & 2 (2 fix / 0 break) \\
-identical input & 80 & 3 (3 fix / 0 break) & 3 (3 fix / 0 break) \\
+closed passage removed & 20 & 2 (1/1) & 2 (2/0) \\
+identical input & 80 & 3 (3/0) & 3 (3/0) \\
 \midrule
-all pairs & 100 & 5 (4 fix / 1 break) & 5 (5 fix / 0 break) \\
+all pairs & 100 & 5 (4/1) & 5 (5/0) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Gate only against no gate, split by whether the shown passage set changed (seeds 0 and 1). ``Fix'': gate only is right and no gate is wrong; ``break'': the reverse.}
+\caption{Gate only against no gate, split by whether the shown passage set changed (seeds 0 and 1). Cells: changed pairs (fixes/breaks); ``fix'': gate only is right and no gate is wrong; ``break'': the reverse; ``chg.'': changed.}
 \label{tab:gate_split}
 \end{table}
 
