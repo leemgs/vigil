@@ -17,8 +17,7 @@ Commercial citators such as Shepard's~\citep{shepards2024} and KeyCite~\citep{ke
 \paragraph{RAG, knowledge conflicts, and agents.}
 RAG typically executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; work on knowledge conflicts examines how generators blend parametric memory with retrieved evidence: they can over-rely on memorized information~\citep{longpre2021entity}, are receptive to coherent external evidence yet show confirmation bias~\citep{xie2024adaptive}, and change their confidence only marginally when retrieved passages contradict one another~\citep{chen2022rich}.
 Supersession creates such a conflict inside the corpus: both documents are retrievable, but only one remains good law.
-Chain-of-thought prompting~\citep{wei2022chain} and tool-using agent frameworks~\citep{yao2022react,shinn2023reflexion,park2023generative,wang2024voyager,wang2024multiagent} typically leave termination to the model's own judgment.
-\sysname{} ties stopping to an externally inspectable predicate over evidence support and mitigation coverage, and employs conformal risk control~\citep{angelopoulos2023conformalrisk,angelopoulos2021ltt,geifman2017selective} narrowly for evidence omission rather than legal correctness.
+Chain-of-thought and tool-using agent frameworks leave termination to the model; our report-generation loop, which does not, is peripheral to the claims (Appendix~\ref{app:agent}).
 
 \paragraph{Foundation models, copyright, and fair use.}
 Foundation-model training and output raise copyright and fair-use questions that motivate product-facing risk mapping~\citep{henderson2023foundation,levendowski2018copyright,grimmelmann2015copyright,bommasani2021opportunities}.

@@ -245,6 +245,26 @@ Hybrid (BM25 + neural re-ranking) & 0.84 \\
 \label{tab:retriever_ablation}
 \end{table}
 
+\section{Agentic Report Loop (Peripheral to the Claims)}
+\label{app:agent}
+
+This appendix describes the report-generation loop that wraps the validity gate. It is not a contribution: without the gate it does not improve \plre{} (0.72 vs.\ RAG-only 0.73), and its conformal omission bound holds only under exchangeability and fails under temporal shift (Appendix~\ref{app:theory}).
+It follows work that leaves termination to the model~\citep{wei2022chain,yao2022react,shinn2023reflexion,park2023generative,wang2024voyager,wang2024multiagent} by tying stopping to an inspectable predicate, and uses conformal risk control~\citep{angelopoulos2023conformalrisk,angelopoulos2021ltt,geifman2017selective} narrowly for evidence omission rather than legal correctness.
+
+\paragraph{Goal predicate and stopping rule.}
+\label{sec:goal}
+
+\sysname{} treats report generation as goal-conditioned planning, with $\mathcal{G}(R) = \mathcal{G}_{\mathrm{risk}}(R) \land \mathcal{G}_{\mathrm{evidence}}(R) \land \mathcal{G}_{\mathrm{guide}}(R)$: every risk item carries a severity label, at least $k$ supporting documents pass relevance threshold $\tau$, and every High or Medium item has mitigation text.
+The controller selects among \textsc{Search}, \textsc{Analyze}, \textsc{Summarize}, \textsc{Map}, \textsc{Verify}, and \textsc{Report}; a deterministic Goal Checker terminates, emits a structured critique, or escalates unmet conditions.
+The loop stops once $\mathcal{G}$ holds or after $T_{\max}$ passes.
+Termination and the conformal calibration of $\tau$ are in Appendix~\ref{app:theory}; the guarantee holds only for exchangeable cases and is violated under a temporal split.
+
+\paragraph{Agents.}
+\label{sec:agent}
+
+The four specialized agents and the central Goal Checker run until $\mathcal{G}$ holds or $T_{\max}$ is reached (hyperparameters in Appendix~\ref{app:repro}).
+The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
+
 \section{Stopping Rule, Calibration, and Backbones}
 \label{app:theory}
 

@@ -10,14 +10,6 @@ Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s o
 \end{observation}
 Any closed authority satisfies $d_v < e_v \le t_q$, so a document-date filter admits it; the 21 closed passages of the 100-pair set of \S\ref{sec:controlled} illustrate this by construction and are not an independent finding.
 
-\sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}); unmet conditions are returned for human escalation.
+\sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (peripheral to our claims; Appendix~\ref{app:agent}); unmet conditions are returned for human escalation.
 The core difficulty is a domain gap: product specifications use engineering terms, whereas litigation documents speak in causes of action and precedent.
 \plre{} (\S\ref{sec:plre}) therefore maps engineering-language attributes onto legal-risk theories while conditioning the support set on authority valid at $t_q$.
-
-\subsection{Goal Predicate and Stopping Rule}
-\label{sec:goal}
-
-\sysname{} treats report generation as goal-conditioned planning, with $\mathcal{G}(R) = \mathcal{G}_{\mathrm{risk}}(R) \land \mathcal{G}_{\mathrm{evidence}}(R) \land \mathcal{G}_{\mathrm{guide}}(R)$: every risk item carries a severity label, at least $k$ supporting documents pass relevance threshold $\tau$, and every High or Medium item has mitigation text.
-The controller selects among \textsc{Search}, \textsc{Analyze}, \textsc{Summarize}, \textsc{Map}, \textsc{Verify}, and \textsc{Report}; a deterministic Goal Checker terminates, emits a structured critique, or escalates unmet conditions.
-The loop stops once $\mathcal{G}$ holds or after $T_{\max}$ passes.
-Termination and the conformal calibration of $\tau$ are in Appendix~\ref{app:theory}; the guarantee holds only for exchangeable cases and is violated under a temporal split.

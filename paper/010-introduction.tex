@@ -18,7 +18,7 @@ Second, telling a model its evidence is valid is not the same as changing that e
 
 \sysname{} (Validity-Interval Gating in Litigation) implements this task; its document-sensing front end is infrastructure we do not evaluate.
 Its core is a treatment layer that extracts edges from later opinions into validity intervals and applies them as a retrieval-time gate (Fig.~\ref{fig:teaser}).
-A goal-conditioned agentic loop around the gate is a system component, not a contribution: without the gate it does not improve \plre{}, and its conformal omission bound holds only under exchangeability and fails under temporal shift (\S\ref{sec:goal}, Appendix~\ref{app:theory}).
+The report-generating agentic loop and conformal stopping rule around the gate are peripheral and not claimed (Appendix~\ref{app:agent}).
 We evaluate only U.S.\ case law; external-stack transfer remains a pilot and is not claimed.
 
 Our contributions are:

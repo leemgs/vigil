@@ -4,7 +4,8 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} has two layers: a sensing pipeline that discovers AI-litigation filings in CourtListener/RECAP~\citep{courtlistener2023} and legal news (infrastructure we do not evaluate), and the NLP components below: LegalRisk-RAG (\S\ref{sec:rag}), the goal-conditioned agentic loop (\S\ref{sec:agent}), the temporal precedent graph (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}).
+\sysname{} has two layers: a sensing pipeline that discovers AI-litigation filings in CourtListener/RECAP~\citep{courtlistener2023} and legal news (infrastructure we do not evaluate), and the NLP components below: LegalRisk-RAG (\S\ref{sec:rag}), the temporal precedent graph with its retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}).
+The claims of this paper rest on the second and third; the goal-conditioned agentic loop, its goal predicate, and the conformal stopping rule wrap them as a report generator, are not evaluated as contributions, and are described in Appendix~\ref{app:agent}.
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
@@ -13,12 +14,6 @@ LegalRisk-RAG adapts standard RAG to legal text in three respects.
 \textbf{Chunking} splits documents at structural boundaries---numbered claims, ``WHEREFORE'' clauses, section headings---rather than fixed token windows, retaining a metadata header (case identifier, filing date, court level, section type).
 \textbf{Embedding:} a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker had the highest Recall@10 on a 200-pair development set against a dense retriever (text-embedding-3-large) and RECAP-tuned LegalBERT~\citep{chalkidis2020legalbert} (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}) and is the default.
 \textbf{Precedent chaining} appends a referenced prior opinion as secondary context and queries the temporal graph for subsequent treatment, so the Analyzer receives semantic neighbors and validity metadata.
-
-\subsection{Goal-Conditioned Agentic Loop}
-\label{sec:agent}
-
-The four specialized agents and the central Goal Checker run until $\mathcal{G}$ holds or $T_{\max}$ is reached (hyperparameters in Appendix~\ref{app:repro}).
-The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
 
 \subsection{Temporal Precedent Graph}
 \label{sec:temporal}
