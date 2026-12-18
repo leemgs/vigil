@@ -80,8 +80,8 @@ Conformal coverage weakens under temporal shift, motivating rolling recalibratio
 The dataset is U.S.-federal and skewed toward large defendants (top three account for 41.3\% of cases); the gate is validated only on U.S.\ case law, and transfer to other jurisdictions or regulatory corpora is untested.
 
 \paragraph{Registry audit.}
-A CourtListener API audit (Appendix~\ref{app:audit}) resolves 39 of the 49 registry authorities; all 39 match on decision date and court, and 36 on docket after normalising punctuation and leading zeros.
-The three residual docket differences concern \texttt{t\_tremblay\_2024} (CourtListener's 2024-02-12 order is \textit{Silverman v.\ OpenAI}, 3:23-cv-03416), \texttt{t\_fox\_2018} and \texttt{p\_patel\_2019}, and \texttt{d\_garcia\_2025} appears one day later in CourtListener (2025-05-21 vs.\ 2025-05-20); none changes any pair's pre/post-query status.
+A CourtListener API audit (Appendix~\ref{app:audit}) resolves 39 of the 49 registry authorities; after the registry corrections described there, all 39 match on decision date, court and docket after normalising punctuation and leading zeros.
+The corrected fields were three docket strings (\texttt{t\_fox\_2018}: 15-3885(L)/15-3886(XAP); \texttt{p\_patel\_2019}: 18-15982; \texttt{t\_tremblay\_2024}: one order in 23-cv-03223 and 23-cv-03416) and the filing date of \texttt{d\_garcia\_2025} (signed 2025-05-20, filed 2025-05-21); none changes any pair's pre/post-query status.
 For the closed authorities, CourtListener's citing-opinion graph contains the superseding decision for only one of five distinct decisions (Oracle Federal Circuit to \textit{Google v.\ Oracle}), so a public citation graph is not a substitute for a citator or for treatment extraction.
 
 \paragraph{Reproducibility.}

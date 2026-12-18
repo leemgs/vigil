@@ -1044,5 +1044,40 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 - P0-2: GPT-4o 추가 seed 2~4(OpenRouter 선불 크레딧 충전 필요).
 - P0-3: 100쌍 중 30~50쌍 외부·맹검 2인 재검토(교차 모델 검증은 사람 adjudication이 아님).
 - P1-2: κ=0.71 산출 대상 확인.
-- P2-7: registry 서지 불일치(`t_tremblay_2024`, `t_fox_2018`, `p_patel_2019`, `d_garcia_2025`) 수정 여부 결정.
+- P2-7: ~~registry 서지 불일치(`t_tremblay_2024`, `t_fox_2018`, `p_patel_2019`, `d_garcia_2025`) 수정 여부 결정~~ → **§35에서 원문 대조 후 교정 완료**.
 - `ARR_CHECKLIST.md`의 C1 잔여 로그, C4 원 파이프라인 패키지, B4 비공개 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.
+
+## 35. CourtListener 감사 서지 불일치 4건 원문 검증·교정 (2026-12-18)
+
+§34의 CourtListener 감사에서 남긴 P2-7(docket 3건 + 결정일 1건)을 실제 판례 원문(PDF)·공식 docket·reporter 레코드로 대조해 교정하고, registry·100쌍 데이터·감사 출력·논문·테스트를 함께 갱신했습니다.
+
+### 35-1. 4건 확인 결과와 교정
+
+| doc_id | 감사에서 드러난 불일치 | 원문/공식 레코드 확인 | 교정 |
+|---|---|---|---|
+| `t_tremblay_2024` | registry docket `3:23-cv-03223-AMO` vs CourtListener `3:23-cv-03416`(*Silverman*) | 2024-02-12 N.D. Cal. ECF 104(23-cv-03223-AMO) 1쪽 머리: "PAUL TREMBLAY, et al., Plaintiffs, ... Case Nos. 23-cv-03223-AMO, 23-cv-03416-AMO ... ORDER GRANTING IN PART AND DENYING IN PART THE MOTIONS TO DISMISS ... Dated: February 12, 2024"; 말미에 같은 주문이 23-cv-03416의 ECF 32도 종결한다고 명시. Leagle 716 F. Supp. 3d 772 캡션은 `TREMBLAY v. OPENAI, INC.`. CourtListener는 같은 주문을 cluster 9611429(*Silverman*, 716 F. Supp. 3d 772 인용, docket 3:23-cv-03416)와 cluster 9611445(*Tremblay*, 인용 없음, docket 4:23-cv-03223)로 중복 등재 | docket을 `Nos. 3:23-cv-03223-AMO, 3:23-cv-03416-AMO (Martinez-Olguin, J.)`로, verification을 `order of 2024-02-12, N.D. Cal. 23-cv-03223 (Dkt. 104) & 23-cv-03416 (Dkt. 32); 716 F. Supp. 3d 772`로 |
+| `t_fox_2018` | registry `No. 16-3702` vs CourtListener `15-3885(L); 15-3886(XAP)` | 2d Cir. 공식 PDF(govinfo `USCOURTS-ca2-15-03885-0.pdf`) 머리: "August Term, 2016 ... Decided: February 27, 2018 ... Docket Nos. 15-3885(L), 15-3886(XAP)"; 883 F.3d 169 | docket을 `Nos. 15-3885(L), 15-3886(XAP)`로 |
+| `p_patel_2019` | registry `No. 17-16783` vs CourtListener `18-15982` | 9th Cir. 공개 판결(932 F.3d 1264; Justia/CourtListener): "NIMESH PATEL ... No. 18-15982 ... Filed August 8, 2019". `17-16783`은 *hiQ Labs, Inc. v. LinkedIn Corp.*(9th Cir.; cdn.ca9.uscourts.gov/datastore/opinions/2019/09/09/17-16783.pdf) | docket을 `No. 18-15982`로 |
+| `d_garcia_2025` | registry 2025-05-20 vs CourtListener 2025-05-21 | M.D. Fla. ECF 115 PDF(6:24-cv-01903-ACC-UAM): 1쪽 하단 "Document 115 Filed 05/21/25", 말미 "DONE and ORDERED in Chambers, in Orlando, Florida on May 20, 2025"; Leagle 785 F. Supp. 3d 1157은 "Signed May 20, 2025. Filed May 21, 2025" | decision_date를 filing date `2025-05-21`로, verification을 `order signed 2025-05-20, entered 2025-05-21 (Dkt. 115); 785 F. Supp. 3d 1157`로 (구 `Dkt. 122` 표기도 115로 정정) |
+
+### 35-2. 반영 내역
+
+- `experiments/plre_reexperiment/scripts/build_plre_100.py`, `data/authorities_2020_2025.csv`: 위 4건 docket·decision_date·verification 교정.
+- `data/plre_test_100.jsonl`, `data/plre_test_100.confirmed.jsonl`, `data/label_review_sheet.{csv,xlsx}`: `build_plre_100.py`·`apply_label_review.py` 재실행으로 passage 메타데이터(docket 4건, `d_garcia_2025` decision_date 2025-05-21)를 동기화. 라벨·reviewer_notes 29건은 그대로 보존(100/100 confirmed, 변경 0). `outputs/crossmodel/subset39.jsonl`도 confirmed에서 동일 pair_id 순서로 재생성.
+  - 영향: `d_garcia_2025`가 등장하는 8쌍(plre_00061/62/63/67/68/75/77/79)의 prompt `date=2025-05-20` 표기가 `2025-05-21`이 됩니다. query_date는 모두 2025-06-01 또는 2025-07-01로 11일 이상 뒤여서 pre/post 판정과 라벨·지표는 변하지 않으며, 저장된 예측 파일은 재실행하지 않았습니다(모델 호출 크레딧 소진; 1일 메타데이터 차이).
+- `scripts/audit_courtlistener.py`: registry 행이 바뀐 캐시 항목을 자동 재조회하도록 캐시 유효성 검사 추가, docket 불일치 0건일 때 md 출력 정리, CourtListener caption이 다른 resolved 레코드 목록 추가. 감사 재실행: 39/49 확인, 결정일 39/39, 법원 39/39, docket 39/39, 닫힌 판례 9/9(5개 판결), 교체 판결 citing graph 1/5.
+- `tests/test_courtlistener.py`: 39/39/39·불일치 0건 기대값, 4건 교정값 회귀 테스트, registry와 audit 출력 일치 테스트 추가(총 79 tests).
+- `paper/090-limitations.tex`, `paper/110-appendix.tex`: "Registry audit"·"Bibliographic check" 문단과 `tab:cl_summary`(39/39·39/39·39/39) 갱신.
+- `experiments/plre_reexperiment/README.md`, `paper/REVIEWER_ACCEPT_TODO.md`(P2-7 해결), `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md` 갱신.
+
+### 35-3. 검증 결과 (2026-12-18)
+
+- `pytest -q`: **79 passed**.
+- `validate_plre_100.py`: proposed 100쌍·confirmed 100쌍 모두 OK.
+- `pdflatex`(TinyTeX pdfTeX 1.40.29, TZ=UTC, 3 pass): **27쪽**, **Conclusion이 8쪽에서 종료**(Limitations는 같은 쪽에서 시작), Overfull **0**, 미정의 참조 0, Type 3 폰트 0, 인용 키 52 = bib 52, PDF title/author 공란, `creationDate` UTC(Z).
+- 최종(final) 모드 별도 빌드 `aclpubcheck --paper_type long`: **All Clear**.
+- `make_supplementary.sh`(ANON_PATTERNS 포함): **95 files**, 식별 문자열 0건, 수동 확인 `label_review_sheet.xlsx`(creator=openpyxl만); zip 안 `courtlistener_audit.md`에 39/39/39 반영 확인, 토큰·cache 없음.
+
+### 35-4. 범위 밖 관찰
+
+- `t_tremblay_2024`의 passage `holding` 문구("fair use cannot be decided on the pleadings ...")는 2024-02-12 주문 원문(ECF 104)에서 확인되지 않았습니다(이 주문은 vicarious/DMCA/negligence/unjust enrichment 기각, UCL unfair prong 생존). passage 텍스트는 100쌍 실험의 입력이므로 이번 서지 교정 범위에서는 바꾸지 않았습니다.

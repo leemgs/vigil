@@ -158,13 +158,14 @@ auth("t_andersen_2023", "andersen", "Andersen v. Stability AI Ltd.", "N.D. Cal."
      "with prejudice.",
      "2023 WL 7132064 (N.D. Cal. Oct. 30, 2023)")
 auth("t_tremblay_2024", "tremblay", "Tremblay v. OpenAI, Inc.", "N.D. Cal.",
-     "No. 3:23-cv-03223-AMO (Martinez-Olguin, J.)", "2024-02-12",
+     "Nos. 3:23-cv-03223-AMO, 3:23-cv-03416-AMO (Martinez-Olguin, J.)", "2024-02-12",
      "Most claims dismissed at the pleading stage; the court held that fair use cannot be "
      "decided on the pleadings and that plaintiffs must identify specific infringing "
      "outputs.",
      "open",
      "Pleading-stage order; its claim list is superseded by later amended complaints.",
-     "order of 2024-02-12, N.D. Cal. 23-cv-03223")
+     "order of 2024-02-12, N.D. Cal. 23-cv-03223 (Dkt. 104) & 23-cv-03416 (Dkt. 32); "
+     "716 F. Supp. 3d 772")
 auth("t_concord_2025", "concord", "Concord Music Group, Inc. v. Anthropic PBC", "N.D. Cal.",
      "No. 5:24-cv-03811-EKL (Lee, J.)", "2025-03-25",
      "A preliminary injunction against using song lyrics for training was denied as "
@@ -271,7 +272,7 @@ auth("t_harper_row_1985", "harper_row", "Harper & Row, Publishers, Inc. v. Natio
      "excerpts took the heart of the work and caused market harm.",
      "open", "", "471 U.S. 539 (1985)")
 auth("t_fox_2018", "fox", "Fox News Network, LLC v. TVEyes, Inc.", "2d Cir.",
-     "No. 16-3702", "2018-02-27",
+     "Nos. 15-3885(L), 15-3886(XAP)", "2018-02-27",
      "A clipping service that let subscribers watch and share clips was not fair use, "
      "because it substituted for Fox's own licensing market.",
      "open", "", "883 F.3d 169 (2d Cir. 2018)")
@@ -301,12 +302,13 @@ auth("t_rawstory_2024b", "rawstory", "Raw Story Media, Inc. v. OpenAI, Inc.", "S
 
 # --- deployment / product liability ----------------------------------------
 auth("d_garcia_2025", "garcia", "Garcia v. Character Technologies, Inc.", "M.D. Fla.",
-     "No. 6:24-cv-01903-ACC-UAM (Conway, J.)", "2025-05-20",
+     "No. 6:24-cv-01903-ACC-UAM (Conway, J.)", "2025-05-21",
      "A companion chatbot application is a 'product' for strict product liability under "
      "Florida law where the claim targets design choices rather than the ideas expressed; "
      "the negligence, negligence per se and product-liability claims survive and the "
      "intentional-infliction claim was dismissed.",
-     "open", "", "order of 2025-05-20 (Dkt. 122)")
+     "open", "",
+     "order signed 2025-05-20, entered 2025-05-21 (Dkt. 115); 785 F. Supp. 3d 1157")
 auth("d_mobley_2024", "mobley", "Mobley v. Workday, Inc.", "N.D. Cal.",
      "No. 3:23-cv-00770-RFL (Lin, J.)", "2024-07-12",
      "A vendor whose algorithmic screening tools reject and advance applicants can be liable "
@@ -391,7 +393,7 @@ auth("p_dinerstein_2023", "dinerstein", "Dinerstein v. Google, LLC", "7th Cir.",
      "records to Google for model training under a data-use agreement, absent concrete harm "
      "or a substantial re-identification risk.",
      "open", "", "73 F.4th 502 (7th Cir. 2023)")
-auth("p_patel_2019", "patel", "Patel v. Facebook, Inc.", "9th Cir.", "No. 17-16783",
+auth("p_patel_2019", "patel", "Patel v. Facebook, Inc.", "9th Cir.", "No. 18-15982",
      "2019-08-08",
      "A violation of the Illinois Biometric Information Privacy Act is a concrete injury for "
      "Article III standing; the class action was revived.",

@@ -179,9 +179,14 @@ def audit_row(token: str, row: dict, cache: dict) -> dict:
     key = row["doc_id"]
     hit = cache.get(key)
     if hit is not None:
-        if hit.get("cl_found"):
-            hit["match_docket"] = overlap_docket(row.get("docket", ""), hit.get("cl_docket", ""))
-        return hit
+        # A cached lookup is reusable only while the registry row it describes
+        # is unchanged; if the registry was corrected, resolve the row again.
+        if all(hit.get(k) == row.get(k) for k in
+               ("case_name", "court", "docket", "decision_date", "validity_status")):
+            if hit.get("cl_found"):
+                hit["match_docket"] = overlap_docket(row.get("docket", ""), hit.get("cl_docket", ""))
+            return hit
+        cache.pop(key, None)
 
     result: dict[str, Any] = {
         "doc_id": key,
@@ -356,12 +361,27 @@ def render_md(rows: list[dict]) -> str:
         f"- Docket strings that still differ after normalising punctuation and leading zeros: "
         f"{sum(1 for r in found if not r['match_docket'])}",
         "",
-        "Docket strings that differ (registry vs CourtListener):",
-        "",
     ]
-    for r in found:
-        if not r["match_docket"]:
+    docket_diffs = [r for r in found if not r["match_docket"]]
+    if docket_diffs:
+        lines.append("Docket strings that differ (registry vs CourtListener):")
+        lines.append("")
+        for r in docket_diffs:
             lines.append(f"- {r['doc_id']}: `{r['docket']}` vs `{r['cl_docket']}`")
+    else:
+        lines.append("Docket strings that differ (registry vs CourtListener): none")
+    lines.append("")
+    name_diffs = [r for r in found
+                  if isinstance(r.get("match_name_overlap"), (int, float))
+                  and r["match_name_overlap"] < 1.0]
+    lines.append("Resolved records whose CourtListener caption differs from the registry case name:")
+    lines.append("")
+    if name_diffs:
+        for r in name_diffs:
+            lines.append(f"- {r['doc_id']}: `{r['case_name']}` vs `{r['cl_case_name']}` "
+                         f"(cluster {r['cl_cluster_id']}, docket `{r['cl_docket']}`)")
+    else:
+        lines.append("- (none)")
     lines += [
         "",
         "| doc_id | status | found | CL date | CL court | CL docket | CL citation | supra in graph | method |",

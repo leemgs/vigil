@@ -921,11 +921,10 @@ The audit script (\texttt{audit\_courtlistener.py}) and its per-authority output
 CourtListener is a public case database with a citation graph, not a commercial citator; state, county, non-U.S.\ and many unindexed order-level decisions in the registry are not covered.
 
 \paragraph{Bibliographic check.}
-Of the 49 authorities, 39 resolve to a CourtListener cluster (Table~\ref{tab:cl_summary}); all 39 match the registry decision date except one, all 39 match the court, and 36 match the docket number after normalising punctuation and leading zeros.
+Of the 49 authorities, 39 resolve to a CourtListener cluster (Table~\ref{tab:cl_summary}); all 39 match the registry decision date, court and docket number after normalising punctuation and leading zeros.
 The ten unresolved entries are two state-court decisions (\textit{Rosenbach}, \textit{Walters}), one Canadian tribunal decision (\textit{Moffatt}) and seven federal decisions or orders that the audit did not resolve at the cited date or citation (\texttt{w\_kadrey\_2023}, \texttt{t\_sega\_1992}, \texttt{t\_meta\_brightdata\_2024}, \texttt{t\_doe\_github\_2024}, \texttt{d\_itutor\_2023}, \texttt{p\_young\_2024}, \texttt{p\_clearview\_2025}).
-Three resolved authorities carry a different docket string in CourtListener: \texttt{t\_tremblay\_2024} (the 2024-02-12 N.D.\ Cal.\ order at 716 F.\ Supp.\ 3d 772 is \textit{Silverman v.\ OpenAI}, No.\ 3:23-cv-03416, a companion case), \texttt{t\_fox\_2018} (15-3885(L)/15-3886(XAP) rather than 16-3702) and \texttt{p\_patel\_2019} (18-15982 rather than 17-16783).
-One decision date differs by a day (\texttt{d\_garcia\_2025}: 2025-05-20 in the registry, 2025-05-21 in CourtListener); every query date in the 100-pair set is at least a day later, so no passage changes its pre/post-query status and no result depends on the difference.
-These are registry metadata discrepancies only (Limitations, ``Registry audit'').
+The audit exposed three docket errors and one date difference, each corrected against the primary orders and dockets: \texttt{t\_tremblay\_2024} is a single 2024-02-12 order in both 23-cv-03223-AMO (Dkt.\ 104) and 23-cv-03416-AMO (Dkt.\ 32), reported at 716 F.\ Supp.\ 3d 772; CourtListener indexes it twice (cluster 9611429, captioned \textit{Silverman v.\ OpenAI} and carrying the citation, and cluster 9611445, captioned \textit{Tremblay} with no citation); \texttt{t\_fox\_2018} is Docket Nos.\ 15-3885(L), 15-3886(XAP) (not 16-3702); \texttt{p\_patel\_2019} is No.\ 18-15982 (not 17-16783, the \textit{hiQ Labs v.\ LinkedIn} appeal); and \texttt{d\_garcia\_2025} is dated 2025-05-21, its filing date (signed 2025-05-20, Dkt.\ 115, 785 F.\ Supp.\ 3d 1157; not 2025-05-20 or Dkt.\ 122).
+Every query date in the 100-pair set is at least a day later, so no passage changes its pre/post-query status.
 
 \paragraph{Citing graph and supersession.}
 All nine closed \texttt{doc\_id} rows (five distinct decisions; Table~\ref{tab:cl_closed}) resolve to CourtListener clusters.
@@ -945,9 +944,9 @@ Quantity & Value \\
 \midrule
 Authorities in registry & 49 \\
 Resolved on CourtListener & 39 / 49 \\
-Decision date matches (of resolved) & 38 / 39 \\
+Decision date matches (of resolved) & 39 / 39 \\
 Court matches (of resolved) & 39 / 39 \\
-Docket matches after normalisation & 36 / 39 \\
+Docket matches after normalisation & 39 / 39 \\
 Closed \texttt{doc\_id} rows resolved & 9 / 9 (5 decisions) \\
 Superseding decision in citing graph & 1 / 5 decisions \\
 \bottomrule
