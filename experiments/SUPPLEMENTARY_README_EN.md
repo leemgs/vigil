@@ -37,6 +37,12 @@ system's errors, with an empty column for manual error-type labels.
 `gate_only` pair by pair -- both show identical passages, so their difference is
 the prompt-level label display alone -- and writes the decomposition of the
 gated false positives reported in the paper's appendix.
+`analyze_mechanism.py` uses the same predictions and pair file for the
+input-matched mechanism audit: how many closed authorities pre-date the query
+(and so cannot be reached by a document-date filter), what the date filter
+removes and whether any decision changes on those pairs, and, for every
+contrast, how many changed decisions fall on pairs whose shown passages are
+identical.
 `multi_seed_summary.py` reads the predictions of more than one seed and prints
 precision, recall, F1 and stale rates per seed together with their mean and
 standard deviation, which is how the across-seed spread of §5.4 is computed.
@@ -57,7 +63,7 @@ does not cover label, harness, or subset variation.
 ```
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
-           regex_gate_passages.py  run_all.sh
+           analyze_mechanism.py  regex_gate_passages.py  run_all.sh
            config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
 data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
@@ -101,6 +107,7 @@ seed, so the numbers can be checked without spending API budget:
 | `metrics_seed{0,1}.txt` | `compute_metrics.py` report at that seed: P/R/F1, stale rates, unknown citations, F1 over the seeds present, and paired bootstrap 95% intervals against `vigil_full` |
 | `metrics_multiseed.txt` | `multi_seed_summary.py`: P/R/F1 and stale rates per seed, their mean and standard deviation, and the per-seed difference against `vigil_full` |
 | `label_effect_seed{0,1}.md` / `.csv` | `analyze_label_effect.py`: the paired `vigil_full` vs `gate_only` confusion, the exact McNemar test, and the decomposition of the gated false positives |
+| `mechanism_seed{0,1}.md`, `mechanism_summary.csv` | `analyze_mechanism.py`: validity status by decision date relative to the query date, what the date filter removes (and changes), the input-matched decomposition of every condition contrast, and the identical-call noise floor |
 | `error_analysis_seed0.md` / `.csv` | `error_analysis.py`: pairs where the gate changed the decision, with an empty column for manual error-type labels |
 
 Regenerating them needs API access and the same model snapshot; the row order

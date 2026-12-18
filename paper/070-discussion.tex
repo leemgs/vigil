@@ -1,16 +1,17 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The central empirical result is that a validated treatment layer applied as a hard retrieval gate changes \plre{} behavior under matched conditions: stale citations fall from 12.7\% to 4.1\% and F1 rises by 0.06 relative to the identical pipeline without gating (Table~\ref{tab:ablation}).
-The 100-pair re-run reproduces the gate gain (F1 0.857 to 0.896, no stale citations), while B5 matches it at three times the calls and a date filter lies between (\S\ref{sec:controlled}).
-It does not support the prompt-level validity-label condition (0.806 F1), the harness's only stand-in for weighting: seven of its thirteen false positives are answered correctly by the same passages without labels, and the shift appears in open-only contexts as well as narrowed ones, so the cost lies in displaying a status rather than in the status values (Appendix~\ref{app:label}).
-The 372-pair figures are point estimates; only the re-run carries intervals.
+Two findings carry beyond this task.
+First, \emph{supersession is not a date}: the closing event of an authority is another document, so validity cannot be read off the retrieved document (Observation~\ref{obs:notadate}).
+All 21 closed passages in the 100-pair set pre-date the query; a document-date filter never removes one and changes no decision on a pair where it removes anything (\S\ref{sec:controlled}).
+Second, \emph{gate the evidence, do not annotate the prompt}: gate only and \sysname{} Full receive the same passages, yet displaying validity labels lowers F1 from 0.902 to 0.795 across seeds (0.896 to 0.806 at seed 0), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once the labels are removed.
+The shift also appears where all shown passages are open and the status is constant (Observation~\ref{obs:labels}), so the cost lies in certifying the authority rather than in the status values (Appendix~\ref{app:label}).
 
-Two controls bound the claim.
-First, without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), suggesting that extra test-time compute alone does not explain the gain; B5 on the 100-pair set is reported in \S\ref{sec:controlled}.
-Second, a surface-form keyword heuristic recovers many explicit \textsc{Overrules}/\textsc{Supersedes} mentions but almost no material narrowing (negative-treatment F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 held-out pairs ($\approx$14 pairs).
-That flip count is of the same order as the decisions behind the 0.06 F1 gain, so we read P2 as validating edge quality, not as showing that extracted and citator intervals are interchangeable downstream.
-A 372-pair date-filter comparison and learned temporal re-rankers remain unrun (Limitations).
-External-stack transfer (Protocol~P1) remains a pilot that fails its pre-specified criterion (Appendix~\ref{app:p1}) and is not claimed.
+The full pipeline's pre-loss point estimates show F1 up 0.06 and stale citations down from 12.7\% to 4.1\% against the identical pipeline without gating (Table~\ref{tab:ablation}).
+The 100-pair re-run points the same way (gate only 0.857 to 0.896 at seed 0), but an input-matched audit bounds what it attributes to removal: three of four corrected pairs at seed 0 and three of five at seed 1 have identical inputs, and on the 20 pairs with a removed closed passage gate only changes two decisions per seed (Appendix~\ref{app:mechanism}).
+The re-run fixes a design principle and a direction, not a magnitude; the 372-pair figures are point estimates and only the re-run carries intervals.
 
-Severity triage and report ratings (Appendix~\ref{app:triage}) evaluate the surrounding system on small samples ($n = 82$ and 15) and are secondary to \plre{}.
+Two controls bound the claim: without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), and B5 on the 100-pair set matches gate only at three times the calls (\S\ref{sec:controlled}).
+A surface-form heuristic recovers explicit \textsc{Overrules}/\textsc{Supersedes} mentions but almost no narrowing (F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 pairs ($\approx$14), the same order as the 0.06 gain; P2 validates edge quality, not downstream interchangeability.
+A 372-pair date-filter comparison and learned temporal re-rankers remain unrun, and external-stack transfer (Protocol~P1) fails its pre-specified criterion and is not claimed (Appendix~\ref{app:p1}).
+Severity triage and report ratings (Appendix~\ref{app:triage}) evaluate the surrounding system on small samples ($n=82$ and 15) and are secondary.

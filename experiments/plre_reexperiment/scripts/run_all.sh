@@ -17,3 +17,5 @@ python compute_metrics.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl"
 python error_analysis.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl" --seed 0
 python analyze_label_effect.py --data "$INPUT" --preds-dir ../outputs --seed 0 \
   --out ../outputs/label_effect_seed0.md --csv ../outputs/label_effect_seed0.csv
+python analyze_mechanism.py --data "$INPUT" --preds-dir ../outputs --seeds 0 \
+  --out-dir ../outputs

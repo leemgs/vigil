@@ -1,11 +1,10 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We introduced \plre{} and \sysname{}, whose extracted treatment layer gates retrieval by operative authority.
-In the full pipeline on 372 held-out pairs, gating lifts \plre{} F1 by 0.06 and cuts stale citations from 12.7\% to 4.1\% relative to flat similarity; these are point estimates, and confidence intervals plus non-distractor and date-filter comparisons on the 372-pair set remain future work.
-The layer reaches negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator.
-The held-out file behind the pipeline estimates was lost to a hardware failure; a separate 100-pair replacement whose labels the authors reviewed and confirmed (100/100) accompanies this version.
-In the controlled single-call re-run, dropping closed authorities raised F1 from 0.86 to 0.90 and left no stale citation, while the label-carrying condition fell to 0.81, below every ungated condition.
-Seven of its thirteen false positives are pairs the identical passages answer correctly without labels, so the cost lies in displaying validity, not in the validity values.
-We report that qualifying result as it stands: the re-run supports the gate as a retrieval-time filter, not the weighting gain in this prompt-level form.
-For RAG and temporal-NLP research, this separation offers a concrete design lesson: excluding superseded documents before generation eliminates stale citations without harming reasoning, whereas exposing validity tags in the prompt can induce false positives even on identical passages.
+We introduced \plre{} and \sysname{}, built on a simple observation: a precedent's validity is written later, so it cannot be read off the document's own date.
+The treatment layer turns supersession edges into validity intervals that gate retrieval before generation.
+In the pre-loss 372-pair pipeline, gating lifted \plre{} F1 by 0.06 and cut stale citations from 12.7\% to 4.1\% (point estimates); the layer reaches negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator.
+A separate 100-pair replacement set with author-reviewed labels stands in for the lost file.
+On that set, gate only reaches F1 0.902 against 0.851 ungated and leaves no stale citation (the ungated run makes one at seed 0), while displaying the same validity labels in the prompt lowers F1 to 0.795.
+The date filter cannot remove any of the 21 closed passages, all of which pre-date the query, and an input-matched audit bounds what the re-run attributes to removal; we report the re-run as directional evidence, not a measurement of magnitude.
+For RAG and temporal-NLP research the lesson is concrete: exclude superseded evidence before generation rather than describing its status in the prompt.

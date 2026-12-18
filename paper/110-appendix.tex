@@ -414,6 +414,7 @@ The two runs differ in the seed argument and in the exemplar order only, so thei
 Table~\ref{tab:controlled_nondist} repeats the point estimates on the 80 pairs that contain no stale-authority distractor.
 The ordering of Table~\ref{tab:controlled} is unchanged: gate only is the strongest condition, \sysname{} Full the weakest, and the paired difference (Full minus condition) is $-0.064$ $[-0.136, -0.014]$ for gate only and $-0.015$ $[-0.072, +0.034]$ for no gate.
 Every condition reaches recall 1.00 on this subset, so the differences are carried entirely by precision.
+No passage on these 80 pairs is closed, so gate only and no gate show identical passages; their difference (0.906 vs.\ 0.857) is therefore prompt or decoding variation on the three pairs that change, not removal (Appendix~\ref{app:mechanism}).
 The one archetype without distractor pairs (privacy / publicity) is included here, so this subset is not a balanced sample of the five archetypes.
 
 \begin{table}[t]
@@ -589,6 +590,97 @@ open only & 40 & 6 & 0.150 & 3 & 0.075 \\
 \paragraph{Is the penalty one archetype?}
 It is not: \sysname{} Full is below gate only in four of the five product archetypes at both seeds and equal in the fifth, where every condition reaches F1 1.000 (at seed 0, deployment/product liability 0.667 vs.\ 0.750, output reproduction 0.769 vs.\ 1.000, privacy/publicity 0.857 vs.\ 0.923, training-data ingestion 0.800 vs.\ 0.857).
 Each archetype holds 20 pairs with six positives, so these cells support the ordering across archetypes, not the size of any one gap; \texttt{outputs/label\_effect\_seed*.md} carries the table for both seeds.
+
+\subsection{What the re-run can attribute: date reach and input matching}
+\label{app:mechanism}
+
+The controlled re-run differs across conditions in two ways at once: which passages are shown (gate only and \sysname{} Full drop closed passages; the date filter drops post-query passages) and what the system prompt says (every condition has its own).
+We audit both from the published predictions and the pair file alone (\texttt{outputs/mechanism\_seed*.md}); no API call and no new model output is involved.
+
+\paragraph{Can a date filter reach a closed authority?}
+Table~\ref{tab:date_reach} crosstabulates validity status with whether the decision date is on or before the pair's query date $t_q$.
+All 21 closed passages (from 9 distinct authorities, in 20 pairs: 19 pairs with one, one with two; a closed passage is ranked first in all 20 pairs) were decided on or before the query, none after it, so a filter on decision date cannot exclude any of them.
+The 11 post-query passages are all open and fall in 11 pairs; the date filter removes exactly those 11 passages, and on all 11 pairs its decision equals no gate at both seeds (22 of 22 pair-seed observations).
+The date filter differs from no gate on 3 pairs at seed 0 and 4 at seed 1, and all of those pairs have identical shown passages under the two conditions.
+Because the date-filter prompt also differs from the ungated prompt, those differences cannot be separated into prompt wording and decoding noise; what they are not is an effect of dropping post-query passages.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+Status & Passages & $d_v \le t_q$ & $d_v > t_q$ \\
+\midrule
+open & 179 & 168 & 11 \\
+narrowed & 36 & 36 & 0 \\
+cautionary & 7 & 7 & 0 \\
+closed & 21 & 21 & 0 \\
+\midrule
+total & 243 & 232 & 11 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Validity status of the 243 passages in the 100-pair set against the pair's query date $t_q$. All 21 closed passages (20 pairs) pre-date the query; all 11 post-query passages are open.}
+\label{tab:date_reach}
+\end{table}
+
+\paragraph{Input-matched decomposition.}
+Table~\ref{tab:input_matched} splits every condition contrast into pairs where the two conditions showed the same passage set and pairs where they did not.
+On an identical-input pair, a changed decision cannot be caused by removing a passage; it is prompt wording or decoding.
+\sysname{} Full versus gate only is identical-input on all 100 pairs by construction, and B5 also sees all passages with a different iterative prompt.
+For gate only versus no gate, the 80 identical-input pairs change on three pairs at each seed (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}, all corrected), while the 20 pairs with a removed closed passage change on two pairs per seed.
+Table~\ref{tab:gate_split} gives the split.
+Thus overall gate only against no gate corrects 4 and breaks 1 at seed 0 and corrects 5 and breaks 0 at seed 1, but only 1 of 4 (seed 0) and 2 of 5 (seed 1) of the corrections occur where a closed passage was actually removed; the rest occur on identical inputs.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Identical input} & \multicolumn{2}{c}{Different input} \\
+Contrast & pairs & chg.\ s0/s1 & pairs & chg.\ s0/s1 \\
+\midrule
+gate only vs no gate & 80 & 3/3 & 20 & 2/2 \\
+\sysname{} Full vs no gate & 80 & 3/3 & 20 & 5/4 \\
+date filter vs no gate & 89 & 3/4 & 11 & 0/0 \\
+post-hoc vs no gate & 99/100 & 1/1 & 1/0 & 0/0 \\
+B5 vs no gate & 100 & 5/5 & 0 & 0/0 \\
+\sysname{} Full vs gate only & 100 & 9/10 & 0 & 0/0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Input-matched decomposition of every condition contrast at seeds 0 and 1 ($n = 100$ pairs). ``Identical input'': the two conditions showed the same passage set; ``chg.'': pairs whose prediction differs, given seed~0/seed~1. ``Pairs'' is the same at both seeds except post-hoc, shown as seed~0/seed~1. A difference on an identical-input pair is prompt wording or decoding, not passage removal.}
+\label{tab:input_matched}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+Pairs & $n$ & changed s0 & changed s1 \\
+\midrule
+closed passage removed & 20 & 2 (1 fix / 1 break) & 2 (2 fix / 0 break) \\
+identical input & 80 & 3 (3 fix / 0 break) & 3 (3 fix / 0 break) \\
+\midrule
+all pairs & 100 & 5 (4 fix / 1 break) & 5 (5 fix / 0 break) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Gate only against no gate, split by whether the shown passage set changed (seeds 0 and 1). ``Fix'': gate only is right and no gate is wrong; ``break'': the reverse.}
+\label{tab:gate_split}
+\end{table}
+
+\paragraph{Identical-call noise floor.}
+\texttt{posthoc\_filter}'s first pass uses the same prompt (\texttt{SYSTEM\_PLRE\_UNGATED}), the same passages, and the same seed as \texttt{vigil\_no\_gate}; it differs only when it regenerates after citing a closed authority (one pair, \texttt{plre\_00018}, at seed 0; none at seed 1).
+On the 99 unregenerated pairs at seed 0 the two conditions disagree on one pair (\texttt{plre\_00034}); on all 100 unregenerated pairs at seed 1 they disagree on one pair (\texttt{plre\_00027}).
+One repeated identical call therefore flips about 1 of 100 pairs per seed, which is the same order as the differences discussed above and the reason we do not read the gate-only contrast as a clean measurement of removal.
 
 \subsection{Scope of the two evaluation sets}
 \label{app:scope}

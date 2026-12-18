@@ -854,3 +854,110 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 ### 32-6. 남은 것
 
 - `paper/REVIEWER_ACCEPT_TODO.md`의 P0-1(372쌍 재구축·재실행), P0-2(방향 수용 결정), P0-3(외부 맹검 재검토), P1-2(κ 산출 대상)는 저자만 할 수 있습니다.
+
+## 33. ACL Best Paper 기준 재정비: 핵심 테제·Fig. 1·형식 관찰·메커니즘 감사 (2026-12-18)
+
+`origin/main` 위에서 ACL 2023–2025 Best Paper 공통점(① 선명한 핵심 테제, ② 형식 이론 ↔ 통제된 메커니즘/ablation 결합, ③ 재현 가능한 아티팩트, ④ 첫 페이지 훅과 정직한 Limitations, ⑤ ACL 규격·익명성)에 맞춰 원고를 재정비했습니다. 새 API 호출·새 모델 출력·인간 평가는 없었고, 저장소의 확정 100쌍 파일과 공개 예측 파일만으로 오프라인 분석을 추가했습니다. 372쌍 표(Table 3·4)의 수치는 한 글자도 바꾸지 않았습니다.
+
+### 33-1. 진단 (Best Paper 관점 약점)
+
+| 기준 | 이전 원고의 약점 | 이번 조치 |
+|---|---|---|
+| ① 핵심 테제 | 세 시스템(치료층·PLRE·에이전트 루프)과 두 실험(372·100쌍)이 나열되고, 반직관적 결과("라벨을 보여 주면 더 나빠진다")가 부록·§5.4에 묻혀 있었음 | 제목·초록·서론을 "**Supersession is not a date**"와 "**gate the evidence, not the prompt**" 두 명제 중심으로 재작성. 초록이 이 두 명제와 실측 근거를 먼저 제시. 시스템명 VIGIL은 초록·§1에서 정의. |
+| ② 이론↔실험 | 개념적 서술("날짜 필터로는 안 됨")만 있고 형식적 진술이 없었음 | **Observation 1**(§2, Supersession is not a date): `t_q ≥ e_v`이면 날짜 필터는 admits, validity gate는 excludes; `e_v`는 `v`의 metadata 함수가 아님. **Observation 2**(§3.5, Status-label non-identifiability): 모든 passage가 open이면 라벨은 상수이므로 passage 구분 정보가 없고, 표시로 인한 결정 변화는 framing effect. 각각 21/21 실측·open-only 층화 실험과 연결. |
+| ③ 아티팩트 | 예측·집계 파일은 있었으나 리뷰어가 핵심 주장을 오프라인에서 재검증할 스크립트가 없었음 | `scripts/analyze_mechanism.py` 신규: 날짜 도달 범위, 날짜 필터 제거/결정 변화, 전 조건 입력 일치 분해, 동일 호출 노이즈를 예측 파일만으로 재생성. `tests/test_mechanism.py` 17개로 논문 인용 수치 고정. 익명 zip에 `mechanism_seed{0,1}.md`, `mechanism_summary.csv` 포함. |
+| ④ 첫 페이지 훅 | Fig. 1이 전혀 없었음 | **Fig. 1(2단 figure*, 2쪽 상단)**: A. 타임라인(2018 결정→2021 효력 종료→2024 쿼리; 날짜 필터 admits ✗ vs validity gate excludes ✓; 21/21 closed passages pre-date), B. 100쌍 통제 재실험 F1 2-seed 평균 막대(gate only 0.902 / date filter 0.870 / no gate 0.851 / VIGIL Full 0.795; 라벨로 인한 7 vs 2, 9 vs 1 NO→YES 전환). 초록·서론·§3.4·§5.4·§7·§8이 Fig. 1을 연결. |
+| ⑤ 규격·익명성 | — | 본문 8쪽 종료, `aclpubcheck --paper_type long` All Clear, PDF metadata title/author 공란·`creationDate` UTC(Z), `pdflatex` Overfull 0·미정의 0·Type 3 0, `pytest` 58 passed. |
+
+### 33-2. 신규 오프라인 분석: 날짜 도달 범위와 입력 일치 감사
+
+`analyze_mechanism.py`가 `data/plre_test_100.confirmed.jsonl`과 `outputs/preds_*_seed{0,1}.jsonl`만으로 계산하는 값입니다(출력: `outputs/mechanism_seed{0,1}.md`, `outputs/mechanism_summary.csv`).
+
+**상태 × 결정일 vs 쿼리일 (243 passages, Table 24)**
+
+| status | passages | `d_v ≤ t_q` | `d_v > t_q` |
+|---|---:|---:|---:|
+| open | 179 | 168 | 11 |
+| narrowed | 36 | 36 | 0 |
+| cautionary | 7 | 7 | 0 |
+| closed | 21 | 21 | 0 |
+| total | 243 | 232 | 11 |
+
+- closed 21 passage는 9개 authority에서 나온 것이고 20쌍(19쌍 1개, 1쌍 2개)에 분포; 20/21 passage가 1순위(모든 20쌍에서 최소 1순위). **21/21이 `d_v ≤ t_q`, `d_v > t_q`는 0개** → 문서 날짜 필터는 닫힌 passage에 구조적으로 도달 불가.
+- post-query passage 11개는 전부 open, 11쌍에 1개씩. `date_filter`가 제거하는 것은 정확히 이 11개이며, 그 11쌍에서 두 seed 모두 결정이 no gate와 동일(22/22 pair-seed).
+
+**날짜 필터와 no gate의 차이 (Table 25)**
+
+| seed | date_filter가 제거한 쌍 | 제거 쌍에서 결정 변화 | 전체 결정 변화 | 동일 입력 쌍에서 변화 |
+|---|---:|---:|---:|---:|
+| 0 | 11 | **0** | 3 | 3 (89쌍 중) |
+| 1 | 11 | **0** | 4 | 4 (89쌍 중) |
+
+→ 날짜 필터의 F1 차이(seed 0: 0.870 vs 0.857; seed 1: 0.870 vs 0.845; 2-seed 평균 0.870 vs 0.851)는 **필터링 효과가 아니라 동일 입력 쌍에서의 프롬프트 어휘/디코딩 변동**입니다. 날짜 필터 프롬프트(`SYSTEM_PLRE_DATE_ONLY`)가 no gate 프롬프트(`SYSTEM_PLRE_UNGATED`)와 다르므로 둘을 분리할 수는 없지만, 제거가 일어난 11쌍에서 결정이 전혀 바뀌지 않았음은 확실합니다.
+
+**입력 일치 분해 (Table 25, 두 seed)** — A vs B가 보여 준 passage 집합이 같은 쌍과 다른 쌍으로 나눈 결정 변화:
+
+| contrast | 동일 입력 | 동일 입력 변화 (s0/s1) | 다른 입력 | 다른 입력 변화 (s0/s1) |
+|---|---:|---:|---:|---:|
+| gate only vs no gate | 80 | 3/3 | 20 | 2/2 |
+| VIGIL Full vs no gate | 80 | 3/3 | 20 | 5/4 |
+| date filter vs no gate | 89 | 3/4 | 11 | 0/0 |
+| post-hoc vs no gate | 99/100 | 1/1 | 1/0 | 0/0 |
+| B5 vs no gate | 100 | 5/5 | 0 | 0/0 |
+| VIGIL Full vs gate only | 100 | 9/10 | 0 | 0/0 |
+
+**gate only vs no gate 분해 (Table 26)**
+
+| pairs | n | changed seed 0 | changed seed 1 |
+|---|---:|---|---|
+| closed passage removed | 20 | 2 (1 fix / 1 break) | 2 (2 fix / 0 break) |
+| identical input | 80 | 3 (3 fix / 0 break) | 3 (3 fix / 0 break) |
+| all pairs | 100 | 5 (4 fix / 1 break) | 5 (5 fix / 0 break) |
+
+- 동일 입력에서 변한 3쌍은 매 seed `plre_00034`, `plre_00070`, `plre_00094`이며 **closed passage가 전혀 없는 non-distractor 쌍**입니다. 따라서 교정 4쌍 중 3쌍(seed 0), 5쌍 중 3쌍(seed 1)은 removal로 설명할 수 없고, gate_only의 시스템 프롬프트 어휘 또는 디코딩 변동에서 나옵니다.
+- 실제로 closed passage가 제거된 20쌍에서의 변화는 seed 0 1교정/1파괴(`plre_00017`/`plre_00012`), seed 1 2교정/0파괴(`plre_00017`/`plre_00027`)입니다.
+- **동일 호출 노이즈**: `posthoc_filter`의 1차 패스는 `vigil_no_gate`와 같은 프롬프트·passage·seed를 씁니다. 미재생성 99쌍(seed 0) 중 1쌍(`plre_00034`), 100쌍(seed 1) 중 1쌍(`plre_00027`)이 다릅니다(seed 0 재생성 1쌍 `plre_00018`, seed 1 0쌍). 반복 호출만으로 약 1/100쌍이 뒤집히므로, 위 소규모 차이를 removal 효과로 단정하지 않습니다.
+
+이 감사로 §5.4·§7·결론의 주장을 "retrieval-time removal **drives** the gain"에서 "**consistent with** retrieval-time removal, but this set **bounds** the effect rather than measuring it"로 정확히 좁혔습니다. 372쌍 파이프라인의 점추정(0.72→0.78, 12.7%→4.1%)은 그대로 두고, 재현 가능한 증거는 "라벨 표시가 해롭다"는 방향과 "날짜 필터가 구조적으로 닿지 못한다"는 사실에 두었습니다.
+
+### 33-3. 원고·코드 변경 목록
+
+- `paper/000-title.tex`: 제목을 "Supersession Is Not a Date: Validity-Interval Gating of Legal Precedent for Product–Litigation Risk Entailment"로 변경(기존 VIGIL 접두사 제거, 시스템명은 초록·§1에서 정의).
+- `paper/005-abstract.tex`: 두 명제 + 날짜 필터 21/21·0결정 + 0.80/0.81 + 372쌍 pre-loss 점추정 + 100쌍 0.902/0.851/0.795 + input-matched 한정. 약 210단어.
+- `paper/010-introduction.tex`: "RAG 시대 법률 권위의 non-local validity" 훅, PLRE·VIGIL 정의, Observation 1·2·Fig. 1 연결, 기여 3항목 압축.
+- `paper/015-figure1.tex` 신규: 2단 TikZ teaser(Fig. 1).
+- `paper/020-problem.tex`: Observation 1(Supersession is not a date) 추가, §5.4 실측 연결, Goal Predicate 축약.
+- `paper/030-method.tex`: "Why not a date filter?"를 Observation 1과 100쌍 실측으로 재작성. §3.5에 Observation 2(Status-label non-identifiability) 추가. s_v=decision date 명시.
+- `paper/040-dataset.tex`: 보충자료 문장에 offline audit scripts 반영, 산문 압축.
+- `paper/050-experiments.tex`: §5.4를 Gate only / Date filter / Validity labels / Other label-free + second seed 단락으로 재구성. 372쌍 표 수치는 불변. non-distractor 문장 제거(부록·Limitations로).
+- `paper/060-related.tex`: 위상 정리(시간은 fact/document/query의 속성 vs supersession), Fowler 재인용 유지, 압축.
+- `paper/070-discussion.tex`: "Two findings carry beyond this task" — supersession is not a date / gate the evidence, do not annotate the prompt + input-matched 한정.
+- `paper/090-limitations.tex`: "Input-matched audit and the date filter" 신설; "reproduces" → "supports a retrieval-time direction"; non-distractor 80쌍 차이가 동일 입력 3쌍에서 옴을 명시; 3개 교정 쌍의 closed passage 없음 명시.
+- `paper/100-conclusion.tex`: 결론을 짧고 강한 테제 중심으로 재작성, input-matched 한정 포함.
+- `paper/110-appendix.tex`: **App. I.2 "What the re-run can attribute: date reach and input matching"** 신설(Table 24–26 + 동일 호출 노이즈), 기존 Scope는 I.3. Non-distractor 절에 "no closed passage, identical input" 명시. App. I.1 archetype 표는 그대로.
+- `paper/main.tex`: `\input{./015-figure1}` 추가.
+- `experiments/plre_reexperiment/scripts/analyze_mechanism.py` 신규: 오프라인 분석기.
+- `experiments/plre_reexperiment/tests/test_mechanism.py` 신규: 17 tests.
+- `experiments/plre_reexperiment/scripts/run_all.sh`: analyze_mechanism 호출 추가.
+- `experiments/make_supplementary.sh`: `mechanism_seed*.md`, `mechanism_summary.csv` 스테이징.
+- `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`: 새 스크립트·결과 파일 안내.
+- `paper/REVIEWER_ACCEPT_TODO.md`, `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`: 갱신.
+
+### 33-4. 검증 결과 (2026-12-18)
+
+- `pytest -q`: **58 passed**(기존 41 + mechanism 17).
+- `validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`: OK(100행, confirmed, 30 YES/70 NO, distractor 20, 49 authorities, 29 notes) — 테스트에 포함.
+- `pdflatex`(TinyTeX pdfTeX 1.40.29, `TZ=UTC`, `max_print_line=79 bibtex main`, 3 pass): **23쪽**. **8 Conclusion이 8쪽 y≈674에서 종료**(오른단; Limitations는 같은 쪽 y≈688에서 시작해 9쪽으로 이어짐), Ethical Considerations 11쪽, References 12쪽, 부록 13쪽–23쪽. **Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0, 인용 키 52 = bib 52.**
+- Fig. 1은 2쪽 상단에 2단(`figure*`)으로 배치되며, 1쪽에 제목·초록·서론 시작이 모두 들어감.
+- PDF 메타데이터: title/author/subject/keywords 모두 공란, `creationDate`/`modDate`는 UTC(`...Z`) 표기. 원고·보충자료 식별 문자열(`Geunsik`, `leemgs`, `임근식`, `Samsung`, `성균관`, `Sungkyunkwan`) 0건, `@`는 전부 `Recall@10`·`nDCG@10`·`Stale@10`.
+- 최종(final) 모드 별도 빌드로 `aclpubcheck --paper_type long`: **All Clear**(name check 포함).
+- `make_supplementary.sh`(`ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`): **66 files**, 식별 문자열 0건, `label_review_sheet.xlsx`는 수동 확인 대상(`creator=openpyxl`만).
+- `main.bbl`은 변경 없음(인용 키 52 그대로).
+
+### 33-5. 남은 것 (저자만 가능)
+
+- P0-1: 372쌍 재구축·파이프라인 재실행(Table 3·4 완전 재현).
+- P0-2: 같은 시스템 프롬프트에서 passage 제거 유무만 바꾼 조건으로 재실행해 프롬프트 혼입 분리, seed 2~4 추가.
+- P0-3: 100쌍 중 30~50쌍 외부·맹검 2인 재검토.
+- P1-2: κ=0.71 산출 대상 확인.
+- `ARR_CHECKLIST.md`의 C1 잔여 로그, C4 원 파이프라인 패키지, B4 비공개 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.

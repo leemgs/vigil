@@ -1,10 +1,11 @@
 \begin{abstract}
-Retrieval-augmented generation (RAG) treats semantically similar documents as interchangeable evidence, but a lexically close precedent may already be narrowed, superseded, or overruled at the date that matters.
-We introduce Product--Litigation Risk Entailment (\plre), a directional task asking whether an AI product's attributes entail exposure to a legal-risk theory under precedent valid at a given date.
-\sysname{} (Validity-Interval Gating in Litigation) extracts treatment edges from later opinions into validity intervals, validated against gold spans (negative-treatment micro-F1 0.80) and a commercial citator (0.81), and applies them as a retrieval-time gate.
-On VIGIL-Dataset (1{,}247 U.S.\ AI-litigation dockets, 312 product-mapping cases), gating raises held-out \plre{} F1 from 0.72 to 0.78 and cuts the stale-citation rate from 12.7\% to 4.1\% against the ungated pipeline (point estimates, not significance-tested).
-The 372-pair held-out file was lost to a hardware failure; a 100-pair set with author-reviewed, confirmed labels accompanies this submission for a controlled re-run, where dropping closed authorities raises F1 from 0.86 to 0.90 and leaves no stale citation, whereas a prompt-level validity-label condition falls to 0.81.
-The gate thus acts as a retrieval-time filter in this harness, not a weighting gain.
-Evaluation scripts and the 100-pair set are anonymized supplementary material; the dataset, label provenance, and guidelines are planned for release.
-\sysname{} is decision support for qualified reviewers, not legal advice.
+Retrieval-augmented generation treats semantically close documents as interchangeable evidence.
+In law, a close precedent may already have been narrowed or overruled---by a later opinion that need not resemble it.
+We formalize this as Product--Litigation Risk Entailment (\plre): whether a product's attributes entail a legal-risk theory under authority operative at a query date.
+Validity is not a property of the authority's own date: in our 100-pair evaluation set all 21 closed passages pre-date the query, so a document-date filter removes none of them and changes no decision on the 11 pairs where it removes a post-query passage.
+\sysname{} (Validity-Interval Gating in Litigation) extracts treatment edges from later opinions into validity intervals, with negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator, and applies them as a retrieval-time gate.
+In the pre-loss 372-pair pipeline, gating raised \plre{} F1 from 0.72 to 0.78 and cut stale citations from 12.7\% to 4.1\% (point estimates; the file was lost).
+On the released 100-pair replacement set (author-reviewed labels, two seeds), gate only reaches F1 0.902 against 0.851 ungated, while showing the same passages with validity labels lowers \sysname{} Full to 0.795, below every ungated condition; an input-matched audit bounds the removal attribution.
+Validity belongs at retrieval, not in the prompt.
+\sysname{} is decision support, not legal advice.
 \end{abstract}

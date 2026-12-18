@@ -1,0 +1,73 @@
+% Figure 1: teaser. Left: a validity interval ends at a later opinion, not at the authority's own date.
+% Right: measured F1 of the 100-pair controlled re-run (mean of seeds 0--1), gate vs prompt labels.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth, line width=0.45pt]
+
+%% ---------------- Panel A: supersession is not a date ----------------
+\node[anchor=west, font=\footnotesize\bfseries] at (0,3.62) {A.\ Supersession is not a date};
+
+% timeline
+\draw[-{Stealth[length=5pt]}] (0.1,1.86) -- (8.62,1.86);
+\foreach \x/\yr in {1.35/2018, 4.35/2021, 7.55/2024} {
+  \draw (\x,1.76) -- (\x,1.96);
+  \node[anchor=north, font=\scriptsize] at (\x,1.72) {\yr};
+}
+
+% validity bar
+\fill[green!55!black] (1.35,2.14) rectangle (4.35,2.40);
+\fill[red!45!black!35] (4.35,2.14) rectangle (8.45,2.40);
+\draw[dashed, red!65!black] (4.35,1.98) -- (4.35,2.62);
+\node[anchor=south, font=\scriptsize, green!40!black] at (2.85,2.44) {operative};
+\node[anchor=south, font=\scriptsize, red!55!black] at (6.40,2.44) {not operative};
+
+% labels above the bar
+\node[anchor=south, font=\scriptsize, align=center] at (1.55,2.74) {authority $v$\\decided ($d_v$)};
+\node[anchor=south, font=\scriptsize, align=center] at (4.45,2.74) {later opinion\\closes $v$ ($e_v$)};
+\node[anchor=south, font=\scriptsize, align=center] at (7.55,2.74) {query date\\$t_q$};
+
+% consequences below the axis
+\node[anchor=west, font=\scriptsize, text=red!55!black] at (0.05,1.20)
+  {\xmark\ Date filter: $d_v = 2018 \le t_q = 2024$, so $v$ is admitted};
+\node[anchor=west, font=\scriptsize, text=green!40!black] at (0.05,0.86)
+  {\cmark\ Validity gate: $t_q = 2024 \notin [2018,\,2021)$, so $v$ is excluded};
+\node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.44)
+  {100-pair set: 21/21 closed passages pre-date the query; a date filter};
+\node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.17)
+  {removes none of them and changes 0 decisions on the pairs it filters.};
+
+% separator
+\draw[black!15] (8.95,0.10) -- (8.95,3.70);
+
+%% ---------------- Panel B: gate the evidence, not the prompt ----------------
+\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ Gate the evidence, not the prompt};
+\node[anchor=west, font=\scriptsize, text=black!70] at (9.20,3.24)
+  {100-pair controlled re-run, \plre{} F1 (mean of seeds 0--1)};
+
+% bars: F1 values from Table 5 / App. I, mean over seeds 0 and 1
+% scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
+\foreach \y/\lab/\val/\col in {
+  2.70/gate only/0.902/green!55!black,
+  2.14/date filter/0.870/black!35,
+  1.58/no gate/0.851/black!22,
+  1.02/{\sysname{} Full (labels)}/0.795/red!55!black} {
+  \node[anchor=east, font=\scriptsize] at (12.00,\y+0.12) {\lab};
+  \pgfmathsetmacro{\len}{\val*3.15}
+  \fill[\col] (12.10,\y) rectangle ({\len+12.10},\y+0.24);
+  \node[anchor=west, font=\scriptsize] at ({\len+12.15},\y+0.12) {\val};
+}
+
+% note on the label counterfactual
+\node[anchor=west, font=\scriptsize, text=red!55!black] at (9.20,0.54)
+  {identical passages, same model: labels add 7 vs.\ 2 (seed 0) and};
+\node[anchor=west, font=\scriptsize, text=red!55!black] at (9.20,0.27)
+  {9 vs.\ 1 (seed 1) NO$\to$YES flips; false positives 13/15 vs.\ 7/6.};
+
+\end{tikzpicture}
+\caption{Supersession is not a date, and validity belongs at retrieval rather than in the prompt.
+Left: an authority's validity interval ends when a later opinion closes it, so a filter on the authority's own decision date admits it at a later query date; in the 100-pair set all 21 closed passages pre-date the query (Appendix~\ref{app:mechanism}).
+Right: \plre{} F1 of the controlled 100-pair re-run, mean of seeds 0--1 (Table~\ref{tab:controlled}, Appendix~\ref{app:controlled}).
+Gate only and \sysname{} Full receive identical passages; adding validity labels lowers F1 from 0.902 to 0.795, with 7 vs.\ 2 (seed 0) and 9 vs.\ 1 (seed 1) NO$\to$YES flips.
+The date filter's difference from no gate (0.870 vs.\ 0.851) arises on identical-input pairs, not from removing closed authority.}
+\label{fig:teaser}
+\end{figure*}

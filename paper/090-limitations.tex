@@ -11,7 +11,8 @@ The contribution is the validated gate construction and its downstream effect un
 The pipeline comparisons of Tables~\ref{tab:plre} and~\ref{tab:ablation} are point estimates without confidence intervals or significance tests.
 The primary \plre{} gap (0.78 vs.\ 0.72 F1 on 372 pairs) and the severity gap (0.79 vs.\ 0.75 on 82 cases; Appendix~\ref{app:triage}) are small enough that paired bootstrap intervals are needed before either can be called reliable.
 Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372; it also uses one harness and two seeds, so it bounds run-to-run decoding variance only coarsely (the F1 standard deviation over the two seeds is at most 0.011 for any condition).
-On that set the removal contrast itself rests on four corrected and one broken decision against no gate (exact McNemar $p = 0.38$), so the re-run fixes the direction of the gate effect and of the label-display loss, not their size (Appendix~\ref{app:label}).
+On that set the removal contrast itself rests on four corrected and one broken decision against no gate at seed 0 (exact McNemar $p = 0.38$) and five corrected and none at seed 1 ($p = 0.06$), so the re-run fixes the direction of the gate effect and of the label-display loss, not their size (Appendix~\ref{app:label}).
+An input-matched audit narrows the removal attribution further (Appendix~\ref{app:mechanism}; ``Input-matched audit'' below).
 Run-level mean$\pm$std over five seeds (Appendix~\ref{app:theory}) vary decoding and exemplar order only and are not a substitute for per-instance uncertainty.
 
 \paragraph{Baselines not evaluated on \plre.}
@@ -34,11 +35,18 @@ The 100-pair set is not a smaller copy of the 372-pair test set; no pair is shar
 The 100-pair set therefore carries no independent adjudication, and a reading that follows the authors' expectations cannot be excluded on it, whereas the 372-pair labels carry annotator provenance but not a recoverable per-pair record.
 \emph{Harness.} The 100-pair conditions are single calls over two to four passages, with no precedent chaining, no severity triage, and no agentic loop; the weighting of Eq.~\eqref{eq:gate} was tuned inside the loop, so the label condition is a stand-in for it rather than a test of it.
 \emph{Power.} Thirty positives across six conditions leave the paired intervals in Table~\ref{tab:controlled} roughly 0.1 wide, and two seeds bound run-to-run decoding variance only coarsely.
-\emph{Role.} The 100-pair set therefore tests a mechanism (does removing closed authority, rather than displaying its status, carry the gain) and does not replicate the magnitudes of Tables~\ref{tab:plre} and~\ref{tab:ablation}; the two are kept separate throughout and no result is transferred between them.
+\emph{Role.} The 100-pair set therefore tests the removal-versus-display contrast and does not replicate the magnitudes of Tables~\ref{tab:plre} and~\ref{tab:ablation}; the two are kept separate throughout and no result is transferred between them.
 A reviewer should read \S\ref{sec:controlled} as that mechanism check, and the missing non-distractor and date-filter comparisons on 372 pairs as still outstanding.
 
-\paragraph{The controlled re-run reproduces the gate but not the label-carrying gain.}
-In the single-call harness the removal step reproduces (F1 0.896 with closed authorities dropped against 0.857 ungated; citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
+\paragraph{Input-matched audit and the date filter.}
+On the 80 pairs where gate only and no gate show the same passages, they still differ on three pairs per seed (all corrected); on the 20 pairs where a closed passage is actually removed, gate only changes two decisions per seed (seed 0: one corrected, one broken; seed 1: two corrected).
+A repeated identical call (the first pass of \texttt{posthoc\_filter} versus no gate) flips one pair per seed among the 99 and 100 unregenerated pairs.
+The gate-only contrast is therefore consistent with retrieval-time removal but also reflects prompt wording and decoding; we do not read it as a clean measurement of the removal effect.
+Three of the corrected pairs at each seed (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}) have identical shown passages and contain no closed authority at all.
+The document-date filter removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed; all 21 closed passages pre-date the query, so the filter cannot reach any of them and its seed-0 difference from no gate (0.870 vs.\ 0.857) arises on pairs with identical shown passages (Appendix~\ref{app:mechanism}).
+
+\paragraph{The controlled re-run supports a retrieval-time direction, not the label-carrying gain.}
+In the single-call harness gate only reaches F1 0.896 against 0.857 ungated (citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
 That stale contrast is one citation in 107 at seed 0 and none at seed 1, so the re-run shows that the gate keeps a closed authority out of the retrieved set rather than a measurable reduction of stale citations; the reduction itself is measured only in the 372-pair pipeline of Table~\ref{tab:ablation}.
 Because gate only shows the same passages to the same model, the comparison isolates the display: seven of those 13 pairs are answered correctly once the labels are removed, and three of the seven carry only open statuses, so the loss is not confined to narrowed or cautionary values (Appendix~\ref{app:label}).
 What remains unseparated is the mechanism: the label tokens and the system prompt that explains them change together, the prompt itself asserts that the surviving set has been vetted, and a single-decision format may read an operative-authority cue as a licence to attribute exposure.
@@ -53,7 +61,7 @@ In the controlled re-run both gated conditions have zero stale citations, so the
 
 \paragraph{Distractor composition.}
 Stale-authority distractors constitute 19.7\% of \plre{} pairs by design: they test whether the gate removes closed support that lexical retrieval would otherwise promote.
-Gains partly reflect rejection of these distractors; on the 372-pair set we report no non-distractor subset, so the gate's effect among still-open authorities is isolated only on the 80 non-distractor pairs of the separate 100-pair set (\S\ref{sec:controlled}).
+Gains partly reflect rejection of these distractors; on the 372-pair set we report no non-distractor subset, so among still-open authorities the contrast is visible only on the 80 non-distractor pairs of the separate 100-pair set. No passage is closed there, and the gate-only versus no-gate difference on those pairs (0.906 vs.\ 0.857) comes from the three pairs whose shown passages are identical, so it is prompt or decoding variation, not removal (Appendix~\ref{app:mechanism}).
 
 \paragraph{Split structure.}
 Case and \plre{} splits are stratified by year and litigation type (or product archetype), not by dispute identity.

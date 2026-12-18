@@ -4,32 +4,30 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} comprises two layers.
-A sensing pipeline discovers AI-litigation filings in CourtListener/RECAP~\citep{courtlistener2023} and legal news and converts them into case records; this engineering infrastructure is not evaluated here.
-The remainder of this section describes the evaluated NLP components: LegalRisk-RAG (\S\ref{sec:rag}), the goal-conditioned agentic loop (\S\ref{sec:agent}), the temporal precedent graph (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}).
+\sysname{} has two layers: a sensing pipeline that discovers AI-litigation filings in CourtListener/RECAP~\citep{courtlistener2023} and legal news (infrastructure we do not evaluate), and the NLP components below: LegalRisk-RAG (\S\ref{sec:rag}), the goal-conditioned agentic loop (\S\ref{sec:agent}), the temporal precedent graph (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}).
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
 
-The LegalRisk-RAG pipeline adapts standard RAG to legal text in three respects.
-\textbf{Chunking} segments documents at logical structural boundaries---numbered claims, ``WHEREFORE'' clauses, section headings---rather than fixed token windows; each chunk retains a metadata header (case identifier, filing date, court level, section type).
-\textbf{Embedding:} we compared a dense retriever (text-embedding-3-large), RECAP-tuned LegalBERT~\citep{chalkidis2020legalbert}, and a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker on a 200-pair development set; the hybrid had the highest Recall@10 (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}) and is the default.
-\textbf{Dynamic context expansion (precedent chaining):} when a retrieved chunk references a prior case, the pipeline appends that opinion as secondary context and queries the temporal precedent graph for subsequent treatment, so that the Analyzer receives both semantic neighbors and validity metadata.
+LegalRisk-RAG adapts standard RAG to legal text in three respects.
+\textbf{Chunking} splits documents at structural boundaries---numbered claims, ``WHEREFORE'' clauses, section headings---rather than fixed token windows, retaining a metadata header (case identifier, filing date, court level, section type).
+\textbf{Embedding:} a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker had the highest Recall@10 on a 200-pair development set against a dense retriever (text-embedding-3-large) and RECAP-tuned LegalBERT~\citep{chalkidis2020legalbert} (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}) and is the default.
+\textbf{Precedent chaining} appends a referenced prior opinion as secondary context and queries the temporal graph for subsequent treatment, so the Analyzer receives semantic neighbors and validity metadata.
 
 \subsection{Goal-Conditioned Agentic Loop}
 \label{sec:agent}
 
 The four specialized agents and the central Goal Checker run until $\mathcal{G}$ holds or $T_{\max}$ is reached (hyperparameters in Appendix~\ref{app:repro}).
-The Planner decomposes unmet sub-goals into ordered retrieval/analysis sub-tasks; the Retriever runs LegalRisk-RAG queries and reformulates via legal entity term expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document $d_i$ against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals; the Planner converts these critiques into expanded entity/date/theory queries; and the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
+The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
 
 \subsection{Temporal Precedent Graph}
 \label{sec:temporal}
 
-\sysname{}'s central component is a treatment layer that determines when each authority ceases to be operative; a simple retrieval-time gate then applies it.
-The layer is realized as a temporal precedent graph $\mathcal{P}_t = (V, E_t)$.
-Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, filing and decision dates, and a validity interval $[s_v, e_v)$, where $e_v$ remains open unless the node is later vacated, overruled, or superseded; material narrowing instead lowers its treatment weight.
-Directed edges encode treatment relations: \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Supersedes}, and \textsc{Overrules}.
-Retrieval for a query at date $t_q$ first obtains semantically relevant candidates and then applies validity gating:
+\sysname{}'s central component is a treatment layer that determines when each authority ceases to be operative; a retrieval-time gate then applies it.
+The layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$.
+Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, filing and decision dates, and a validity interval $[s_v, e_v)$ whose start is its decision date, where $e_v$ remains open unless the node is later vacated, overruled, or superseded; material narrowing instead lowers its treatment weight.
+Directed edges encode \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Supersedes}, and \textsc{Overrules}.
+Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}
 \label{eq:gate}
 \begin{aligned}
@@ -37,15 +35,12 @@ Retrieval for a query at date $t_q$ first obtains semantically relevant candidat
 &\cdot w(\mathrm{treat}(v, t_q)).
 \end{aligned}
 \end{equation}
-Here $w(\cdot)$ is a fixed monotone schedule: positively treated or still-open authorities receive weight 1.0; cautionary authorities (labeled \textsc{Distinguishes}, or bearing weak negative treatment without interval closure) receive 0.75; material \textsc{Narrows} receives 0.50; fully closed (overruled or superseded) authorities are already excluded by the indicator.
-A stale but lexically close case may still appear as context through precedent chaining (\S\ref{sec:rag}), but cannot support a risk decision without passing the validity check.
-Equation~\eqref{eq:gate} thus restricts a host retriever's semantic ranking to support whose legal status remains operative at $t_q$.
+The monotone schedule $w(\cdot)$ gives positively treated or open authorities 1.0, cautionary ones (\textsc{Distinguishes} or weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed (overruled or superseded) authorities are excluded by the indicator.
+A stale but lexically close case may still enter context through precedent chaining (\S\ref{sec:rag}), but cannot support a risk decision without passing the validity check.
 
 \paragraph{Why not a date filter?}
-Once intervals are known, Eq.~\eqref{eq:gate} is a metadata filter any vector store can apply.
-The difficulty is upstream and conceptual: $e_v$ is set by later documents that overrule, supersede, or narrow $v$, so it is not recoverable from $v$'s own filing date.
-A pure date filter therefore cannot implement the same operator, but whether it recovers the gain is empirical.
-On the 100-pair re-run a document-date filter lies between gate only and no gate (F1 0.870, 0.8\% stale; \S\ref{sec:controlled}).
+Once intervals are known, Eq.~\eqref{eq:gate} is a metadata filter any vector store can apply; the difficulty is upstream (Observation~\ref{obs:notadate}).
+On the 100-pair re-run the document-date filter reaches F1 0.870 against 0.851 with no gate (two-seed means), but all 21 closed passages pre-date the query: it removes 11 post-query passages, changes no decision on those 11 pairs, and its difference from no gate arises on identical-input pairs (Appendix~\ref{app:mechanism}).
 Table~\ref{tab:treatment} addresses extraction reliability: negative-treatment micro-F1 is 0.80 on 600 gold spans and 0.81 against a commercial citator on 400 sampled edges (Protocol~P2; missed-action rate 20.4\%; 3.8\% of the 372 held-out \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
 
 \begin{table}[t]
@@ -67,24 +62,27 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 \\
 
 \paragraph{Graph construction.}
 Nodes are induced from CourtListener/RECAP with intervals initialized to $[s_v, \infty)$.
-Edges are extracted by a citation-span detector plus an LLM classifier (GPT-4o, $T = 0$); interval-closing edges must be anchored to a detected span, decision date, and source document, and gold evaluation uses spans held out from prompts.
-A confirmed \textsc{Overrules}/\textsc{Supersedes} edge at $t$ sets $e_v \leftarrow t$; material \textsc{Narrows} sets $w = 0.50$ from $t$.
-The graph has 1{,}812 nodes and 4{,}760 edges.
-Low-confidence negative-treatment edges are routed to human review rather than auto-closing intervals.
+Edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$); interval-closing edges must anchor to a detected span, decision date, and source document, and gold evaluation uses spans held out from prompts.
+A confirmed \textsc{Overrules}/\textsc{Supersedes} edge at $t$ sets $e_v \leftarrow t$; material \textsc{Narrows} sets $w=0.50$ from $t$.
+The graph has 1{,}812 nodes and 4{,}760 edges; low-confidence negative-treatment edges go to human review rather than auto-closing intervals.
 
 \subsection{PLRE Decision Procedure}
 \label{sec:plre}
 
-We cast product-litigation alignment as a risk-entailment task.
 Given a product spec $P$ with attributes $\{p_1, \ldots, p_m\}$, a legal-risk theory $T_j$, and a query date $t_q$, \plre{} predicts
 \begin{equation}
 y_{ij} = \mathbf{1}[P, p_i, \mathcal{P}_{t_q} \models T_j].
 \end{equation}
 Unlike symmetric similarity, \plre{} is directional.
-A pair $(p_i, T_j)$ is promoted to the risk register only when (i)~the entailment score exceeds the validation-set threshold, (ii)~the top supporting precedents remain valid at $t_q$, and (iii)~the report includes mitigation text grounded in at least three cited authorities when available.
+A pair $(p_i, T_j)$ enters the risk register only when (i)~the entailment score exceeds the validation threshold, (ii)~the top supporting precedents are valid at $t_q$, and (iii)~the report grounds mitigation in at least three cited authorities when available.
+Validity can enter at two points: a retrieval-time gate removes every $v$ with $t_q \ge e_v$ before scoring (Eq.~\ref{eq:gate}), whereas a prompt-level label keeps $v$ and displays its status.
+\begin{observation}[Status-label non-identifiability]
+\label{obs:labels}
+Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
+Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$.
+When every $v \in S(t_q)$ is open, $\ell$ is constant over $S(t_q)$ and cannot distinguish among the shown passages; any decision change caused by displaying it is therefore a framing effect rather than differential evidence.
+\end{observation}
 
-\plre{} gold labels are constructed from anonymized product-attribute cards and docket-grounded theory cards, which the legal-research annotators authored from public product documentation and complaint allegations under a fixed guideline.
-Annotators judge a directional pair as positive only when the product attribute, legal theory, query date, and at least one valid supporting authority jointly establish exposure; negative pairs comprise ordinary mismatches and stale-authority distractors.
-Critically, the validity judgment encoded in the labels is produced by annotators reading docket and opinion text, independently of \sysname{}'s automatically extracted treatment graph, so the gate must recover label validity rather than presuppose it.
-Product archetypes are tracked in the split manifest; the stratified split is described in \S\ref{sec:setup}.
-The formulation is system-agnostic: \plre{} is directional entailment subject to an exogenous, time-indexed support constraint.
+Gold labels use anonymized product-attribute cards and docket-grounded theory cards that legal-research annotators authored from public product documentation and complaint allegations under a fixed guideline.
+A pair is positive only when the attribute, theory, query date, and at least one valid supporting authority jointly establish exposure; negatives comprise mismatches and stale-authority distractors.
+Annotators judged validity from docket text independently of \sysname{}'s extracted graph, so the gate must recover label validity rather than presuppose it.

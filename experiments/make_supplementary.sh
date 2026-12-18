@@ -60,7 +60,8 @@ if [[ -d "$ROUNDIR" ]]; then
   mkdir -p "$ROOT/outputs"
   for pat in 'preds_*.jsonl' 'metrics_seed*.txt' 'metrics_multiseed.txt' \
              'label_effect_seed*.md' 'label_effect_seed*.csv' \
-             'error_analysis_seed*.md' 'error_analysis_seed*.csv'; do
+             'error_analysis_seed*.md' 'error_analysis_seed*.csv' \
+             'mechanism_seed*.md' 'mechanism_summary.csv'; do
     for f in "$ROUNDIR"/$pat; do
       [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/"
     done

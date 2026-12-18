@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 평가 스크립트 | 초록, §4.2, 부록 G | 보충 자료로 제공 | **있음.** `make_supplementary.sh`로 익명 zip 생성 |
 | 100쌍 대체 평가셋과 라벨 검토 시트 | 초록, §4.3, §5.4, App. I | 보충 자료로 제공(이번 제출에 동봉) | **있음.** `data/plre_test_100.confirmed.jsonl`(확정 100/100), `plre_test_100.jsonl`(제안본), `label_review_sheet.*`, `authorities_2020_2025.csv`, `label_review_meta.json`이 zip에 포함 |
-| 통제 재실험 모델 예측·집계 결과 | §4.2, §5.4, App. I | 보충 자료로 제공(2026-12-16 추가) | **있음.** `outputs/preds_{조건}_seed{0,1}.jsonl`(6개 조건 × 2 seed × 100쌍), `metrics_seed{0,1}.txt`, `metrics_multiseed.txt`, `label_effect_seed{0,1}.{md,csv}`, `error_analysis_seed0.{md,csv}`가 zip에 포함. `outputs/`는 git에는 올리지 않고 `make_supplementary.sh`가 zip에만 넣습니다 |
+| 통제 재실험 모델 예측·집계 결과 | §4.2, §5.4, App. I | 보충 자료로 제공(2026-12-16 추가, 2026-12-18 감사 결과 추가) | **있음.** `outputs/preds_{조건}_seed{0,1}.jsonl`(6개 조건 × 2 seed × 100쌍), `metrics_seed{0,1}.txt`, `metrics_multiseed.txt`, `label_effect_seed{0,1}.{md,csv}`, `error_analysis_seed0.{md,csv}`, `mechanism_seed{0,1}.md`, `mechanism_summary.csv`가 zip에 포함. `outputs/`는 git에는 올리지 않고 `make_supplementary.sh`가 zip에만 넣습니다 |
 | 사전 라벨러 점수표 | §4.2 | 본문 부록 A(Table 6) | **있음 (본문에 수록)** |
 | 데이터셋, 라벨 출처, split 파일, seed | 초록, §4.2 | 공개 예정 | 없음 (공개 시점에 저자가 준비) |
 | 주석 지침, IRB 면제 판단 기록 | §4.2, Ethics, Limitations | 데이터셋과 함께 공개 예정 | 없음 |
@@ -49,3 +49,4 @@ ANON_PATTERNS='<저자 이름|아이디|소속 키워드>' ./make_supplementary.
 - 원고 초록·§4.2의 보충 자료 문장도 "평가 스크립트와 100쌍 대체 평가셋"으로 맞췄습니다.
 - 2026-12-16 4차: 논문 본문·체크리스트 최종 수정 후 `make_supplementary.sh`를 `ANON_PATTERNS`와 함께 다시 실행해 36개 파일・텍스트 스캔 0건을 재확인했습니다.
 - 2026-12-16 5차(추가 seed + 예측 공개): `make_supplementary.sh`가 `experiments/plre_reexperiment/outputs/`의 예측·집계 파일을 `outputs/`로 스테이징하도록 고쳤습니다(그 전에는 `outputs` 디렉터리를 통째로 지워 zip에서 빠졌습니다). `ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`으로 다시 실행한 결과 **61개 파일**, 텍스트 스캔 0건, 수동 확인 대상은 `label_review_sheet.xlsx` 하나(`creator=openpyxl`만)입니다. 예측 파일에는 pair_id·doc_id·라벨·인용·토큰 수만 있고 이메일·URL·홈 경로는 없습니다. zip README에 `outputs/` 목록과 “논문 §5.4·App. I 수치를 API 없이 재계산할 수 있다”는 설명을 추가했습니다.
+- 2026-12-18 6차(Best Paper 재정비·메커니즘 감사): `analyze_mechanism.py`와 `tests/test_mechanism.py`를 추가하고 `make_supplementary.sh`가 `mechanism_seed{0,1}.md`, `mechanism_summary.csv`를 zip에 포함하도록 바꿨습니다. `ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`으로 실행한 결과 **66개 파일**, 텍스트 스캔 0건, 수동 확인 대상은 `label_review_sheet.xlsx` 하나(`creator=openpyxl`만)입니다. README(영문)에 새 스크립트·결과 파일을 추가했습니다.

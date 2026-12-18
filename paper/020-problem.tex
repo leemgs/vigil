@@ -2,21 +2,22 @@
 \label{sec:problem}
 
 Let $\mathcal{D} = \{d_1, \ldots, d_n\}$ be public litigation documents with metadata and text, and let $P$ be a product specification describing architecture, data provenance, modality, and deployment context.
-\sysname{} returns a structured risk report $R^*$ and mitigation candidates $M^*$, checked against an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}); conditions that remain unmet are returned for human escalation.
-Report quality is not optimized directly; evidence-coverage control, severity-label agreement, and blinded report ratings are reported in Appendices~\ref{app:theory} and~\ref{app:triage}.
-The core difficulty is a domain gap: product specifications employ engineering terms (data pipelines, API distribution), whereas litigation documents speak in causes of action, procedural posture, and precedent.
-\plre{} (\S\ref{sec:plre}) therefore requires mapping engineering-language attributes onto legal-risk theories while conditioning the support set on authority that remains valid at the query date.
+An authority $v \in \mathcal{D}$ is operative over a validity interval $[s_v, e_v)$, where $s_v$ is its decision date and $e_v$ the date at which a later document vacates, overrules, or supersedes it ($e_v = \infty$ if none does).
+\begin{observation}[Supersession is not a date]
+\label{obs:notadate}
+For an authority $v$ with decision date $d_v$ and validity interval $[s_v, e_v)$ (with $s_v=d_v$), whenever $t_q \ge e_v$ the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$ while the validity gate $\mathbf{1}[s_v \le t_q < e_v]$ excludes it.
+Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s own metadata can decide whether $v$ is operative at $t_q$.
+\end{observation}
+In the 100-pair set of \S\ref{sec:controlled}, all 21 closed passages satisfy $d_v \le t_q$ (and $t_q \ge e_v$), so a document-date filter admits every one of them.
+
+\sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}); unmet conditions are returned for human escalation.
+The core difficulty is a domain gap: product specifications use engineering terms, whereas litigation documents speak in causes of action and precedent.
+\plre{} (\S\ref{sec:plre}) therefore maps engineering-language attributes onto legal-risk theories while conditioning the support set on authority valid at $t_q$.
 
 \subsection{Goal Predicate and Stopping Rule}
 \label{sec:goal}
 
-\sysname{} treats report generation as goal-conditioned planning.
-The predicate is
-\begin{equation}
-\mathcal{G}(R) = \mathcal{G}_{\mathrm{risk}}(R) \land \mathcal{G}_{\mathrm{evidence}}(R) \land \mathcal{G}_{\mathrm{guide}}(R),
-\end{equation}
-where $\mathcal{G}_{\mathrm{risk}}$ requires every risk item to carry a severity label, $\mathcal{G}_{\mathrm{evidence}}$ requires at least $k$ supporting documents above relevance threshold $\tau$, and $\mathcal{G}_{\mathrm{guide}}$ requires mitigation text for each High or Medium item.
-The controller selects among \textsc{Search}, \textsc{Analyze}, \textsc{Summarize}, \textsc{Map}, \textsc{Verify}, and \textsc{Report}; the deterministic (LLM-free) Goal Checker either terminates, emits a structured critique that closes residual gaps, or escalates unmet conditions.
-
-The loop stops once $\mathcal{G}$ holds or after $T_{\max}$ passes, returning any unmet conditions for human escalation.
-Its termination property and the conformal calibration of $\tau$ for evidence coverage are given in Appendix~\ref{app:theory}; the calibration guarantee holds only for exchangeable cases and is violated under a temporal split.
+\sysname{} treats report generation as goal-conditioned planning, with $\mathcal{G}(R) = \mathcal{G}_{\mathrm{risk}}(R) \land \mathcal{G}_{\mathrm{evidence}}(R) \land \mathcal{G}_{\mathrm{guide}}(R)$: every risk item carries a severity label, at least $k$ supporting documents pass relevance threshold $\tau$, and every High or Medium item has mitigation text.
+The controller selects among \textsc{Search}, \textsc{Analyze}, \textsc{Summarize}, \textsc{Map}, \textsc{Verify}, and \textsc{Report}; a deterministic Goal Checker terminates, emits a structured critique, or escalates unmet conditions.
+The loop stops once $\mathcal{G}$ holds or after $T_{\max}$ passes.
+Termination and the conformal calibration of $\tau$ are in Appendix~\ref{app:theory}; the guarantee holds only for exchangeable cases and is violated under a temporal split.
