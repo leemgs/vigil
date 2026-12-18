@@ -769,3 +769,34 @@ Two seeds and one prompt per condition are also too few to estimate run-to-run v
 What the record supports is narrower and still useful: when the same evidence is presented with authority statuses attached, this model attributes exposure that it declines to attribute without them, and it does so even where the statuses are all \emph{open}.
 That is the difference between gating retrieval and annotating a prompt, and it is the reason we report the gate, not the label, as the mechanism behind the controlled re-run.
 
+\section{Artifact Availability}
+\label{app:availability}
+
+Table~\ref{tab:availability} separates what is in the anonymized supplementary material now from what is released at publication and what cannot be released.
+Nothing in the first group depends on the withheld data: the controlled re-run of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
+The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
+The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, not independently annotated (\S\ref{sec:plre_recovery}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{3.5cm}p{3.0cm}}
+\toprule
+Artifact & Status \\
+\midrule
+100-pair set, proposal file, review sheets, 49-authority registry & supplement \\
+Harness, tests, offline audit scripts, pinned requirements & supplement \\
+Per-instance predictions and aggregates, seeds 0 and 1 & supplement \\
+Schemas and empty templates of the other splits & supplement \\
+VIGIL-Dataset (1{,}247 dockets), splits, seeds & at publication \\
+Annotation guidelines, defendant-frequency table & at publication \\
+P2 cross-walk, seeds, agreement statistics & at publication \\
+P1 supersession testbed (queries, judgments, scorer) & at publication \\
+372-pair test file and its predictions & lost, not released \\
+Citator content (Shepard's, KeyCite) & never redistributed \\
+\bottomrule
+\end{tabular}
+\caption{Artifact availability. ``supplement'': in the anonymized supplementary material submitted with the paper.}
+\label{tab:availability}
+\end{table}
