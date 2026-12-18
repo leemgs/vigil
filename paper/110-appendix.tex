@@ -265,6 +265,18 @@ Termination and the conformal calibration of $\tau$ are in Appendix~\ref{app:the
 The four specialized agents and the central Goal Checker run until $\mathcal{G}$ holds or $T_{\max}$ is reached (hyperparameters in Appendix~\ref{app:repro}).
 The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
 
+\section{Proof of Proposition~\ref{prop:local}}
+\label{app:prop}
+
+\paragraph{(i)}
+Fix $(m,t)$ and write $p = p(m,t)$. A filter $\phi$ depends on the pair only through $(m,t)$, so it returns one decision there. Admitting errs with probability $p$ (a closed authority is admitted) and excluding errs with probability $1-p$ (an operative authority is dropped), so the conditional error is at least $\min(p,1-p)$, attained by the better constant choice. Taking expectation over $(m_v, t_q)$ gives $\mathbb{E}[\min(p,1-p)]$. The date filter returns $\mathbf{1}[d_v \le t_q]$, which is $1$ for every closed authority because $d_v < e_v \le t_q$; its stale-admission rate is therefore the fraction of candidates with $d_v \le t_q$ that are closed. The bound is nontrivial exactly when closure is not determined by $m_v$, which holds whenever $e_v$ is set by a later document, as in Observation~\ref{obs:notadate}.
+
+\paragraph{(ii)}
+The gate excludes $v$ when a confirmed closing edge with date $\le t_q$ is present in the graph. If $v$ is closed at $t_q$ and admitted, no such edge was extracted, so the event is contained in ``closing edge missed''. Hence the stale-admission rate over closed authorities is at most the closing-edge miss rate, that is, one minus closing-edge recall. This bounds admission through the gate only; stale citations that enter through precedent chaining (\S\ref{sec:rag}) are outside it, which is why Table~\ref{tab:ablation} reports a nonzero rate with gold edges.
+
+\paragraph{Scope.}
+Both parts are elementary and are stated to fix what a date filter can and cannot do and to tie the gate's residual error to extraction recall; they are not a learning-theoretic guarantee.
+
 \section{Stopping Rule, Calibration, and Backbones}
 \label{app:theory}
 

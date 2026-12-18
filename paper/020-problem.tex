@@ -9,6 +9,13 @@ For an authority $v$ with decision date $d_v$ and validity interval $[s_v, e_v)$
 Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s own metadata can decide whether $v$ is operative at $t_q$.
 \end{observation}
 Any closed authority satisfies $d_v < e_v \le t_q$, so a document-date filter admits it; the 21 closed passages of the 100-pair set of \S\ref{sec:controlled} illustrate this by construction and are not an independent finding.
+\begin{proposition}[Local filters cannot see closure; the gate errs only by missed edges]
+\label{prop:local}
+Let $m_v$ be an authority's own text and metadata and $c_v = \mathbf{1}[t_q \ge e_v]$ its closure at $t_q$, and let $p(m,t) = \Pr(c_v = 1 \mid m_v = m, t_q = t)$.
+(i) Every document-local filter $\phi(m_v, t_q)$ has error rate at least $\mathbb{E}[\min(p, 1-p)]$; the date filter admits every closed authority, so its stale-admission rate is the closure rate among candidates dated up to $t_q$.
+(ii) A gate that reads closing edges admits a closed authority only if the edge extractor missed its closing edge, so its stale-admission rate is at most the closing-edge miss rate.
+\end{proposition}
+The proof is elementary (Appendix~\ref{app:prop}); it makes the dependence of the gate on edge recall explicit, which Table~\ref{tab:treatment} and the edge-masking ablation of \S\ref{sec:rq2} measure.
 
 \sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (peripheral to our claims; Appendix~\ref{app:agent}); unmet conditions are returned for human escalation.
 The core difficulty is a domain gap: product specifications use engineering terms, whereas litigation documents speak in causes of action and precedent.
