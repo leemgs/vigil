@@ -21,7 +21,10 @@
 | P1 사후 검증 baseline | `posthoc_filter`: 게이트 없이 생성 → 닫힌 판례를 인용했으면 제거하고 1회 재생성 |
 | P1 오류 분석 (리뷰 W6) | `error_analysis.py`: 게이트가 결론을 바꾼 쌍(`gate_fixed`/`gate_broke`)과 게이트 오류(`gated_fp`/`gated_fn`)를 뽑아 CSV와 Markdown으로 정리. 법률적 오류 유형은 `manual_label` 열에 사람이 기입 |
 | 라벨 표시 효과 분해 (부록 I.1) | `analyze_label_effect.py`: `vigil_full`과 `gate_only`는 같은 passage를 보므로, 둘의 차이는 프롬프트의 유효성 라벨뿐입니다. 이 차이로 생긴 오답을 분해합니다 |
-| 날짜 필터 도달 범위·입력 일치 감사 (부록 I.3) | `analyze_mechanism.py`: 판례 결정일과 query_date의 관계(닫힌 판례 21/21이 쿼리 이전), 날짜 필터가 실제로 제거한 passage와 그 결정 변화(0건), 모든 조건 대비의 입력 일치/불일치 분해, 동일 호출 반복의 디코딩 변동(1/100)을 예측 파일만으로 계산합니다 |
+| 날짜 필터 도달 범위·입력 일치 감사 (부록 I.2) | `analyze_mechanism.py`: 판례 결정일과 query_date의 관계(닫힌 판례 21/21이 쿼리 이전), 날짜 필터가 실제로 제거한 passage와 그 결정 변화(0건), 모든 조건 대비의 입력 일치/불일치 분해, 동일 호출 반복의 디코딩 변동(1/100)을 예측 파일만으로 계산합니다 |
+| 프롬프트 일치 게이트 대조 (부록 I.4) | `gate_only_matched` 조건: `vigil_no_gate`와 **같은 시스템 프롬프트**를 쓰면서 닫힌 passage만 제거합니다. `analyze_matched_gate.py`가 `gate_only_matched` vs `vigil_no_gate`, `gate_only` vs `vigil_no_gate`, `gate_only_matched` vs `gate_only`의 짝지은 변화·입력 일치 분해·McNemar·bootstrap CI를 계산합니다 |
+| 다중 모델 교차 검증 (부록 I.5) | `run_crossmodel.py` + `analyze_crossmodel.py`: 같은 프롬프트로 Gemini 3.5 Flash-Lite(2 seed, 100쌍, 4조건), GPT-OSS-20B(39쌍), GPT-OSS-120B(64쌍), Qwen 3.8-27B(75쌍)을 실행하고 조건별 F1·대비·모델 간 일치율/κ를 계산합니다 |
+| 판례 registry 감사 (부록 I) | `audit_courtlistener.py`: CourtListener REST API v4로 49개 authority의 존재·결정일·법원·docket을 대조하고, 닫힌 판례의 citing graph에 교체 판결이 있는지 확인합니다 (`COURTLISTENER_TOKEN` 필요) |
 
 ## 원본(backup) 대비 수정한 결함
 
@@ -90,7 +93,13 @@ python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems
 ./run_all.sh ../data/plre_test_100.confirmed.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
 ```
 
-결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 I.1의 표가 이 출력입니다). 날짜 필터 도달 범위와 입력 일치 감사는 `outputs/mechanism_seed{0,1}.md`와 `outputs/mechanism_summary.csv`입니다(`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; 논문 부록 I.3의 표가 이 출력입니다).
+결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 I.1의 표가 이 출력입니다). 날짜 필터 도달 범위와 입력 일치 감사는 `outputs/mechanism_seed{0,1}.md`와 `outputs/mechanism_summary.csv`입니다(`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; 논문 부록 I.2의 표가 이 출력입니다).
+
+**2026-12-18 추가 실험(부록 I.4–I.5, 판례 감사).**
+- 프롬프트 일치 게이트 대조: `PLRE_SEEDS=0 PLRE_OUT_DIR=../outputs/matched_gate python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems gate_only_matched`로 실행했고, 공개 파일은 `outputs/matched_gate/gpt4o_matched_seed0_full.jsonl`(100쌍)과 `gpt4o_matched_seed1_distractors20.jsonl`(seed 1, distractor 20쌍 부분 재실행)입니다. 요약은 `analyze_matched_gate.py` → `outputs/matched_gate_summary.{md,csv}`.
+- 다중 모델 교차 검증: `python scripts/run_crossmodel.py --provider gemini --model gemini-3.5-flash-lite --model-slug gemini-3.5-flash-lite --seeds 0,1`(4조건×100쌍×2 seed), `--provider groq --model openai/gpt-oss-20b`(39쌍, `outputs/crossmodel/subset39.jsonl`), `--provider groq --model openai/gpt-oss-120b --systems vigil_full`(64쌍), `--provider groq --model qwen/qwen3.8-27b --systems vigil_full`(75쌍). 예측은 `outputs/crossmodel/`, 요약은 `analyze_crossmodel.py` → `outputs/crossmodel_summary.{md,csv}`. Groq 모델은 일일 100회 요청 한도로 중단된 부분 실행입니다.
+- CourtListener 감사: `COURTLISTENER_TOKEN=... python scripts/audit_courtlistener.py --registry data/authorities_2020_2025.csv --out-dir outputs` → `outputs/courtlistener_audit.{csv,md,json}`. 49개 중 39개 확인, 결정일 38 일치, 법원 39 일치, docket 36 일치, 닫힌 판례 9/9(5개 판결) 확인, 교체 판결이 citing graph에 있는 것은 1/5입니다. registry의 t_tremblay_2024, t_fox_2018, p_patel_2019 docket과 d_garcia_2025 결정일(하루)은 저자 확인이 필요합니다.
+
 통제 재실험은 **seed 0과 seed 1 두 번** 돌렸습니다(100쌍, 2026-12-16). seed별 요약은 `outputs/metrics_seed{0,1}.txt`, 두 seed를 나란히 놓은 집계는 `python scripts/multi_seed_summary.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1 --out ../outputs/metrics_multiseed.txt`로 만들며(`outputs/metrics_multiseed.txt`), 표준편차는 디코딩 변동일 뿐 신뢰구간이 아닙니다. 예측·집계 파일은 익명 보충자료 zip에도 들어갑니다(`../make_supplementary.sh`, 저장소에는 커밋하지 않음).
 통제 재실험(seed 0, 100쌍, 2026-12-16)에 쓴 `.venv`의 `pip freeze` 결과는 `requirements-lock.txt`에 고정해 두었습니다(Python 3.12.16, `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 이행 의존성). 라벨 검토 워크북(`export_label_review.py`)만 선택적으로 `openpyxl`을 쓰며, 이 패키지는 통제 재실험 환경에는 설치되어 있지 않습니다.
 오류 분석의 분류(`gate_fixed` 등)는 예측과 인용 문서만으로 기계적으로 나눈 것입니다. 논문에 "오류 유형별 비율"을 보고하려면 `manual_label`을 사람이 채워야 합니다.

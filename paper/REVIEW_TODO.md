@@ -961,3 +961,88 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 - P0-3: 100쌍 중 30~50쌍 외부·맹검 2인 재검토.
 - P1-2: κ=0.71 산출 대상 확인.
 - `ARR_CHECKLIST.md`의 C1 잔여 로그, C4 원 파이프라인 패키지, B4 비공개 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.
+
+## 34. API 실측 보완: 프롬프트 일치 게이트 대조·다중 모델 교차 검증·CourtListener 감사 (2026-12-18)
+
+`origin/main`(`1576fd3`) 위에서, `/workspace/.acl_keys.env`의 키로 실제 API 호출을 수행하고 새 결과를 원고·부록·문서에 반영했습니다. **372쌍 표(Table 3·4)의 수치는 그대로입니다.**
+
+### 34-1. 실행 예산과 한도 (사실 기록)
+
+- OpenRouter: 작업 시작 시 `OPENROUTER_ALT_KEY`로 보이는 workspace 주간 한도는 5 USD 중 4.01 사용·0.99 잔여였으나, **계정 선불 크레딧은 total_credits $10 대비 total_usage $9.85(잔여 약 $0.14)**였습니다. `max_tokens`를 지정하지 않은 요청은 in-flight 크레딧 hold 때문에 402로 거절되어, `llm_client.py`에 `PLRE_MAX_TOKENS`(선택)를 추가해 GPT-4o matched 조건을 완료했습니다. 실행 후 total_usage $10.205가 되어(prepaid 크레딧 소진) 추가 OpenRouter 호출은 불가합니다. 부주의로 OpenRouter `qwen/qwen3.7-flash` 시험 호출에서 약 $0.24가 청구되어 초과분이 생겼습니다.
+- GPT-4o gpt-4o-2024-08-06 호출: 120회(seed 0 matched 100쌍 + seed 1 distractor 20쌍). 약 $0.12 list price. **seed 2~4는 예산상 미실행.**
+- xAI Grok: 팀 크레딧 없음(permission-denied) → 미사용. Gemini 키 4개 중 LEEMGS 키는 선불 크레딧 소진(402), 나머지 3개 키로 `gemini-3.5-flash-lite` 사용. Groq은 `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` 사용(일일 100회/모델 한도).
+- 새 호출 합계: **1,137회 / 441,636토큰** — GPT-4o matched 120회(37,280), Gemini 800회(297,278), GPT-OSS-20B 78회(39,650), GPT-OSS-120B 64회(35,454), Qwen 3.8-27B 75회(31,974). Gemini·Groq는 무료 할당.
+
+### 34-2. 새 실측 결과
+
+**A. 프롬프트 일치 게이트 대조 (`gate_only_matched`, GPT-4o, 새 조건)**
+
+`gate_only_matched`는 `gate_only`와 같은 닫힌 passage를 제거하되 **`vigil_no_gate`와 똑같은 시스템 프롬프트(`SYSTEM_PLRE_UNGATED`)**를 씁니다. 따라서 `vigil_no_gate`와의 차이는 passage 제거뿐이고, `gate_only`와의 차이는 프롬프트뿐입니다.
+
+| 비교 (GPT-4o) | n | 변화 | 교정/파괴 | 동일 입력 변화 | 다른 입력 변화 | McNemar p |
+|---|---:|---:|---:|---:|---:|---:|
+| matched vs no gate (seed 0) | 100 | 2 | 1/1 (00017 / 00023) | **0/80** | 2/20 | 0.50 |
+| gate only vs no gate (seed 0) | 100 | 5 | 4/1 | 3/80 (00034·00070·00094) | 2/20 | 0.38 |
+| matched vs gate only (seed 0) | 100 | 5 | 1/4 | 5/100 | 0/0 | 1.00 |
+| matched vs no gate (seed 1, distractor 20쌍) | 20 | 3 | 2/1 | 0/0 | 3/20 | 0.25 |
+| gate only vs no gate (seed 1, distractor 20쌍) | 20 | 2 | 2/0 | 0/0 | 2/20 | 0.50 |
+
+- 조건 점수(seed 0): matched P 0.763 / R 0.967 / **F1 0.853** / stale 0.0%. no gate 0.857, gate only 0.896, vigil_full 0.806.
+- paired bootstrap ΔF1: matched−no gate −0.004 [−0.049, +0.035], gate only−no gate +0.038 [−0.013, +0.097], matched−gate only −0.043 [−0.109, +0.013], matched−vigil_full +0.047 [+0.000, +0.110].
+- distractor 20쌍 두 seed 누적: matched 3교정/2파괴, gate only 3교정/1파괴.
+- 해석: **100쌍 셋에서 gate only의 우위는 프롬프트 어휘(동일 입력 3쌍 교정)이고, 같은 프롬프트에서 닫힌 passage를 제거해도 이득이 없습니다.** 372쌍 파이프라인 점추정만이 제거 효과의 크기를 말합니다.
+
+**B. 다중 모델 교차 검증 (사람 맹검 주석이 아님)**
+
+| 모델 (seed, 쌍) | Vigil Full | Gate only | Matched | No gate |
+|---|---:|---:|---:|---:|
+| GPT-4o (s0, 100) | 0.806 | 0.896 | 0.853 | 0.857 |
+| Gemini 3.5 Flash-Lite (s0, 100) | 0.857 | 0.800 | 0.743 | 0.761 |
+| Gemini 3.5 Flash-Lite (s1, 100) | 0.806 | 0.812 | 0.706 | 0.735 |
+| GPT-OSS-20B (s0, 39) | — | — | 0.897 | 0.897 |
+| GPT-OSS-120B (s0, 64) | 0.927 | — | — | — |
+| Qwen 3.8-27B (s0, 75) | 0.735 | — | — | — |
+
+- matched vs no gate: Gemini s0 0교정/1파괴(동일 입력 0/80), s1 0/2(0/80); GPT-OSS-20B(39쌍=distractor 20+non-distractor 19) 2/2(동일 입력 0/19, 모두 distractor 20쌍에서 4변화, stale 0.0% vs 2.7%).
+- gate only vs no gate: Gemini s0 5/1(동일 입력 3/80), s1 7/1(6/80) — 같은 패턴.
+- 라벨 표시(Full vs gate only): GPT-4o 1/8(Full 불리); Gemini s0 5/1(라벨 우세, Full 0.857 vs 0.800), s1 5/6(0.806 vs 0.812) → **라벨 페널티는 GPT-4o 특이적**.
+- 모델 간 일치율 0.813–0.938, Cohen κ 0.611–0.855 (matched Gemini–GPT-4o 0.880/0.748, gate_only 0.900/0.783, no gate 0.890/0.772, vigil_full Gemini–GPT-4o 0.870/0.725).
+- Groq 일일 100회 한도로 GPT-OSS-120B(64쌍)·Qwen(75쌍)은 vigil_full 1조건만 완료.
+
+**C. CourtListener REST API v4 감사 (`audit_courtlistener.py`)**
+
+- 49개 authority 중 39개 CourtListener에서 확인. 결정일 38/39, 법원 39/39, docket 36/39 일치(구두점·선행 0 정규화 후).
+- 미해결 10건: 주법원 2(Rosenbach, Walters), 캐나다 CRT 1(Moffatt), 연방 결정·명령 7(kadrey_2023, sega_1992, meta_brightdata_2024, doe_github_2024, itutor_2023, young_2024, clearview_2025).
+- 서지 불일치: `t_tremblay_2024`(CourtListener의 2024-02-12 716 F. Supp. 3d 772는 *Silverman v. OpenAI*, 3:23-cv-03416), `t_fox_2018`(15-3885(L)/15-3886(XAP) vs 16-3702), `p_patel_2019`(18-15982 vs 17-16783), `d_garcia_2025`(2025-05-21 vs 2025-05-20; 모든 query_date가 최소 하루 뒤여서 전후 관계 불변).
+- 닫힌 판례 9개 doc_id(5개 판결: Andersen 2023, Raw Story 2024, Oracle Fed. Cir. 2018, Fox News 2015, Gonzalez 2021) 모두 확인. citing graph에서 교체 판결을 찾은 것은 **1/5**(Oracle Fed. Cir.→SCOTUS Google v. Oracle, 16 citing; Gonzalez 9th Cir.는 66 citing에도 미포함). 공개 citation graph는 citator 대체 불가.
+- 전체 출력 `outputs/courtlistener_audit.{csv,md,json}` (zip 포함).
+
+### 34-3. 원고·코드 변경 목록
+
+- `paper/005-abstract.tex`: prompt-matched 무이득, 라벨 효과 모델 의존, 교차 모델 일치 81–94%, CourtListener 39/49·1/5, "Validity acts on the evidence, not on prompt labels".
+- `paper/010-introduction.tex`: "a gate is not a prompt" 문장, 기여 3번 갱신.
+- `paper/015-figure1.tex`: Panel B 제목 "A gate is not a prompt", seed 0 막대 5개(gate only 0.896 / date 0.870 / no gate 0.857 / matched 0.853 / Full 0.806), 캡션 갱신.
+- `paper/050-experiments.tex`: §5.4 셋업·Table 5(새 행)·"Gate only and the matched-prompt control"·"Validity labels"(모델 의존·일치율)·"Other label-free conditions"(비용 갱신), 분량 압축.
+- `paper/070-discussion.tex`, `paper/100-conclusion.tex`: "a gate is not a prompt" 중심 재작성, 100쌍은 제거 이득 없음·372쌍만 제거 측정.
+- `paper/090-limitations.tex`: "Statistical uncertainty"(추가 seed 미실행·교차 모델 범위), "What the 100-pair set..."(Other models), "Input-matched audit"(matched 대조 0/80·누적 3/2), "What the controlled re-run supports...", "Distractor composition"(80/80 동일), "Registry audit" 신설.
+- `paper/110-appendix.tex`: App. I.3 `app:matched`(`tab:matched`), App. I.4 `app:crossmodel`(`tab:crossmodel`, `tab:crossmodel_contrast`, `tab:crossmodel_agreement`), `app:audit`(`tab:cl_summary`, `tab:cl_closed`) 신설. 기존 I.3 Scope는 I.5로 이동(자동 참조). 비용 문단에 새 실행 1,137회·441,636토큰 추가.
+- `scripts/run_plre_infer.py`: `gate_only_matched` 조건 추가(`SYSTEM_PLRE_UNGATED`). `scripts/llm_client.py`: `PLRE_MAX_TOKENS` 선택 지원. `scripts/run_crossmodel.py`(신규): Gemini/Groq/OpenRouter 어댑터, 재개·시간예산. `scripts/analyze_matched_gate.py`, `scripts/analyze_crossmodel.py`, `scripts/audit_courtlistener.py`(신규).
+- `tests/test_harness.py`(+1), `tests/test_matched_gate.py`(6), `tests/test_crossmodel.py`(11), `tests/test_courtlistener.py`(2) 신규 — 인용 수치 고정.
+- `scripts/run_all.sh`(추가 실행 주석), `README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh`(matched_gate·crossmodel·courtlistener staging), `paper/ARR_CHECKLIST.md`(C1·C3·8차 기록), `paper/SUPPLEMENTARY_CHECKLIST.md`, `paper/REVIEWER_ACCEPT_TODO.md` 갱신.
+
+### 34-4. 검증 결과 (2026-12-18)
+
+- `pytest -q`: **78 passed**.
+- `pdflatex`(TinyTeX pdfTeX 1.40.29, `TZ=UTC`, 3 pass): **26쪽**. **Conclusion이 8쪽에서 종료**(Limitations는 같은 쪽에서 시작해 9쪽으로 이어짐), Ethical Considerations 12쪽, References 13쪽. **Overfull 0, 미정의 참조 0, `??` 0, Type 3 폰트 0, 인용 키 52 = bib 52.** Fig. 1은 2쪽 상단.
+- PDF 메타데이터 title/author 공란, `creationDate` UTC(Z). 식별 문자열(`Geunsik`, `leemgs`, `임근식`, `Samsung`, `Sungkyunkwan`, `성균관`, `github.com`) 0건.
+- 최종(final) 모드 별도 빌드로 `aclpubcheck --paper_type long`: **All Clear**.
+- `make_supplementary.sh`(`ANON_PATTERNS='\bLim\b|Geunsik|leemgs|임근식|Samsung|Sungkyunkwan|성균관'`): **95 files**, 텍스트 스캔 0건, 수동 확인 `label_review_sheet.xlsx`(creator=openpyxl만).
+
+### 34-5. 남은 것 (저자만 가능)
+
+- P0-1: 372쌍 재구축·파이프라인 재실행.
+- P0-2: GPT-4o 추가 seed 2~4(OpenRouter 선불 크레딧 충전 필요).
+- P0-3: 100쌍 중 30~50쌍 외부·맹검 2인 재검토(교차 모델 검증은 사람 adjudication이 아님).
+- P1-2: κ=0.71 산출 대상 확인.
+- P2-7: registry 서지 불일치(`t_tremblay_2024`, `t_fox_2018`, `p_patel_2019`, `d_garcia_2025`) 수정 여부 결정.
+- `ARR_CHECKLIST.md`의 C1 잔여 로그, C4 원 파이프라인 패키지, B4 비공개 콘텐츠 심사, 실제 제출 폼 작성·익명 zip 업로드.

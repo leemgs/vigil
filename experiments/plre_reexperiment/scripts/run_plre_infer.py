@@ -7,6 +7,9 @@ harness; this is a controlled re-run, not the full agentic VIGIL pipeline):
   vigil_full      drop closed passages; show open/narrowed/cautionary labels
   gate_only       drop closed passages; hide the remaining labels
                   (analogue of "- treatment weighting" in Table 4)
+  gate_only_matched  drop closed passages; hide labels AND use the same system
+                  prompt as vigil_no_gate (isolates passage removal from the
+                  prompt wording that differs between gate_only and no gate)
   vigil_no_gate   keep every passage; hide all labels
   date_filter     keep passages with decision_date <= query_date; hide labels
   posthoc_filter  run vigil_no_gate; if the answer cites a closed passage,
@@ -36,7 +39,7 @@ from prompts import (
     user_plre,
 )
 
-SYSTEMS = ("vigil_full", "gate_only", "vigil_no_gate", "date_filter", "posthoc_filter")
+SYSTEMS = ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate", "date_filter", "posthoc_filter")
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -74,6 +77,10 @@ def run_one(row: dict, system: str, seed: int) -> dict:
     elif system == "gate_only":
         shown = drop_closed(passages)
         obj, usage = call(SYSTEM_PLRE_GATE_ONLY, row, shown, False, seed)
+    elif system == "gate_only_matched":
+        # Same system prompt as vigil_no_gate: only the closed passages differ.
+        shown = drop_closed(passages)
+        obj, usage = call(SYSTEM_PLRE_UNGATED, row, shown, False, seed)
     elif system == "vigil_no_gate":
         shown = passages
         obj, usage = call(SYSTEM_PLRE_UNGATED, row, shown, False, seed)

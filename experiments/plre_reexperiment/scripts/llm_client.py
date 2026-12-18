@@ -51,6 +51,9 @@ def chat_json(
     # seed is supported on OpenAI API for many models; ignore if rejected
     if seed is not None:
         kwargs["seed"] = seed
+    # Optional completion cap (also bounds provider credit holds on OpenRouter)
+    if os.environ.get("PLRE_MAX_TOKENS"):
+        kwargs["max_tokens"] = int(os.environ["PLRE_MAX_TOKENS"])
 
     last_err: Exception | None = None
     for attempt in range(MAX_RETRIES):

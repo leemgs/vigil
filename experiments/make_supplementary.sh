@@ -61,11 +61,24 @@ if [[ -d "$ROUNDIR" ]]; then
   for pat in 'preds_*.jsonl' 'metrics_seed*.txt' 'metrics_multiseed.txt' \
              'label_effect_seed*.md' 'label_effect_seed*.csv' \
              'error_analysis_seed*.md' 'error_analysis_seed*.csv' \
-             'mechanism_seed*.md' 'mechanism_summary.csv'; do
+             'mechanism_seed*.md' 'mechanism_summary.csv' \
+             'matched_gate_summary.*' 'crossmodel_summary.*' \
+             'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json'; do
     for f in "$ROUNDIR"/$pat; do
       [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/"
     done
   done
+  # Prompt-matched gate predictions and the cross-model predictions, kept in
+  # subdirectories so the single-model scripts that glob outputs/preds_*.jsonl
+  # never mix them with the GPT-4o runs.
+  if [[ -d "$ROUNDIR/matched_gate" ]]; then
+    mkdir -p "$ROOT/outputs/matched_gate"
+    cp "$ROUNDIR"/matched_gate/*.jsonl "$ROOT/outputs/matched_gate/" 2>/dev/null || true
+  fi
+  if [[ -d "$ROUNDIR/crossmodel" ]]; then
+    mkdir -p "$ROOT/outputs/crossmodel"
+    cp "$ROUNDIR"/crossmodel/preds_*.jsonl "$ROUNDIR"/crossmodel/subset39.jsonl "$ROOT/outputs/crossmodel/" 2>/dev/null || true
+  fi
 fi
 
 if [[ ${#EXTRAS[@]} -gt 0 ]]; then

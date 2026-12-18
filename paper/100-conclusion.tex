@@ -2,9 +2,7 @@
 \label{sec:conclusion}
 
 We introduced \plre{} and \sysname{}, built on a simple observation: a precedent's validity is written later, so it cannot be read off the document's own date.
-The treatment layer turns supersession edges into validity intervals that gate retrieval before generation.
-In the pre-loss 372-pair pipeline, gating lifted \plre{} F1 by 0.06 and cut stale citations from 12.7\% to 4.1\% (point estimates); the layer reaches negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator.
-A separate 100-pair replacement set with author-reviewed labels stands in for the lost file.
-On that set, gate only reaches F1 0.902 against 0.851 ungated and leaves no stale citation (the ungated run makes one at seed 0), while displaying the same validity labels in the prompt lowers F1 to 0.795.
-A date filter cannot remove a closed passage, which always pre-dates the query, and an input-matched audit bounds what the re-run attributes to removal; we report the re-run as directional evidence, not a measurement of magnitude.
-For RAG and temporal-NLP research the lesson is concrete: exclude superseded evidence before generation rather than describing its status in the prompt.
+The treatment layer turns supersession edges into validity intervals that gate retrieval before generation; in the pre-loss 372-pair pipeline, gating lifted \plre{} F1 by 0.06 and cut stale citations from 12.7\% to 4.1\% (point estimates).
+A separate 100-pair replacement set with author-reviewed labels stands in for the lost file: on it, a prompt-matched control gives no removal gain (F1 0.853 vs.\ 0.857), so the apparent gate-only advantage (0.902 vs.\ 0.851) is prompt wording; validity labels cost GPT-4o but not Gemini 3.5 Flash-Lite.
+A date filter cannot remove a closed passage, which always pre-dates the query, and a CourtListener audit corroborates only one of five supersession links.
+Validity must act on the evidence, and a gate can only be claimed against a prompt that does not announce it.

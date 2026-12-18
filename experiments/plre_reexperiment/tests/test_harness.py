@@ -61,6 +61,17 @@ def test_gate_only_drops_closed_and_hides_labels():
     assert "validity=" not in PROMPTS[-1][1]
 
 
+def test_gate_only_matched_uses_the_no_gate_prompt():
+    rec = infer.run_one(ROW, "gate_only_matched", 0)
+    system, user = PROMPTS[-1]
+    assert "closed1" not in rec["shown_doc_ids"]
+    assert "validity=" not in user
+    # identical system prompt to vigil_no_gate; only the shown passages differ
+    infer.run_one(ROW, "vigil_no_gate", 0)
+    assert PROMPTS[-2][0] == PROMPTS[-1][0]
+    assert "closed" not in system.lower() and "overrul" not in system.lower()
+
+
 def test_no_gate_is_really_ungated():
     rec = infer.run_one(ROW, "vigil_no_gate", 0)
     system, user = PROMPTS[-1]

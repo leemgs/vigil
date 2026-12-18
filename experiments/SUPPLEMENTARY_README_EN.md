@@ -5,7 +5,10 @@ compare retrieval-time validity gating with ungated conditions on PLRE pairs,
 the tests that check that code, the 100-pair replacement evaluation set with its
 author-reviewed labels and review sheets, and the per-instance model predictions
 with the aggregate results that the paper's controlled re-run (§5.4, App. I)
-reports, for both decoding seeds (0 and 1). Every number in that section can
+reports, for both decoding seeds (0 and 1), together with the prompt-matched
+gate control (App. I.4), the cross-model check on Gemini 3.5 Flash-Lite,
+GPT-OSS-20B/120B and Qwen 3.8-27B (App. I.5), and the CourtListener audit of
+the 49-authority registry (App. I). Every number in that section can
 therefore be re-derived from this archive alone, either from the published
 files under `outputs/` or by re-running the harness on
 `data/plre_test_100.confirmed.jsonl`.
@@ -20,7 +23,8 @@ model is shown and whether it sees validity labels:
 | System | Passages shown | Validity labels shown |
 |---|---|---|
 | `vigil_full` | closed passages removed | yes |
-| `gate_only` | closed passages removed | no |
+| `gate_only` | closed passages removed | no (gate-only prompt) |
+| `gate_only_matched` | closed passages removed | no (exact no-gate prompt) |
 | `vigil_no_gate` | all | no |
 | `date_filter` | decision date <= query date | no |
 | `posthoc_filter` | all; if the answer cites a closed passage, closed passages are removed and the answer regenerated once | no |
@@ -46,6 +50,15 @@ identical.
 `multi_seed_summary.py` reads the predictions of more than one seed and prints
 precision, recall, F1 and stale rates per seed together with their mean and
 standard deviation, which is how the across-seed spread of §5.4 is computed.
+`run_crossmodel.py` runs four conditions on other providers (Gemini via the
+Generative Language API, Groq for open-weights models) and `analyze_crossmodel.py`
+reproduces the cross-model tables from the saved predictions.
+`analyze_matched_gate.py` compares `gate_only_matched` with `vigil_no_gate` and
+`gate_only` (prompt-matched removal contrast).
+`audit_courtlistener.py` queries the CourtListener REST API v4 with
+`COURTLISTENER_TOKEN` for the 49-authority registry and writes
+`courtlistener_audit.{csv,md,json}`; it is the only script that needs network
+access beyond the LLM calls, and its saved output is included here.
 `export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
 workbook from the pair files.
 
@@ -63,8 +76,9 @@ does not cover label, harness, or subset variation.
 ```
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
-           analyze_mechanism.py  regex_gate_passages.py  run_all.sh
-           config.py  llm_client.py  prompts.py
+           analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
+           run_crossmodel.py  audit_courtlistener.py  regex_gate_passages.py
+           run_all.sh  config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
 data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            plre_test_100.jsonl (pre-review proposals, kept for audit),
@@ -109,6 +123,13 @@ seed, so the numbers can be checked without spending API budget:
 | `label_effect_seed{0,1}.md` / `.csv` | `analyze_label_effect.py`: the paired `vigil_full` vs `gate_only` confusion, the exact McNemar test, and the decomposition of the gated false positives |
 | `mechanism_seed{0,1}.md`, `mechanism_summary.csv` | `analyze_mechanism.py`: validity status by decision date relative to the query date, what the date filter removes (and changes), the input-matched decomposition of every condition contrast, and the identical-call noise floor |
 | `error_analysis_seed0.md` / `.csv` | `error_analysis.py`: pairs where the gate changed the decision, with an empty column for manual error-type labels |
+| `matched_gate/gpt4o_matched_seed0_full.jsonl` | `gate_only_matched` (same no-gate prompt, closed passages dropped), seed 0, all 100 pairs |
+| `matched_gate/gpt4o_matched_seed1_distractors20.jsonl` | `gate_only_matched`, seed 1, the 20 distractor pairs (partial rerun) |
+| `matched_gate_summary.md` / `.csv` | `analyze_matched_gate.py`: prompt-matched removal contrast, identical-input split, McNemar, bootstrap CI |
+| `crossmodel/preds_{model}_{condition}_seed{0,1}.jsonl` | `run_crossmodel.py`: Gemini 3.5 Flash-Lite (seeds 0,1, 100 pairs, four conditions), GPT-OSS-20B (39-pair subset), GPT-OSS-120B (64 pairs) and Qwen 3.8-27B (75 pairs), one condition each |
+| `crossmodel/subset39.jsonl` | the 39-pair subset (20 distractor + 19 non-distractor) used for GPT-OSS-20B |
+| `crossmodel_summary.md` / `.csv` | `analyze_crossmodel.py`: condition scores, paired contrasts and pairwise inter-model agreement |
+| `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 
 Regenerating them needs API access and the same model snapshot; the row order
 of the prediction files follows the pair file.

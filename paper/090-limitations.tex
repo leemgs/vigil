@@ -10,8 +10,10 @@ The contribution is the validated gate construction and its downstream effect un
 \paragraph{Statistical uncertainty.}
 The pipeline comparisons of Tables~\ref{tab:plre} and~\ref{tab:ablation} are point estimates without confidence intervals or significance tests.
 The primary \plre{} gap (0.78 vs.\ 0.72 F1 on 372 pairs) and the severity gap (0.79 vs.\ 0.75 on 82 cases; Appendix~\ref{app:triage}) are small enough that paired bootstrap intervals are needed before either can be called reliable.
-Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372; it also uses one harness and two seeds, so it bounds run-to-run decoding variance only coarsely (the F1 standard deviation over the two seeds is at most 0.011 for any condition).
-On that set the removal contrast itself rests on four corrected and one broken decision against no gate at seed 0 (exact McNemar $p = 0.38$) and five corrected and none at seed 1 ($p = 0.06$), so the re-run fixes the direction of the gate effect and of the label-display loss, not their size (Appendix~\ref{app:label}).
+Only the controlled re-run of \S\ref{sec:controlled} carries paired bootstrap intervals, and it covers 100 pairs rather than 372; two GPT-4o seeds bound run-to-run decoding variance only coarsely (the F1 standard deviation over the two seeds is at most 0.011 for any condition), and additional GPT-4o seeds could not be run within the API budget.
+Cross-model runs add a second seed for Gemini 3.5 Flash-Lite (100 pairs, four conditions) and partial coverage for three open-weights models: GPT-OSS-20B on a 39-pair subset, GPT-OSS-120B on 64 pairs and Qwen 3.8-27B on 75 pairs (one condition each, cut off by a daily request limit; Appendix~\ref{app:crossmodel}).
+On the 100-pair set the prompt-matched removal contrast changes one decision each way on GPT-4o, and its direction is not uniform across the models tested; the gate-only and label contrasts also vary by model.
+The re-run therefore fixes a design lesson and bounds these effects, not their size (Appendix~\ref{app:label}).
 An input-matched audit narrows the removal attribution further (Appendix~\ref{app:mechanism} and the audit paragraph below).
 Run-level mean$\pm$std over five seeds (Appendix~\ref{app:theory}) vary decoding and exemplar order only and are not a substitute for per-instance uncertainty.
 
@@ -34,24 +36,25 @@ The 100-pair set is not a smaller copy of the 372-pair test set; no pair is shar
 \emph{Labels.} The 372-pair labels were authored by the legal-research annotators under the guideline of \S\ref{sec:plre}, with the $\kappa = 0.71$ that \S\ref{sec:rq1} reports for them; the 100-pair labels were proposed by the authors from the public record and then reviewed and confirmed by the authors (100/100), with the proposal file, the review sheet, and 29 review notes published (\S\ref{sec:plre_recovery}).
 The 100-pair set therefore carries no independent adjudication, and a reading that follows the authors' expectations cannot be excluded on it, whereas the 372-pair labels carry annotator provenance but not a recoverable per-pair record.
 \emph{Harness.} The 100-pair conditions are single calls over two to four passages, with no precedent chaining, no severity triage, and no agentic loop; the weighting of Eq.~\eqref{eq:gate} was tuned inside the loop, so the label condition is a stand-in for it rather than a test of it.
-\emph{Power.} Thirty positives across six conditions leave the paired intervals in Table~\ref{tab:controlled} roughly 0.1 wide, and two seeds bound run-to-run decoding variance only coarsely.
+\emph{Power.} Thirty positives across seven conditions leave the paired intervals in Table~\ref{tab:controlled} roughly 0.1 wide, and two seeds bound run-to-run decoding variance only coarsely.
+\emph{Other models.} The cross-model check repeats four conditions on Gemini 3.5 Flash-Lite (two seeds) and the matched contrast on GPT-OSS-20B (39 pairs), with GPT-OSS-120B and Qwen 3.8-27B on one condition each; this is multi-model cross-validation, not independent human adjudication, and models can share training data and biases.
 \emph{Role.} The 100-pair set therefore tests the removal-versus-display contrast and does not replicate the magnitudes of Tables~\ref{tab:plre} and~\ref{tab:ablation}; the two are kept separate throughout and no result is transferred between them.
 A reviewer should read \S\ref{sec:controlled} as that mechanism check, and the missing non-distractor and date-filter comparisons on 372 pairs as still outstanding.
 
 \paragraph{Input-matched audit and the date filter.}
 On the 80 pairs where gate only and no gate show the same passages, they still differ on three pairs per seed (all corrected); on the 20 pairs where a closed passage is actually removed, gate only changes two decisions per seed (seed 0: one corrected, one broken; seed 1: two corrected).
-A repeated identical call (the first pass of \texttt{posthoc\_filter} versus no gate) flips one pair per seed among the 99 and 100 unregenerated pairs.
-The gate-only contrast is therefore consistent with retrieval-time removal but also reflects prompt wording and decoding; we do not read it as a clean measurement of the removal effect.
-Three of the corrected pairs at each seed (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}) have identical shown passages and contain no closed authority at all.
+The prompt-matched control resolves this on the 100-pair set: with the no-gate prompt, dropping closed passages changes 0 of the 80 identical-input pairs and one decision each way on the 20 removal pairs at seed 0 (pooled over seeds 0--1 on those pairs: three corrected and two broken, against three corrected and one broken for gate only); the gate-only gain is therefore prompt wording, and the three corrected pairs with no closed authority (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}) vanish.
+Gemini 3.5 Flash-Lite (seeds 0--1) and GPT-OSS-20B (39 pairs) also show no correction surplus under the matched prompt (0/1, 0/2 and 2/2).
+A repeated identical call (the first pass of \texttt{posthoc\_filter} versus no gate) flips one pair per seed among the 99 and 100 unregenerated pairs, the same order as the matched contrast.
 The document-date filter removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed; a closed passage necessarily pre-dates the query (so does each of the 21 here), so the filter cannot reach any of them and its seed-0 difference from no gate (0.870 vs.\ 0.857) arises on pairs with identical shown passages (Appendix~\ref{app:mechanism}).
 
-\paragraph{The controlled re-run supports a retrieval-time direction, not the label-carrying gain.}
-In the single-call harness gate only reaches F1 0.896 against 0.857 ungated (citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
+\paragraph{What the controlled re-run supports: labels are not a gate, but a gate is not a prompt.}
+In the single-call harness gate only reaches F1 0.896 against 0.857 ungated at seed 0 (citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
 That stale contrast is one citation in 107 at seed 0 and none at seed 1, so the re-run shows that the gate keeps a closed authority out of the retrieved set rather than a measurable reduction of stale citations; the reduction itself is measured only in the 372-pair pipeline of Table~\ref{tab:ablation}.
-Because gate only shows the same passages to the same model, the comparison isolates the display: seven of those 13 pairs are answered correctly once the labels are removed, and three of the seven carry only open statuses, so the loss is not confined to narrowed or cautionary values (Appendix~\ref{app:label}).
-What remains unseparated is the mechanism: the label tokens and the system prompt that explains them change together, the prompt itself asserts that the surviving set has been vetted, and a single-decision format may read an operative-authority cue as a licence to attribute exposure.
-The flip counts are small (seven against two; exact McNemar $p = 0.18$), so we treat the direction as consistent with the record rather than as an established effect; the paired bootstrap interval in Table~\ref{tab:controlled} is what excludes zero on F1.
-The second seed repeats both directions (13 false positives become 15, nine of them label-induced; the paired flips are nine against one, $p = 0.021$), which strengthens the reading that the direction is not an artefact of one decoding path without establishing its size.
+With the same passages and model, seven of those 13 pairs are answered correctly once the labels are removed, and three of the seven carry only open statuses (Appendix~\ref{app:label}).
+What remains unseparated is the mechanism: the label tokens and the system prompt that explains them change together, so the label contrast is itself prompt-bound, and on Gemini 3.5 Flash-Lite it reverses or disappears (F1 0.857 vs.\ 0.800 at seed 0; 0.806 vs.\ 0.812 at seed 1).
+For the removal side we ran the prompt-matched control (Table~\ref{tab:controlled}): it changes one decision each way at seed 0, so the gate-only advantage on this set is the gate-only prompt, not removal.
+The flip counts are small (seven against two on GPT-4o at seed 0, exact McNemar $p = 0.18$; nine against one at seed 1, $p = 0.021$), so we treat the GPT-4o label direction as consistent with the record rather than as a model-independent effect; the paired bootstrap interval in Table~\ref{tab:controlled} is what excludes zero on F1 for GPT-4o.
 We report the discrepancy instead of adjusting the pipeline estimates, which remain point estimates from a file that no longer exists.
 
 \paragraph{Unexplained weighting effect.}
@@ -61,7 +64,7 @@ In the controlled re-run both gated conditions have zero stale citations, so the
 
 \paragraph{Distractor composition.}
 Stale-authority distractors constitute 19.7\% of \plre{} pairs by design: they test whether the gate removes closed support that lexical retrieval would otherwise promote.
-Gains partly reflect rejection of these distractors; on the 372-pair set we report no non-distractor subset, so among still-open authorities the contrast is visible only on the 80 non-distractor pairs of the separate 100-pair set. No passage is closed there, and the gate-only versus no-gate difference on those pairs (0.906 vs.\ 0.857) comes from the three pairs whose shown passages are identical, so it is prompt or decoding variation, not removal (Appendix~\ref{app:mechanism}).
+Gains partly reflect rejection of these distractors; on the 372-pair set we report no non-distractor subset, so among still-open authorities the contrast is visible only on the 80 non-distractor pairs of the separate 100-pair set. No passage is closed there, and the gate-only versus no-gate difference on those pairs (0.906 vs.\ 0.857) comes from the three pairs whose shown passages are identical, so it is prompt or decoding variation, not removal; with the no-gate prompt the matched control agrees with no gate on all 80 pairs (Appendix~\ref{app:mechanism}).
 
 \paragraph{Split structure.}
 Case and \plre{} splits are stratified by year and litigation type (or product archetype), not by dispute identity.
@@ -76,6 +79,11 @@ Annotators and report raters were institutional staff; external replications can
 Conformal coverage weakens under temporal shift, motivating rolling recalibration in deployment.
 The dataset is U.S.-federal and skewed toward large defendants (top three account for 41.3\% of cases); the gate is validated only on U.S.\ case law, and transfer to other jurisdictions or regulatory corpora is untested.
 
+\paragraph{Registry audit.}
+A CourtListener API audit (Appendix~\ref{app:audit}) resolves 39 of the 49 registry authorities; all 39 match on decision date and court, and 36 on docket after normalising punctuation and leading zeros.
+The three residual docket differences concern \texttt{t\_tremblay\_2024} (CourtListener's 2024-02-12 order is \textit{Silverman v.\ OpenAI}, 3:23-cv-03416), \texttt{t\_fox\_2018} and \texttt{p\_patel\_2019}, and \texttt{d\_garcia\_2025} appears one day later in CourtListener (2025-05-21 vs.\ 2025-05-20); none changes any pair's pre/post-query status.
+For the closed authorities, CourtListener's citing-opinion graph contains the superseding decision for only one of five distinct decisions (Oracle Federal Circuit to \textit{Google v.\ Oracle}), so a public citation graph is not a substitute for a citator or for treatment extraction.
+
 \paragraph{Reproducibility.}
 Primary experimental runs were conducted after the December 2025 cutoff of the dataset window.
 The treatment graph, \plre{} labels, and all automatic metrics were computed on the frozen corpus that ends 31 December 2025.
@@ -83,7 +91,7 @@ Controller and Analyzer calls used the OpenAI API snapshot \texttt{gpt-4o-2024-0
 Hosted snapshots can be retired, so bit-identical re-runs require that snapshot; the Llama-3.1-70B + bge run shows the pipeline also runs on open weights.
 Because many underlying opinions pre-date the knowledge cutoff of both models, we cannot rule out that either had seen parts of the corpus during pre-training; the open-weights run does not remove this confound.
 The 100-pair set cites 49 widely discussed U.S. decisions (e.g., \emph{Warhol}, \emph{Google Books}), whose later treatment a model may recall without the shown passages, so part of any gate or label effect there may reflect parametric knowledge rather than the evidence; we did not test this, for example with anonymized or post-cutoff authorities.
-The controlled re-run also uses one model (\texttt{gpt-4o-2024-08-06}), one prompt, and a label-display prompt whose wording changes together with the labels (Appendix~\ref{app:label}), so the removal-versus-display contrast may not transfer to other models or prompt formats.
+The main two-seed re-run uses one model (\texttt{gpt-4o-2024-08-06}) and one prompt per condition, and the label-display prompt's wording changes together with the labels (Appendix~\ref{app:label}); the cross-model check adds two seeds on Gemini 3.5 Flash-Lite and partial coverage for three open-weight models (Appendix~\ref{app:crossmodel}), so the removal-versus-display contrast is not established as model-independent.
 
 \paragraph{Future work.}
 Larger human adjudication, paired-bootstrap CIs on the 372-pair main tables, non-distractor and dispute-blocked audits, token-matched and learned temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.

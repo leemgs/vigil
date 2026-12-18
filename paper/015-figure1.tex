@@ -39,35 +39,36 @@
 % separator
 \draw[black!15] (8.95,0.10) -- (8.95,3.70);
 
-%% ---------------- Panel B: gate the evidence, not the prompt ----------------
-\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ Gate the evidence, not the prompt};
+%% ---------------- Panel B: a gate is not a prompt ----------------
+\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ A gate is not a prompt};
 \node[anchor=west, font=\scriptsize, text=black!70] at (9.20,3.24)
-  {100-pair controlled re-run, \plre{} F1 (mean of seeds 0--1)};
+  {100-pair controlled re-run, \plre{} F1 (seed 0)};
 
-% bars: F1 values from Table 5 / App. I, mean over seeds 0 and 1
+% bars: F1 values from Table 5 (seed 0)
 % scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
 \foreach \y/\lab/\val/\col in {
-  2.70/gate only/0.902/green!55!black,
-  2.14/date filter/0.870/black!35,
-  1.58/no gate/0.851/black!22,
-  1.02/{\sysname{} Full (labels)}/0.795/red!55!black} {
+  2.75/gate only/0.896/green!55!black,
+  2.25/date filter/0.870/black!35,
+  1.75/no gate/0.857/black!22,
+  1.25/gate only, matched/0.853/blue!45!black,
+  0.75/{\sysname{} Full (labels)}/0.806/red!55!black} {
   \node[anchor=east, font=\scriptsize] at (12.00,\y+0.12) {\lab};
   \pgfmathsetmacro{\len}{\val*3.15}
   \fill[\col] (12.10,\y) rectangle ({\len+12.10},\y+0.24);
   \node[anchor=west, font=\scriptsize] at ({\len+12.15},\y+0.12) {\val};
 }
 
-% note on the label counterfactual
-\node[anchor=west, font=\scriptsize, text=red!55!black] at (9.20,0.54)
-  {identical passages, same model: labels add 7 vs.\ 2 (seed 0) and};
-\node[anchor=west, font=\scriptsize, text=red!55!black] at (9.20,0.27)
-  {9 vs.\ 1 (seed 1) NO$\to$YES flips; false positives 13/15 vs.\ 7/6.};
+% notes below the bars
+\node[anchor=west, font=\scriptsize, text=blue!45!black] at (9.20,0.40)
+  {matched prompt: closed removed, 1 corrected, 1 broken;};
+\node[anchor=west, font=\scriptsize, text=black!70] at (9.20,0.16)
+  {labels (same passages): 7 vs.\ 2 NO$\to$YES flips.};
 
 \end{tikzpicture}
-\caption{Supersession is not a date, and validity is better applied at retrieval than shown in the prompt (small set, one model).
+\caption{Supersession is not a date, and a prompt-level gate is not evidence of removal (small set, one model per contrast).
 Left: an authority's validity interval ends when a later opinion closes it, so a filter on the authority's own decision date admits it at a later query date; a closed authority necessarily pre-dates the query, as do all 21 closed passages of the 100-pair set (Appendix~\ref{app:mechanism}).
-Right: \plre{} F1 of the controlled 100-pair re-run, mean of seeds 0--1 (Table~\ref{tab:controlled}, Appendix~\ref{app:controlled}).
-Gate only and \sysname{} Full receive identical passages; adding validity labels lowers F1 from 0.902 to 0.795, with 7 vs.\ 2 (seed 0) and 9 vs.\ 1 (seed 1) NO$\to$YES flips.
-The date filter's difference from no gate (0.870 vs.\ 0.851) arises on identical-input pairs, not from removing closed authority.}
+Right: \plre{} F1 of the controlled 100-pair re-run at seed 0 (Table~\ref{tab:controlled}, Appendix~\ref{app:controlled}).
+Gate only and \sysname{} Full receive identical passages; adding validity labels lowers F1 from 0.896 to 0.806, with 7 vs.\ 2 NO$\to$YES flips (9 vs.\ 1 at seed 1).
+``Gate only, matched'' keeps the no-gate system prompt and drops only the closed passages: its two changed decisions (one corrected, one broken; 0 of 80 identical-input changes) show that the gate-only gain is prompt wording; Gemini 3.5 Flash-Lite shows the same pattern (Appendix~\ref{app:crossmodel}).}
 \label{fig:teaser}
 \end{figure*}
