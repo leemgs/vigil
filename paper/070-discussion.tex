@@ -3,8 +3,8 @@
 
 Two findings carry beyond this task.
 First, \emph{supersession is not a date}: the closing event of an authority is another document, so validity cannot be read off the retrieved document (Observation~\ref{obs:notadate}).
-All 21 closed passages in the 100-pair set pre-date the query; a document-date filter never removes one and changes no decision on a pair where it removes anything (\S\ref{sec:controlled}).
-Second, \emph{gate the evidence, do not annotate the prompt}: gate only and \sysname{} Full receive the same passages, yet displaying validity labels lowers F1 from 0.902 to 0.795 across seeds (0.896 to 0.806 at seed 0), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once the labels are removed.
+A closed authority necessarily pre-dates the query, so a document-date filter never removes one; in the 100-pair set it also changes no decision on a pair where it removes anything (\S\ref{sec:controlled}).
+Second, and as a direction supported by one small set, one model, and one prompt rather than as a general rule, \emph{gate the evidence rather than annotate the prompt}: gate only and \sysname{} Full receive the same passages, yet displaying validity labels lowers F1 from 0.902 to 0.795 across seeds (0.896 to 0.806 at seed 0), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once the labels are removed.
 The shift also appears where all shown passages are open and the status is constant (Observation~\ref{obs:labels}), so the cost lies in certifying the authority rather than in the status values (Appendix~\ref{app:label}).
 
 The full pipeline's pre-loss point estimates show F1 up 0.06 and stale citations down from 12.7\% to 4.1\% against the identical pipeline without gating (Table~\ref{tab:ablation}).

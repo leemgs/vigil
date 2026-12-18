@@ -122,7 +122,7 @@ The direction is consistent with retrieval-time removal, but this set bounds the
 A repeated identical call (the first pass of \texttt{posthoc\_filter} vs.\ no gate) disagrees on 1 of 99 and 1 of 100 unregenerated pairs at seeds 0 and 1, the same order.
 
 \paragraph{Date filter.}
-All 21 closed passages pre-date their query, so a document-date filter cannot exclude any of them (Observation~\ref{obs:notadate}).
+A closed passage necessarily pre-dates its query (all 21 here), so a document-date filter cannot exclude any of them; this follows from Observation~\ref{obs:notadate} and is not an empirical result.
 It removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed.
 The 3 (seed 0) and 4 (seed 1) pairs where it differs from no gate all have identical shown passages, so its difference from no gate (seed 0: 0.870 vs.\ 0.857; seed 1: 0.870 vs.\ 0.845) is prompt or decoding variation, not date filtering.
 

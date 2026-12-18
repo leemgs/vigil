@@ -13,7 +13,7 @@ Commercial citators~\citep{shepards2024,keycite2024} track negative treatment bu
 The central difficulty is that validity is non-local in time.
 An authority's validity interval $[s_v,e_v)$ ends at the date of a later document that vacates, overrules, or supersedes it, so the closing event is not a property of the authority (Observation~\ref{obs:notadate}).
 Two consequences drive this paper.
-First, no filter on a document's own date can implement supersession; in our 100-pair set every closed passage pre-dates the query, so a date filter cannot reach any of them (\S\ref{sec:controlled}).
+First, no filter on a document's own date can implement supersession; a closed authority necessarily pre-dates the query ($d_v < e_v \le t_q$), so a date filter cannot reach it; the 100-pair set shows this by construction (\S\ref{sec:controlled}).
 Second, telling a model its evidence is valid is not the same as changing that evidence: a validity label can certify authority that does not support the theory and push decisions toward YES (Observation~\ref{obs:labels}).
 
 \sysname{} (Validity-Interval Gating in Litigation) implements this task; its document-sensing front end is infrastructure we do not evaluate.

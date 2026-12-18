@@ -40,7 +40,7 @@ A stale but lexically close case may still enter context through precedent chain
 
 \paragraph{Why not a date filter?}
 Once intervals are known, Eq.~\eqref{eq:gate} is a metadata filter any vector store can apply; the difficulty is upstream (Observation~\ref{obs:notadate}).
-On the 100-pair re-run the document-date filter reaches F1 0.870 against 0.851 with no gate (two-seed means), but all 21 closed passages pre-date the query: it removes 11 post-query passages, changes no decision on those 11 pairs, and its difference from no gate arises on identical-input pairs (Appendix~\ref{app:mechanism}).
+On the 100-pair re-run the document-date filter reaches F1 0.870 against 0.851 with no gate (two-seed means), but a closed passage always pre-dates the query (as do all 21 here): it removes 11 post-query passages, changes no decision on those 11 pairs, and its difference from no gate arises on identical-input pairs (Appendix~\ref{app:mechanism}).
 Table~\ref{tab:treatment} addresses extraction reliability: negative-treatment micro-F1 is 0.80 on 600 gold spans and 0.81 against a commercial citator on 400 sampled edges (Protocol~P2; missed-action rate 20.4\%; 3.8\% of the 372 held-out \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
 
 \begin{table}[t]

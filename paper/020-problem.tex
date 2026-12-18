@@ -8,7 +8,7 @@ An authority $v \in \mathcal{D}$ is operative over a validity interval $[s_v, e_
 For an authority $v$ with decision date $d_v$ and validity interval $[s_v, e_v)$ (with $s_v=d_v$), whenever $t_q \ge e_v$ the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$ while the validity gate $\mathbf{1}[s_v \le t_q < e_v]$ excludes it.
 Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s own metadata can decide whether $v$ is operative at $t_q$.
 \end{observation}
-In the 100-pair set of \S\ref{sec:controlled}, all 21 closed passages satisfy $d_v \le t_q$ (and $t_q \ge e_v$), so a document-date filter admits every one of them.
+Any closed authority satisfies $d_v < e_v \le t_q$, so a document-date filter admits it; the 21 closed passages of the 100-pair set of \S\ref{sec:controlled} illustrate this by construction and are not an independent finding.
 
 \sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (\S\ref{sec:goal}); unmet conditions are returned for human escalation.
 The core difficulty is a domain gap: product specifications use engineering terms, whereas litigation documents speak in causes of action and precedent.

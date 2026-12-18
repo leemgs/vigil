@@ -43,7 +43,7 @@ On the 80 pairs where gate only and no gate show the same passages, they still d
 A repeated identical call (the first pass of \texttt{posthoc\_filter} versus no gate) flips one pair per seed among the 99 and 100 unregenerated pairs.
 The gate-only contrast is therefore consistent with retrieval-time removal but also reflects prompt wording and decoding; we do not read it as a clean measurement of the removal effect.
 Three of the corrected pairs at each seed (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}) have identical shown passages and contain no closed authority at all.
-The document-date filter removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed; all 21 closed passages pre-date the query, so the filter cannot reach any of them and its seed-0 difference from no gate (0.870 vs.\ 0.857) arises on pairs with identical shown passages (Appendix~\ref{app:mechanism}).
+The document-date filter removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed; a closed passage necessarily pre-dates the query (so does each of the 21 here), so the filter cannot reach any of them and its seed-0 difference from no gate (0.870 vs.\ 0.857) arises on pairs with identical shown passages (Appendix~\ref{app:mechanism}).
 
 \paragraph{The controlled re-run supports a retrieval-time direction, not the label-carrying gain.}
 In the single-call harness gate only reaches F1 0.896 against 0.857 ungated (citation-level stale 0.0\% against 0.9\%), but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs.
@@ -82,6 +82,8 @@ The treatment graph, \plre{} labels, and all automatic metrics were computed on 
 Controller and Analyzer calls used the OpenAI API snapshot \texttt{gpt-4o-2024-08-06}.
 Hosted snapshots can be retired, so bit-identical re-runs require that snapshot; the Llama-3.1-70B + bge run shows the pipeline also runs on open weights.
 Because many underlying opinions pre-date the knowledge cutoff of both models, we cannot rule out that either had seen parts of the corpus during pre-training; the open-weights run does not remove this confound.
+The 100-pair set cites 49 widely discussed U.S. decisions (e.g., \emph{Warhol}, \emph{Google Books}), whose later treatment a model may recall without the shown passages, so part of any gate or label effect there may reflect parametric knowledge rather than the evidence; we did not test this, for example with anonymized or post-cutoff authorities.
+The controlled re-run also uses one model (\texttt{gpt-4o-2024-08-06}), one prompt, and a label-display prompt whose wording changes together with the labels (Appendix~\ref{app:label}), so the removal-versus-display contrast may not transfer to other models or prompt formats.
 
 \paragraph{Future work.}
 Larger human adjudication, paired-bootstrap CIs on the 372-pair main tables, non-distractor and dispute-blocked audits, token-matched and learned temporal re-ranker controls on \plre{}, leave-one-archetype-out evaluation, and broader jurisdictional coverage.

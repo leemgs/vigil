@@ -6,5 +6,5 @@ The treatment layer turns supersession edges into validity intervals that gate r
 In the pre-loss 372-pair pipeline, gating lifted \plre{} F1 by 0.06 and cut stale citations from 12.7\% to 4.1\% (point estimates); the layer reaches negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator.
 A separate 100-pair replacement set with author-reviewed labels stands in for the lost file.
 On that set, gate only reaches F1 0.902 against 0.851 ungated and leaves no stale citation (the ungated run makes one at seed 0), while displaying the same validity labels in the prompt lowers F1 to 0.795.
-The date filter cannot remove any of the 21 closed passages, all of which pre-date the query, and an input-matched audit bounds what the re-run attributes to removal; we report the re-run as directional evidence, not a measurement of magnitude.
+A date filter cannot remove a closed passage, which always pre-dates the query, and an input-matched audit bounds what the re-run attributes to removal; we report the re-run as directional evidence, not a measurement of magnitude.
 For RAG and temporal-NLP research the lesson is concrete: exclude superseded evidence before generation rather than describing its status in the prompt.

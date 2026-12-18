@@ -32,7 +32,7 @@
 \node[anchor=west, font=\scriptsize, text=green!40!black] at (0.05,0.86)
   {\cmark\ Validity gate: $t_q = 2024 \notin [2018,\,2021)$, so $v$ is excluded};
 \node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.44)
-  {100-pair set: 21/21 closed passages pre-date the query; a date filter};
+  {100-pair set: all 21 closed passages pre-date the query (by definition); a date filter};
 \node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.17)
   {removes none of them and changes 0 decisions on the pairs it filters.};
 
@@ -64,8 +64,8 @@
   {9 vs.\ 1 (seed 1) NO$\to$YES flips; false positives 13/15 vs.\ 7/6.};
 
 \end{tikzpicture}
-\caption{Supersession is not a date, and validity belongs at retrieval rather than in the prompt.
-Left: an authority's validity interval ends when a later opinion closes it, so a filter on the authority's own decision date admits it at a later query date; in the 100-pair set all 21 closed passages pre-date the query (Appendix~\ref{app:mechanism}).
+\caption{Supersession is not a date, and validity is better applied at retrieval than shown in the prompt (small set, one model).
+Left: an authority's validity interval ends when a later opinion closes it, so a filter on the authority's own decision date admits it at a later query date; a closed authority necessarily pre-dates the query, as do all 21 closed passages of the 100-pair set (Appendix~\ref{app:mechanism}).
 Right: \plre{} F1 of the controlled 100-pair re-run, mean of seeds 0--1 (Table~\ref{tab:controlled}, Appendix~\ref{app:controlled}).
 Gate only and \sysname{} Full receive identical passages; adding validity labels lowers F1 from 0.902 to 0.795, with 7 vs.\ 2 (seed 0) and 9 vs.\ 1 (seed 1) NO$\to$YES flips.
 The date filter's difference from no gate (0.870 vs.\ 0.851) arises on identical-input pairs, not from removing closed authority.}
