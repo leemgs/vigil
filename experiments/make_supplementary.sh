@@ -62,6 +62,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'label_effect_seed*.md' 'label_effect_seed*.csv' \
              'error_analysis_seed*.md' 'error_analysis_seed*.csv' \
              'mechanism_seed*.md' 'mechanism_summary.csv' \
+             'error_anatomy.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json'; do
     for f in "$ROUNDIR"/$pat; do

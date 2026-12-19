@@ -1,12 +1,16 @@
 \section{Discussion}
 \label{sec:discussion}
 
-First, \emph{supersession is not a date}: an authority's closing event is another document, so validity cannot be read off it (Observation~\ref{obs:notadate}); a closed authority pre-dates the query, so a date filter never removes one (\S\ref{sec:controlled}).
-Second, as a direction supported by one small set and one model per contrast, \emph{a gate is not a prompt}: gate only and \sysname{} Full receive the same passages, yet validity labels lower GPT-4o F1 from 0.896 to 0.806 at seed 0 (0.902 to 0.795 across seeds), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once labels are removed; the shift appears even with all passages open and the status constant (Observation~\ref{obs:labels}; Appendix~\ref{app:label}).
-Gemini 3.5 Flash-Lite is not hurt (0.857 vs.\ 0.800 at seed 0; 0.806 vs.\ 0.812 at seed 1), so prompt-level labels are an unreliable control, not a uniform penalty.
-Nor is the gate-only gain (0.857 to 0.896) a removal effect: with the no-gate prompt and the same passages dropped, F1 is 0.853 (one correction, one break; 0 of 80 identical-input pairs change).
-Pre-loss estimates (F1 up 0.06, stale citations 12.7\% to 4.1\%; Table~\ref{tab:ablation}) remain the only measurement of retrieval-time removal and are not reproducible from this release.
+\emph{Supersession is not a date.}
+A closing edge is another opinion, often lexically distant, so no document-local filter can decide it (Observation~\ref{obs:notadate}; Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21).
+The treatment layer makes the endpoint computable; its error anatomy says where to invest: closing-edge recall dominates (33 missed actions against 7 action-changing false actions), material \textsc{Narrows} is weakest (F1 0.75), and the P2 rates sit inside the gate bound (24.9\% against 12\% observed error; Proposition~\ref{prop:gate}).
 
-Two controls bound the claim: without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), and B5 matches gate only at three times the calls.
-A surface-form heuristic recovers explicit \textsc{Overrules}/\textsc{Supersedes} mentions but little narrowing (F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 pairs ($\approx$14), the same order as the 0.06 gain; P2 validates edge quality, not downstream interchangeability.
-A 372-pair date-filter comparison and learned temporal re-rankers remain unrun; external transfer (Protocol~P1) fails its pre-specified criterion and is not claimed (Appendix~\ref{app:p1}).
+\emph{A gate is not a prompt.}
+The two interventions share the word validity but not the error theory (Corollary~\ref{cor:asymmetry}).
+A retrieval-time gate removes closed passages before scoring; stale citations appear only through an independent leak (8 of 2{,}597 across runs, all ungated or refinement conditions).
+A prompt label describes the passages: on identical evidence it shifts GPT-4o toward YES additively in both strata, even with all-open status, while Gemini does not share the penalty---framing, not differential evidence (Observation~\ref{obs:labels}).
+The matched control shows the apparent gate-only gain (0.857 to 0.896) is the prompt sentence, not removal (0.853 under the same prompt), and no model in four families shows a correction surplus.
+
+The removal magnitude remains unmeasured: the 372-pair estimates are pre-loss point estimates, and the 100-pair set targets the mechanism contrast with author-reviewed labels.
+Consensus (50/50 unanimous decisions correct; every disagreement has an error) says the task is well specified across families.
+The CourtListener audit corroborates bibliographic identity (39/49; 39/39 on date, court, docket) but only 1 of 5 supersession links in the public citing graph, so treatment extraction, not a citation graph, remains the route to closure.

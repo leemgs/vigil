@@ -4,6 +4,8 @@
 이 파일은 **저자 결정·추가 실험·외부 검토가 필요한 항목만** 모은 실행 목록입니다.
 이번 점검에서 직접 고친 내용과 근거는 `REVIEW_TODO.md` §34에, 제출 폼용 문구는 `ARR_CHECKLIST.md`에 있습니다.
 
+> **2026-12-19 10차 갱신:** Top-tier 리뷰(64/100, Probably reject) 대응으로 원고를 "supersession is not a date"와 "a gate is not a prompt" 두 명제 중심으로 재구성했습니다. 새 오프라인 오류 해부(`analyze_error_anatomy.py`, 부록 K.5: closed 21개 분포, 25개 full run의 precision/recall·stale 8/2,597, GPT-4o 라벨 유발 오탐 7/9 vs Gemini 1/6, 4계열 공통 64쌍 만장일치 50/50 정답, P2 오류 비대칭)를 반영했습니다. 아래 P0-1(372쌍 재현 불가), P0-3(독립 adjudication 없음), P1-1(추가 seed 없음)은 저자 몫으로 그대로 남아 있습니다.
+
 판정 요약: **Borderline / Weak Reject (변동 없음).** 이번 실측으로 P0-2의 프롬프트 혼입을 분리했더니 **gate_only의 이득(0.902 vs. 0.851)은 프롬프트 어휘였고, 같은 프롬프트에서 닫힌 passage만 제거하면 이득이 없음**(F1 0.853 vs. 0.857, 1교정/1파괴, 동일 입력 80쌍 변화 0)을 확인했습니다. 다중 모델 교차 검증(Gemini 3.5 Flash-Lite 2 seed, GPT-OSS-20B/120B, Qwen 3.8-27B)에서도 같은 패턴이고, 라벨 표시 손실은 GPT-4o 특이적이며 모델 간 일치는 81–94%입니다. CourtListener 감사로 49개 authority 중 39개를 확인하고 교체 판결 1/5만 citing graph에서 확인했습니다. 이로써 논문의 정직성과 방법론적 기여("a gate is not a prompt")는 강해졌지만, **P0-1(372쌍 재현 불가), P0-3(독립 사람 adjudication 없음), P1-1(GPT-4o 추가 seed 없음)**는 남아 있어 Accept 확률은 여전히 낮습니다.
 
 ## P0 — 없으면 reject 위험

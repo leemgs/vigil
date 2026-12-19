@@ -69,10 +69,10 @@
   {labels (same passages): 7 vs.\ 2 NO$\to$YES flips.};
 
 \end{tikzpicture}
-\caption{Supersession is not a date, and a prompt-level gate is not evidence of removal (small set, one model per contrast).
-Left: an authority's validity interval ends when a later opinion closes it, so a filter on the authority's own decision date admits it at a later query date; a closed authority necessarily pre-dates the query, as do all 21 closed passages of the 100-pair set (Appendix~\ref{app:mechanism}).
-Right: \plre{} F1 of the controlled 100-pair re-run at seed 0 (Table~\ref{tab:controlled}, Appendix~\ref{app:controlled}).
-Gate only and \sysname{} Full receive identical passages; adding validity labels lowers F1 from 0.896 to 0.806, with 7 vs.\ 2 NO$\to$YES flips (9 vs.\ 1 at seed 1).
-``Gate only, matched'' keeps the no-gate system prompt and drops only the closed passages: its two changed decisions (one corrected, one broken; 0 of 80 identical-input changes) show that the gate-only gain is prompt wording; Gemini 3.5 Flash-Lite shows the same pattern (Appendix~\ref{app:crossmodel}).}
+\caption{Supersession is not a date, and a gate is not a prompt.
+Left: a validity interval ends at a later opinion, so a decision-date filter admits a closed authority; all 21 closed passages of the 100-pair set pre-date the query (Appendix~\ref{app:mechanism}).
+Right: \plre{} F1 at seed 0 (Table~\ref{tab:controlled}).
+Gate only and \sysname{} Full see identical passages; adding labels lowers F1 from 0.896 to 0.806 (7 vs.\ 2 NO$\to$YES flips).
+Matched removal (no-gate prompt, closed passages dropped) changes one decision each way: the gate-only gain is prompt wording (Appendix~\ref{app:crossmodel}).}
 \label{fig:teaser}
 \end{figure*}

@@ -1,12 +1,13 @@
 \begin{abstract}
 Retrieval-augmented generation treats semantically close documents as interchangeable evidence.
-In law, a close precedent may already have been narrowed or overruled---by a later opinion that need not resemble it.
+In law, a close precedent may already be narrowed or overruled by a later opinion that need not resemble it.
 We formalize this as Product--Litigation Risk Entailment (\plre): whether a product's attributes entail a legal-risk theory under authority operative at a query date.
-Validity is not a property of the authority's own date: a closed authority necessarily pre-dates the query, so a document-date filter cannot remove it (in our 100-pair set it removes none of the 21 closed passages, as the definition requires).
-\sysname{} (Validity-Interval Gating in Litigation) extracts treatment edges from later opinions into validity intervals, with negative-treatment micro-F1 0.80 on gold spans and 0.81 against a commercial citator, and applies them as a retrieval-time gate.
-In the pre-loss 372-pair pipeline, gating raised \plre{} F1 from 0.72 to 0.78 and cut stale citations from 12.7\% to 4.1\% (point estimates; the file was lost).
-On the released 100-pair replacement set (author-reviewed labels, two seeds), a prompt-matched control that differs only in dropping closed passages gives no removal gain (F1 0.853 vs.\ 0.857): the gate-only advantage (0.902 vs.\ 0.851) is prompt wording, and validity labels hurt GPT-4o but not Gemini 3.5 Flash-Lite, while four model families agree on 81--94\% of decisions.
-A CourtListener audit resolves 39/49 authorities and corroborates 1 of 5 supersession links.
-We read the 100-pair evidence as a direction, not a size (small, author-reviewed labels, one model per contrast), and favor validity at retrieval over the prompt.
+Validity is relational: a closed authority necessarily pre-dates the query, so no document-local filter is exact (Proposition~\ref{prop:local}) and a date filter removes none of the 21 closed passages in our 100-pair set.
+\sysname{} extracts treatment edges into validity intervals $[s_v,e_v(t))$ (negative-treatment micro-F1 0.80 on gold spans, 0.81 against a citator) and gates retrieval at query time, with error bounded by missed closing edges and false closures (Proposition~\ref{prop:gate}).
+We then separate two interventions that gate evaluations conflate.
+On the 100-pair replacement set (author-reviewed labels, two seeds), a prompt-matched control attributes the apparent gate-only gain (0.902 vs.\ 0.851) to prompt wording: dropping the same passages under the no-gate prompt gives 0.853 vs.\ 0.857.
+Validity labels on identical passages act as an affirmation cue (seven label-induced false positives on GPT-4o, three with all-open status; no consistent penalty on Gemini) while four families agree on 81--94\% of decisions (all 50 unanimous decisions correct on their 64 shared pairs).
+Pre-loss 372-pair pipeline estimates remain the only removal magnitude (F1 0.72 to 0.78; stale citations 12.7\% to 4.1\%); a CourtListener audit resolves 39/49 authorities and corroborates 1 of 5 supersession links.
+Validity must act on the evidence, and a gate must be tested against an unannounced prompt.
 \sysname{} is decision support, not legal advice.
 \end{abstract}

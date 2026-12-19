@@ -173,6 +173,13 @@ Point-in-time validity accuracy & 0.88 \\
 \label{tab:p2_closure}
 \end{table}
 
+\paragraph{Error anatomy of the treatment layer.}
+The two error directions are asymmetric: against the citator reference, 33 of 162 negative-treatment actions are missed (20.4\%), while 27 of 156 predicted actions are relation-level false positives and only 7 change a closing or down-weighting action (4.5\% false-action rate; 20 relation-level errors leave the action unchanged).
+Missed actions thus outnumber action-changing false alarms by 33 to 7.
+By relation, \textsc{Overrules} is strongest (gold-span and citator F1 0.85), \textsc{Supersedes} next (0.81 and 0.80), and material \textsc{Narrows} weakest (0.75 and 0.78; recall 0.71 and 0.77), so the lowest recall sits in the relation that only down-weights.
+Action dates err by a median of 18 days (mean 31, 90th percentile 74), and the resulting point-in-time validity accuracy is 0.88 (12\% error), inside the Proposition~\ref{prop:gate} bound evaluated at the P2 rates (20.4\% $+$ 4.5\% $=$ 24.9\%).
+A surface heuristic on the same 600 spans reaches negative-treatment F1 0.52 (P 0.71, R 0.41) against 0.80 for the extractor, recovering explicit \textsc{Overrules}/\textsc{Supersedes} mentions but little material \textsc{Narrows}.
+
 \section{Edge-Error Propagation}
 \label{app:propagation}
 
@@ -625,6 +632,7 @@ open only & 40 & 6 & 0.150 & 3 & 0.075 \\
 \paragraph{Is the penalty one archetype?}
 It is not: \sysname{} Full is below gate only in four of the five product archetypes at both seeds and equal in the fifth, where every condition reaches F1 1.000 (at seed 0, deployment/product liability 0.667 vs.\ 0.750, output reproduction 0.769 vs.\ 1.000, privacy/publicity 0.857 vs.\ 0.923, training-data ingestion 0.800 vs.\ 0.857).
 Each archetype holds 20 pairs with six positives, so these cells support the ordering across archetypes, not the size of any one gap; \texttt{outputs/label\_effect\_seed*.md} carries the table for both seeds.
+The paired false-positive decomposition is in Table~\ref{tab:label_anatomy}: Gemini 3.5 Flash-Lite shows 1 and 6 label-induced false positives against 7 and 9 for GPT-4o, and its strata gaps are small and sign-changing.
 
 \subsection{What the re-run can attribute: date reach and input matching}
 \label{app:mechanism}
@@ -770,6 +778,7 @@ Across the four model families tested, no model shows a correction surplus from 
 
 The label-display contrast is model-dependent: GPT-4o loses heavily (1 corrected against 8 broken in favour of the display), Gemini 3.5 Flash-Lite gains slightly at seed 0 (5 against 1, F1 0.857 vs.\ 0.800) and is level at seed 1 (5 against 6, 0.806 vs.\ 0.812), and GPT-OSS-20B has no gate-only condition.
 All models nevertheless agree with one another on 81--94\% of decisions (Cohen's $\kappa$ 0.61--0.86; Table~\ref{tab:crossmodel_agreement}), so the author-confirmed labels are not idiosyncratic to one model family; the disagreement is about what prompt-level status information does.
+On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 decisions are unanimous and all 50 are correct, majority-of-4 is 60/64 (0.938), and all 14 disagreements contain an error (Table~\ref{tab:consensus_anatomy}; Appendix~\ref{app:anatomy}).
 This is agreement among models, not agreement with an independent human adjudicator.
 
 \begin{table*}[t]
@@ -844,6 +853,124 @@ No gate & GPT-4o -- GPT-OSS-20B & 39 & 0.872 & 0.734 \\
 \end{adjustbox}
 \caption{Inter-model agreement on the same condition and the same pairs (seed-0 runs; ``Agree'' is raw agreement, $\kappa$ is Cohen's kappa).}
 \label{tab:crossmodel_agreement}
+\end{table}
+
+\subsection{Error anatomy of the 100-pair re-run}
+\label{app:anatomy}
+
+The error anatomy is computed offline from the confirmed pair file and the published predictions (\texttt{scripts/analyze\_error\_anatomy.py}; \texttt{outputs/error\_anatomy.md}); no API call and no new legal judgement are involved.
+Table~\ref{tab:closed_anatomy} locates the 21 closed passages: they occupy 20 pairs, all of them stale-authority distractors (19 pairs with one closed passage and one with two), from 9 distinct \texttt{doc\_id}s that reduce to five distinct decisions (\textit{Oracle}, Fed.\ Cir., 10 passages across the two \texttt{doc\_id}s; \textit{Andersen}, 4; \textit{Gonzalez}, 9th Cir., 3; \textit{Raw Story}, 2; \textit{Fox News}, 2).
+A closed passage is ranked first in all 20 pairs (20 of 21 passages).
+All 21 were decided on or before the query date and none after it; the 11 post-query passages of the set are all open and sit in 11 pairs.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Archetype & Pairs & Closed & Gold-YES pairs & Rank 1 \\
+\midrule
+training-data ingestion & 7 & 8 & 0 & 7 \\
+output reproduction & 7 & 7 & 3 & 7 \\
+model-weight release & 3 & 3 & 0 & 3 \\
+deployment / product liability & 3 & 3 & 3 & 3 \\
+\midrule
+total & 20 & 21 & 6 & 20 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Closed-passage anatomy of the 100-pair set: pairs with a closed passage, closed passages, pairs with gold label YES, and closed passages ranked first. The fifth archetype (privacy/publicity) contains no closed passage.}
+\label{tab:closed_anatomy}
+\end{table}
+
+Table~\ref{tab:run_anatomy} gives the confusion counts and citation anatomy of the 100-pair runs.
+The errors are precision errors: across the 25 full runs, recall is 0.750--1.000 (21 runs at or above 0.867) while precision is 0.632--1.000, and the condition contrasts move precision far more than recall.
+Stale citations occur only where closed passages can enter: 8 of 2{,}597 citations across all runs (GPT-4o no gate 1/107, date filter 1/118 and B5 2/142 per seed; Gemini seed 0 no gate 1/79; GPT-OSS-20B no gate 1/37); every gated and matched run cites none.
+Citations of identifiers absent from the shown passages (unseen cites in Table~\ref{tab:run_anatomy}) are counted separately and are not stale citations by construction.
+
+\begin{table*}[h]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccccccccc}
+\toprule
+Model (seed) & Condition & $n$ & TP & FP & FN & TN & P & R & F1 & Stale/cites \\
+\midrule
+GPT-4o (s0) & \sysname{} Full & 100 & 29 & 13 & 1 & 57 & 0.690 & 0.967 & 0.806 & 0/136 \\
+GPT-4o (s0) & Gate only & 100 & 30 & 7 & 0 & 63 & 0.811 & 1.000 & 0.896 & 0/112 \\
+GPT-4o (s0) & Gate only, matched & 100 & 29 & 9 & 1 & 61 & 0.763 & 0.967 & 0.853 & 0/103 \\
+GPT-4o (s0) & No gate & 100 & 30 & 10 & 0 & 60 & 0.750 & 1.000 & 0.857 & 1/107 \\
+GPT-4o (s1) & \sysname{} Full & 100 & 29 & 15 & 1 & 55 & 0.659 & 0.967 & 0.784 & 0/133 \\
+GPT-4o (s1) & Gate only & 100 & 30 & 6 & 0 & 64 & 0.833 & 1.000 & 0.909 & 0/112 \\
+GPT-4o (s1) & No gate & 100 & 30 & 11 & 0 & 59 & 0.732 & 1.000 & 0.845 & 0/104 \\
+Gemini 3.5 FL (s0) & \sysname{} Full & 100 & 27 & 6 & 3 & 64 & 0.818 & 0.900 & 0.857 & 0/115 \\
+Gemini 3.5 FL (s0) & Gate only & 100 & 26 & 9 & 4 & 61 & 0.743 & 0.867 & 0.800 & 0/104 \\
+Gemini 3.5 FL (s0) & Gate only, matched & 100 & 26 & 14 & 4 & 56 & 0.650 & 0.867 & 0.743 & 0/77 \\
+Gemini 3.5 FL (s0) & No gate & 100 & 27 & 14 & 3 & 56 & 0.659 & 0.900 & 0.761 & 1/79 \\
+Gemini 3.5 FL (s1) & \sysname{} Full & 100 & 27 & 10 & 3 & 60 & 0.730 & 0.900 & 0.806 & 0/119 \\
+Gemini 3.5 FL (s1) & Gate only & 100 & 26 & 8 & 4 & 62 & 0.765 & 0.867 & 0.812 & 0/107 \\
+Gemini 3.5 FL (s1) & Gate only, matched & 100 & 24 & 14 & 6 & 56 & 0.632 & 0.800 & 0.706 & 0/94 \\
+Gemini 3.5 FL (s1) & No gate & 100 & 25 & 13 & 5 & 57 & 0.658 & 0.833 & 0.735 & 0/94 \\
+GPT-OSS-20B (s0) & Gate only, matched & 39 & 13 & 1 & 2 & 23 & 0.929 & 0.867 & 0.897 & 0/39 \\
+GPT-OSS-20B (s0) & No gate & 39 & 13 & 1 & 2 & 23 & 0.929 & 0.867 & 0.897 & 1/37 \\
+GPT-OSS-120B (s0) & \sysname{} Full & 64 & 19 & 0 & 3 & 42 & 1.000 & 0.864 & 0.927 & 0/61 \\
+Qwen 3.8-27B (s0) & \sysname{} Full & 75 & 18 & 7 & 6 & 44 & 0.720 & 0.750 & 0.735 & 0/135 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Confusion and citation anatomy per core condition run on the 100-pair set (39 pairs for GPT-OSS-20B, 64 for GPT-OSS-120B, 75 for Qwen 3.8-27B; the date, post-hoc, and B5 runs and the 20-pair seed-1 matched subset are in Tables~\ref{tab:controlled_seed1} and~\ref{tab:matched}). ``Stale/cites'' is measured against the closed passages of the pair file. Stale citations occur only in ungated or refinement conditions; gated and matched runs cite no closed passage.}
+\label{tab:run_anatomy}
+\end{table*}
+
+Table~\ref{tab:label_anatomy} decomposes the label display on identical passages.
+On GPT-4o the labels add false positives in both seeds (13 against 7 and 15 against 6), with 7 and 9 pairs that no label-free condition answers YES; four and five of them show a narrowed or cautionary passage and three and four only open ones.
+The shift is additive in both context strata: at seed 0 the false-positive rate rises from 0.133 to 0.233 where a weak passage is shown and from 0.075 to 0.150 where only open passages are shown (0.100 to 0.267 and 0.075 to 0.175 at seed 1).
+Gemini 3.5 Flash-Lite shows a much smaller, sign-changing effect (1 and 6 label-induced false positives; F1 0.857 vs.\ 0.800 at seed 0, 0.806 vs.\ 0.812 at seed 1), so the label display is an unreliable framing cue rather than a model-independent validity signal.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccccc}
+\toprule
+Model (seed) & FP Full & FP Gate & Induced & Lost TP & Fixed FP & Weak F/G & Open F/G \\
+\midrule
+GPT-4o (s0) & 13 & 7 & 7 (4/3) & 1 & 1 & 0.233/0.133 & 0.150/0.075 \\
+GPT-4o (s1) & 15 & 6 & 9 (5/4) & 1 & 0 & 0.267/0.100 & 0.175/0.075 \\
+Gemini 3.5 FL (s0) & 6 & 9 & 1 (1/0) & 0 & 4 & 0.067/0.100 & 0.100/0.150 \\
+Gemini 3.5 FL (s1) & 10 & 8 & 6 (3/3) & 0 & 4 & 0.133/0.100 & 0.150/0.125 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label-display anatomy on identical passages (\sysname{} Full vs.\ gate only). ``Induced'': negative pairs that Full answers YES and gate only answers NO (weak/open-only context in parentheses). ``Lost TP'': positives Full answers NO and gate only YES. ``Fixed FP'': gate-only false positives that Full answers NO. ``Weak F/G'': false-positive rate over the 30 negative pairs with a narrowed or cautionary passage shown; ``Open F/G'': over the 40 negative pairs with open passages only (Full/Gate).}
+\label{tab:label_anatomy}
+\end{table}
+
+Table~\ref{tab:consensus_anatomy} reports the seed-0 \sysname{} Full families on their 64 shared pairs: 50 decisions are unanimous and all 50 are correct, the majority of four is right on 60 of 64 (0.938), and all 14 disagreement pairs contain at least one error.
+Pairwise agreement on these pairs ranges from 0.812 (GPT-4o--Qwen) to 0.938 (Gemini--GPT-OSS-120B), with GPT-4o the most frequent sole dissenter (9 pairs); the residual errors sit where the models diverge.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+Model (seed 0) & Errors & Sole dissenter & YES rate \\
+\midrule
+GPT-4o & 6 & 9 & 0.41 \\
+Gemini 3.5 Flash-Lite & 5 & 3 & 0.33 \\
+GPT-OSS-120B & 3 & 3 & 0.30 \\
+Qwen 3.8-27B & 8 & 5 & 0.28 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Consensus anatomy on the 64 pairs shared by the four seed-0 \sysname{} Full families: errors, pairs where the model is the sole dissenter from the other three, and YES rate. Unanimous: 50/64, all correct; majority-of-4 correct: 60/64.}
+\label{tab:consensus_anatomy}
 \end{table}
 
 \subsection{Scope of the two evaluation sets}
@@ -983,6 +1110,7 @@ Gonzalez, 9th Cir.\ (2021-06-22) & vacated by \textit{Gonzalez v.\ Google} (2023
 
 Table~\ref{tab:availability} separates what is in the anonymized supplementary material now from what is released at publication and what cannot be released.
 Nothing in the first group depends on the withheld data: the controlled re-run of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
+The error-anatomy tables (Appendix~\ref{app:anatomy}) and the mechanism, label, matched-gate, and cross-model summaries are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_error\_anatomy.py} and the other \texttt{analyze\_*.py}).
 The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
 The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, not independently annotated (\S\ref{sec:plre_recovery}).
 
@@ -996,7 +1124,7 @@ Artifact & Status \\
 \midrule
 100-pair set, proposal file, review sheets, 49-authority registry & supplement \\
 Harness, tests, offline audit scripts, pinned requirements & supplement \\
-Per-instance predictions and aggregates, seeds 0 and 1 & supplement \\
+Per-instance predictions, aggregates, and error-anatomy outputs, seeds 0 and 1 & supplement \\
 Schemas and empty templates of the other splits & supplement \\
 VIGIL-Dataset (1{,}247 dockets), splits, seeds & at publication \\
 Annotation guidelines, defendant-frequency table & at publication \\

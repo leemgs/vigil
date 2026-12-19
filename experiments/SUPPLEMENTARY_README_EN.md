@@ -4,12 +4,12 @@ This archive accompanies an anonymous submission. It contains the code used to
 compare retrieval-time validity gating with ungated conditions on PLRE pairs,
 the tests that check that code, the 100-pair replacement evaluation set with its
 author-reviewed labels and review sheets, and the per-instance model predictions
-with the aggregate results that the paper's controlled re-run (§5.4, App. I)
+with the aggregate results that the paper's controlled re-run (§5.4, App. K)
 reports, for both decoding seeds (0 and 1), together with the prompt-matched
-gate control (App. I.4), the cross-model check on Gemini 3.5 Flash-Lite,
-GPT-OSS-20B/120B and Qwen 3.8-27B (App. I.5), and the CourtListener audit of
-the 49-authority registry (App. I). Every number in that section can
-therefore be re-derived from this archive alone, either from the published
+gate control (App. K.3), the cross-model check on Gemini 3.5 Flash-Lite,
+GPT-OSS-20B/120B and Qwen 3.8-27B (App. K.4), the error anatomy (App. K.5),
+and the CourtListener audit of the 49-authority registry (App. L). Every number
+in that section can therefore be re-derived from this archive alone, either from the published
 files under `outputs/` or by re-running the harness on
 `data/plre_test_100.confirmed.jsonl`.
 
@@ -55,6 +55,12 @@ Generative Language API, Groq for open-weights models) and `analyze_crossmodel.p
 reproduces the cross-model tables from the saved predictions.
 `analyze_matched_gate.py` compares `gate_only_matched` with `vigil_no_gate` and
 `gate_only` (prompt-matched removal contrast).
+`analyze_error_anatomy.py` reports the error anatomy of the same predictions:
+the distribution of the 21 closed passages (pairs, archetypes, ranks, query
+dates, gold labels), the confusion counts and stale/unseen citations per model
+and condition, the label-display false-positive decomposition for GPT-4o and
+Gemini (weak-label and open-only strata), and cross-family consensus on the 64
+pairs shared by the four seed-0 `vigil_full` runs.
 `audit_courtlistener.py` queries the CourtListener REST API v4 with
 `COURTLISTENER_TOKEN` for the 49-authority registry and writes
 `courtlistener_audit.{csv,md,json}`; it is the only script that needs network
@@ -77,6 +83,7 @@ does not cover label, harness, or subset variation.
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
+           analyze_error_anatomy.py
            run_crossmodel.py  audit_courtlistener.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
@@ -112,7 +119,7 @@ budget of `b5`.
 
 ## Published results
 
-`outputs/` holds the run reported in §5.4 and App. I, one file per condition and
+`outputs/` holds the run reported in §5.4 and App. K, one file per condition and
 seed, so the numbers can be checked without spending API budget:
 
 | File | Content |
@@ -129,6 +136,7 @@ seed, so the numbers can be checked without spending API budget:
 | `crossmodel/preds_{model}_{condition}_seed{0,1}.jsonl` | `run_crossmodel.py`: Gemini 3.5 Flash-Lite (seeds 0,1, 100 pairs, four conditions), GPT-OSS-20B (39-pair subset), GPT-OSS-120B (64 pairs) and Qwen 3.8-27B (75 pairs), one condition each |
 | `crossmodel/subset39.jsonl` | the 39-pair subset (20 distractor + 19 non-distractor) used for GPT-OSS-20B |
 | `crossmodel_summary.md` / `.csv` | `analyze_crossmodel.py`: condition scores, paired contrasts and pairwise inter-model agreement |
+| `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 
 Regenerating them needs API access and the same model snapshot; the row order
