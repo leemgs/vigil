@@ -26,6 +26,8 @@
 | 다중 모델 교차 검증 (부록 K.4) | `run_crossmodel.py` + `analyze_crossmodel.py`: 같은 프롬프트로 Gemini 3.5 Flash-Lite(2 seed, 100쌍, 4조건), GPT-OSS-20B(39쌍), GPT-OSS-120B(64쌍), Qwen 3.8-27B(75쌍)을 실행하고 조건별 F1·대비·모델 간 일치율/κ를 계산합니다 |
 | 판례 registry 감사 (부록 I) | `audit_courtlistener.py`: CourtListener REST API v4로 49개 authority의 존재·결정일·법원·docket을 대조하고, 닫힌 판례의 citing graph에 교체 판결이 있는지 확인합니다 (`COURTLISTENER_TOKEN` 필요) |
 | 오류 해부 (부록 K.5) | `analyze_error_anatomy.py`: 닫힌 passage 21개의 분포(20쌍·9 doc_id·5 판결, 전부 query 이전, 20/21이 1순위), 25개 full run의 TP/FP/FN/TN·stale/미노출 인용, GPT-4o/Gemini 라벨 표시 오탐 분해(약한 라벨/전부 open 층), 4개 계열 공통 64쌍의 합의(만장일치 50/50 정답)를 예측 파일만으로 계산합니다 |
+| 짝지은 추론·효과 크기·archetype 오류 (부록 K.6) | `analyze_inference.py`: 조건 대비별 exact McNemar, Clopper–Pearson 승산비 CI, 짝지은 bootstrap CI(ΔF1·Δaccuracy·ΔYES율), 모델–seed 복제를 합친 층화 pooled 검정, 25개 full run 요약, archetype별 오류 분해를 예측 파일만으로 계산합니다 |
+| 판례 원문 대조 (부록 L) | `verify_courtlistener_primary.py`: `courtlistener_primary_verification.json`(닫힌 판결 5건의 CourtListener 공개 opinion page 판독 기록)을 registry·API 감사와 대조·검증하고 마크다운을 렌더합니다. citation graph 1/5, 원문 확인 4/5, 나머지 1건은 같은 법원의 상반 판단 |
 
 ## 원본(backup) 대비 수정한 결함
 
@@ -94,7 +96,7 @@ python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems
 ./run_all.sh ../data/plre_test_100.confirmed.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
 ```
 
-결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 K.1의 표가 이 출력입니다). 날짜 필터 도달 범위와 입력 일치 감사는 `outputs/mechanism_seed{0,1}.md`와 `outputs/mechanism_summary.csv`입니다(`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; 논문 부록 K.2의 표가 이 출력입니다). 오류 해부는 `python scripts/analyze_error_anatomy.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 만들어 `outputs/error_anatomy.{md,csv}`에 저장합니다(논문 부록 K.5).
+결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 K.1의 표가 이 출력입니다). 날짜 필터 도달 범위와 입력 일치 감사는 `outputs/mechanism_seed{0,1}.md`와 `outputs/mechanism_summary.csv`입니다(`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; 논문 부록 K.2의 표가 이 출력입니다). 오류 해부는 `python scripts/analyze_error_anatomy.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 만들어 `outputs/error_anatomy.{md,csv}`에 저장합니다(논문 부록 K.5). 짝지은 추론은 `python scripts/analyze_inference.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 `outputs/inference_summary.{md,csv}`에 저장합니다(부록 K.6). 판례 원문 대조는 `python scripts/verify_courtlistener_primary.py`로 검증·렌더합니다(`outputs/courtlistener_primary_verification.{json,md}`, 부록 L).
 
 **2026-12-18 추가 실험(부록 K.3–K.4, 판례 감사).**
 - 프롬프트 일치 게이트 대조: `PLRE_SEEDS=0 PLRE_OUT_DIR=../outputs/matched_gate python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems gate_only_matched`로 실행했고, 공개 파일은 `outputs/matched_gate/gpt4o_matched_seed0_full.jsonl`(100쌍)과 `gpt4o_matched_seed1_distractors20.jsonl`(seed 1, distractor 20쌍 부분 재실행)입니다. 요약은 `analyze_matched_gate.py` → `outputs/matched_gate_summary.{md,csv}`.

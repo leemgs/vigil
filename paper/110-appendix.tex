@@ -1040,6 +1040,65 @@ Two seeds and one prompt per condition are also too few to estimate run-to-run v
 What the record supports is narrower and still useful: when the same evidence is presented with authority statuses attached, GPT-4o attributes exposure that it declines to attribute without them, and it does so even where the statuses are all \emph{open}.
 That is the difference between changing retrieval and annotating a prompt, and it is why we report the label display as a framing effect rather than as a validity mechanism; the prompt-matched control (Appendix~\ref{app:matched}) and the cross-model check (Appendix~\ref{app:crossmodel}) show that neither the label effect nor the gate-only gain can be taken as a model-independent measurement of passage removal.
 
+\subsection{Paired inference, effect sizes, and per-archetype errors}
+\label{app:inference}
+
+\texttt{analyze\_inference.py} recomputes, offline from the confirmed pair file and the published predictions, the exact McNemar tests, conditional odds ratios (Clopper--Pearson 95\% CI), paired-bootstrap CIs, and per-archetype confusion counts behind the mechanism asymmetry of Corollary~\ref{cor:asymmetry} (\path{outputs/inference_summary.md} and \path{outputs/inference_summary.csv}).
+Table~\ref{tab:inference} pools independent model--seed replications: the exact test is the two-sided binomial test on the pooled discordant counts, and the bootstrap resamples pairs within each replication (10{,}000 draws).
+Under the matched prompt, removal corrects 3 decisions and breaks 6 across the four replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, GPT-OSS-20B; 339 pairs; McNemar $p=0.51$; $\Delta$F1 $-0.015$ $[-0.043,+0.009]$), bounding any benefit below the announced-prompt contrast (three 100-pair replications, 300 pairs: 16 corrections against 3, $p=0.004$; $\Delta$F1 $+0.052$ $[+0.015,+0.091]$).
+Label display on identical passages shifts GPT-4o toward YES (16 against 3, $p=0.004$; $\Delta$YES $+6.5$ points $[+2.5,+11.0]$; $\Delta$F1 $-0.108$ $[-0.164,-0.057]$) and does not replicate on Gemini 3.5 Flash-Lite (9 against 8, $p=1.0$; $\Delta$YES $+0.5$ points $[-3.5,+4.5]$).
+At fixed passages the prompt alone (matched against gate-only prompt, GPT-4o seed 0) moves 3 decisions one way and 2 the other ($\Delta$F1 $-0.043$ $[-0.111,+0.013]$), consistent with the announced sentence carrying the gate-only gain.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Contrast (replications) & $n$ & $b/c$ & McNemar $p$ & OR [95\% CI] & fix/brk & $\Delta$F1 [95\% CI] \\
+\midrule
+Removal, matched prompt (4) & 339 & 3/6 & 0.51 & 0.50 [0.08, 2.34] & 3/6 & $-0.015$ $[-0.043, +0.009]$ \\
+Gate-only prompt, announced (3) & 300 & 3/16 & 0.004 & 0.19 [0.04, 0.66] & 16/3 & $+0.052$ $[+0.015, +0.091]$ \\
+Prompt only, fixed passages (1) & 100 & 3/2 & 1.00 & 1.50 [0.17, 17.96] & 1/4 & $-0.043$ $[-0.111, +0.013]$ \\
+Label display, GPT-4o (2) & 200 & 16/3 & 0.004 & 5.33 [1.53, 28.56] & 1/18 & $-0.108$ $[-0.164, -0.057]$ \\
+Label display, Gemini 3.5 FL (2) & 200 & 9/8 & 1.00 & 1.12 [0.39, 3.35] & 10/7 & $+0.025$ $[-0.028, +0.081]$ \\
+Label display, all 4 repl. & 400 & 25/11 & 0.029 & 2.27 [1.08, 5.12] & 11/25 & $-0.043$ $[-0.082, -0.006]$ \\
+VIGIL Full vs.\ no gate, GPT-4o (2) & 200 & 10/5 & 0.30 & 2.00 [0.62, 7.46] & 3/12 & $-0.057$ $[-0.105, -0.012]$ \\
+VIGIL Full vs.\ no gate, Gemini (2) & 200 & 7/16 & 0.093 & 0.44 [0.15, 1.12] & 18/5 & $+0.083$ $[+0.022, +0.149]$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stratified pooled paired tests on the 100-pair re-run (\texttt{outputs/inference\_summary.csv}). Reps: model--seed replications (100 pairs each; the GPT-OSS-20B replication has 39). $b$ = A YES/B NO, $c$ = A NO/B YES discordant pairs; OR $= b/c$ with Clopper--Pearson 95\% CI; fix/brk are gold-relative; $\Delta$F1 $=$ F1(A) $-$ F1(B) with stratified paired-bootstrap 95\% CI. Contrasts: removal matched $=$ \texttt{gate\_only\_matched} vs.\ \texttt{vigil\_no\_gate}; gate-only prompt $=$ \texttt{gate\_only} vs.\ \texttt{vigil\_no\_gate}; prompt only $=$ \texttt{gate\_only\_matched} vs.\ \texttt{gate\_only}; label display $=$ \texttt{vigil\_full} vs.\ \texttt{gate\_only}.}
+\label{tab:inference}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& Pairs & Distr. & Full F1 & Gate only F1 & Matched & Label FP \\
+Archetype & (YES) & (closed) & s0/s1 & s0/s1 & fix/brk s0 & s0/s1 \\
+\midrule
+deployment / product liability & 20 (6) & 3 (3) & 0.667/0.632 & 0.750/0.750 & 0/0 & 2/3 \\
+model-weight release & 20 (6) & 3 (3) & 1.000/1.000 & 1.000/1.000 & 0/0 & 0/0 \\
+output reproduction & 20 (6) & 7 (7) & 0.769/0.714 & 1.000/1.000 & 0/1 & 2/3 \\
+privacy / publicity & 20 (6) & 0 (0) & 0.857/0.857 & 0.923/0.923 & 0/0 & 1/1 \\
+training-data ingestion & 20 (6) & 7 (8) & 0.800/0.800 & 0.857/0.923 & 1/0 & 2/2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Per-archetype error decomposition, GPT-4o seeds 0--1: F1 of \sysname{} Full and gate only, matched-removal fixed/broken pairs against no gate at seed 0, and label-induced false positives (\sysname{} Full YES, gate only NO on a negative pair).}
+\label{tab:archetype_errors}
+\end{table}
+
+Across the five archetypes, GPT-4o label-induced false positives appear in four of five (all but model-weight release, where every condition reaches F1 1.000), 7 at seed 0 and 9 at seed 1; Gemini 3.5 Flash-Lite shows 1 at seed 0 (training-data only) and 6 at seed 1 (all five archetypes, Table~\ref{tab:archetype_errors}).
+Matched removal changes only two pairs at GPT-4o seed 0: it corrects one training-data pair and breaks one output-reproduction pair, the same sign pattern that Gemini seeds 0--1 show in those two archetypes, with no archetype showing a correction surplus.
+The 25 full runs of the 100-pair re-run (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} and \texttt{outputs/inference\_summary.csv}: recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 
@@ -1053,12 +1112,14 @@ The ten unresolved entries are two state-court decisions (\textit{Rosenbach}, \t
 The audit exposed three docket errors and one date difference, each corrected against the primary orders and dockets: \texttt{t\_tremblay\_2024} is a single 2024-02-12 order in both 23-cv-03223-AMO (Dkt.\ 104) and 23-cv-03416-AMO (Dkt.\ 32), reported at 716 F.\ Supp.\ 3d 772; CourtListener indexes it twice (cluster 9611429, captioned \textit{Silverman v.\ OpenAI} and carrying the citation, and cluster 9611445, captioned \textit{Tremblay} with no citation); \texttt{t\_fox\_2018} is Docket Nos.\ 15-3885(L), 15-3886(XAP) (not 16-3702); \texttt{p\_patel\_2019} is No.\ 18-15982 (not 17-16783, the \textit{hiQ Labs v.\ LinkedIn} appeal); and \texttt{d\_garcia\_2025} is dated 2025-05-21, its filing date (signed 2025-05-20, Dkt.\ 115, 785 F.\ Supp.\ 3d 1157; not 2025-05-20 or Dkt.\ 122).
 Every query date in the 100-pair set is at least a day later, so no passage changes its pre/post-query status.
 
-\paragraph{Citing graph and supersession.}
+\paragraph{Citing graph and primary-record check.}
 All nine closed \texttt{doc\_id} rows (five distinct decisions; Table~\ref{tab:cl_closed}) resolve to CourtListener clusters.
-For each we walked the citing-opinion list (\texttt{opinions-cited}) and checked whether the decision named as the superseding one in the registry's treatment note appears among the citing opinions.
-It does for one of the five: the Supreme Court's \textit{Google v.\ Oracle} opinion cites the Federal Circuit decision (16 citing opinions in all).
-For the other four (two same-docket orders, a vacated Ninth Circuit decision, and a district decision with no indexed citation edges) the superseding decision is not in the citation graph; 66 citing opinions were retrieved for the vacated Ninth Circuit decision without it.
-The public citation graph therefore confirms bibliographic identity and one supersession link, but it cannot act as a citator for negative treatment; treatment extraction remains necessary (Appendix~\ref{app:edge}).
+Walking the citing-opinion list (\texttt{opinions-cited}), the decision named as closing in the registry appears among the citing opinions for one of the five: the Supreme Court's \textit{Google v.\ Oracle} opinion cites the Federal Circuit decision (16 citing opinions in all).
+For the other four we read the CourtListener opinion pages of the candidate closing records themselves (\path{courtlistener_primary_verification.json}, \path{verify_courtlistener_primary.py}; Table~\ref{tab:cl_closed}).
+Three closing events are confirmed from the primary text: the 2024 \textit{Andersen} order in the same docket (23-cv-00201-WHO) refers to the ``October 2023 Order'' (Dkt.\ 117) and dismisses the DMCA claims with prejudice; the Second Circuit's \textit{Fox News v.\ TVEyes} opinion (883 F.3d 169) ``reverse[s] the order of the district court'' on fair use; and the Supreme Court's per curiam \textit{Gonzalez v.\ Google} (598 U.S. 617) is captioned ``2 F.\ 4th 871, vacated and remanded'' and vacates the Ninth Circuit judgment.
+The fifth, \textit{Raw Story}, is not a formal supersession: \textit{The Intercept} (767 F.\ Supp.\ 3d 18) reached the opposite Article III standing conclusion on the same district's \S\,1202(b)(1) claim, and neither opinion cites the other.
+The citation graph misses the three confirmed edges for a concrete reason: the later opinion refers to the earlier decision by slip-opinion name or docket (Andersen), was scanned and its 23 extracted authorities do not list 124 F.\ Supp.\ 3d 325 (Fox News), or writes the citation as ``2 F.\ 4th 871'' in a preliminary print whose extracted-authority list holds only \textit{Twitter v.\ Taamneh} (Gonzalez).
+The public citation graph therefore confirms bibliographic identity and one closing edge; with the primary text, 4 of 5 closing events are confirmed and the fifth is a same-district conflict, so the graph cannot act as a citator for negative treatment and treatment extraction remains necessary (Appendix~\ref{app:edge}).
 
 \begin{table}[h]
 \centering
@@ -1075,7 +1136,9 @@ Decision date matches (of resolved) & 39 / 39 \\
 Court matches (of resolved) & 39 / 39 \\
 Docket matches after normalisation & 39 / 39 \\
 Closed \texttt{doc\_id} rows resolved & 9 / 9 (5 decisions) \\
-Superseding decision in citing graph & 1 / 5 decisions \\
+Closing record in the API citation graph & 1 / 5 decisions \\
+Closing event confirmed from primary text & 4 / 5 decisions \\
+Same-district conflict, no formal supersession & 1 / 5 decisions \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1085,22 +1148,22 @@ Superseding decision in citing graph & 1 / 5 decisions \\
 
 \begin{table}[h]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{@{}llcc@{}}
+\begin{tabular}{@{}lccp{2.35cm}p{2.35cm}@{}}
 \toprule
-Closed decision & Registry treatment note & CL cluster & Citing / in graph \\
+Closed decision & CL cluster & Citing / in graph & Closing record & Primary text \\
 \midrule
-Andersen (2023-10-30) & superseded by 2024-08-12 order & 9610335 & 3 / no \\
-Raw Story (2024-11-07) & not followed by Intercept (2025-02-20) & 11226234 & 1 / no \\
-Oracle, Fed.\ Cir.\ (2018-03-27) & reversed by \textit{Google v.\ Oracle} (2021) & 4481135 & 16 / yes \\
-Fox News (2015-08-25) & reversed by 2d Cir.\ (2018-02-27) & 7315155 & 0 / no \\
-Gonzalez, 9th Cir.\ (2021-06-22) & vacated by \textit{Gonzalez v.\ Google} (2023) & 4893729 & 66 / no \\
+Andersen (2023-10-30) & 9610335 & 3 / no & 2024-08-12 order, same docket & confirmed (same-docket order) \\
+Raw Story (2024-11-07) & 11226234 & 1 / no & Intercept (2025-02-20), same district & contrary ruling, not a supersession \\
+Oracle, Fed.\ Cir.\ (2018-03-27) & 4481135 & 16 / yes & \textit{Google v.\ Oracle} (2021) & confirmed (citation graph) \\
+Fox News (2015-08-25) & 7315155 & 0 / no & 2d Cir.\ (2018-02-27) & confirmed (reversal) \\
+Gonzalez, 9th Cir.\ (2021-06-22) & 4893729 & 66 / no & \textit{Gonzalez v.\ Google} (2023) & confirmed (vacatur) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The five distinct closed decisions in the 100-pair registry: CourtListener cluster, citing opinions retrieved, and whether the superseding decision named in the treatment note appears among them.}
+\caption{The five distinct closed decisions in the 100-pair registry: CourtListener cluster, citing opinions retrieved, whether the closing record appears in the API citation graph, and what the primary opinion text shows (primary-record verification in the supplement).}
 \label{tab:cl_closed}
 \end{table}
 

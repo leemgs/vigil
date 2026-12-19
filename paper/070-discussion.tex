@@ -2,15 +2,16 @@
 \label{sec:discussion}
 
 \emph{Supersession is not a date.}
-A closing edge is another opinion, often lexically distant, so no document-local filter can decide it (Observation~\ref{obs:notadate}; Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21).
-The treatment layer makes the endpoint computable; its error anatomy says where to invest: closing-edge recall dominates (33 missed actions against 7 action-changing false actions), material \textsc{Narrows} is weakest (F1 0.75), and the P2 rates sit inside the gate bound (24.9\% against 12\% observed error; Proposition~\ref{prop:gate}).
+Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge---another, often lexically distant opinion---not a timestamp on $v$ (Observation~\ref{obs:notadate}).
+No document-local filter can decide it (Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21); the same structure arises when a later regulation amends an earlier one.
+The treatment layer makes the endpoint computable; its error anatomy says where to invest: closing-edge recall dominates, material \textsc{Narrows} is weakest (F1 0.75), and the P2 rates sit inside the gate bound (24.9\% against 12\% observed; Proposition~\ref{prop:gate}).
 
 \emph{A gate is not a prompt.}
 The two interventions share the word validity but not the error theory (Corollary~\ref{cor:asymmetry}).
 A retrieval-time gate removes closed passages before scoring; stale citations appear only through an independent leak (8 of 2{,}597 across runs, all ungated or refinement conditions).
 A prompt label describes the passages: on identical evidence it shifts GPT-4o toward YES additively in both strata, even with all-open status, while Gemini does not share the penalty---framing, not differential evidence (Observation~\ref{obs:labels}).
-The matched control shows the apparent gate-only gain (0.857 to 0.896) is the prompt sentence, not removal (0.853 under the same prompt), and no model in four families shows a correction surplus.
+Pooled exact tests make the split statistical: removal under the matched prompt corrects 3 decisions and breaks 6 ($p=0.51$), the announced gate-only prompt corrects 16 and breaks 3 ($p=0.004$), and GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$) while Gemini is 9 against 8 ($p=1.0$).
+Validity belongs in the retrieval operator, where its error is bounded, not in the prompt text.
 
-The removal magnitude remains unmeasured: the 372-pair estimates are pre-loss point estimates, and the 100-pair set targets the mechanism contrast with author-reviewed labels.
-Consensus (50/50 unanimous decisions correct; every disagreement has an error) says the task is well specified across families.
-The CourtListener audit corroborates bibliographic identity (39/49; 39/39 on date, court, docket) but only 1 of 5 supersession links in the public citing graph, so treatment extraction, not a citation graph, remains the route to closure.
+The 372-pair estimates are pre-loss point estimates, and the 100-pair set targets the mechanism contrast with author-reviewed labels.
+The CourtListener audit corroborates bibliographic identity (39/49 resolved; 39/39 date, court, docket) and shows the citation graph alone understates closure: 1 of 5 closing edges, 4 of 5 confirmed from the opinions, the fifth a same-district conflict; treatment extraction, not a citation graph, remains the route to closure.

@@ -53,8 +53,9 @@ If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
 \end{proposition}
 
 The proof is elementary (Appendix~\ref{app:prop}).
-Proposition~\ref{prop:local} covers date filters and latest-first rerankers (functions of $(m_v,t)$); Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
+Temporal-RAG filters and recency rerankers are document-local maps $\phi(m_v,t)$ and inherit this bound (Proposition~\ref{prop:local}); the endpoint is instead a minimum over incoming closing edges (Eq.~\eqref{eq:end}).
+Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
 These bounds concern evidence validity, not downstream accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$).
-The P2 rates instantiate Eq.~\eqref{eq:gatebound} directly: with a 20.4\% missed-action rate and a 4.5\% action-changing false-action rate ($\mu + \varphi = 24.9\%$), the bound lies above the observed point-in-time validity error of 12\% (accuracy 0.88; Appendix~\ref{app:p2}).
-The CourtListener audit resolves 39/49 authorities (39/39 on date, court, and docket) but finds the named superseding decision in the public citing graph for only 1/5 closed decisions; downstream removal versus label effects are measured separately (\S\ref{sec:controlled}).
+The P2 rates instantiate Eq.~\eqref{eq:gatebound}: 20.4\% missed actions plus 4.5\% action-changing false actions ($\mu+\varphi=24.9\%$) exceed the observed 12\% point-in-time validity error (accuracy 0.88; Appendix~\ref{app:p2}).
+The CourtListener audit resolves 39/49 authorities (39/39 on date, court, and docket); its citation graph holds only 1/5 closing edges, but the opinions confirm the closing event for 4/5 (the fifth is a same-district conflict); removal versus label effects are measured separately (\S\ref{sec:controlled}).
 

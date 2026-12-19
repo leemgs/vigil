@@ -1,7 +1,7 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We ask whether validity gating improves \plre{} over non-VIGIL and no-gate baselines (RQ1), how gate and weighting contribute and how sensitive the gain is to edge errors (RQ2); triage and report ratings evaluate the surrounding system (Appendices~\ref{app:theory}, \ref{app:triage}).
+We ask whether validity gating improves \plre{} over baselines (RQ1) and how sensitive the gain is to edge errors (RQ2); triage and report ratings are in Appendices~\ref{app:theory} and~\ref{app:triage}.
 
 \subsection{Experimental Setup}
 \label{sec:setup}
@@ -69,7 +69,7 @@ $-$ interval gating (flat sim.) & 0.72 & $-0.06$ & 12.7 \\
 \label{tab:ablation}
 \end{table}
 
-Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's miss rate ($\approx$23\% from 0.77 recall) costs 2 F1 points, and masking a further 30\% of negative-treatment edges ($\approx$46\% effective miss) returns F1 to 0.72 with 11.3\% stale citations (Appendix~\ref{app:propagation}); stale citations persist because a closed authority can enter through precedent chaining (\S\ref{sec:rag}).
+Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's miss rate costs 2 F1 points, and masking a further 30\% of negative-treatment edges returns F1 to 0.72 with 11.3\% stale citations (Appendix~\ref{app:propagation}); stale citations persist because a closed authority can enter through precedent chaining (\S\ref{sec:rag}).
 
 \subsection{Controlled Single-Call Re-Run on the 100-Pair Set}
 \label{sec:controlled}
@@ -104,19 +104,20 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 
 \paragraph{Removal versus prompt wording.}
 Gate only raises F1 from 0.857 to 0.896 with no stale citation, but announces that closed authorities were removed.
-With the no-gate prompt and the same passages dropped (matched), F1 is 0.853: one corrected, one broken (McNemar $p=0.50$), 0 of 80 identical-input pairs change, whereas gate only changes three of those 80 (all corrected); Gemini 3.5 Flash-Lite 0/1 and 0/2, GPT-OSS-20B 2/2.
+With the no-gate prompt and the same passages dropped (matched), F1 is 0.853: one corrected, one broken (McNemar $p=0.50$), 0 of 80 identical-input pairs change, whereas gate only changes three of those 80 (all corrected).
+Pooled over the four matched replications, removal corrects 3 decisions and breaks 6 (exact McNemar $p=0.51$), against 16 and 3 for the announced gate-only prompt ($p=0.004$).
 The gate-only advantage is the prompt sentence, not removal; removal guarantees no closed authority enters the context (0 stale citations vs.\ 1/107 ungated at seed 0).
-The magnitude remains the pre-loss estimate of \S\ref{sec:rq2}.
 
 \paragraph{Why a date filter cannot reach closure.}
-All 21 closed passages (20 pairs, 9 authorities, 5 decisions) pre-date their query, so the date filter removes none; it removes 11 post-query passages on 11 pairs and changes no decision there; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
+All 21 closed passages pre-date their query, so the date filter removes none; it removes 11 post-query passages on 11 pairs and changes no decision there; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
 
 \paragraph{Prompt-label interference.}
 \sysname{} Full and gate only see the same passages; they differ only in the \texttt{validity=} field and its prompt sentence.
 Labels add GPT-4o false positives on identical evidence: 13 against 7 at seed 0 and 15 against 6 at seed 1, seven and nine label-induced (four and five with a weak passage, three and four open-only).
-The shift is additive in both strata (FP rate 0.233 vs.\ 0.133 weak; 0.150 vs.\ 0.075 open-only) and raises the YES rate from 0.37 to 0.42 without adding a true positive.
-Gemini 3.5 Flash-Lite shows no penalty (0.857 vs.\ 0.800; 0.806 vs.\ 0.812), so labels are an unreliable framing cue (Observation~\ref{obs:labels}; Corollary~\ref{cor:asymmetry}).
+The shift is additive in both strata and raises the YES rate from 0.37 to 0.42 without adding a true positive.
+Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$), while Gemini 3.5 Flash-Lite shows no penalty (0.857 vs.\ 0.800; 0.806 vs.\ 0.812; pooled 9 against 8, $p=1.0$), so labels are an unreliable framing cue (Observation~\ref{obs:labels}; Corollary~\ref{cor:asymmetry}).
 
 \paragraph{Error anatomy.}
 The errors are precision errors: across the 25 full runs recall is 0.750--1.000 (21 at or above 0.867) against precision 0.632--1.000; stale citations occur only where closed passages can enter (8 of 2{,}597 across runs, none gated).
-On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 decisions are unanimous and all correct, majority-of-4 is 60/64, and all 14 disagreements contain an error; across conditions, pairwise agreement is 81--94\% ($\kappa$ 0.61--0.86; Appendix~\ref{app:anatomy}).
+On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 decisions are unanimous and all correct, majority-of-4 is 60/64, and all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
+Per archetype, label-induced false positives occur in four of five archetypes and matched removal changes only two pairs in two archetypes (Appendix~\ref{app:inference}).
