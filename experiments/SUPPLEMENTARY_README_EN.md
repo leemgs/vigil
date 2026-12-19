@@ -8,7 +8,9 @@ with the aggregate results that the paper's controlled re-run (§5.4, App. K)
 reports, for both decoding seeds (0 and 1), together with the prompt-matched
 gate control (App. K.3), the cross-model check on Gemini 3.5 Flash-Lite,
 GPT-OSS-20B/120B and Qwen 3.8-27B (App. K.4), the error anatomy (App. K.5),
-the paired inference and per-archetype error decomposition (App. K.6), and the
+the paired inference and per-archetype error decomposition (App. K.7), the
+generalization and sensitivity checks -- leave-one-archetype-out, dispute-blocked
+inference and the top-3 defendant split (App. K.8) -- and the
 CourtListener audit of the 49-authority registry with its primary-record check
 (App. L). Every number
 in that section can therefore be re-derived from this archive alone, either from the published
@@ -75,6 +77,13 @@ network access.
 odds-ratio CIs, stratified pooled tests and paired-bootstrap CIs of the
 mechanism contrasts, the 25 full runs, and the per-archetype error
 decomposition from the same predictions (`inference_summary.{md,csv}`).
+`analyze_generalization.py` recomputes the per-archetype P/R/F1 of every
+condition, the leave-one-archetype-out (LOAO) ranges of the pooled contrasts,
+the LOAO transfer of the condition-selection decision, the dispute-level
+checks (27 disputes: cluster bootstrap, sign-flip test, leave-one-dispute-out
+range, dispute-balanced F1, dispute-blocked selection), and the top-3
+defendant sensitivity (Google, Meta Platforms, Anthropic; 44 pairs attributed
+from the focal case captions of the registry) -- `generalization_summary.{md,csv}`.
 `export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
 workbook from the pair files.
 
@@ -93,7 +102,7 @@ does not cover label, harness, or subset variation.
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
-           analyze_error_anatomy.py  analyze_inference.py
+           analyze_error_anatomy.py  analyze_inference.py  analyze_generalization.py
            run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -149,6 +158,7 @@ seed, so the numbers can be checked without spending API budget:
 | `crossmodel_summary.md` / `.csv` | `analyze_crossmodel.py`: condition scores, paired contrasts and pairwise inter-model agreement |
 | `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `inference_summary.md` / `.csv` | `analyze_inference.py`: paired contrasts by model and seed, stratified pooled exact McNemar tests with odds-ratio CIs and paired-bootstrap CIs, per-archetype error decomposition, and the 25 full runs |
+| `generalization_summary.md` / `.csv` | `analyze_generalization.py`: per-archetype P/R/F1 for all conditions, leave-one-archetype-out contrasts and condition-selection transfer, dispute composition, top-3 defendant exclusion/inclusion sensitivity, dispute-cluster bootstrap, dispute-level sign-flip p, leave-one-dispute-out ranges, dispute-balanced F1 and dispute-blocked selection |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
 

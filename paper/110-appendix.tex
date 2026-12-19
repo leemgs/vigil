@@ -987,7 +987,7 @@ Table~\ref{tab:scope} states what separates the 372-pair pipeline results from t
 \toprule
 & 372-pair pipeline (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair re-run (Tab.~\ref{tab:controlled}) \\
 \midrule
-Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file & Paired bootstrap intervals; two seeds; predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
@@ -1098,6 +1098,199 @@ training-data ingestion & 20 (6) & 7 (8) & 0.800/0.800 & 0.857/0.923 & 1/0 & 2/2
 Across the five archetypes, GPT-4o label-induced false positives appear in four of five (all but model-weight release, where every condition reaches F1 1.000), 7 at seed 0 and 9 at seed 1; Gemini 3.5 Flash-Lite shows 1 at seed 0 (training-data only) and 6 at seed 1 (all five archetypes, Table~\ref{tab:archetype_errors}).
 Matched removal changes only two pairs at GPT-4o seed 0: it corrects one training-data pair and breaks one output-reproduction pair, the same sign pattern that Gemini seeds 0--1 show in those two archetypes, with no archetype showing a correction surplus.
 The 25 full runs of the 100-pair re-run (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} and \texttt{outputs/inference\_summary.csv}: recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
+
+\subsection{Generalization and sensitivity: leave-one-archetype-out, disputes, and defendants}
+\label{app:generalization}
+
+\texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the published predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
+The single-call harness fits no parameters on the pairs, so no held-out archetype carries a trained classifier's error: the LOAO checks ask whether a pooled contrast survives leaving out any one archetype, and whether the only archetype-dependent choice the harness makes---which condition to deploy---transfers from four archetypes to the fifth.
+Everything here is measured on the 100-pair re-run only; the 372-pair pipeline of Tables~\ref{tab:plre}--\ref{tab:ablation} cannot be re-split.
+
+\paragraph{Per-archetype performance.}
+Table~\ref{tab:arch_perf} gives P/R/F1 of the four core conditions in each archetype at GPT-4o seed 0 (macro-F1 0.819 \sysname{} Full, 0.906 gate only, 0.864 matched, 0.869 no gate, 0.884 date filter and post-hoc, 0.910 B5; seed 1: 0.801, 0.919 and 0.855 for Full, gate only and no gate); Table~\ref{tab:arch_perf_grid} gives F1 per archetype at GPT-4o seed 1 and Gemini 3.5 Flash-Lite seeds 0--1.
+Model-weight release is perfect under every GPT-4o condition at both seeds.
+Errors concentrate in deployment / product liability (\sysname{} Full 0.667 at seed 0, gate only 0.750) and, for \sysname{} Full only, output reproduction (0.769 at seed 0 and 0.714 at seed 1, against 1.000 for gate only).
+Privacy / publicity has no closed passage and no distractor (0 of the 21 closed passages) and differs across conditions only through label display.
+Gemini 3.5 Flash-Lite reverses the ranking: at seed 0 \sysname{} Full is best or tied in four archetypes (all but training-data, where gate only reaches 0.923 against 0.857), and at seed 1 gate only is best in three (macro-F1 0.810 against 0.802 Full).
+The 39-pair GPT-OSS-20B subset covers four archetypes (3, 3, 13 and 20 pairs) and its 3-pair model-weight slice has no positive pair, so its macro-F1 is not comparable with the 100-pair strata.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}cccc@{}}
+\toprule
+Archetype & Pairs (YES) & Distr. (closed) & \sysname{} Full & Gate only & Matched & No gate \\
+\midrule
+deployment / product liability & 20 (6) & 3 (3) & 0.50/1.00/0.667 & 0.60/1.00/0.750 & 0.55/1.00/0.706 & 0.55/1.00/0.706 \\
+model-weight release & 20 (6) & 3 (3) & 1.00/1.00/1.000 & 1.00/1.00/1.000 & 1.00/1.00/1.000 & 1.00/1.00/1.000 \\
+output reproduction & 20 (6) & 7 (7) & 0.71/0.83/0.769 & 1.00/1.00/1.000 & 0.83/0.83/0.833 & 0.86/1.00/0.923 \\
+privacy / publicity & 20 (6) & 0 (0) & 0.75/1.00/0.857 & 0.86/1.00/0.923 & 0.75/1.00/0.857 & 0.75/1.00/0.857 \\
+training-data ingestion & 20 (6) & 7 (8) & 0.67/1.00/0.800 & 0.75/1.00/0.857 & 0.86/1.00/0.923 & 0.75/1.00/0.857 \\
+\midrule
+Macro F1 & & & 0.819 & 0.906 & 0.864 & 0.869 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Per-archetype precision / recall / F1 of the four core conditions at GPT-4o seed 0, and the macro-F1 over the five archetypes. ``Distr. (closed)'': stale-authority distractor pairs and closed passages in the archetype.}
+\label{tab:arch_perf}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{GPT-4o (s1)} & \multicolumn{4}{c}{Gemini 3.5 FL (s0)} & \multicolumn{4}{c}{Gemini 3.5 FL (s1)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-8} \cmidrule(lr){9-12}
+Archetype & Full & Gate & No gate & Full & Gate & Matched & No gate & Full & Gate & Matched & No gate \\
+\midrule
+deployment / product liability & 0.632 & 0.750 & 0.706 & 0.857 & 0.706 & 0.667 & 0.667 & 0.800 & 0.706 & 0.667 & 0.667 \\
+model-weight release & 1.000 & 1.000 & 1.000 & 0.800 & 0.667 & 0.667 & 0.667 & 0.727 & 0.667 & 0.500 & 0.500 \\
+output reproduction & 0.714 & 1.000 & 0.857 & 0.909 & 0.833 & 0.714 & 0.800 & 0.769 & 0.833 & 0.714 & 0.800 \\
+privacy / publicity & 0.857 & 0.923 & 0.857 & 0.857 & 0.857 & 0.800 & 0.800 & 0.857 & 0.923 & 0.800 & 0.800 \\
+training-data ingestion & 0.800 & 0.923 & 0.857 & 0.857 & 0.923 & 0.857 & 0.857 & 0.857 & 0.923 & 0.769 & 0.833 \\
+\midrule
+Macro F1 & 0.801 & 0.919 & 0.855 & 0.856 & 0.797 & 0.741 & 0.758 & 0.802 & 0.810 & 0.690 & 0.720 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Per-archetype F1 at GPT-4o seed 1 and Gemini 3.5 Flash-Lite seeds 0--1 (GPT-4o seed 0 in Table~\ref{tab:arch_perf}; GPT-4o seed 1 has no matched-prompt run on the 100 pairs).}
+\label{tab:arch_perf_grid}
+\end{table*}
+
+\paragraph{Leave-one-archetype-out.}
+Table~\ref{tab:loao} removes each archetype in turn and recomputes the pooled contrasts of Table~\ref{tab:inference}.
+The matched-removal contrast keeps its sign in all five folds and never shows a correction surplus ($\Delta$F1 between $-0.024$ and $-0.002$; exact McNemar $p$ 0.508--0.727).
+The announced gate-only prompt keeps its sign in all folds ($\Delta$F1 $+0.045$ to $+0.056$), but its evidence is concentrated in output reproduction: leaving that archetype out gives 11 corrected against 1 broken ($p=0.146$), while the other four folds give $p=0.001$--0.035.
+The GPT-4o label contrast keeps its sign in all folds ($\Delta$F1 $-0.127$ to $-0.074$; $p=0.004$--0.057), the all-replication label contrast stays negative everywhere ($-0.060$ to $-0.023$, $p$ up to 0.136), and the Gemini label contrast is centred on zero and changes sign across folds ($-0.010$ to $+0.047$).
+No conclusion changes direction when one archetype is removed, but the two 100-pair contrasts are not uniformly significant across folds.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Contrast & $n$ & $b/c$ & $p$ & fix/brk & $\Delta$F1 & LOAO $\Delta$F1 & LOAO $p$ & Sign \\
+\midrule
+Removal, matched prompt & 339 & 3/6 & 0.508 & 3/6 & $-0.015$ & $-0.024$ to $-0.002$ & 0.508 to 0.727 & yes \\
+Gate-only prompt (announced) & 300 & 3/16 & 0.004 & 16/3 & $+0.052$ & $+0.045$ to $+0.056$ & 0.001 to 0.146 & yes \\
+Label display, GPT-4o & 200 & 16/3 & 0.004 & 1/18 & $-0.108$ & $-0.127$ to $-0.074$ & 0.004 to 0.057 & yes \\
+Label display, Gemini 3.5 FL & 200 & 9/8 & 1.000 & 10/7 & $+0.025$ & $-0.010$ to $+0.047$ & 0.109 to 1.000 & no \\
+Label display, all 4 repl. & 400 & 25/11 & 0.029 & 11/25 & $-0.043$ & $-0.060$ to $-0.023$ & 0.007 to 0.136 & yes \\
+\sysname{} Full vs.\ no gate, GPT-4o & 200 & 10/5 & 0.302 & 3/12 & $-0.057$ & $-0.070$ to $-0.035$ & 0.180 to 0.774 & yes \\
+\sysname{} Full vs.\ no gate, Gemini & 200 & 7/16 & 0.093 & 18/5 & $+0.083$ & $+0.055$ to $+0.098$ & 0.004 to 0.804 & yes \\
+Prompt only, fixed passages (GPT-4o s0) & 100 & 3/2 & 1.000 & 1/4 & $-0.043$ & $-0.069$ to $-0.016$ & 0.625 to 1.000 & yes \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Pooled contrasts under leave-one-archetype-out: the full estimate and the range over the five folds that remove one archetype each. ``Sign'' says whether the direction of $\Delta$F1 is the same in all five folds.}
+\label{tab:loao}
+\end{table*}
+
+\paragraph{LOAO condition selection.}
+Because no parameters are fitted, the only archetype-dependent choice is which condition to deploy.
+Table~\ref{tab:loao_select} chooses the condition with the highest micro-F1 on four archetypes, deploys it on the fifth, and averages F1 over the five held-out archetypes.
+On GPT-4o the transferred macro-F1 is 0.897 (seed 0) and 0.919 (seed 1) against 0.906/0.919 for the condition chosen on all five and 0.919/0.919 for the per-archetype oracle; on Gemini 3.5 Flash-Lite it is 0.856/0.771 against 0.856/0.810 in-sample and 0.869/0.841 oracle.
+The Gemini seed-1 gap comes from the selection flipping between gate only and \sysname{} Full across folds (gate only for deployment and model-weight release, Full for the other three).
+At 20 pairs per fold these differences are within the interval widths of Table~\ref{tab:controlled}; the check shows that the deployment choice is stable on GPT-4o and not on Gemini seed 1, not that one condition dominates every archetype.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Replication & $n$ & All-data choice (F1) & LOAO transferred & In-sample & Oracle \\
+\midrule
+GPT-4o (s0) & 100 & gate only (0.896) & 0.897 & 0.906 & 0.919 \\
+GPT-4o (s1) & 100 & gate only (0.909) & 0.919 & 0.919 & 0.919 \\
+Gemini 3.5 FL (s0) & 100 & \sysname{} Full (0.857) & 0.856 & 0.856 & 0.869 \\
+Gemini 3.5 FL (s1) & 100 & gate only (0.812) & 0.771 & 0.810 & 0.841 \\
+GPT-OSS-20B (s0) & 39 & matched (0.897) & 0.636 & 0.658 & 0.708 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{LOAO transfer of the condition-selection decision: macro-F1 over the held-out archetypes when the condition is chosen on the other four, against the condition chosen on all archetypes (in-sample) and the per-archetype oracle. GPT-OSS-20B covers four archetypes (39 pairs).}
+\label{tab:loao_select}
+\end{table*}
+
+\paragraph{Disputes and top-3 defendants.}
+The 100 pairs come from 27 \texttt{dispute\_id} clusters (the focal case of each pair), and pairs of one dispute share retrieved authorities and query date; per archetype there are 6, 6, 10, 7 and 8 disputes, with one dispute supplying 10 of the 20 model-weight pairs (\texttt{d\_kadrey}) and 7 of the 20 deployment pairs (\texttt{d\_walters}).
+The 100-pair file carries no defendant field, so each dispute is attributed to the defendant-side organisation named in the focal case caption of the registry (\texttt{data/authorities\_2020\_2025.csv}); this gives 22 organisations.
+The top three---Google (23 pairs: \texttt{d\_oracle}, \texttt{d\_google\_books}, \texttt{d\_gonzalez}, \texttt{d\_dinerstein}), Meta Platforms (11: \texttt{d\_kadrey}) and Anthropic (10: \texttt{d\_bartz}, \texttt{d\_concord})---cover 44 pairs (44.0\%), against the 41.3\% top-three share of the 1{,}247-docket VIGIL-Dataset, a different population that is not recomputed here; reading \textit{The New York Times Co.\ v.\ Microsoft Corp.} as OpenAI would leave the top three unchanged (OpenAI 9, still fourth).
+The three largest dispute clusters alone cover 29 pairs (29.0\%).
+
+Table~\ref{tab:top3} recomputes every contrast with the 44 top-3 defendant pairs removed and with them alone.
+No contrast changes sign, and the ordering gate only above \sysname{} Full holds in both subsets (GPT-4o seed 0 F1 0.898 against 0.824 outside, 0.889 against 0.762 inside, with no gate between them at 0.863 and 0.842).
+With half the pairs each test loses power: the announced gate-only prompt is 1 corrected against 7 broken without the top-3 ($p=0.070$; $\Delta$F1 $+0.020$ against $+0.052$) and 2 against 9 inside them ($p=0.065$), and the GPT-4o label contrast is 7 against 2 outside ($p=0.180$) and 9 against 1 inside ($p=0.021$).
+The pooled four-replication label effect is concentrated in the top-3 defendant pairs (14/3, $p=0.013$, $\Delta$F1 $-0.121$) and near zero outside them (11/8, $p=0.648$, $\Delta$F1 $-0.013$); splitting on the three largest dispute clusters instead gives 10/1 ($p=0.012$) and 15/10 ($p=0.424$).
+The direction of every contrast is therefore not produced by the large defendants alone, but the size of the label-display effect is larger where they sit, and no subset test is precise enough to replace the full-set estimate.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{All pairs} & \multicolumn{3}{c}{Excl.\ top-3 defendants} & \multicolumn{3}{c}{Top-3 defendants only} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+Contrast & $n$ all/excl/only & $b/c$ & $p$ & $\Delta$F1 & $b/c$ & $p$ & $\Delta$F1 & $b/c$ & $p$ & $\Delta$F1 \\
+\midrule
+Removal, matched prompt & 339/184/155 & 3/6 & 0.508 & $-0.015$ & 1/4 & 0.375 & $-0.010$ & 2/2 & 1.000 & $-0.028$ \\
+Gate-only prompt (announced) & 300/168/132 & 3/16 & 0.004 & $+0.052$ & 1/7 & 0.070 & $+0.020$ & 2/9 & 0.065 & $+0.135$ \\
+Label display, GPT-4o & 200/112/88 & 16/3 & 0.004 & $-0.108$ & 7/2 & 0.180 & $-0.082$ & 9/1 & 0.021 & $-0.170$ \\
+Label display, Gemini 3.5 FL & 200/112/88 & 9/8 & 1.000 & $+0.025$ & 4/6 & 0.754 & $+0.061$ & 5/2 & 0.453 & $-0.068$ \\
+Label display, all 4 repl. & 400/224/176 & 25/11 & 0.029 & $-0.043$ & 11/8 & 0.648 & $-0.013$ & 14/3 & 0.013 & $-0.121$ \\
+\sysname{} Full vs.\ no gate, GPT-4o & 200/112/88 & 10/5 & 0.302 & $-0.057$ & 3/2 & 1.000 & $-0.047$ & 7/3 & 0.344 & $-0.076$ \\
+\sysname{} Full vs.\ no gate, Gemini & 200/112/88 & 7/16 & 0.093 & $+0.083$ & 3/9 & 0.146 & $+0.072$ & 4/7 & 0.549 & $+0.106$ \\
+Prompt only, fixed passages (GPT-4o s0) & 100/56/44 & 3/2 & 1.000 & $-0.043$ & 2/1 & 1.000 & $-0.058$ & 1/1 & 1.000 & $+0.000$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Sensitivity to the three largest defendants (Google 23 pairs, Meta Platforms 11, Anthropic 10; 44 pairs attributed from the focal case captions): each pooled contrast on all pairs, with the top-3 defendant pairs removed, and on those pairs alone. $b$ = A YES/B NO, $c$ = A NO/B YES; exact McNemar $p$; fix/brk and $\Delta$F1 as in Table~\ref{tab:inference}.}
+\label{tab:top3}
+\end{table*}
+
+\paragraph{Dispute-blocked inference.}
+Table~\ref{tab:dispute} re-infers the same contrasts with the dispute as the unit.
+A dispute-cluster bootstrap (resampling the 27 disputes within each stratum instead of the pairs) gives intervals close to the pair bootstrap: for the announced gate-only prompt $[+0.017,+0.092]$ against $[+0.015,+0.091]$, for the GPT-4o label display $[-0.171,-0.055]$ against $[-0.164,-0.057]$, and for the all-replication label display $[-0.090,+0.002]$, which touches zero.
+A dispute-level sign-flip test, which flips the sign of each dispute's net discordant count as one unit, is much more conservative: $p=0.055$ for the announced prompt (8 informative disputes), $0.094$ for the GPT-4o label display (7), $0.277$ for all four replications (10), and $0.363$--1.0 for the others, whose information sits in 5--10 disputes.
+The exact McNemar $p$-values of Table~\ref{tab:inference} are therefore pair-level evidence, not dispute-level significance, and with 27 disputes they have little resolution.
+A leave-one-dispute-out check moves no non-null contrast across zero: the removal contrast stays in $[-0.022,0.000]$, the announced prompt in $[+0.041,+0.065]$ with $p\le 0.021$ in every fold, and the GPT-4o label display in $[-0.120,-0.082]$ with $p\le 0.039$; the all-replication label contrast reaches $p=0.248$ when \texttt{d\_oracle} is dropped.
+Weighting every dispute equally instead of every pair keeps the top condition on the three 100-pair replications with a strict leader (GPT-4o seed 0: gate only 0.940 against \sysname{} Full 0.829; Gemini seed 0: Full 0.863 against gate only 0.819) and ties Full with gate only on Gemini seed 1 (0.837 each).
+Dispute-blocked condition selection (choose on the other 26 disputes, evaluate on the held-out dispute) reaches micro-F1 0.857 and 0.909 on GPT-4o seeds 0--1, 0.857 and 0.743 on Gemini seeds 0--1, and 0.828 on the 39-pair GPT-OSS-20B subset, against 0.896, 0.909, 0.857, 0.812 and 0.897 for the choice made on all disputes.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Contrast & Pair-bootstrap $\Delta$F1 & Dispute-cluster $\Delta$F1 & McNemar $p$ & Dispute sign-flip $p$ ($D$) & LODO $\Delta$F1 range & LODO $p$ range \\
+\midrule
+Removal, matched prompt & $[-0.043, +0.009]$ & $[-0.043, +0.009]$ & 0.508 & 0.688 (5) & $-0.022$ to $+0.000$ & 0.219 to 1.000 \\
+Gate-only prompt (announced) & $[+0.015, +0.091]$ & $[+0.017, +0.092]$ & 0.004 & 0.055 (8) & $+0.041$ to $+0.065$ & 0.001 to 0.021 \\
+Label display, GPT-4o & $[-0.164, -0.057]$ & $[-0.171, -0.055]$ & 0.004 & 0.094 (7) & $-0.120$ to $-0.082$ & $<0.001$ to 0.039 \\
+Label display, Gemini 3.5 FL & $[-0.028, +0.081]$ & $[-0.046, +0.094]$ & 1.000 & 1.000 (8) & $-0.016$ to $+0.038$ & 0.065 to 1.000 \\
+Label display, all 4 repl. & $[-0.082, -0.006]$ & $[-0.090, +0.002]$ & 0.029 & 0.277 (10) & $-0.064$ to $-0.023$ & $<0.001$ to 0.248 \\
+\sysname{} Full vs.\ no gate, GPT-4o & $[-0.105, -0.012]$ & $[-0.098, -0.022]$ & 0.302 & 0.375 (5) & $-0.063$ to $-0.041$ & 0.092 to 0.727 \\
+\sysname{} Full vs.\ no gate, Gemini & $[+0.022, +0.149]$ & $[+0.011, +0.152]$ & 0.093 & 0.363 (10) & $+0.050$ to $+0.103$ & 0.012 to 0.629 \\
+Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.115, +0.013]$ & 1.000 & 1.000 (5) & $-0.057$ to $-0.027$ & 0.625 to 1.000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Dispute-blocked inference: pair-bootstrap vs.\ dispute-cluster bootstrap 95\% CI for $\Delta$F1; the exact McNemar $p$ of Table~\ref{tab:inference}; a dispute-level sign-flip test ($D$ = informative disputes with a non-zero net discordant count); and the range over the 27 leave-one-dispute-out folds.}
+\label{tab:dispute}
+\end{table*}
 
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}

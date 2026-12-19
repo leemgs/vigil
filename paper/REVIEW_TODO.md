@@ -1081,3 +1081,32 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 ### 35-4. 범위 밖 관찰
 
 - `t_tremblay_2024`의 passage `holding` 문구("fair use cannot be decided on the pleadings ...")는 2024-02-12 주문 원문(ECF 104)에서 확인되지 않았습니다(이 주문은 vicarious/DMCA/negligence/unjust enrichment 기각, UCL unfair prong 생존). passage 텍스트는 100쌍 실험의 입력이므로 이번 서지 교정 범위에서는 바꾸지 않았습니다.
+
+## 36. 무료 범위 일반화·민감도 보강: LOAO·dispute-blocked·상위 3 피고 (2026-12-19)
+
+추가 유료 호출 없이(OpenRouter 선불 크레딧 소진) 기존 100쌍 확정 라벨과 공개 예측만으로 P1-3(일반화)와 P1-2(κ 근거)를 보강했습니다. 새 스크립트 `experiments/plre_reexperiment/scripts/analyze_generalization.py`와 `tests/test_generalization.py`(11개)를 추가했고, 출력은 `outputs/generalization_summary.{md,csv}`(git 제외, 익명 zip 포함)입니다.
+
+### 36-1. 실측 결과 (논문 부록 K.8, Limitations, §5.4)
+
+- **Archetype별 P/R/F1·macro-F1** (`tab:arch_perf`, `tab:arch_perf_grid`): GPT-4o s0 macro 0.819 Full / 0.906 gate only / 0.864 matched / 0.869 no gate / 0.884 date·posthoc / 0.910 B5; seed 1 0.801/0.919/0.855. model-weight release는 모든 GPT-4o 조건에서 1.000. deployment/product liability가 최저(Full 0.667, gate only 0.750). privacy/publicity는 closed·distractor 0. Gemini s0는 Full이 4/5 archetype에서 최고·동률(macro 0.856 vs gate 0.797), s1은 gate only가 3/5(macro 0.810 vs 0.802 Full).
+- **LOAO 대비** (`tab:loao`): matched removal 5/5 fold 교정 우위 없음(ΔF1 −0.024~−0.002, p 0.508~0.727). gate-only prompt 부호 유지(ΔF1 +0.045~+0.056)이나 output reproduction 제외 시 p=0.146(나머지 fold 0.001~0.035). GPT-4o 라벨 부호 유지(p 최대 0.057, deployment/product liability 제외). all-4 라벨 ΔF1 −0.060~−0.023(p 최대 0.136). Gemini 라벨은 부호가 뒤집힘(−0.010~+0.047).
+- **LOAO 조건 선택 전이** (`tab:loao_select`): GPT-4o s0/s1 전이 macro 0.897/0.919 (전수 선택 0.906/0.919, oracle 0.919/0.919); Gemini s0/s1 0.856/0.771 (전수 0.856/0.810, oracle 0.869/0.841); GPT-OSS-20B(39쌍) 0.636/0.658/0.708.
+- **Dispute 구조·blocked 추론** (`tab:dispute`): 27 dispute, 22 피고(caption 유도 proxy; 100쌍 파일에 defendant 필드 없음). 상위 3 dispute 29쌍(29.0%), 상위 3 피고(Google 23·Meta Platforms 11·Anthropic 10) 44쌍(44.0%). dispute-cluster bootstrap CI는 pair bootstrap과 유사(gate-only prompt [+0.017,+0.092] vs [+0.015,+0.091]; GPT-4o 라벨 [−0.171,−0.055] vs [−0.164,−0.057]; all-4 [−0.090,+0.002]로 0 포함). dispute-level sign-flip test는 p=0.055(gate-only prompt, 8 disputes)·0.094(GPT-4o 라벨, 7)·0.277(all-4, 10)·0.363~1.0 → exact McNemar는 pair-level 증거임을 명시. LODO는 non-null 대비 부호를 뒤집지 않음(removal −0.022~0.000, gate-only +0.041~+0.065·p≤0.021, GPT-4o 라벨 −0.120~−0.082·p≤0.039; all-4는 d_oracle 제외 시 p=0.248). dispute 균등 가중 F1은 3개 복제에서 선두 유지, Gemini s1은 Full=gate only 0.837 동률. dispute-blocked 조건 선택 micro-F1 0.857/0.909(GPT-4o s0/s1), 0.857/0.743(Gemini s0/s1), 0.828(GPT-OSS-20B) vs 전수 선택 0.896/0.909/0.857/0.812/0.897.
+- **상위 3 피고 민감도** (`tab:top3`): 모든 대비 방향 유지(제외 56쌍 vs 포함 44쌍). 다만 검정력 절반: gate-only prompt 제외 1/7(p=0.070, ΔF1 +0.020)·포함 2/9(p=0.065), GPT-4o 라벨 제외 7/2(p=0.180)·포함 9/1(p=0.021). all-4 라벨은 상위 3개 안 14/3(p=0.013, ΔF1 −0.121) 대 밖 11/8(p=0.648, −0.013). top-3 dispute split도 같은 방향(10/1 vs 15/10).
+- **κ=0.71(P1-2)**: 저장소(git 이력·문서·스크립트·데이터)에 산출 표본·주석자 수 근거가 없음을 확인. 원고를 372쌍 라벨에 귀속하지 않고 "sample and raters undocumented in this release"로 정정(§5.2, Limitations "Labels", `tab:scope`). 추측 기입 없음.
+
+### 36-2. 반영 파일
+
+- `experiments/plre_reexperiment/scripts/analyze_generalization.py`(신규), `tests/test_generalization.py`(신규 11개), `outputs/generalization_summary.{md,csv}`(로컬·zip).
+- `paper/110-appendix.tex`: App. K.8 신설(`tab:arch_perf`, `tab:arch_perf_grid`, `tab:loao`, `tab:loao_select`, `tab:top3`, `tab:dispute`), `tab:scope`의 κ 표기 갱신.
+- `paper/050-experiments.tex`: §5.2 κ 문장("sample and raters undocumented in this release"), §5.4 말미 LOAO·상위 3 피고·dispute sign-flip 요약 문장. 8쪽 유지를 위해 §5.4·§6·§7의 중복 서술을 압축.
+- `paper/090-limitations.tex`: "Statistical uncertainty"(dispute-level sign-flip), "Split structure"(LOAO·dispute-blocked 결과와 한계), "Extractor quality..."(상위 3 피고 민감도), "Labels"(κ 근거 미문서화).
+- `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh`(`generalization_summary.*` staging), `paper/REVIEWER_ACCEPT_TODO.md`(12차·P1-2·P1-3), `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`.
+
+### 36-3. 검증 (2026-12-19)
+
+- `pytest -q`: **110 passed**(기존 99 + generalization 11).
+- `pdflatex` 3-pass(TZ=UTC): **35쪽**, **Conclusion이 8쪽에서 종료**(Limitations 9쪽 시작), Overfull **0**, 미정의 참조 0, `??` 0.
+- final 모드 별도 빌드 `aclpubcheck --paper_type long`: **All Clear**.
+- `make_supplementary.sh`(`ANON_PATTERNS` 포함): **111 files**, 텍스트 스캔 0건, 수동 확인 `label_review_sheet.xlsx`만.
+- 검증된 한계: 100쌍 재실험에만 적용(372쌍 파이프라인 재분할 불가), 피고는 caption 유도 proxy(100쌍 파일에 defendant 필드 없음; 1,247 docket의 41.3%는 다른 모집단), 27 disputes로 sign-flip 해상도 제한, fold당 20쌍이라 검정력 절반.
