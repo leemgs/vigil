@@ -1,15 +1,12 @@
 \section{Discussion}
 \label{sec:discussion}
 
-Two findings carry beyond this task.
-First, \emph{supersession is not a date}: the closing event of an authority is another document, so validity cannot be read off the retrieved document (Observation~\ref{obs:notadate}).
-A closed authority necessarily pre-dates the query, so a document-date filter never removes one; in the 100-pair set it also changes no decision on a pair where it removes anything (\S\ref{sec:controlled}).
-Second, and as a direction supported by one small set and one model per contrast rather than as a general rule, \emph{a gate is not a prompt}: gate only and \sysname{} Full receive the same passages, yet displaying validity labels lowers GPT-4o F1 from 0.896 to 0.806 at seed 0 (0.902 to 0.795 across seeds), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once the labels are removed; the shift also appears where all shown passages are open and the status is constant (Observation~\ref{obs:labels}; Appendix~\ref{app:label}).
-The direction is not universal: Gemini 3.5 Flash-Lite is not hurt by the labels (0.857 vs.\ 0.800 at seed 0; 0.806 vs.\ 0.812 at seed 1), so prompt-level labels are an unreliable control rather than a uniform penalty.
-Nor is the gate-only gain over no gate (0.857 to 0.896 at seed 0) a removal effect: with the no-gate prompt and the same passages dropped, F1 is 0.853 with one correction and one break, and 0 of 80 identical-input pairs change.
-The pre-loss pipeline estimates (F1 up 0.06, stale citations 12.7\% to 4.1\%; Table~\ref{tab:ablation}) therefore remain the only measurement of retrieval-time removal, and they are not reproducible from this release.
+First, \emph{supersession is not a date}: an authority's closing event is another document, so validity cannot be read off it (Observation~\ref{obs:notadate}); a closed authority pre-dates the query, so a date filter never removes one (\S\ref{sec:controlled}).
+Second, as a direction supported by one small set and one model per contrast, \emph{a gate is not a prompt}: gate only and \sysname{} Full receive the same passages, yet validity labels lower GPT-4o F1 from 0.896 to 0.806 at seed 0 (0.902 to 0.795 across seeds), with seven of thirteen (seed 0) and nine of fifteen (seed 1) false positives answered correctly once labels are removed; the shift appears even with all passages open and the status constant (Observation~\ref{obs:labels}; Appendix~\ref{app:label}).
+Gemini 3.5 Flash-Lite is not hurt (0.857 vs.\ 0.800 at seed 0; 0.806 vs.\ 0.812 at seed 1), so prompt-level labels are an unreliable control, not a uniform penalty.
+Nor is the gate-only gain (0.857 to 0.896) a removal effect: with the no-gate prompt and the same passages dropped, F1 is 0.853 (one correction, one break; 0 of 80 identical-input pairs change).
+Pre-loss estimates (F1 up 0.06, stale citations 12.7\% to 4.1\%; Table~\ref{tab:ablation}) remain the only measurement of retrieval-time removal and are not reproducible from this release.
 
-Two controls bound the claim: without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), and B5 on the 100-pair set matches gate only at three times the calls.
-A surface-form heuristic recovers explicit \textsc{Overrules}/\textsc{Supersedes} mentions but almost no narrowing (F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 pairs ($\approx$14), the same order as the 0.06 gain; P2 validates edge quality, not downstream interchangeability.
-A 372-pair date-filter comparison and learned temporal re-rankers remain unrun, and external-stack transfer (Protocol~P1) fails its pre-specified criterion and is not claimed (Appendix~\ref{app:p1}).
-Severity triage and report ratings (Appendix~\ref{app:triage}) evaluate the surrounding system on small samples ($n=82$ and 15) and are secondary.
+Two controls bound the claim: without the gate the agentic loop alone does not improve \plre{} (0.72 vs.\ RAG-only 0.73), and B5 matches gate only at three times the calls.
+A surface-form heuristic recovers explicit \textsc{Overrules}/\textsc{Supersedes} mentions but little narrowing (F1 0.52 vs.\ 0.80; Appendix~\ref{app:edge}), and citator-corrected intervals flip 3.8\% of the 372 pairs ($\approx$14), the same order as the 0.06 gain; P2 validates edge quality, not downstream interchangeability.
+A 372-pair date-filter comparison and learned temporal re-rankers remain unrun; external transfer (Protocol~P1) fails its pre-specified criterion and is not claimed (Appendix~\ref{app:p1}).

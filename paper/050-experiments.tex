@@ -1,27 +1,25 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We ask whether validity gating improves \plre{} over non-VIGIL and no-gate baselines (RQ1) and how the interval gate and treatment weighting each contribute and how sensitive the gain is to edge errors (RQ2); stopping-rule coverage, severity triage, and report ratings evaluate the surrounding system (Appendices~\ref{app:theory}, \ref{app:triage}).
+We ask whether validity gating improves \plre{} over non-VIGIL and no-gate baselines (RQ1), how the interval gate and treatment weighting contribute and how sensitive the gain is to edge errors (RQ2); stopping-rule coverage, severity triage, and report ratings evaluate the surrounding system (Appendices~\ref{app:theory}, \ref{app:triage}).
 
 \subsection{Experimental Setup}
 \label{sec:setup}
 
 \paragraph{Splits and label provenance.}
-VIGIL-Dataset is partitioned 70/10/20 by year and litigation type (not by dispute identity; Limitations); case-level results use only human-adjudicated cases, and conformal calibration uses human-adjudicated train/validation cases disjoint from test.
-Training is used only to select few-shot exemplars and tune thresholds; no LLM is fine-tuned.
-\plre{} pairs (1{,}856; 28.4\% positive; 19.7\% stale-authority distractors) are partitioned 1{,}112/372/372, stratified by archetype and year; the 372-pair held-out file and its predictions were lost, so its figures are pre-loss values (\S\ref{sec:plre_recovery}).
-The controlled re-run uses the 100-pair replacement (author-reviewed, confirmed 100/100) under a single-call harness at seeds 0 and 1 (\S\ref{sec:controlled}).
+VIGIL-Dataset is split 70/10/20 by year and litigation type (not dispute identity; Limitations); case-level results use human-adjudicated cases only, and training selects exemplars and thresholds only.
+\plre{} pairs (1{,}856; 28.4\% positive; 19.7\% stale distractors) are split 1{,}112/372/372; the 372-pair file and predictions were lost, so its figures are pre-loss values (\S\ref{sec:plre_recovery}).
+The controlled re-run uses the 100-pair replacement (author-reviewed, confirmed 100/100) at seeds 0 and 1 (\S\ref{sec:controlled}).
 
 \paragraph{Baselines and metrics.}
-Baselines are product--theory cosine, LegalBERT product--theory NLI, COLIEE-style precedent retrieval without interval closure~\citep{rabelo2022coliee}, RAG-only generation, and \sysname{} without temporal gating; all LLM-based systems share the same GPT-4o backbone and decoding settings.
-Pipeline metrics freeze the extracted treatment graph; low-confidence edges are not human-reviewed at evaluation.
-We report \plre{} precision/recall/F1, edge-error propagation, and the stale-citation rate: the share of all citations in a system's outputs that point to an authority already closed at the query date ($t_q \ge e_v$), computed over citations, not decisions.
+Baselines are product--theory cosine, LegalBERT NLI, COLIEE-style retrieval without closure~\citep{rabelo2022coliee}, RAG-only generation, and \sysname{} without temporal gating; LLM systems share GPT-4o settings, and pipeline metrics freeze the extracted graph.
+We report \plre{} P/R/F1, edge-error propagation, and stale-citation rate: the share of citations pointing to an authority closed at the query date ($t_q \ge e_v$).
 
 \subsection{RQ1: Product--Litigation Risk Entailment}
 \label{sec:rq1}
 
-\plre{} uses anonymized product-attribute cards (five archetypes) paired with docket-grounded theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$).
-Table~\ref{tab:plre} reports VIGIL Full at 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 vs.\ non-VIGIL baselines); VIGIL without gating (0.72) is no better than RAG-only (0.73), and we do not interpret this ordering---the \plre{} gain appears only with the gate.
+\plre{} pairs product-attribute cards (five archetypes) with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$).
+Table~\ref{tab:plre} reports VIGIL Full at 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 vs.\ non-VIGIL baselines); VIGIL without gating (0.72) is no better than RAG-only (0.73), and the gain appears only with the gate.
 
 \begin{table}[t]
 \centering
@@ -49,9 +47,8 @@ Held-out 372-pair test set; pre-loss pipeline run (\S\ref{sec:plre_recovery}).}
 \subsection{RQ2: Temporal Gate Ablation and Edge Errors}
 \label{sec:rq2}
 
-Table~\ref{tab:ablation} decomposes the RQ1 gain into the two mechanisms of Eq.~\eqref{eq:gate}.
-Full gating plus treatment weighting yields F1 0.78 and 4.1\% stale citations; removing weighting alone drops F1 by 0.03 and roughly doubles stale citations (7.8\%); removing interval gating (recovering flat similarity) widens $\Delta$F1 to $-0.06$ and raises stale citations to 12.7\%, a three-fold increase.
-The weighting result is not explained by Eq.~\eqref{eq:gate} alone---the indicator removes closed authorities whatever $w(\cdot)$ is---and we have not decomposed how closed authorities reach the generator or are missed upstream; the ablation is reported as point estimates (Limitations).
+Table~\ref{tab:ablation} decomposes the RQ1 gain: full gating plus weighting yields F1 0.78 and 4.1\% stale citations, removing weighting drops F1 by 0.03 and raises stale citations to 7.8\%, and removing interval gating widens $\Delta$F1 to $-0.06$ and raises stale citations to 12.7\%.
+The weighting result is not explained by Eq.~\eqref{eq:gate} alone; the ablation is point estimates (Limitations).
 
 \begin{table}[t]
 \centering
@@ -74,20 +71,15 @@ F1 is \plre{} F1; Stale is the stale-citation rate of \S\ref{sec:setup}: the sha
 \label{tab:ablation}
 \end{table}
 
-Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's observed miss rate ($\approx$23\% from 0.77 recall) costs 2 \plre{} F1 points relative to it.
-Masking a further 30\% of extracted negative-treatment edges ($\approx$46\% effective miss rate) returns F1 to the no-gate level (0.72) with 11.3\% stale citations, so the benefit depends on treatment-edge quality (Appendix~\ref{app:propagation}).
-Stale citations persist with gold edges because a closed authority enters context through precedent chaining (\S\ref{sec:rag}) rather than gated support, and annotators can disagree with interval closure on boundary cases.
+Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's miss rate ($\approx$23\% from 0.77 recall) costs 2 F1 points, and masking a further 30\% of negative-treatment edges ($\approx$46\% effective miss) returns F1 to 0.72 with 11.3\% stale citations (Appendix~\ref{app:propagation}).
+Stale citations persist with gold edges because a closed authority can enter through precedent chaining (\S\ref{sec:rag}) rather than gated support.
 
 \subsection{Controlled Single-Call Re-Run on the 100-Pair Set}
 \label{sec:controlled}
 
-Every condition runs on the same 100 pairs through one harness: one chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seeds 0 and 1) returns a label and the cited document identifiers.
-Conditions differ in passages shown and, for \sysname{} Full only, label display; B5 iterates three times and the post-hoc condition regenerates once after citing a closed authority.
-\emph{Gate only, matched prompt} drops the same closed passages as gate only but keeps the exact no-gate system prompt.
-Other model families repeat the conditions (Appendix~\ref{app:crossmodel}).
-Weighting here is prompt-level: surviving passages show validity labels (open, narrowed, cautionary), not the numeric weight $w(\cdot)$; we call this the label-carrying condition.
-The harness has no precedent chaining, severity triage, or agentic loop; the 100 pairs are separate from the 372 and not independently adjudicated.
-Stale is citation-level (\S\ref{sec:setup}); intervals are paired bootstrap 95\% CIs (10{,}000 resamples).
+One harness runs every condition on the 100 pairs: one chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seeds 0 and 1) returns a label and cited identifiers.
+Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc regenerates once after citing closed authority, and \emph{gate only, matched prompt} uses the no-gate prompt with the same closed passages dropped (cross-model: Appendix~\ref{app:crossmodel}).
+Weighting here is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop, and intervals are paired bootstrap 95\% CIs.
 
 \begin{table*}[t]
 \centering
@@ -108,32 +100,21 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Controlled single-call re-run on the 100-pair replacement set (seed 0; seed 1 and the across-seed spread in Appendix~\ref{app:controlled}): precision, recall, \plre{} F1, and stale-citation rate (\% of citations) for seven conditions on the same pairs.
-``Gate only, matched prompt'' keeps the no-gate system prompt and drops only closed passages.
-Not the lost 372-pair set (Tables~\ref{tab:plre}--\ref{tab:ablation}); numbers are not comparable.
-$\Delta$F1 is the paired bootstrap 95\% CI of the condition minus \sysname{} Full (10{,}000 resamples).
-Non-distractor subset, error buckets, cost, the input-matched audit, cross-model check, and CourtListener audit in Appendix~\ref{app:controlled}.}
+\caption{Controlled re-run on the 100-pair replacement set (seed 0; seed 1 in Appendix~\ref{app:controlled}): P, R, \plre{} F1, and stale-citation rate (\%) on the same pairs.
+``Matched prompt'': no-gate prompt with closed passages dropped. Not the lost 372-pair set (Tables~\ref{tab:plre}--\ref{tab:ablation}). $\Delta$F1: paired bootstrap 95\% CI vs.\ \sysname{} Full; further analyses in Appendix~\ref{app:controlled}.}
 \label{tab:controlled}
 \end{table*}
 
-\paragraph{Gate only and the matched-prompt control.}
-Gate only raises F1 from 0.857 to 0.896 and leaves no stale citation (the ungated run makes one), but it also changes the system prompt to state that closed authorities were removed.
-With the no-gate prompt and the same passages dropped, F1 is 0.853: one decision corrected and one broken (\texttt{plre\_00017}, \texttt{plre\_00023}; exact McNemar $p=0.50$), and 0 of 80 identical-input pairs change, whereas gate only changes three of them (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}, all corrected).
-On the 20 removal pairs the matched control changes two decisions at seed 0 (one corrected, one broken) and three on a partial seed-1 rerun (pooled 3/2), against gate only's 3/1, so the 100-pair set shows no removal gain: the gate-only advantage is prompt wording.
-Gemini 3.5 Flash-Lite (matched 0/1 and 0/2 at seeds 0--1; gate only 5/1 and 7/1) and GPT-OSS-20B (2/2 on 39 pairs) agree (Appendix~\ref{app:crossmodel}).
-The magnitude of removal remains the pre-loss estimate of \S\ref{sec:rq2}.
+\paragraph{Gate only and matched-prompt control.}
+Gate only raises F1 from 0.857 to 0.896 with no stale citation, but it also announces that closed authorities were removed.
+With the no-gate prompt and the same passages dropped, F1 is 0.853: one corrected, one broken (McNemar $p=0.50$), and 0 of 80 identical-input pairs change, whereas gate only changes three (all corrected).
+On the 20 removal pairs the matched control changes two decisions at seed 0 (1/1); Gemini 3.5 Flash-Lite (0/1, 0/2) and GPT-OSS-20B (2/2) show no correction surplus (Appendix~\ref{app:crossmodel}).
+The gate-only advantage is prompt wording; removal magnitude remains the pre-loss estimate of \S\ref{sec:rq2}.
 
-\paragraph{Date filter.}
-A closed passage necessarily pre-dates its query (all 21 here), so a document-date filter cannot exclude any of them; this follows from Observation~\ref{obs:notadate} and is not an empirical result.
-It removes 11 post-query passages on 11 pairs and changes no decision on any of those pairs at either seed; the 3 (seed 0) and 4 (seed 1) pairs where it differs from no gate have identical shown passages, so the difference (0.870 vs.\ 0.857 and 0.845) is prompt or decoding variation, not date filtering.
+\paragraph{Date filter and validity labels.}
+All 21 closed passages pre-date their query, so the date filter removes none; it removes 11 post-query passages on 11 pairs and changes no decision there, and its differences from no gate arise on identical passages.
+\sysname{} Full reaches the lowest F1 (0.806; $\Delta$F1 $=-0.090$ $[-0.174,-0.023]$ vs.\ gate only) and answers YES on 13 of 70 negative pairs, seven of which revert to correct NO without labels (Appendix~\ref{app:label}).
+The display raises the YES rate from 0.37 to 0.42 without adding a true positive, and even with all-open passages---a constant, non-evidential label (Observation~\ref{obs:labels})---turns three correct NOs into YES at seed 0 (FP rate 0.150 vs.\ 0.075); Gemini 3.5 Flash-Lite is not hurt (0.857 vs.\ 0.800 at seed 0; 0.806 vs.\ 0.812 at seed 1), while model agreement is 81--94\% ($\kappa$ 0.61--0.86).
 
-\paragraph{Validity labels.}
-\sysname{} Full reaches the lowest F1 (0.806; $\Delta$F1 $=-0.090$ $[-0.174,-0.023]$ vs.\ gate only) and answers YES on 13 of 70 negative pairs (four stale-distractor pairs); because gate only sees the same passages and model, seven of those 13 are settled correctly once the labels are removed (Appendix~\ref{app:label}).
-The display raises the YES rate from 0.37 to 0.42 without adding a true positive: a status label says an authority is operative, not that it supports the theory.
-When all shown passages are open---so the label is constant and non-evidential (Observation~\ref{obs:labels})---it still turns three correct NOs into YES at seed 0 (false-positive rate 0.150 vs.\ 0.075).
-The direction is model-dependent: Gemini 3.5 Flash-Lite is not hurt (seed 0 F1 0.857 vs.\ 0.800, five corrected against one broken in favour of the labels; seed 1 0.806 vs.\ 0.812), so the penalty is GPT-4o-specific; across models, pairwise agreement is 81--94\% ($\kappa$ 0.61--0.86; Appendix~\ref{app:crossmodel}).
-
-\paragraph{Other label-free conditions and the second seed.}
-B5 matches gate only (0.896) at three iterations per pair but still cites a closed authority in 1.4\% of citations.
-Numeric weighting remains untested here; Tables~\ref{tab:plre} and~\ref{tab:ablation} keep the pipeline's point estimates.
-At seed 1 the gate-only and label orderings hold (gate only 0.909, \sysname{} Full 0.784); across-seed means are 0.902 $\pm$ 0.007 vs.\ 0.795 $\pm$ 0.011, and the original two-seed run uses 1{,}601 calls and about 646k tokens; the matched and cross-model runs add 1{,}137 calls and 442k tokens (Appendix~\ref{app:controlled}).
+\paragraph{Other conditions and the second seed.}
+B5 matches gate only (0.896) at three iterations but cites closed authority in 1.4\% of citations; at seed 1 the ordering holds (gate only 0.909, \sysname{} Full 0.784; Appendix~\ref{app:controlled}).

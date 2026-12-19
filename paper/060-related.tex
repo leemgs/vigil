@@ -1,23 +1,28 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Legal NLP and domain models.}
-Legal NLP has studied judgment prediction~\citep{chalkidis2019neural}, statutory reasoning~\citep{holzenberger2020sara}, benchmarks such as LexGLUE~\citep{chalkidis2022lexglue} and LegalBench~\citep{guha2023legalbench}, case retrieval and entailment~\citep{rabelo2022coliee}, summarization~\citep{huang2021efficient,manor2019plain}, and domain encoders~\citep{chalkidis2020legalbert,zheng2021legalbert,xiao2021lawformer}.
-Audits show that LLMs and commercial legal RAG tools still hallucinate~\citep{dahl2024hallucinating,magesh2024hallucination}.
-Prior work also frames citation analysis as edge classification over citation graphs~\citep{sadeghian2018semantic}; we extract treatment edges to build time-indexed validity intervals and apply them as a retrieval gate.
-These lines take legal text as the premise, treat the corpus as static, and do not test whether retrieved authority remained operative at a given date.
-\plre{} changes the inference unit: product attributes map to legal-risk theories in a directional, product-conditioned, and temporal manner.
+\paragraph{Legal NLP, retrieval, and evaluation.}
+Legal NLP spans judgment prediction~\citep{chalkidis2019neural}, statutory reasoning~\citep{holzenberger2020sara}, LexGLUE~\citep{chalkidis2022lexglue}, LegalBench~\citep{guha2023legalbench}, case retrieval and entailment~\citep{rabelo2022coliee}, summarization~\citep{huang2021efficient,manor2019plain}, and legal encoders~\citep{chalkidis2020legalbert,zheng2021legalbert,xiao2021lawformer}.
+Recent work adds case-law retrieval/RAG benchmarks~\citep{hou2025clerc}, legal RAG and agent hallucination evaluations~\citep{zhao2026canlegal,zhou2026lexagenthallu}, and evidence that legal reasoning is fragile to authority~\citep{molfetta2026sycophants}; legal RAG tools still hallucinate~\citep{dahl2024hallucinating,magesh2024hallucination}.
+Citation analysis treats treatment as edge classification~\citep{sadeghian2018semantic}; recent studies benchmark negative-treatment classification~\citep{demir2025validate} and overruling identification~\citep{zhang2025overruled}.
+These lines treat the corpus as static or supplied; \plre{} maps product attributes to risk theories directionally and temporally.
 
-\paragraph{Time-sensitive QA and temporal IR.}
-Time-sensitive QA conditions answers on when a question is asked~\citep{chen2021timeqa,zhang2021situatedqa,liska2022streamingqa,kasai2023realtimeqa}; temporal IR uses document time as a ranking signal~\citep{campos2014temporal}; time-aware language models model text with its timestamp~\citep{dhingra2022timeaware}, and temporally aware RAG scores evidence against document or fact timestamps~\citep{gade2025tempralm,qian2024timer4}.
-All of these treat time as a property of facts, documents, or queries.
-In \plre{}, time enters through supersession: a later document alters the evidential status of an earlier one, and that endpoint is not a property of the earlier document (Observation~\ref{obs:notadate}).
-Commercial citators such as Shepard's~\citep{shepards2024} and KeyCite~\citep{keycite2024} track negative treatment, and citation-network analysis characterizes the underlying graph~\citep{fowler2007network}; \sysname{} instead attaches extracted validity intervals and applies them as a retrieval-time gate.
+\paragraph{Temporal IR and time-aware RAG.}
+Time-sensitive QA conditions answers on the question time~\citep{chen2021timeqa,zhang2021situatedqa,liska2022streamingqa,kasai2023realtimeqa}; temporal IR ranks by document time~\citep{campos2014temporal}, time-aware LMs encode timestamps~\citep{dhingra2022timeaware}, and temporal RAG scores against timestamps~\citep{gade2025tempralm,qian2024timer4}.
+Recent systems make time explicit: MRAG decomposes content and temporal constraints~\citep{zhang2025mrag}; HoH benchmarks outdated information~\citep{ouyang2025hoh}; T-GRAG builds time-stamped evolving graphs~\citep{li2025tgrag}; TimelyRAG reranks by temporal distance for overlapping amendments~\citep{nam2026timelyrag}; VersionRAG routes queries along version lineages~\citep{stuhlmann2026versionrag}; and Vera-Life checks claim-level lifecycle faithfulness, including non-supersession~\citep{yang2026lifecycle}.
+These methods treat time as a property of facts, documents, versions, or supplied lineages and score or filter by proximity, version intent, or metadata.
+In \plre{}, a later document alters the evidential status of an earlier one, and that endpoint is not a property of the earlier document (Observation~\ref{obs:notadate}); citators~\citep{shepards2024,keycite2024} track the treatment graph.
+
+\paragraph{Validity intervals, legal norms, and authority closure.}
+Law-specific temporal systems use explicit validity intervals: SAT-Graph RAG models normative versions~\citep{deMartim2025satgraph}; LawInForce-eCFR defines passages by \texttt{[valid\_from, valid\_to)} and contrasts BM25 with a date filter against authority-first retrieval on 805 amendment pairs~\citep{yao2026lawinforce}; FiscalQA Pro finds static current-version RAG retrieves the date-applicable French tax article 0\% of the time~\citep{cymbler2026fiscalqa}; and LegalSearch-R1 trains temporal consistency into legal agentic search~\citep{fan2026legalsearchr1}.
+On case law, CAR formalizes controlling authority retrieval over an authority closure and proves frontier inclusion and no-ignored-superseder characterize a correct retrieved set, assuming a deterministic relation~\citep{bacellar2026car}.
+\sysname{} differs: its authority relation is extracted from later opinions and validated against gold spans and a citator; its target is product-attribute-to-theory entailment, not statutory retrieval; and it tests retrieval-time removal against prompt-level labels under a prompt-matched control and a five-model cross-check.
+Propositions~\ref{prop:local}--\ref{prop:gate} complement CAR with a local-filter bound and an extraction-error decomposition; the 39/39 CourtListener match and 1/5 supersession-link audit show the public citation graph alone is insufficient (Appendix~\ref{app:audit}).
 
 \paragraph{RAG, knowledge conflicts, and agents.}
-RAG executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; on knowledge conflicts, generators over-rely on memorized information~\citep{longpre2021entity}, are receptive to coherent evidence yet show confirmation bias~\citep{xie2024adaptive}, and barely change confidence when retrieved passages contradict one another~\citep{chen2022rich}.
+RAG executes a fixed retrieval plan before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; on knowledge conflicts, generators over-rely on memorized information~\citep{longpre2021entity}, can show confirmation bias~\citep{xie2024adaptive}, and barely change confidence when passages contradict one another~\citep{chen2022rich}.
 Supersession creates such a conflict inside the corpus: both documents are retrievable, but only one remains good law.
-Chain-of-thought and tool-using agent frameworks leave termination to the model; our report-generation loop, which does not, is peripheral to the claims (Appendix~\ref{app:agent}).
+Tool-using agent frameworks leave termination to the model; our report-generation loop, which does not, is peripheral (Appendix~\ref{app:agent}).
 
 \paragraph{Foundation models, copyright, and fair use.}
 Foundation-model training and output raise copyright and fair-use questions that motivate product-facing risk mapping~\citep{henderson2023foundation,levendowski2018copyright,grimmelmann2015copyright,bommasani2021opportunities}.

@@ -46,17 +46,21 @@
 
 % bars: F1 values from Table 5 (seed 0)
 % scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
-\foreach \y/\lab/\val/\col in {
-  2.75/gate only/0.896/green!55!black,
-  2.25/date filter/0.870/black!35,
-  1.75/no gate/0.857/black!22,
-  1.25/gate only, matched/0.853/blue!45!black,
-  0.75/{\sysname{} Full (labels)}/0.806/red!55!black} {
-  \node[anchor=east, font=\scriptsize] at (12.00,\y+0.12) {\lab};
-  \pgfmathsetmacro{\len}{\val*3.15}
-  \fill[\col] (12.10,\y) rectangle ({\len+12.10},\y+0.24);
-  \node[anchor=west, font=\scriptsize] at ({\len+12.15},\y+0.12) {\val};
-}
+\node[anchor=east, font=\scriptsize] at (12.00,2.87) {gate only};
+\fill[green!55!black] (12.10,2.75) rectangle (12.10+0.896*3.15,2.99);
+\node[anchor=west, font=\scriptsize] at (12.15+0.896*3.15,2.87) {0.896};
+\node[anchor=east, font=\scriptsize] at (12.00,2.37) {date filter};
+\fill[black!35] (12.10,2.25) rectangle (12.10+0.870*3.15,2.49);
+\node[anchor=west, font=\scriptsize] at (12.15+0.870*3.15,2.37) {0.870};
+\node[anchor=east, font=\scriptsize] at (12.00,1.87) {no gate};
+\fill[black!22] (12.10,1.75) rectangle (12.10+0.857*3.15,1.99);
+\node[anchor=west, font=\scriptsize] at (12.15+0.857*3.15,1.87) {0.857};
+\node[anchor=east, font=\scriptsize] at (12.00,1.37) {gate only, matched};
+\fill[blue!45!black] (12.10,1.25) rectangle (12.10+0.853*3.15,1.49);
+\node[anchor=west, font=\scriptsize] at (12.15+0.853*3.15,1.37) {0.853};
+\node[anchor=east, font=\scriptsize] at (12.00,0.87) {\sysname{} Full (labels)};
+\fill[red!55!black] (12.10,0.75) rectangle (12.10+0.806*3.15,0.99);
+\node[anchor=west, font=\scriptsize] at (12.15+0.806*3.15,0.87) {0.806};
 
 % notes below the bars
 \node[anchor=west, font=\scriptsize, text=blue!45!black] at (9.20,0.40)

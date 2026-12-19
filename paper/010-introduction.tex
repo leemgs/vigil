@@ -3,27 +3,31 @@
 
 Retrieval-augmented generation (RAG)~\citep{lewis2020retrieval} treats semantically similar documents as interchangeable evidence; in law this fails, because a precedent whose text matches a product description may already have been narrowed or overruled by a later opinion that shares few words with it and rarely announces that it is no longer good law.
 Generative-AI litigation---\textit{Getty Images v.\ Stability AI}~\citep{getty_stability_2023}, \textit{The New York Times v.\ Microsoft}~\citep{nyt_openai_2023}, \textit{Kadrey v.\ Meta}~\citep{kadrey_meta_2023}---spans copyright, DMCA \S 1202, and output-reproduction theories~\citep{henderson2023foundation,levendowski2018copyright,grimmelmann2015copyright}.
-For an engineering team the question is whether a theory maps onto a product attribute, whether its authority was operative at the relevant date, and what mitigation counsel should review.
+For engineers, the question is whether a theory maps onto a product attribute under authority operative at the relevant date, and what mitigation counsel should review.
 
 We formalize this need as Product--Litigation Risk Entailment (\plre): whether a product attribute entails exposure to a legal-risk theory under authority valid at a query date $t_q$.
 Unlike legal textual entailment~\citep{rabelo2022coliee}, the premise is an engineering description, the relation is directional (product attribute $\to$ theory), and the support set depends on which authority was operative.
 Commercial citators~\citep{shepards2024,keycite2024} track negative treatment but expose no validity-interval operator over a public corpus connected to product-facing entailment.
 
-The central difficulty is that validity is non-local in time.
-An authority's validity interval $[s_v,e_v)$ ends at the date of a later document that vacates, overrules, or supersedes it, so the closing event is not a property of the authority (Observation~\ref{obs:notadate}).
+The central difficulty is that validity is non-local in time: an authority's interval $[s_v,e_v)$ ends at the date of a later document that vacates, overrules, or supersedes it, so the closing event is not a property of the authority (Observation~\ref{obs:notadate}).
 Two consequences drive this paper.
-First, no filter on a document's own date can implement supersession; a closed authority necessarily pre-dates the query ($d_v < e_v \le t_q$), so a date filter cannot reach it; the 100-pair set shows this by construction (\S\ref{sec:controlled}).
+First, no document-local signal, including a date filter or latest-first reranker, can implement supersession: a closed authority necessarily pre-dates the query ($d_v < e_v \le t_q$), so a date filter cannot reach it, as the 100-pair set shows by construction (\S\ref{sec:controlled}).
 Second, a gate is not a prompt: a system prompt saying that closed authorities were removed produces an apparent gain (two-seed F1 0.902 vs.\ 0.851) that vanishes when the same passage removal runs under the no-gate prompt (0.853 vs.\ 0.857 at seed 0, one correction each way); validity labels can certify authority that does not support the theory (Observation~\ref{obs:labels}).
 
+\paragraph{Position relative to recent work.}
+Recent temporal RAG attaches temporal constraints, outdated-information benchmarks, evolving graphs, temporal-distance reranking, version lineages, or lifecycle checks to retrieval~\citep{zhang2025mrag,ouyang2025hoh,li2025tgrag,nam2026timelyrag,stuhlmann2026versionrag,yang2026lifecycle}; legal-version systems attach validity intervals to statutes or norms~\citep{deMartim2025satgraph,yao2026lawinforce,cymbler2026fiscalqa}; and legal studies show LLM failures on temporal version selection, negative treatment, and overruling~\citep{barale2025lextime,demir2025validate,zhang2025overruled,fan2026legalsearchr1,molfetta2026sycophants}.
+These methods treat the applicability boundary as a document or version property (its date, timestamp, version identifier, or supplied \texttt{valid\_to} field) and rank or filter by proximity.
+Case-law supersession breaks that assumption: the closing event is another opinion, often lexically distant, so the endpoint must be extracted from later treatment.
+\citet{bacellar2026car} formalizes retrieval over a known authority closure; we study noisy extraction and gating, tying the gate to product-conditioned entailment.
+
 \sysname{} (Validity-Interval Gating in Litigation) implements this task; its document-sensing front end is infrastructure we do not evaluate.
-Its core is a treatment layer that extracts edges from later opinions into validity intervals and applies them as a retrieval-time gate (Fig.~\ref{fig:teaser}).
-The report-generating agentic loop and conformal stopping rule around the gate are peripheral and not claimed (Appendix~\ref{app:agent}).
-We evaluate only U.S.\ case law; external-stack transfer remains a pilot and is not claimed.
+Its core is a treatment layer that extracts edges from later opinions into validity intervals and applies them as a retrieval-time gate (Fig.~\ref{fig:teaser}); the agentic loop and conformal stopping rule are peripheral (Appendix~\ref{app:agent}).
+We evaluate only U.S.\ case law; external-stack transfer remains an unclaimed pilot.
 
 Our contributions are:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Task and two observations.} We define \plre{} and the validity-interval gate, and isolate why supersession defeats document-date filtering (Observation~\ref{obs:notadate}) and why prompt-level labels are non-evidential annotations (Observation~\ref{obs:labels}).
+\item \textbf{Task, thesis, and formal bounds.} We define \plre{} and the validity-interval gate, isolate why supersession defeats document-date and recency filters (Observation~\ref{obs:notadate}; Proposition~\ref{prop:local}) and prompt labels are non-evidential (Observation~\ref{obs:labels}), and bound gate error by closing-edge miss and false-closure rates (Proposition~\ref{prop:gate}).
 \item \textbf{A validated treatment layer.} A treatment layer (1{,}812 nodes, 4{,}760 edges) reaches negative-treatment micro-F1 0.80 on 600 gold spans and 0.81 against a citator (400 edges); in the pre-loss 372-pair pipeline it lifts \plre{} F1 from 0.72 to 0.78 and cuts stale citations from 12.7\% to 4.1\% (point estimates; \S\ref{sec:rq1}--\ref{sec:rq2}).
-\item \textbf{Controlled mechanism evidence and artifact.} On the 100-pair replacement set (author-reviewed labels, two seeds), a prompt-matched control changes one decision each way (seed 0: F1 0.853 vs.\ 0.857), so the gate-only advantage is prompt wording; the date filter removes 0 of 21 closed passages and changes 0 decisions; labels hurt GPT-4o but not Gemini 3.5 Flash-Lite; four model families agree on 81--94\% of decisions (\S\ref{sec:controlled}). Predictions, the 49-authority registry, a CourtListener audit, and offline audit scripts are released; VIGIL-Dataset (1{,}247 dockets) is planned for release (\S\ref{sec:dataset}).
+\item \textbf{Controlled mechanism evidence and artifact.} On the 100-pair replacement set (author-reviewed labels, two seeds), a prompt-matched control changes one decision each way (seed 0: F1 0.853 vs.\ 0.857), so the gate-only advantage is prompt wording; the date filter removes 0 of 21 closed passages; labels hurt GPT-4o but not Gemini 3.5 Flash-Lite; five models in four families agree on 81--94\% of decisions (\S\ref{sec:controlled}). Predictions, the 49-authority registry, a CourtListener audit (39/49 resolved; 1 of 5 supersession links in the public citing graph), and offline audit scripts are released; VIGIL-Dataset (1{,}247 dockets) is planned for release (\S\ref{sec:dataset}).
 \end{itemize}
 Because the 372-pair file was lost to a hardware failure, those figures remain pre-loss point estimates, separate from the 100-pair set (\S\ref{sec:plre_recovery}).

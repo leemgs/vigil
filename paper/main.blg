@@ -1,4 +1,4 @@
-This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+This is BibTeX, Version 0.99e (TeX Live 2026)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: acl_natbib.bst
@@ -9,44 +9,44 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Database file #1: references.bib
-You've used 52 entries,
+You've used 69 entries,
             3782 wiz_defined-function locations,
-            1057 strings with 19652 characters,
-and the built_in function-call counts, 45992 in all, are:
-= -- 3989
-> -- 2463
-< -- 44
-+ -- 999
-- -- 742
-* -- 3127
-:= -- 6644
-add.period$ -- 221
-call.type$ -- 52
-change.case$ -- 562
-chr.to.int$ -- 55
-cite$ -- 52
-duplicate$ -- 2682
-empty$ -- 3159
-format.name$ -- 888
-if$ -- 10098
-int.to.chr$ -- 2
+            1170 strings with 25352 characters,
+and the built_in function-call counts, 62066 in all, are:
+= -- 5437
+> -- 3317
+< -- 61
++ -- 1346
+- -- 1000
+* -- 4245
+:= -- 8920
+add.period$ -- 302
+call.type$ -- 69
+change.case$ -- 759
+chr.to.int$ -- 74
+cite$ -- 69
+duplicate$ -- 3611
+empty$ -- 4239
+format.name$ -- 1195
+if$ -- 13660
+int.to.chr$ -- 3
 int.to.str$ -- 1
-missing$ -- 602
-newline$ -- 267
-num.names$ -- 208
-pop$ -- 1509
+missing$ -- 800
+newline$ -- 352
+num.names$ -- 276
+pop$ -- 2071
 preamble$ -- 1
-purify$ -- 455
+purify$ -- 609
 quote$ -- 0
-skip$ -- 2382
+skip$ -- 3189
 stack$ -- 0
-substring$ -- 1754
-swap$ -- 1596
-text.length$ -- 33
+substring$ -- 2361
+swap$ -- 2164
+text.length$ -- 62
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 468
+type$ -- 621
 warning$ -- 0
-while$ -- 249
+while$ -- 331
 width$ -- 0
-write$ -- 688
+write$ -- 921

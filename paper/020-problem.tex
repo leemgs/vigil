@@ -1,22 +1,60 @@
 \section{Problem Formulation}
 \label{sec:problem}
 
-Let $\mathcal{D} = \{d_1, \ldots, d_n\}$ be public litigation documents with metadata and text, and let $P$ be a product specification describing architecture, data provenance, modality, and deployment context.
-An authority $v \in \mathcal{D}$ is operative over a validity interval $[s_v, e_v)$, where $s_v$ is its decision date and $e_v$ the date at which a later document vacates, overrules, or supersedes it ($e_v = \infty$ if none does).
+Let $\mathcal{D} = \{d_1, \ldots, d_n\}$ be public litigation documents and $P$ a product specification (architecture, data provenance, modality, deployment context).
+Each authority $v \in \mathcal{D}$ has decision date $d_v = s_v$.
+Let $\mathcal{P}_t = (V, E_t)$ be the treatment graph at query date $t$: a typed edge $(u \to v, \tau, r) \in E_t$ records that document $u$, decided at $\tau \le t$, has relation $r$ to $v$, where $r$ is one of \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Overrules}, or \textsc{Supersedes}.
+The graph induces the right endpoint of $v$'s validity interval $[s_v, e_v(t))$,
+\begin{equation}
+\label{eq:end}
+\begin{split}
+e_v(t) = \min\big(&\{\tau \le t : \exists u,\ (u \to v, \tau) \in E_t^{\mathrm{close}}\}\\
+&\cup \{\infty\}\big),
+\end{split}
+\end{equation}
+where $E_t^{\mathrm{close}}$ contains the \textsc{Overrules} and \textsc{Supersedes} edges.
+For $v \in \mathcal{V}_t := \{v : s_v \le t\}$, we call $v$ \emph{operative} at $t$ iff $s_v \le t < e_v(t)$, and \emph{closed} otherwise.
+The endpoint is relational: it is fixed by a later document, not by $v$'s own text or decision date.
+
 \begin{observation}[Supersession is not a date]
 \label{obs:notadate}
-For an authority $v$ with decision date $d_v$ and validity interval $[s_v, e_v)$ (with $s_v=d_v$), whenever $t_q \ge e_v$ the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$ while the validity gate $\mathbf{1}[s_v \le t_q < e_v]$ excludes it.
-Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s own metadata can decide whether $v$ is operative at $t_q$.
+For $v$ with $d_v = s_v$ and $t_q \ge e_v(t_q)$, the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$, whereas the validity gate $\mathbf{1}[s_v \le t_q < e_v(t_q)]$ excludes it.
+Because $e_v$ is fixed by a document decided after $d_v$, no function of $v$'s own text or metadata can decide validity for every corpus: two corpora agreeing on every document's own content and date but differing in a closing edge are indistinguishable to any such filter or recency reranker, yet require different validity decisions at $t_q$.
 \end{observation}
-Any closed authority satisfies $d_v < e_v \le t_q$, so a document-date filter admits it; the 21 closed passages of the 100-pair set of \S\ref{sec:controlled} illustrate this by construction and are not an independent finding.
-\begin{proposition}[Local filters cannot see closure; the gate errs only by missed edges]
-\label{prop:local}
-Let $m_v$ be an authority's own text and metadata and $c_v = \mathbf{1}[t_q \ge e_v]$ its closure at $t_q$, and let $p(m,t) = \Pr(c_v = 1 \mid m_v = m, t_q = t)$.
-(i) Every document-local filter $\phi(m_v, t_q)$ has error rate at least $\mathbb{E}[\min(p, 1-p)]$; the date filter admits every closed authority, so its stale-admission rate is the closure rate among candidates dated up to $t_q$.
-(ii) A gate that reads closing edges admits a closed authority only if the edge extractor missed its closing edge, so its stale-admission rate is at most the closing-edge miss rate.
-\end{proposition}
-The proof is elementary (Appendix~\ref{app:prop}); it makes the dependence of the gate on edge recall explicit, which Table~\ref{tab:treatment} and the edge-masking ablation of \S\ref{sec:rq2} measure.
 
-\sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against an auditable goal predicate $\mathcal{G}$ (peripheral to our claims; Appendix~\ref{app:agent}); unmet conditions are returned for human escalation.
-The core difficulty is a domain gap: product specifications use engineering terms, whereas litigation documents speak in causes of action and precedent.
-\plre{} (\S\ref{sec:plre}) therefore maps engineering-language attributes onto legal-risk theories while conditioning the support set on authority valid at $t_q$.
+\begin{proposition}[Local filters cannot see closure]
+\label{prop:local}
+Let $m_v$ be any function of $v$'s own text and metadata (including $d_v$, citations inside $v$, and an embedding of $v$), let $c_v(t) = \mathbf{1}[t \ge e_v(t)]$ indicate closure, and let $p_v(t) = \Pr(c_v(t) = 1 \mid m_v, t)$ over $v \in \mathcal{V}_t$.
+Every document-local filter $\phi(m_v, t)$ satisfies
+\[
+\begin{aligned}
+&\Pr\big[\phi(m_v, t) \neq c_v(t)\big]\\
+&\quad\ge\; \mathbb{E}_{v \in \mathcal{V}_t}\big[\min(p_v(t), 1 - p_v(t))\big].
+\end{aligned}
+\]
+If $0 < p_v(t) < 1$ on a set of positive probability, no document-local filter is exact.
+The date filter admits every closed $v \in \mathcal{V}_t$ ($d_v < e_v \le t$); its stale-admission rate is the closure prevalence among candidates dated up to $t$.
+\end{proposition}
+
+\begin{proposition}[Soundness and completeness of the interval gate]
+\label{prop:gate}
+Let $\hat{E}_t$ be an extracted treatment graph, let $\hat{e}_v(t)$ be computed by Eq.~\eqref{eq:end} from $\hat{E}_t$, and let $\hat{g}_t(v) = \mathbf{1}[s_v \le t < \hat{e}_v(t)]$.
+Define effective closing-edge recall $\rho_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 1)$, miss rate $\mu_t = 1 - \rho_t$, and false-closure rate $\varphi_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 0)$ over $v \in \mathcal{V}_t$.
+Then
+\begin{equation}
+\label{eq:gatebound}
+\begin{aligned}
+\Pr[\hat{g}_t(v) = 1 \mid c_v(t) = 1] &\le \mu_t,\\
+\Pr[\hat{g}_t(v) = 0 \mid c_v(t) = 0] &\le \varphi_t,\\
+\Pr\big[\hat{g}_t(v) \neq \mathbf{1}[c_v(t) = 0]\big] &\le \mu_t + \varphi_t.
+\end{aligned}
+\end{equation}
+If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
+\end{proposition}
+
+The proof is elementary (Appendix~\ref{app:prop}).
+Proposition~\ref{prop:local} covers date filters and latest-first rerankers (functions of $(m_v,t)$); Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
+These bounds concern evidence validity, not downstream accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$), the P2 citator miss rate is 20.4\%, the 372-pair pipeline cuts stale citations from 12.7\% to 4.1\%, and the CourtListener audit resolves 39/49 authorities (39/39 on date, court, and docket) but finds the named superseding decision in the public citing graph for only 1/5 closed decisions; downstream removal versus label effects are measured separately (\S\ref{sec:controlled}).
+
+\sysname{} returns a risk report $R^*$ and mitigation candidates $M^*$ checked against a goal predicate $\mathcal{G}$ (peripheral; Appendix~\ref{app:agent}); unmet conditions are returned for human escalation.
+Because product specifications use engineering terms while litigation speaks in causes of action, \plre{} (\S\ref{sec:plre}) maps engineering attributes onto legal-risk theories while conditioning support on authority valid at $t_q$.

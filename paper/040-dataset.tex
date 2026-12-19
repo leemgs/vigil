@@ -6,9 +6,9 @@ VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation for structur
 \subsection{Construction and Statistics}
 \label{sec:construction}
 
-The dataset compiles CourtListener/RECAP filings and legal-news signals from January 2020 to December 2025 (mostly 2023--2025) via a retrospective keyword search of RECAP complaints, manually screened to confirm that AI development, training, or deployment was at issue; it spans privacy, publicity, product-liability, and contract theories, not only copyright.
-One case is one docket: related and consolidated actions remain separate records, so counts are dockets, not disputes (about 980 distinct disputes after merging on dispute identity).
-Table~\ref{tab:dataset} summarizes the 1{,}247 annotated dockets; the top three defendants account for 41.3\%, and we plan to release the defendant-frequency table.
+The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025 (mostly 2023--2025) via retrospective keyword search, manually screened for AI development, training, or deployment; it spans privacy, publicity, product-liability, and contract theories, not only copyright.
+One case is one docket (about 980 distinct disputes after merging).
+Table~\ref{tab:dataset} summarizes the 1{,}247 dockets; the top three defendants account for 41.3\%.
 
 \begin{table}[t]
 \centering
@@ -37,19 +37,15 @@ Status counts sum to 1{,}247.}
 \subsection{Annotation and Availability}
 \label{sec:annotation}
 
-An automated pre-labeler assigns a triage score from an additive keyword scoring matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
-Three legal research specialists independently review a stratified sample of 400 cases under a fixed guideline, seeing docket text, product attributes, theory cards, and query dates but neither system identity nor pre-labeler scores.
-The remaining 847 cases retain automated pre-labels; a 5\% spot-check yields 91\% agreement with at least one specialist.
-Inter-annotator agreement on the 400-case sample is mean pairwise Cohen's $\kappa=0.74$ (Fleiss' $\kappa=0.72$).
-Because retained labels can inflate metrics, we record per-record provenance and restrict primary claims to the human-only evaluation.
-Appendix~\ref{app:availability} lists what a reviewer can check now and what is withheld until publication: the evaluation scripts, the 100-pair replacement set (with proposal file and review sheets), the 49-authority registry, and the per-instance predictions, aggregate results, and offline audit scripts of the controlled re-run (\S\ref{sec:controlled}) are anonymized supplementary material, so every number of \S\ref{sec:controlled} can be re-derived; the 1{,}247-docket VIGIL-Dataset, guidelines, splits, and seeds are released at publication.
+An automated pre-labeler assigns a triage score from an additive keyword matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
+Three legal research specialists independently review a stratified sample of 400 cases under a fixed guideline, seeing docket text, product attributes, theory cards, and query dates but neither system identity nor pre-labeler scores; the remaining 847 cases retain pre-labels (5\% spot-check: 91\% agreement with at least one specialist).
+Inter-annotator agreement on the 400-case sample is mean pairwise $\kappa=0.74$ (Fleiss' $\kappa=0.72$); we record per-record provenance and restrict primary claims to human-only evaluation.
+Appendix~\ref{app:availability} lists the anonymized supplementary material (scripts, 100-pair set, 49-authority registry, predictions, aggregates, audit scripts); VIGIL-Dataset, guidelines, splits, and seeds are released at publication.
 
 \subsection{The Held-Out \plre{} File and Its Replacement}
 \label{sec:plre_recovery}
 
-The 372-pair \plre{} test file used in \S\ref{sec:rq1} and its per-instance predictions were built and evaluated in 2025 and stored on a disk that failed; neither has been recovered, so Tables~\ref{tab:plre} and~\ref{tab:ablation} are pre-loss point estimates that cannot be re-derived from this release.
-For the controlled re-experiment (\S\ref{sec:controlled}) we built a 100-pair replacement: 20 pairs per archetype, 30\% positive, and 20 stale-authority distractors, each with two to four passages carrying a validity status at its query date.
-The 49 cited public U.S.\ decisions and orders carry court, docket, decision date, and, where closed or narrowed, the later reference that does so.
-Labels were proposed by the authors from the public record rather than by independent annotators: each pair carries a proposed label and a one-sentence rationale, and the review sheet records the author's verdict for every row (29 with notes).
-All 100 rows were reviewed in December 2026 and the proposed label confirmed (100/100); the pre-review proposal file remains published for audit.
-We treat any result on this set as small, author-reviewed-label evidence (\S\ref{sec:controlled}).
+The 372-pair \plre{} test file used in \S\ref{sec:rq1} and its predictions were stored on a disk that failed; neither has been recovered, so Tables~\ref{tab:plre} and~\ref{tab:ablation} are pre-loss point estimates that cannot be re-derived from this release.
+For the controlled re-experiment (\S\ref{sec:controlled}) we built a 100-pair replacement: 20 pairs per archetype, 30\% positive, 20 stale-authority distractors, and two to four passages per pair carrying a validity status at its query date.
+The 49 cited public U.S.\ decisions and orders carry court, docket, decision date, and any later closing or narrowing reference.
+Authors proposed labels from the public record (one-sentence rationale; review sheet records every verdict, 29 with notes) and confirmed 100/100 in December 2026; results on this set are small, author-reviewed-label evidence.
