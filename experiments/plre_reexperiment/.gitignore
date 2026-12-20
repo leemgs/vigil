@@ -2,6 +2,12 @@
 # staged into the anonymous zip by ../make_supplementary.sh, which is how the
 # published results of the controlled re-run reach a reviewer.
 outputs/
+# Blind annotation kit: the annotator CSV and script are committed, but the
+# private key (which reveals the gold labels behind the blinded IDs) is kept
+# local and can be regenerated deterministically from the committed pairs.
+blind_annotation/blind_50_key.json
+blind_annotation/*_labeled*.csv
+blind_annotation/*_score.*
 data/plre_*.jsonl
 !data/*.template.jsonl
 !data/plre_test.example.jsonl

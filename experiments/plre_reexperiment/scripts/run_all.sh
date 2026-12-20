@@ -14,6 +14,10 @@ python run_plre_infer.py --input "$INPUT" \
 python run_b5_plre.py --input "$INPUT"
 python compute_metrics.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl" \
   --reference vigil_full --seed 0 --n-boot 10000 | tee ../outputs/metrics_seed0.txt
+# Across-seed summary for every seed in PLRE_SEEDS (default 0,1,2,3,4).
+python multi_seed_summary.py --data "$INPUT" --preds-dir ../outputs \
+  --seeds "${PLRE_SEEDS:-0,1,2,3,4}" --reference vigil_full \
+  --out ../outputs/metrics_multiseed.txt
 python error_analysis.py --data "$INPUT" --pred-glob "../outputs/preds_*.jsonl" --seed 0
 python analyze_label_effect.py --data "$INPUT" --preds-dir ../outputs --seed 0 \
   --out ../outputs/label_effect_seed0.md --csv ../outputs/label_effect_seed0.csv

@@ -109,7 +109,7 @@ def main() -> None:
         raise SystemExit(f"reference system {ref!r} not found (have {systems})")
 
     lines: list[str] = []
-    lines.append(f"Controlled re-run, 100-pair replacement set: {len(seeds)} seed(s) {seeds}")
+    lines.append(f"Primary controlled benchmark (100-pair prompt-matched set): {len(seeds)} seed(s) {seeds}")
     lines.append("Spread over seeds is decoding variation only (temperature, exemplar order); it is not a confidence interval.")
     lines.append("")
     header = f"{'system':15s} " + " ".join(f"{'F1@' + str(s):>8s}" for s in seeds) + f" {'F1 mean':>8s} {'std':>6s} {'dF1@' + str(seeds[0]):>9s}"

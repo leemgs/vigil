@@ -4,10 +4,11 @@ In law, a close precedent may already be narrowed or overruled by a later opinio
 We formalize this as Product--Litigation Risk Entailment (\plre): whether a product's attributes entail a legal-risk theory under authority operative at a query date.
 Validity is relational: a closed authority necessarily pre-dates the query, so no document-local filter is exact (Proposition~\ref{prop:local}) and a date filter removes none of the 21 closed passages in our 100-pair set.
 \sysname{} extracts treatment edges into validity intervals $[s_v,e_v(t))$ (negative-treatment micro-F1 0.80 on gold spans, 0.81 against a citator) and gates retrieval at query time, with error bounded by missed closing edges and false closures (Proposition~\ref{prop:gate}).
-We then separate two interventions that gate evaluations conflate.
-On the 100-pair replacement set (author-reviewed labels, two seeds), a prompt-matched control attributes the apparent gate-only gain (0.902 vs.\ 0.851) to prompt wording: dropping the same passages under the no-gate prompt gives 0.853 vs.\ 0.857.
+Our primary controlled benchmark is a reproducible 100-pair prompt-matched set (author-reviewed labels, two seeds).
+On it, a prompt-matched control attributes the apparent gate-only gain (0.902 vs.\ 0.851) to prompt wording: dropping the same passages under the no-gate prompt gives 0.853 vs.\ 0.857.
 Validity labels on identical passages act as an affirmation cue (16 YES-shifts against 3 on GPT-4o over two seeds, $p=0.004$; seven label-induced false positives, three with all-open status; no consistent penalty on Gemini) while four families agree on 81--94\% of decisions (50/50 unanimous decisions correct on 64 shared pairs).
-Pre-loss 372-pair pipeline estimates remain the only removal magnitude (F1 0.72 to 0.78; stale citations 12.7\% to 4.1\%); a CourtListener audit resolves 39/49 authorities, and its citation graph holds 1 of 5 closing edges while the opinions confirm 4 of 5 (the fifth is a same-district conflict).
+Pre-loss 372-pair pipeline estimates (F1 0.72 to 0.78; stale citations 12.7\% to 4.1\%) are retained only as secondary historical reference.
+A CourtListener audit resolves 39/49 authorities, and its citation graph holds 1 of 5 closing edges while the opinions confirm 4 of 5 (the fifth is a same-district conflict).
 Validity must act on the evidence, and a gate must be tested against an unannounced prompt.
 \sysname{} is decision support, not legal advice.
 \end{abstract}

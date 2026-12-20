@@ -19,7 +19,7 @@ Our claims rest on the graph and \plre{} (agentic loop and stopping rule: Append
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
 Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$.
-The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges dated at or before $t$, so validity rests on a relational treatment edge $(u\to v,\tau)$ from another document, not a timestamp or version field on $v$; material narrowing lowers treatment weight.
+The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges dated at or before $t$, so validity rests on a relational edge $(u\to v,\tau)$ from another document, not a timestamp on $v$; material narrowing lowers treatment weight.
 Edges encode \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Supersedes}, and \textsc{Overrules}.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}
@@ -30,7 +30,7 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \end{aligned}
 \end{equation}
 The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator.
-The indicator tests interval membership $t_q \in [s_v,e_v(t_q))$, neither a point comparison $d_v \le t_q$ nor a proximity score on $v$ (Proposition~\ref{prop:gate}).
+The indicator is interval membership $t_q \in [s_v,e_v(t_q))$, not a point comparison $d_v \le t_q$ (Proposition~\ref{prop:gate}).
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the difficulty is upstream, because the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).

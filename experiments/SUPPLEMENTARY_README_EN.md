@@ -198,3 +198,31 @@ authorities listed in `data/authorities_2020_2025.csv`.
 `data/plre_test.example.jsonl` shows the format with three fictional pairs. It
 is not evaluation data. The original 372-pair held-out set is not part of this
 archive.
+
+## Blind annotation kit, 5-seed and open-weight readiness
+
+- `blind_annotation/blind_50_annotator.csv` is a 50-pair stratified blind
+  annotation sample (10 pairs per archetype; 15 YES / 35 NO; 12 stale-authority
+  distractors; 20 disputes) with blinded IDs `VGL-001`–`VGL-050`. It carries
+  only the query date, product attribute, risk theory, candidate precedents
+  (shuffled, relabelled `[P1]…`), and the validity question; it contains no gold
+  label, author rationale, validity status, treatment note, archetype, dispute
+  id, pair id, rank/score, or model prediction. The private key mapping and the
+  scoring script are in the repository, not in this zip;
+  `scripts/blind_annotation_kit.py export` regenerates both deterministically
+  from `data/plre_test_100.confirmed.jsonl` (seed 20261220), and
+  `scripts/blind_annotation_kit.py score` computes Cohen's kappa (pair and
+  dispute-cluster bootstrap CIs), per-archetype agreement, and dispute-level
+  statistics once the annotator returns the filled CSV. No independent labels
+  have been collected yet, so the paper reports no kappa from this kit.
+- `scripts/run_openweight_eval.py` + `requirements-openweight.txt` run the same
+  single-call harness with a local open-weight model (default
+  `Qwen/Qwen2.5-7B-Instruct`; `meta-llama/Llama-3.3-70B-Instruct` with
+  `--load-in-4bit` on a 40 GB GPU) on five seeds (`--seeds 0,1,2,3,4`) in the
+  same prediction schema, so `multi_seed_summary.py` and `compute_metrics.py`
+  read the files unchanged. `config.py` defaults `PLRE_SEEDS` to `0,1,2,3,4`,
+  and `run_all.sh` writes the across-seed summary for those seeds. The published
+  GPT-4o results cover seeds 0 and 1; seeds 2–4 and the open-weight runs are
+  prepared but were not executed.
+  `scripts/run_openweight_eval.py --mock` is an offline plumbing check only (its
+  records are marked `"mock": true` and are never paper results).

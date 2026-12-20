@@ -1,5 +1,5 @@
 % Figure 1: teaser. Left: a validity interval ends at a later opinion, not at the authority's own date.
-% Right: measured F1 of the 100-pair controlled re-run (mean of seeds 0--1), gate vs prompt labels.
+% Right: measured F1 of the 100-pair primary controlled benchmark (seed 0), gate vs prompt labels.
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[font=\footnotesize, >=Stealth, line width=0.45pt]
@@ -42,9 +42,9 @@
 %% ---------------- Panel B: a gate is not a prompt ----------------
 \node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ A gate is not a prompt};
 \node[anchor=west, font=\scriptsize, text=black!70] at (9.20,3.24)
-  {100-pair controlled re-run, \plre{} F1 (seed 0)};
+  {100-pair primary controlled benchmark, \plre{} F1 (seed 0)};
 
-% bars: F1 values from Table 5 (seed 0)
+% bars: F1 values from Table 5 (seed 0; now the primary controlled benchmark table)
 % scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
 \node[anchor=east, font=\scriptsize] at (12.00,2.87) {gate only};
 \fill[green!55!black] (12.10,2.75) rectangle (12.10+0.896*3.15,2.99);

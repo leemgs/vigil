@@ -1,78 +1,21 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We ask whether validity gating improves \plre{} over baselines (RQ1) and how sensitive the gain is to edge errors (RQ2); triage and report ratings are in Appendices~\ref{app:theory} and~\ref{app:triage}.
+We evaluate the primary controlled benchmark, the reproducible 100-pair prompt-matched set (RQ1: conditions; RQ2: removal vs.\ prompt wording), and report the pre-loss 372-pair pipeline as secondary reference; triage and report ratings are in Appendices~\ref{app:theory} and~\ref{app:triage}.
 
 \subsection{Experimental Setup}
 \label{sec:setup}
 
 \paragraph{Splits and label provenance.}
 VIGIL-Dataset is split 70/10/20 by year and litigation type (not dispute identity; Limitations); case-level results use human-adjudicated cases only.
-\plre{} pairs (1{,}856; 28.4\% positive; 19.7\% stale distractors) are split 1{,}112/372/372; the 372-pair file and predictions were lost, so its figures are pre-loss values (\S\ref{sec:plre_recovery}).
-The controlled re-run uses the 100-pair replacement (author-reviewed, confirmed 100/100) at seeds 0 and 1.
+The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372; the 372-pair file and predictions were lost, so its figures are pre-loss values kept only as secondary historical reference (\S\ref{sec:plre_recovery}).
+The primary controlled benchmark is the 100-pair prompt-matched set (author-reviewed, confirmed 100/100) at seeds 0 and 1.
 
 \paragraph{Baselines and metrics.}
 Baselines are product--theory cosine, LegalBERT NLI, COLIEE-style retrieval without closure~\citep{rabelo2022coliee}, RAG-only generation, and \sysname{} without temporal gating; LLM systems share GPT-4o settings, and pipeline metrics freeze the extracted graph.
 We report \plre{} P/R/F1, edge-error propagation, and stale-citation rate: the share of citations pointing to an authority closed at the query date ($t_q \ge e_v$).
 
-\subsection{RQ1: Product--Litigation Risk Entailment}
-\label{sec:rq1}
-
-\plre{} pairs product-attribute cards (five archetypes) with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ is reported with its sample and raters undocumented in this release).
-Table~\ref{tab:plre} reports VIGIL Full at 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 vs.\ non-VIGIL baselines); VIGIL without gating (0.72) matches RAG-only (0.73).
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{lccc}
-\toprule
-System & P & R & F1 \\
-\midrule
-Product--theory cosine & 0.64 & 0.66 & 0.65 \\
-LegalBERT NLI & 0.69 & 0.68 & 0.68 \\
-COLIEE-style, no gate & 0.71 & 0.70 & 0.70 \\
-RAG-only generation & 0.73 & 0.74 & 0.73 \\
-VIGIL w/o gating & 0.72 & 0.73 & 0.72 \\
-VIGIL Full & \textbf{0.77} & \textbf{0.80} & \textbf{0.78} \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{\plre{} comparison against external legal-NLI and precedent-retrieval baselines (LegalBERT NLI: product--theory NLI).
-Held-out 372-pair test set; pre-loss pipeline run (\S\ref{sec:plre_recovery}).}
-\label{tab:plre}
-\end{table}
-
-\subsection{RQ2: Temporal Gate Ablation and Edge Errors}
-\label{sec:rq2}
-
-Table~\ref{tab:ablation} decomposes the RQ1 gain: full gating plus weighting yields F1 0.78 and 4.1\% stale citations, removing weighting drops F1 by 0.03 and raises stale citations to 7.8\%, and removing interval gating widens $\Delta$F1 to $-0.06$ and raises stale citations to 12.7\%.
-The weighting effect is bounded in Appendix~\ref{app:weighting}: the indicator removes 21 closed passages in 20 pairs while $w(\cdot)$ changes the top-ranked authority in 14; all 8 observed stale citations enter through a shown closed passage (none gated), and the pre-loss 4.1\%$\to$7.8\% change cannot be recomputed.
-The ablation is point estimates.
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{lccc}
-\toprule
-Variant & F1 & $\Delta$F1 & Stale \% \\
-\midrule
-VIGIL Full (gate + weight) & 0.78 & --- & 4.1 \\
-$-$ treatment weighting $w(\cdot)$ & 0.75 & $-0.03$ & 7.8 \\
-$-$ interval gating (flat sim.) & 0.72 & $-0.06$ & 12.7 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{Temporal precedent-graph ablation (372-pair pre-loss pipeline run; both mechanisms of Eq.~\eqref{eq:gate} removed in sequence; Stale as in \S\ref{sec:setup}).}
-\label{tab:ablation}
-\end{table}
-
-Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's miss rate costs 2 F1 points, and masking a further 30\% of negative-treatment edges returns F1 to 0.72 with 11.3\% stale citations (Appendix~\ref{app:propagation}); stale citations persist because a closed authority can enter through precedent chaining (\S\ref{sec:rag}).
-
-\subsection{Controlled Single-Call Re-Run on the 100-Pair Set}
+\subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
 
 One harness runs every condition on the 100 pairs: one chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seeds 0 and 1) returns a label and citations.
@@ -98,8 +41,8 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Controlled re-run on the 100-pair replacement set (seed 0; seed 1 in Appendix~\ref{app:controlled}): P, R, \plre{} F1, and stale-citation rate (\%).
-``Matched prompt'': no-gate prompt with closed passages dropped. Not the lost 372-pair set. $\Delta$F1: paired bootstrap 95\% CI vs.\ \sysname{} Full.}
+\caption{Primary controlled benchmark: reproducible 100-pair prompt-matched set (author-reviewed; seed 0; seed 1 in Appendix~\ref{app:controlled}): P, R, \plre{} F1, and stale-citation rate (\%).
+``Matched prompt'': no-gate prompt with closed passages dropped. $\Delta$F1: paired bootstrap 95\% CI vs.\ \sysname{} Full.}
 \label{tab:controlled}
 \end{table*}
 
@@ -119,6 +62,63 @@ Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.0
 \paragraph{Error anatomy.}
 The errors are precision errors: across the 25 full runs recall is 0.750--1.000 against precision 0.632--1.000; stale citations occur only where closed passages can enter (8 of 2{,}597, none gated).
 On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and all correct, majority-of-4 is 60/64, and all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
-Per archetype, label-induced false positives occur in four of five archetypes and matched removal changes only two pairs in two archetypes (Appendix~\ref{app:inference}).
+Per archetype, label-induced false positives occur in four of five archetypes (Appendix~\ref{app:inference}).
 Leave-one-archetype-out folds and top-3 defendant exclusion keep every contrast's sign; a dispute-level sign-flip test gives $p=0.055$ for the gate-only prompt (Appendix~\ref{app:generalization}).
-The Gemini seed-1 LOAO gap is a one-pair selection switch (Appendix~\ref{app:loao_decomp}); the top-3 label-shift concentration is a Google/\textit{Google Books} narrowed-label cluster that does not survive stratification on label mix (permutation $p=0.28$; Appendix~\ref{app:defendant}).
+The Gemini seed-1 LOAO gap is a one-pair selection switch and the top-3 label-shift concentration does not survive stratification on label mix (permutation $p=0.28$; Appendices~\ref{app:loao_decomp}, \ref{app:defendant}).
+\subsection{Secondary Reference: Pre-Loss 372-Pair \plre{} Results}
+\label{sec:rq1}
+
+\plre{} pairs product-attribute cards (five archetypes) with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ is reported with its sample and raters undocumented in this release).
+Table~\ref{tab:plre} reports the pre-loss 372-pair run for historical context: VIGIL Full at 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 vs.\ non-VIGIL baselines); VIGIL without gating (0.72) matches RAG-only (0.73).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+System & P & R & F1 \\
+\midrule
+Product--theory cosine & 0.64 & 0.66 & 0.65 \\
+LegalBERT NLI & 0.69 & 0.68 & 0.68 \\
+COLIEE-style, no gate & 0.71 & 0.70 & 0.70 \\
+RAG-only generation & 0.73 & 0.74 & 0.73 \\
+VIGIL w/o gating & 0.72 & 0.73 & 0.72 \\
+VIGIL Full & \textbf{0.77} & \textbf{0.80} & \textbf{0.78} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{\plre{} comparison against external legal-NLI and precedent-retrieval baselines (LegalBERT NLI: product--theory NLI).
+Secondary historical reference: pre-loss 372-pair run, not the primary benchmark (\S\ref{sec:plre_recovery}).}
+\label{tab:plre}
+\end{table}
+
+\subsection{Secondary Reference: Pre-Loss Temporal Gate Ablation}
+\label{sec:rq2}
+
+Table~\ref{tab:ablation} (secondary reference) decomposes the pre-loss RQ1 gain: full gating plus weighting yields F1 0.78 and 4.1\% stale citations, removing weighting drops F1 by 0.03 and raises stale citations to 7.8\%, and removing interval gating widens $\Delta$F1 to $-0.06$ and raises stale citations to 12.7\%.
+The weighting effect is bounded in Appendix~\ref{app:weighting}: the indicator removes 21 closed passages in 20 pairs while $w(\cdot)$ changes the top-ranked authority in 14; all 8 observed stale citations enter through a shown closed passage (none gated), and the pre-loss 4.1\%$\to$7.8\% change cannot be recomputed.
+The ablation is point estimates.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+Variant & F1 & $\Delta$F1 & Stale \% \\
+\midrule
+VIGIL Full (gate + weight) & 0.78 & --- & 4.1 \\
+$-$ treatment weighting $w(\cdot)$ & 0.75 & $-0.03$ & 7.8 \\
+$-$ interval gating (flat sim.) & 0.72 & $-0.06$ & 12.7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Temporal precedent-graph ablation (secondary pre-loss reference, not primary; both mechanisms of Eq.~\eqref{eq:gate} removed in sequence; Stale as in \S\ref{sec:setup}).}
+\label{tab:ablation}
+\end{table}
+
+Gold-span substitution reaches F1 0.80 (stale 3.7\%); the extractor's miss rate costs 2 F1 points, and masking a further 30\% of negative-treatment edges returns F1 to 0.72 with 11.3\% stale citations (Appendix~\ref{app:propagation}); stale citations persist because a closed authority can enter through precedent chaining (\S\ref{sec:rag}).
+

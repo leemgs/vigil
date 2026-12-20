@@ -1,0 +1,10 @@
+# GPU dependencies for the local open-weight 5-seed evaluation
+# (scripts/run_openweight_eval.py; Kaggle T4 / Colab L4 / A100).
+# Install PyTorch for the CUDA version of the host first (Kaggle/Colab images
+# already ship with a CUDA build), then: pip install -r requirements-openweight.txt
+transformers>=4.46
+accelerate>=1.0
+bitsandbytes>=0.44
+sentencepiece>=0.2
+protobuf>=4.25
+numpy>=1.26

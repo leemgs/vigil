@@ -442,11 +442,11 @@ LegalBERT & 2.30 & 0.4\% & $+0.00$ $[+0.00, +0.00]$ & $-0.4^{*}$ $[-0.8, -0.1]$ 
 \label{tab:p1_pilot}
 \end{table*}
 
-\section{Controlled Single-Call Re-Run: Full Results}
+\section{Primary Controlled Benchmark (100-Pair Prompt-Matched Set): Full Results}
 \label{app:controlled}
 
 The harness, the seven conditions, and the main table are described in \S\ref{sec:controlled}.
-Every condition was run once per pair on the 100-pair replacement set (\S\ref{sec:plre_recovery}), whose labels the authors reviewed and confirmed (100/100), and the whole harness was then repeated at seed 1.
+Every condition was run once per pair on the primary 100-pair prompt-matched set (\S\ref{sec:plre_recovery}), whose labels the authors reviewed and confirmed (100/100), and the whole harness was then repeated at seed 1.
 The two runs differ in the seed argument and in the exemplar order only, so their spread is decoding variation and not a confidence interval; Tables~\ref{tab:controlled}--\ref{tab:controlled_errors} report seed 0, Table~\ref{tab:controlled_seed1} gives seed 1 and the across-seed mean.
 
 \paragraph{Non-distractor subset.}
@@ -539,7 +539,7 @@ B5 (three iterations) & \textbf{0.896} & 0.882 & 0.889 $\pm$ 0.007 & 1.4 & 1.4 \
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The 100-pair controlled re-run at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations).
+\caption{The primary 100-pair controlled benchmark at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations).
 The spread is decoding variation only (seed argument and exemplar order), not a confidence interval.
 Precision and recall move the same way: \sysname{} Full averages 0.675/0.967 against 0.822/1.000 for gate only and 0.741/1.000 for no gate.}
 \label{tab:controlled_seed1}
@@ -634,10 +634,10 @@ It is not: \sysname{} Full is below gate only in four of the five product archet
 Each archetype holds 20 pairs with six positives, so these cells support the ordering across archetypes, not the size of any one gap; \texttt{outputs/label\_effect\_seed*.md} carries the table for both seeds.
 The paired false-positive decomposition is in Table~\ref{tab:label_anatomy}: Gemini 3.5 Flash-Lite shows 1 and 6 label-induced false positives against 7 and 9 for GPT-4o, and its strata gaps are small and sign-changing.
 
-\subsection{What the re-run can attribute: date reach and input matching}
+\subsection{What the primary benchmark can attribute: date reach and input matching}
 \label{app:mechanism}
 
-The controlled re-run differs across conditions in two ways at once: which passages are shown (gate only and \sysname{} Full drop closed passages; the date filter drops post-query passages) and what the system prompt says (every condition has its own).
+The primary 100-pair controlled benchmark differs across conditions in two ways at once: which passages are shown (gate only and \sysname{} Full drop closed passages; the date filter drops post-query passages) and what the system prompt says (every condition has its own).
 We audit both from the published predictions and the pair file alone (\texttt{outputs/mechanism\_seed*.md}); no API call and no new model output is involved.
 
 \paragraph{Can a date filter reach a closed authority?}
@@ -759,7 +759,7 @@ Gate only vs.\ no gate (s1, 20 pairs) & 20 & 2 & 2/0 & 0/0 & 2/20 & 0.50 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Prompt-matched gate control on the GPT-4o 100-pair re-run. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $p$: two-sided exact McNemar on the discordant predictions. The seed-1 rows cover the 20 distractor pairs only.}
+\caption{Prompt-matched gate control on the GPT-4o primary 100-pair controlled benchmark. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $p$: two-sided exact McNemar on the discordant predictions. The seed-1 rows cover the 20 distractor pairs only.}
 \label{tab:matched}
 \end{table}
 
@@ -855,7 +855,7 @@ No gate & GPT-4o -- GPT-OSS-20B & 39 & 0.872 & 0.734 \\
 \label{tab:crossmodel_agreement}
 \end{table}
 
-\subsection{Error anatomy of the 100-pair re-run}
+\subsection{Error anatomy of the primary 100-pair controlled benchmark}
 \label{app:anatomy}
 
 The error anatomy is computed offline from the confirmed pair file and the published predictions (\texttt{scripts/analyze\_error\_anatomy.py}; \texttt{outputs/error\_anatomy.md}); no API call and no new legal judgement are involved.
@@ -976,7 +976,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \subsection{Scope of the two evaluation sets}
 \label{app:scope}
 
-Table~\ref{tab:scope} states what separates the 372-pair pipeline results from the 100-pair controlled re-run, so that neither is read as a substitute for the other.
+Table~\ref{tab:scope} states what separates the secondary historical 372-pair pipeline results from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
 
 \begin{table}[h]
 \centering
@@ -985,17 +985,17 @@ Table~\ref{tab:scope} states what separates the 372-pair pipeline results from t
 \begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}p{1.65cm}p{2.7cm}p{2.7cm}@{}}
 \toprule
-& 372-pair pipeline (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair re-run (Tab.~\ref{tab:controlled}) \\
+& 372-pair secondary historical reference (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
 Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
-Uncertainty & Point estimates; predictions lost with the file & Paired bootstrap intervals; two seeds; predictions, metrics, and analyses released \\
+Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported seeds (5-seed runner released); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
-Answers & Magnitudes of this configuration & Removal versus label display; not those magnitudes \\
+Role & Historical context only & Primary controlled evidence for removal versus label display; not those magnitudes \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{What the 372-pair pipeline results and the 100-pair controlled re-run each establish. No pair is shared between the two sets and no result is transferred between them.}
+\caption{What the secondary historical 372-pair pipeline results and the primary 100-pair controlled benchmark each establish. No pair is shared between the two sets and no result is transferred between them.}
 \label{tab:scope}
 \end{table}
 
@@ -1069,7 +1069,7 @@ VIGIL Full vs.\ no gate, Gemini (2) & 200 & 7/16 & 0.093 & 0.44 [0.15, 1.12] & 1
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Stratified pooled paired tests on the 100-pair re-run (\texttt{outputs/inference\_summary.csv}). Reps: model--seed replications (100 pairs each; the GPT-OSS-20B replication has 39). $b$ = A YES/B NO, $c$ = A NO/B YES discordant pairs; OR $= b/c$ with Clopper--Pearson 95\% CI; fix/brk are gold-relative; $\Delta$F1 $=$ F1(A) $-$ F1(B) with stratified paired-bootstrap 95\% CI. Contrasts: removal matched $=$ \texttt{gate\_only\_matched} vs.\ \texttt{vigil\_no\_gate}; gate-only prompt $=$ \texttt{gate\_only} vs.\ \texttt{vigil\_no\_gate}; prompt only $=$ \texttt{gate\_only\_matched} vs.\ \texttt{gate\_only}; label display $=$ \texttt{vigil\_full} vs.\ \texttt{gate\_only}.}
+\caption{Stratified pooled paired tests on the primary 100-pair controlled benchmark (\texttt{outputs/inference\_summary.csv}). Reps: model--seed replications (100 pairs each; the GPT-OSS-20B replication has 39). $b$ = A YES/B NO, $c$ = A NO/B YES discordant pairs; OR $= b/c$ with Clopper--Pearson 95\% CI; fix/brk are gold-relative; $\Delta$F1 $=$ F1(A) $-$ F1(B) with stratified paired-bootstrap 95\% CI. Contrasts: removal matched $=$ \texttt{gate\_only\_matched} vs.\ \texttt{vigil\_no\_gate}; gate-only prompt $=$ \texttt{gate\_only} vs.\ \texttt{vigil\_no\_gate}; prompt only $=$ \texttt{gate\_only\_matched} vs.\ \texttt{gate\_only}; label display $=$ \texttt{vigil\_full} vs.\ \texttt{gate\_only}.}
 \label{tab:inference}
 \end{table}
 
@@ -1097,14 +1097,14 @@ training-data ingestion & 20 (6) & 7 (8) & 0.800/0.800 & 0.857/0.923 & 1/0 & 2/2
 
 Across the five archetypes, GPT-4o label-induced false positives appear in four of five (all but model-weight release, where every condition reaches F1 1.000), 7 at seed 0 and 9 at seed 1; Gemini 3.5 Flash-Lite shows 1 at seed 0 (training-data only) and 6 at seed 1 (all five archetypes, Table~\ref{tab:archetype_errors}).
 Matched removal changes only two pairs at GPT-4o seed 0: it corrects one training-data pair and breaks one output-reproduction pair, the same sign pattern that Gemini seeds 0--1 show in those two archetypes, with no archetype showing a correction surplus.
-The 25 full runs of the 100-pair re-run (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} and \texttt{outputs/inference\_summary.csv}: recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
+The 25 full runs of the primary 100-pair controlled benchmark (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} and \texttt{outputs/inference\_summary.csv}: recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
 
 \subsection{Generalization and sensitivity: leave-one-archetype-out, disputes, and defendants}
 \label{app:generalization}
 
 \texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the published predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
 The single-call harness fits no parameters on the pairs, so no held-out archetype carries a trained classifier's error: the LOAO checks ask whether a pooled contrast survives leaving out any one archetype, and whether the only archetype-dependent choice the harness makes---which condition to deploy---transfers from four archetypes to the fifth.
-Everything here is measured on the 100-pair re-run only; the 372-pair pipeline of Tables~\ref{tab:plre}--\ref{tab:ablation} cannot be re-split.
+Everything here is measured on the primary 100-pair controlled benchmark only; the secondary historical 372-pair pipeline of Tables~\ref{tab:plre}--\ref{tab:ablation} cannot be re-split.
 
 \paragraph{Per-archetype performance.}
 Table~\ref{tab:arch_perf} gives P/R/F1 of the four core conditions in each archetype at GPT-4o seed 0 (macro-F1 0.819 \sysname{} Full, 0.906 gate only, 0.864 matched, 0.869 no gate, 0.884 date filter and post-hoc, 0.910 B5; seed 1: 0.801, 0.919 and 0.855 for Full, gate only and no gate); Table~\ref{tab:arch_perf_grid} gives F1 per archetype at GPT-4o seed 1 and Gemini 3.5 Flash-Lite seeds 0--1.
@@ -1669,7 +1669,7 @@ Gonzalez, 9th Cir.\ (2021-06-22) & 4893729 & 66 / no & \textit{Gonzalez v.\ Goog
 \label{app:availability}
 
 Table~\ref{tab:availability} separates what is in the anonymized supplementary material now from what is released at publication and what cannot be released.
-Nothing in the first group depends on the withheld data: the controlled re-run of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
+Nothing in the first group depends on the withheld data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
 The error-anatomy tables (Appendix~\ref{app:anatomy}) and the mechanism, label, matched-gate, and cross-model summaries are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_error\_anatomy.py} and the other \texttt{analyze\_*.py}).
 The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
 The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, not independently annotated (\S\ref{sec:plre_recovery}).
@@ -1683,7 +1683,8 @@ The dataset license and data governance are stated in the Ethical Considerations
 Artifact & Status \\
 \midrule
 100-pair set, proposal file, review sheets, 49-authority registry & supplement \\
-Harness, tests, offline audit scripts, pinned requirements & supplement \\
+Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & supplement \\
+50-pair blind annotation kit (blinded CSV + scoring; private key excluded) & supplement \\
 Per-instance predictions, aggregates, and error-anatomy outputs, seeds 0 and 1 & supplement \\
 Schemas and empty templates of the other splits & supplement \\
 VIGIL-Dataset (1{,}247 dockets), splits, seeds & at publication \\

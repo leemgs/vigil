@@ -57,5 +57,5 @@ Temporal-RAG filters and recency rerankers are document-local maps $\phi(m_v,t)$
 Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
 These bounds concern evidence validity, not downstream accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$).
 The P2 rates instantiate Eq.~\eqref{eq:gatebound}: 20.4\% missed actions plus 4.5\% action-changing false actions ($\mu+\varphi=24.9\%$) exceed the observed 12\% point-in-time validity error (accuracy 0.88; Appendix~\ref{app:p2}).
-The CourtListener audit resolves 39/49 authorities (39/39 on date, court, and docket); its citation graph holds only 1/5 closing edges, but the opinions confirm the closing event for 4/5 (the fifth is a same-district conflict); removal versus label effects are measured separately (\S\ref{sec:controlled}).
+The CourtListener audit (Appendix~\ref{app:audit}) and the removal-versus-label measurements (\S\ref{sec:controlled}) are reported separately.
 

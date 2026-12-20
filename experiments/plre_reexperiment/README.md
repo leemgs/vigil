@@ -115,3 +115,64 @@ The error-analysis buckets (`gate_fixed`, etc.) are a mechanical split based onl
 
 5 conditions × 5 seeds × 100 pairs is about 2,500 calls. On top of that come `posthoc_filter` regenerations and B5 (as many as iterations).
 Since CIs are computed within a single seed, if the budget is tight, running with `PLRE_SEEDS=0` first is enough for P0 decisions.
+
+## Third-party blind annotation kit (50 pairs)
+
+`scripts/blind_annotation_kit.py` builds a reproducible 50-pair stratified blind
+annotation kit from `data/plre_test_100.confirmed.jsonl`, for independent
+third-party labeling of the author-reviewed gold labels:
+
+- `export` writes `blind_annotation/blind_50_annotator.csv` (the only file sent
+  to the annotator: blinded IDs `VGL-001`–`VGL-050`, query date, product
+  attribute, risk theory, candidate precedents as `[P1]…` with shuffled order,
+  the validity question, and empty `annotator_label` / `annotator_confidence` /
+  `annotator_rationale` / `annotator_notes` columns; no gold label, author
+  rationale, validity status, treatment note, archetype, dispute id, pair id,
+  rank/score, or model prediction) and `blind_annotation/blind_50_key.json`
+  (private mapping to `pair_id`, `dispute_id`, `product_archetype`, `gold`,
+  `is_stale_distractor`, with hashes). The key is git-ignored and regenerates
+  deterministically with the recorded seed (default `20261220`).
+- `score` reads the filled CSV and the key and reports Cohen's κ (pair
+  bootstrap and dispute-cluster bootstrap 95% CIs), accuracy, confusion matrix,
+  YES-class P/R/F1, per-archetype agreement, and dispute-level statistics
+  (disputes with all pairs correct, majority-label agreement, exact dispute-level
+  sign test).
+
+Stratification: 10 pairs per archetype (3 YES / 7 NO in each archetype, matching
+the 6/14 ratio of the full set), proportional across stale-distractor status.
+No independent labels exist yet, so the paper reports no κ for this kit.
+
+```bash
+python scripts/blind_annotation_kit.py export \
+  --input data/plre_test_100.confirmed.jsonl \
+  --out-dir blind_annotation --seed 20261220
+python scripts/blind_annotation_kit.py score \
+  --annotations blind_annotation/blind_50_annotator_labeled.csv \
+  --key blind_annotation/blind_50_key.json \
+  --out-json blind_annotation/blind_50_score.json \
+  --out-md blind_annotation/blind_50_score.md
+```
+
+## 5-seed and open-weight evaluation readiness
+
+- **5 seeds:** `config.py` defaults `PLRE_SEEDS` to `0,1,2,3,4`; `run_all.sh`
+  now also writes the across-seed summary for all five seeds
+  (`outputs/metrics_multiseed.txt`). The published GPT-4o controlled re-run was
+  executed for seeds 0 and 1 only (API budget); seeds 2–4 were not run.
+- **Local open-weight runner:** `scripts/run_openweight_eval.py` runs the same
+  `run_plre_infer.run_one` harness with a local HuggingFace causal LM (default
+  `Qwen/Qwen2.5-7B-Instruct`, also `meta-llama/Llama-3.3-70B-Instruct` on a
+  40 GB GPU with `--load-in-4bit`), defaulting to seeds `0,1,2,3,4` and the four
+  core conditions. It writes the same `preds_{system}_seed{seed}.jsonl` record
+  schema under `outputs/openweight/<model-slug>/`, so `multi_seed_summary.py`
+  and `compute_metrics.py` read them unchanged. Install GPU deps with
+  `pip install -r requirements-openweight.txt`.
+- **Notebook:** `notebooks/plre_openweight_5seed_kaggle.ipynb` is a ready-to-run
+  Kaggle/Colab notebook (GPU T4/L4; clones the repo, installs deps, runs 5 seeds,
+  verifies 100/100 rows per file, runs `multi_seed_summary.py` and
+  `compute_metrics.py`, zips the outputs).
+- **Local deterministic check (no GPU/API):** `python scripts/run_openweight_eval.py --mock
+  --seeds 0,1,2,3,4 --out-dir /tmp/openweight_mock` writes 4 conditions × 5 seeds
+  × 100 pairs in the harness schema; `--mock` records are marked `"mock": true`
+  and are plumbing tests only, never results. Unit tests:
+  `tests/test_openweight_multiseed.py`.
