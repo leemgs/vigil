@@ -43,12 +43,18 @@ ROOT="$STAGE/supplementary"
 mkdir -p "$ROOT"
 
 cp -r "$SRC/scripts" "$SRC/tests" "$SRC/data" "$SRC/requirements.txt" "$SRC/requirements-lock.txt" "$SRC/requirements-openweight.txt" "$ROOT/"
-# Third-party blind annotation kit: the annotator CSV and instructions are safe
-# to ship anonymously; the private key (gold labels behind blinded IDs) is
-# deliberately excluded and stays with the authors.
+# Third-party blind annotation kit: the annotator CSV, the returned (blinded)
+# annotation CSV, its score report and instructions are safe to ship anonymously;
+# the private key (gold labels behind blinded IDs) is deliberately excluded and
+# stays with the authors.
 if [[ -f "$SRC/blind_annotation/blind_50_annotator.csv" ]]; then
   mkdir -p "$ROOT/blind_annotation"
   cp "$SRC/blind_annotation/blind_50_annotator.csv" "$SRC/blind_annotation/README.md" "$ROOT/blind_annotation/"
+  for f in "$SRC"/blind_annotation/blind_50_annotator_labeled.csv \
+           "$SRC"/blind_annotation/blind_50_score.json \
+           "$SRC"/blind_annotation/blind_50_score.md; do
+    [[ -e "$f" ]] && cp "$f" "$ROOT/blind_annotation/"
+  done
 fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do

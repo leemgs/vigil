@@ -130,6 +130,9 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            SCHEMA.md, FIELD_DICTIONARY.csv, file templates, and a three-pair
            example with fictional case names
 outputs/   the published run of §5.4 (see "Published results" below)
+blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
+           annotation CSV, score JSON/Markdown, and instructions (private key
+           excluded)
 ```
 
 ## Running
@@ -207,14 +210,24 @@ archive.
   only the query date, product attribute, risk theory, candidate precedents
   (shuffled, relabelled `[P1]…`), and the validity question; it contains no gold
   label, author rationale, validity status, treatment note, archetype, dispute
-  id, pair id, rank/score, or model prediction. The private key mapping and the
-  scoring script are in the repository, not in this zip;
-  `scripts/blind_annotation_kit.py export` regenerates both deterministically
-  from `data/plre_test_100.confirmed.jsonl` (seed 20261220), and
-  `scripts/blind_annotation_kit.py score` computes Cohen's kappa (pair and
+  id, pair id, rank/score, or model prediction. The private key mapping is not
+  in this zip; `scripts/blind_annotation_kit.py export` regenerates it
+  deterministically from `data/plre_test_100.confirmed.jsonl` (seed 20261220),
+  and `scripts/blind_annotation_kit.py score` computes Cohen's kappa (pair and
   dispute-cluster bootstrap CIs), per-archetype agreement, and dispute-level
-  statistics once the annotator returns the filled CSV. No independent labels
-  have been collected yet, so the paper reports no kappa from this kit.
+  statistics from a filled CSV.
+- `blind_annotation/blind_50_annotator_labeled.csv` is the returned annotation:
+  one blind annotator filled all 50 rows from the blinded CSV alone (16 YES /
+  34 NO; 29 High / 19 Medium / 2 Low confidence). `blind_50_score.json` and
+  `blind_50_score.md` are its score against the private key: accuracy 0.980
+  (49/50; pair bootstrap 95% CI [0.940, 1.000]), Cohen's kappa 0.953 (pair
+  bootstrap 95% CI [0.841, 1.000]; dispute-cluster bootstrap [0.840, 1.000]),
+  confusion TP 15, FP 1, FN 0, TN 34, YES P/R/F1 0.938/1.000/0.968,
+  per-archetype kappa 1.000 in four archetypes and 0.783 (0.900 accuracy) in
+  deployment/product liability, 19/20 disputes all-correct, majority agreement
+  20/20, exact two-sided dispute-level sign test p = 1.907e-06. The annotator
+  is a single rater, so this is a single-rater blind check on 50 of the 100
+  pairs, not independent multi-annotator adjudication.
 - `scripts/run_openweight_eval.py` + `requirements-openweight.txt` run the same
   single-call harness with a local open-weight model (default
   `Qwen/Qwen2.5-7B-Instruct`; `meta-llama/Llama-3.3-70B-Instruct` with

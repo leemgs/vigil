@@ -188,6 +188,49 @@ def test_score_dispute_level_stats_and_kappa_non_perfect():
     assert result["dispute_level"]["dispute_sign_test_p"] == 1.0
 
 
+def test_committed_completed_annotation_score_matches_paper():
+    """The returned blind annotation scores to the numbers reported in the paper."""
+    labeled = HERE / "blind_annotation" / "blind_50_annotator_labeled.csv"
+    key_path = HERE / "blind_annotation" / "blind_50_key.json"
+    if not labeled.exists() or not key_path.exists():
+        import pytest
+        pytest.skip("completed annotation or private key not present")
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    rows = bak._read_csv_rows(labeled)
+    result = bak.score_annotations(rows, key, n_boot=2000, seed=0)
+    assert result["n_scored"] == 50
+    assert result["n_skipped_blank_or_invalid_label"] == 0
+    assert result["missing_ids"] == []
+    assert result["confusion"] == {"TP": 15, "FP": 1, "FN": 0, "TN": 34}
+    assert abs(result["accuracy"] - 0.98) < 1e-12
+    assert abs(result["cohen_kappa"] - 0.9532710280373832) < 1e-9
+    assert abs(result["precision_yes"] - 0.9375) < 1e-12
+    assert result["recall_yes"] == 1.0
+    assert abs(result["f1_yes"] - 0.967741935483871) < 1e-12
+    assert result["bootstrap_ci_pairs"]["accuracy_95ci"] == [0.94, 1.0]
+    assert abs(result["bootstrap_ci_pairs"]["kappa_95ci"][0] - 0.8407643312101909) < 1e-9
+    cl = result["dispute_level"]
+    assert cl["n_disputes"] == 20
+    assert cl["disputes_all_correct"] == 19
+    assert cl["disputes_majority_agreement"] == 20
+    assert cl["disputes_discordant_correct_gt_wrong"] == 20
+    assert cl["disputes_discordant_wrong_gt_correct"] == 0
+    assert abs(cl["dispute_sign_test_p"] - 1.9073486328125e-06) < 1e-15
+    assert abs(cl["cluster_bootstrap_ci_95"]["kappa"][0] - 0.8404627427195968) < 1e-9
+    arch = result["per_archetype"]
+    assert abs(arch["deployment / product liability"]["accuracy"] - 0.9) < 1e-12
+    assert abs(arch["deployment / product liability"]["kappa"] - 0.782608695652174) < 1e-9
+    for name in ("model-weight release", "output reproduction", "privacy / publicity", "training-data ingestion"):
+        assert arch[name]["accuracy"] == 1.0 and arch[name]["kappa"] == 1.0
+    # Committed score outputs agree with the recomputation above.
+    score_json = HERE / "blind_annotation" / "blind_50_score.json"
+    if score_json.exists():
+        saved = json.loads(score_json.read_text(encoding="utf-8"))
+        assert saved["confusion"] == result["confusion"]
+        assert abs(saved["accuracy"] - result["accuracy"]) < 1e-12
+        assert abs(saved["cohen_kappa"] - 0.9532710280373832) < 1e-9
+
+
 def test_cli_score_writes_json_and_md(tmp_path):
     rows = load_rows()
     csv_path, key_path, key = bak.write_kit(rows, tmp_path, n_pairs=50, seed=42, source_path=DATA_PATH)

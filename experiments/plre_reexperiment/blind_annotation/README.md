@@ -8,6 +8,8 @@ prompt-matched benchmark (`data/plre_test_100.confirmed.jsonl`).
 | File | Audience | Contents |
 |---|---|---|
 | `blind_50_annotator.csv` | Annotator (send only this file) | 50 stratified pairs with blinded IDs `VGL-001`–`VGL-050`: query date, product attribute, risk theory, candidate precedents (case, court, docket, date, excerpt), the validity question, and four empty columns (`annotator_label`, `annotator_confidence`, `annotator_rationale`, `annotator_notes`). |
+| `blind_50_annotator_labeled.csv` | Completed annotation | The returned CSV with all 50 rows filled (16 YES / 34 NO; 29 High / 19 Medium / 2 Low confidence; 17 rows with notes). |
+| `blind_50_score.json` / `blind_50_score.md` | Score report | Output of `blind_annotation_kit.py score` against the private key. |
 | `blind_50_key.json` | Private (do not send to the annotator) | Mapping `blinded_id -> {pair_id, dispute_id, product_archetype, gold, is_stale_distractor, n_passages}`, the sampling design, source/CSV SHA-256, and label distribution. **Git-ignored** and regenerable deterministically with the fixed seed. |
 | `scripts/blind_annotation_kit.py` | Reproducibility | `export` builds the CSV and key; `score` computes Cohen's κ and dispute-level statistics once the annotator returns the filled CSV. |
 
@@ -26,6 +28,27 @@ prompt-matched benchmark (`data/plre_test_100.confirmed.jsonl`).
   order is shuffled per pair; blinded IDs are assigned in a shuffled order.
 - Determinism: `export --seed 20261220` reproduces the CSV and key byte for
   byte (hashes are recorded in the key).
+
+## Completed annotation and score
+
+One blind annotator completed all 50 rows from the blinded CSV alone. Scoring the
+returned file against `blind_50_key.json` gives:
+
+| Metric | Value |
+|---|---:|
+| Scored pairs | 50 / 50 (0 skipped, 0 missing, 0 duplicate) |
+| Accuracy | 0.980 (49/50; pair bootstrap 95% CI [0.940, 1.000]) |
+| Cohen's κ | 0.953 (pair bootstrap 95% CI [0.841, 1.000]; dispute-cluster bootstrap 95% CI [0.840, 1.000]) |
+| Confusion (gold rows × annotator columns) | TP 15, FP 1, FN 0, TN 34 |
+| YES-class P / R / F1 | 0.938 / 1.000 / 0.968 |
+| Per-archetype | deployment / product liability 0.900 (κ 0.783, FP 1); other four archetypes 1.000 (κ 1.000) |
+| Stale-authority distractors | 12 / 12 correct (non-distractor 37 / 38) |
+| Dispute level (20 disputes, 2.50 pairs each) | accuracy 0.990 ± 0.044; 19 / 20 all-correct; majority 20 / 20; exact two-sided sign test p = 1.907e-06 (20 vs 0) |
+
+The single disagreement is VGL-015 (`plre_00071`, dispute `d_walters`,
+deployment / product liability): gold NO, annotator YES (Medium confidence).
+The annotator is a single rater, so this is a single-rater blind check on 50 of
+the 100 pairs, not independent multi-annotator adjudication.
 
 ## Regenerate
 

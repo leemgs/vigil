@@ -140,7 +140,17 @@ third-party labeling of the author-reviewed gold labels:
 
 Stratification: 10 pairs per archetype (3 YES / 7 NO in each archetype, matching
 the 6/14 ratio of the full set), proportional across stale-distractor status.
-No independent labels exist yet, so the paper reports no κ for this kit.
+One blind annotator completed all 50 rows from the blinded CSV alone. The score
+outputs are committed in `blind_annotation/` (`blind_50_annotator_labeled.csv`,
+`blind_50_score.json`, `blind_50_score.md`): accuracy 0.980 (49/50; pair
+bootstrap 95% CI [0.940, 1.000]), Cohen's κ 0.953 (pair bootstrap [0.841,
+1.000]; dispute-cluster bootstrap [0.840, 1.000]), YES P/R/F1
+0.938/1.000/0.968 (TP 15, FP 1, FN 0, TN 34), per-archetype κ 1.000 in four
+archetypes and 0.783 (0.900 accuracy) in deployment/product liability, 19/20
+disputes all-correct, majority agreement 20/20, dispute-level sign test
+$p=1.907\times10^{-6}$. The annotator is a single rater, so this is a
+single-rater blind check on 50 of the 100 pairs, not independent
+multi-annotator adjudication.
 
 ```bash
 python scripts/blind_annotation_kit.py export \

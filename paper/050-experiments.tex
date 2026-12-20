@@ -48,23 +48,28 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 
 \paragraph{Removal versus prompt wording.}
 Gate only raises F1 from 0.857 to 0.896 without stale citations but announces the removal.
-With the no-gate prompt and the same passages dropped (matched), F1 is 0.853 (one corrected, one broken; McNemar $p=0.50$), 0 of 80 identical-input pairs change (gate only changes three, all corrected); pooled over the four matched replications, removal corrects 3 and breaks 6 ($p=0.51$), against 16 and 3 for the announced prompt ($p=0.004$).
-The gain is the prompt sentence; removal keeps closed authorities out of context (0 stale vs.\ 1/107 ungated at seed 0).
+With the no-gate prompt and the same passages dropped (matched), F1 is 0.853 (one corrected, one broken; McNemar $p=0.50$), 0 of 80 identical-input pairs change; pooled over the four matched replications, removal corrects 3 and breaks 6 ($p=0.51$), against 16 and 3 for the announced prompt ($p=0.004$).
+The gain is the prompt sentence; removal keeps closed authorities out of context (0 stale vs.\ 1/107 ungated).
 
 \paragraph{Why a date filter cannot reach closure.}
 All 21 closed passages pre-date their query, so the date filter removes none; it removes 11 post-query passages with no decision change; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
 
 \paragraph{Prompt-label interference.}
 \sysname{} Full and gate only see the same passages and differ only in the \texttt{validity=} field and its prompt sentence.
-Labels add GPT-4o false positives on identical evidence: 13 against 7 at seed 0 and 15 against 6 at seed 1, seven and nine label-induced; the shift is additive in both strata and raises the YES rate from 0.37 to 0.42 with no added true positive.
+Labels add GPT-4o false positives on identical evidence: 13 against 7 at seed 0 and 15 against 6 at seed 1, seven and nine label-induced, raising the YES rate from 0.37 to 0.42 with no added true positive.
 Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$), while Gemini 3.5 Flash-Lite shows no penalty (9 against 8, $p=1.0$), so labels are an unreliable framing cue (Observation~\ref{obs:labels}; Corollary~\ref{cor:asymmetry}).
 
 \paragraph{Error anatomy.}
 The errors are precision errors: across the 25 full runs recall is 0.750--1.000 against precision 0.632--1.000; stale citations occur only where closed passages can enter (8 of 2{,}597, none gated).
-On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and all correct, majority-of-4 is 60/64, and all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
-Per archetype, label-induced false positives occur in four of five archetypes (Appendix~\ref{app:inference}).
-Leave-one-archetype-out folds and top-3 defendant exclusion keep every contrast's sign; a dispute-level sign-flip test gives $p=0.055$ for the gate-only prompt (Appendix~\ref{app:generalization}).
-The Gemini seed-1 LOAO gap is a one-pair selection switch and the top-3 label-shift concentration does not survive stratification on label mix (permutation $p=0.28$; Appendices~\ref{app:loao_decomp}, \ref{app:defendant}).
+On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and all correct, and all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
+Leave-one-archetype-out folds, top-3 defendant exclusion, and stratified checks keep every contrast's sign except the null Gemini label, whose seed-1 LOAO gap is a one-pair selection switch (Appendices~\ref{app:generalization}, \ref{app:loao_decomp}, \ref{app:defendant}).
+
+\paragraph{Blind annotation agreement.}
+A single blind annotator labeled the 50-pair kit (10 per archetype; 15 YES / 35 NO; 12 stale distractors): accuracy 0.980 (49/50; pair bootstrap 95\% CI [0.940, 1.000]), Cohen's $\kappa=0.953$ (pair bootstrap [0.841, 1.000]; dispute-cluster bootstrap [0.840, 1.000]), YES P/R/F1 0.938/1.000/0.968 (TP 15, FP 1, FN 0, TN 34).
+Four archetypes reach $\kappa=1.000$; deployment/product liability has 0.900 and $\kappa=0.783$ (3/3 YES, 6/7 NO), its one false positive resting on a Canadian tribunal support-chatbot decision.
+All 12 stale distractors are correct, 19 of 20 disputes are entirely correct, majority agreement is 20/20, and the exact two-sided dispute-level sign test gives $p=1.9\times10^{-6}$ (20 against 0; Appendix~\ref{app:blind}).
+This single-rater check on half the set shows that the labels follow from the blinded text but does not replace independent adjudication.
+
 \subsection{Secondary Reference: Pre-Loss 372-Pair \plre{} Results}
 \label{sec:rq1}
 
@@ -98,7 +103,7 @@ Secondary historical reference: pre-loss 372-pair run, not the primary benchmark
 \label{sec:rq2}
 
 Table~\ref{tab:ablation} (secondary reference) decomposes the pre-loss RQ1 gain: full gating plus weighting yields F1 0.78 and 4.1\% stale citations, removing weighting drops F1 by 0.03 and raises stale citations to 7.8\%, and removing interval gating widens $\Delta$F1 to $-0.06$ and raises stale citations to 12.7\%.
-The weighting effect is bounded in Appendix~\ref{app:weighting}: the indicator removes 21 closed passages in 20 pairs while $w(\cdot)$ changes the top-ranked authority in 14; all 8 observed stale citations enter through a shown closed passage (none gated), and the pre-loss 4.1\%$\to$7.8\% change cannot be recomputed.
+The weighting effect is bounded in Appendix~\ref{app:weighting}: the indicator removes 21 closed passages in 20 pairs, $w(\cdot)$ changes the top-ranked authority in 14, and the pre-loss 4.1\%$\to$7.8\% change cannot be recomputed.
 The ablation is point estimates.
 
 \begin{table}[t]

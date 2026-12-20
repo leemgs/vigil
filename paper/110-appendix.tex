@@ -987,7 +987,7 @@ Table~\ref{tab:scope} states what separates the secondary historical 372-pair pi
 \toprule
 & 372-pair secondary historical reference (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
-Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; proposal, review sheet, and notes released \\
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; blind 50-pair single-rater check $\kappa=0.953$; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported seeds (5-seed runner released); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
@@ -1596,6 +1596,42 @@ Authority shown & Status & Pairs (top-3 / other) & $b$ top-3 & $c$ top-3 & Pairs
 \label{tab:def_auth}
 \end{table}
 
+\subsection{Blind annotation score (50-pair kit)}
+\label{app:blind}
+
+The 50-pair kit is stratified 10 pairs per archetype (3 YES / 7 NO in each; 15 YES / 35 NO overall), with 12 stale-authority distractors and 20 disputes.
+The annotator received only the blinded CSV: IDs \texttt{VGL-001}--\texttt{VGL-050}, shuffled precedents relabeled \texttt{[P1]}\dots, and no gold label, rationale, validity status, archetype, dispute or pair id.
+One blind annotator completed all 50 rows; the returned file was scored against the private key with \texttt{blind\_annotation\_kit.py score} (\texttt{blind\_50\_score.json}/\texttt{.md}).
+
+Accuracy is 0.980 (49/50; pair bootstrap 95\% CI [0.940, 1.000]) and Cohen's $\kappa=0.953$ (observed agreement 0.980, expected 0.572; pair bootstrap 95\% CI [0.841, 1.000]; dispute-cluster bootstrap 95\% CI [0.840, 1.000]).
+The confusion matrix (gold rows, annotator columns) is TP 15, FP 1, FN 0, TN 34; YES-class precision/recall/F1 is 0.938/1.000/0.968.
+All 12 stale-authority distractors and 37 of 38 non-distractors are correct.
+Table~\ref{tab:blind_arch} gives the per-archetype breakdown: four archetypes reach 10/10 ($\kappa=1.000$), while deployment/product liability is 9/10 ($\kappa=0.783$).
+The single disagreement is \texttt{VGL-015} (\texttt{plre\_00071}, dispute \texttt{d\_walters}, deployment/product liability): gold NO, annotator YES at Medium confidence; the annotator's rationale relies on \textit{Moffatt v.\ Air Canada}, a Canadian tribunal decision, which the confirmed gold discounts as non-U.S.\ authority while reading the Georgia defamation claim in \textit{Walters v.\ OpenAI} as failed.
+Confidence was High on 29 rows, Medium on 19 and Low on 2; all High and both Low answers are correct.
+At dispute level (20 disputes, 2.50 pairs on average), dispute accuracy is 0.990 $\pm$ 0.044, 19 of 20 disputes are entirely correct, all 20 majority labels match gold, and an exact two-sided sign test counts 20 disputes more-correct-than-wrong against 0 ($p=1.907\times10^{-6}$).
+The annotator is one rater and the kit covers 50 of the 100 pairs, so this verifies that the confirmed labels are recoverable from the blinded case text; it is not independent multi-annotator adjudication, and the 100-pair set remains author-reviewed.
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Archetype & $n$ & Accuracy & $\kappa$ & TP/FP/FN/TN \\
+\midrule
+deployment / product liability & 10 & 0.900 & 0.783 & 3/1/0/6 \\
+model-weight release & 10 & 1.000 & 1.000 & 3/0/0/7 \\
+output reproduction & 10 & 1.000 & 1.000 & 3/0/0/7 \\
+privacy / publicity & 10 & 1.000 & 1.000 & 3/0/0/7 \\
+training-data ingestion & 10 & 1.000 & 1.000 & 3/0/0/7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Per-archetype agreement of the single blind annotator with the confirmed gold labels on the 50-pair kit. Confusion as TP/FP/FN/TN.}
+\label{tab:blind_arch}
+\end{table}
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 
@@ -1672,7 +1708,7 @@ Table~\ref{tab:availability} separates what is in the anonymized supplementary m
 Nothing in the first group depends on the withheld data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
 The error-anatomy tables (Appendix~\ref{app:anatomy}) and the mechanism, label, matched-gate, and cross-model summaries are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_error\_anatomy.py} and the other \texttt{analyze\_*.py}).
 The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
-The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, not independently annotated (\S\ref{sec:plre_recovery}).
+The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, and one blind annotator completed the 50-pair kit (\S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}).
 
 \begin{table}[t]
 \centering
@@ -1684,7 +1720,7 @@ Artifact & Status \\
 \midrule
 100-pair set, proposal file, review sheets, 49-authority registry & supplement \\
 Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & supplement \\
-50-pair blind annotation kit (blinded CSV + scoring; private key excluded) & supplement \\
+50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & supplement \\
 Per-instance predictions, aggregates, and error-anatomy outputs, seeds 0 and 1 & supplement \\
 Schemas and empty templates of the other splits & supplement \\
 VIGIL-Dataset (1{,}247 dockets), splits, seeds & at publication \\
