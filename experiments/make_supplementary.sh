@@ -95,6 +95,17 @@ if [[ -d "$ROUNDIR" ]]; then
     mkdir -p "$ROOT/outputs/crossmodel"
     cp "$ROUNDIR"/crossmodel/preds_*.jsonl "$ROUNDIR"/crossmodel/subset39.jsonl "$ROOT/outputs/crossmodel/" 2>/dev/null || true
   fi
+  # Open-weight five-seed predictions and summary (Qwen2.5-7B-Instruct, seeds
+  # 0-4), kept under their own subdirectory like the cross-model runs.
+  if [[ -d "$ROUNDIR/openweight/qwen2.5-7b-instruct" ]]; then
+    mkdir -p "$ROOT/outputs/openweight/qwen2.5-7b-instruct"
+    for pat in 'preds_*.jsonl' 'metrics_seed0.txt' 'metrics_multiseed.txt' \
+               'openweight_summary.md' 'openweight_summary.csv'; do
+      for f in "$ROUNDIR"/openweight/qwen2.5-7b-instruct/$pat; do
+        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/openweight/qwen2.5-7b-instruct/"
+      done
+    done
+  fi
 fi
 
 if [[ ${#EXTRAS[@]} -gt 0 ]]; then

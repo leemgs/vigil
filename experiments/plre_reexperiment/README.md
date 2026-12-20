@@ -24,6 +24,7 @@ For details, see "The 100-pair small evaluation set" below and `data/README_DATA
 | Date-filter reach and input-match audit (App. K.2) | `analyze_mechanism.py`: computes, from prediction files alone, the relation between decision date and query_date (21/21 closed precedents pre-date the query), passages actually removed by the date filter and the resulting decision changes (0), the input-match/mismatch decomposition against every condition contrast, and decoding variance on repeated identical calls (1/100) |
 | Prompt-matched gate control (App. K.3) | `gate_only_matched` condition: uses the **same system prompt** as `vigil_no_gate` while removing only closed passages. `analyze_matched_gate.py` computes paired changes, input-match decomposition, McNemar, and bootstrap CI for `gate_only_matched` vs `vigil_no_gate`, `gate_only` vs `vigil_no_gate`, and `gate_only_matched` vs `gate_only` |
 | Multi-model cross-validation (App. K.4) | `run_crossmodel.py` + `analyze_crossmodel.py`: runs Gemini 3.5 Flash-Lite (2 seeds, 100 pairs, 4 conditions), GPT-OSS-20B (39 pairs), GPT-OSS-120B (64 pairs), and Qwen 3.8-27B (75 pairs) with the same prompts, and computes per-condition F1, contrasts, and cross-model agreement/κ |
+| Five-seed open-weight check (App. K.13) | `run_openweight_eval.py` + `analyze_openweight_multiseed.py`: Qwen2.5-7B-Instruct on a Kaggle T4 (4-bit NF4), 4 conditions × 5 seeds (0–4) × 100 pairs = 2,000 calls; per-seed F1/P/R, stale rates, paired contrasts per seed and pooled (matched removal 11 fixed/10 broken, p=1.0; label display 0/37 YES-shifts toward NO, ΔF1 −0.069), non-distractor subset, and agreement with GPT-4o/Gemini |
 | Precedent registry audit (App. I) | `audit_courtlistener.py`: cross-checks existence, decision date, court, and docket of 49 authorities against CourtListener REST API v4, and checks whether the citing graph of closed precedents contains a superseding decision (requires `COURTLISTENER_TOKEN`) |
 | Error anatomy (App. K.5) | `analyze_error_anatomy.py`: computes, from prediction files alone, the distribution of the 21 closed passages (20 pairs, 9 doc_ids, 5 decisions, all pre-query, 20/21 rank 1), TP/FP/FN/TN and stale/unseen citations across 25 full runs, GPT-4o/Gemini label-display false-positive decomposition (weak-label layer and all-open layer), and the agreement on the 64 pairs common to 4 model families (50/50 unanimous correct) |
 | Paired inference, effect sizes, archetype errors (App. K.7) | `analyze_inference.py`: computes, from prediction files alone, exact McNemar per condition contrast, Clopper–Pearson odds-ratio CI, paired bootstrap CI (ΔF1, Δaccuracy, ΔYES rate), stratified pooled tests combining model–seed replicates, the 25-full-run summary, and per-archetype error decomposition |
@@ -163,10 +164,38 @@ python scripts/blind_annotation_kit.py score \
   --out-md blind_annotation/blind_50_score.md
 ```
 
-## 5-seed and open-weight evaluation readiness
+## 5-seed and open-weight evaluation
 
-- **5 seeds:** `config.py` defaults `PLRE_SEEDS` to `0,1,2,3,4`; `run_all.sh`
-  now also writes the across-seed summary for all five seeds
+- **Executed (Qwen2.5-7B-Instruct, 5 seeds):** the released Kaggle notebook
+  `notebooks/plre_openweight_5seed_kaggle.ipynb` was run on a Kaggle GPU
+  (Tesla T4, 4-bit NF4, Internet on) with `Qwen/Qwen2.5-7B-Instruct`, seeds
+  `0,1,2,3,4`, the four core conditions and the confirmed 100-pair file
+  (2,000 single calls, temperature 0.2). Results (predictions in
+  `outputs/openweight/qwen2.5-7b-instruct/`, git-ignored like the other
+  outputs, staged into the supplementary zip):
+  - F1 mean ± std over seeds: `vigil_full` 0.797 ± 0.021, `gate_only`
+    0.866 ± 0.007, `gate_only_matched` 0.871 ± 0.012, `vigil_no_gate`
+    0.868 ± 0.018 (per seed: Full 0.786/0.839/0.780/0.793/0.786; gate only
+    0.862/0.866/0.879/0.862/0.862; matched 0.877/0.847/0.877/0.877/0.877;
+    no gate 0.877/0.833/0.877/0.877/0.877).
+  - Matched removal vs no gate: 0 of 400 identical-input pair-seed
+    observations change; pool over seeds 11 fixed / 10 broken, b/c 10/11,
+    exact McNemar p = 1.0 (ΔF1 +0.003 [−0.032, +0.039]) and stale citations
+    fall from 45/773 (5.8%; 8–9% of pairs) to zero.
+  - Gate-only prompt vs no gate: b/c 41/1 (p = 1.95e-11; ΔYES +8.0 points),
+    18 fixed / 24 broken, F1 −0.002 — an announced-prompt YES shift that
+    does not help this model.
+  - Label display (Full vs gate only, same passages): b/c 0/37 (p = 1.46e-11),
+    11 fixed / 26 broken, ΔF1 −0.069 [−0.111, −0.028]; unlike GPT-4o (toward
+    YES), the labels shift Qwen2.5-7B toward NO.
+  - Non-distractor 80 pairs (mean): matched and no gate 0.931, gate only
+    0.857, Full 0.835; agreement with GPT-4o/Gemini seed 0 is 0.78–0.88
+    (κ 0.52–0.74).
+  Reproduce offline with `python scripts/analyze_openweight_multiseed.py`
+  (regression tests: `tests/test_openweight_results.py`, skipped when
+  `outputs/` is absent).
+- **5 seeds (GPT-4o):** `config.py` defaults `PLRE_SEEDS` to `0,1,2,3,4`;
+  `run_all.sh` writes the across-seed summary for all five seeds
   (`outputs/metrics_multiseed.txt`). The published GPT-4o controlled re-run was
   executed for seeds 0 and 1 only (API budget); seeds 2–4 were not run.
 - **Local open-weight runner:** `scripts/run_openweight_eval.py` runs the same

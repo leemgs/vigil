@@ -7,7 +7,8 @@ author-reviewed labels and review sheets, and the per-instance model predictions
 with the aggregate results that the paper's controlled re-run (§5.4, App. K)
 reports, for both decoding seeds (0 and 1), together with the prompt-matched
 gate control (App. K.3), the cross-model check on Gemini 3.5 Flash-Lite,
-GPT-OSS-20B/120B and Qwen 3.8-27B (App. K.4), the error anatomy (App. K.5),
+GPT-OSS-20B/120B and Qwen 3.8-27B (App. K.4), the five-seed open-weight
+Qwen2.5-7B-Instruct check (App. K.13), the error anatomy (App. K.5),
 the paired inference and per-archetype error decomposition (App. K.7), the
 generalization and sensitivity checks -- leave-one-archetype-out, dispute-blocked
 inference and the top-3 defendant split (App. K.8) -- and the
@@ -59,6 +60,11 @@ Generative Language API, Groq for open-weights models) and `analyze_crossmodel.p
 reproduces the cross-model tables from the saved predictions.
 `analyze_matched_gate.py` compares `gate_only_matched` with `vigil_no_gate` and
 `gate_only` (prompt-matched removal contrast).
+`analyze_openweight_multiseed.py` reproduces the five-seed open-weight tables
+from the Qwen2.5-7B-Instruct predictions (`outputs/openweight/qwen2.5-7b-instruct/`):
+per-seed and mean P/R/F1 and stale rates, the paired contrasts with exact
+McNemar and pooled paired-bootstrap CIs, the 80-pair non-distractor subset, and
+agreement with the published seed-0 runs.
 `analyze_error_anatomy.py` reports the error anatomy of the same predictions:
 the distribution of the 21 closed passages (pairs, archetypes, ranks, query
 dates, gold labels), the confusion counts and stale/unseen citations per model
@@ -116,6 +122,7 @@ does not cover label, harness, or subset variation.
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
+           analyze_openweight_multiseed.py  run_openweight_eval.py
            analyze_error_anatomy.py  analyze_inference.py  analyze_generalization.py
            analyze_weighting_paths.py  analyze_loao_instability.py
            analyze_defendant_complexity.py
@@ -175,6 +182,9 @@ seed, so the numbers can be checked without spending API budget:
 | `crossmodel/preds_{model}_{condition}_seed{0,1}.jsonl` | `run_crossmodel.py`: Gemini 3.5 Flash-Lite (seeds 0,1, 100 pairs, four conditions), GPT-OSS-20B (39-pair subset), GPT-OSS-120B (64 pairs) and Qwen 3.8-27B (75 pairs), one condition each |
 | `crossmodel/subset39.jsonl` | the 39-pair subset (20 distractor + 19 non-distractor) used for GPT-OSS-20B |
 | `crossmodel_summary.md` / `.csv` | `analyze_crossmodel.py`: condition scores, paired contrasts and pairwise inter-model agreement |
+| `openweight/qwen2.5-7b-instruct/preds_{condition}_seed{0..4}.jsonl` | `run_openweight_eval.py` on Kaggle GPU (Tesla T4, 4-bit NF4): Qwen2.5-7B-Instruct, four core conditions, seeds 0--4, 100 pairs each (2,000 calls) |
+| `openweight/qwen2.5-7b-instruct/metrics_seed0.txt`, `metrics_multiseed.txt` | `compute_metrics.py` and `multi_seed_summary.py` reports of the open-weight run |
+| `openweight/qwen2.5-7b-instruct/openweight_summary.md` / `.csv` | `analyze_openweight_multiseed.py`: per-seed scores, paired contrasts per seed and pooled over seeds, non-distractor subset, and agreement with GPT-4o / Gemini seed 0 |
 | `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `inference_summary.md` / `.csv` | `analyze_inference.py`: paired contrasts by model and seed, stratified pooled exact McNemar tests with odds-ratio CIs and paired-bootstrap CIs, per-archetype error decomposition, and the 25 full runs |
 | `generalization_summary.md` / `.csv` | `analyze_generalization.py`: per-archetype P/R/F1 for all conditions, leave-one-archetype-out contrasts and condition-selection transfer, dispute composition, top-3 defendant exclusion/inclusion sensitivity, dispute-cluster bootstrap, dispute-level sign-flip p, leave-one-dispute-out ranges, dispute-balanced F1 and dispute-blocked selection |
@@ -235,7 +245,15 @@ archive.
   same prediction schema, so `multi_seed_summary.py` and `compute_metrics.py`
   read the files unchanged. `config.py` defaults `PLRE_SEEDS` to `0,1,2,3,4`,
   and `run_all.sh` writes the across-seed summary for those seeds. The published
-  GPT-4o results cover seeds 0 and 1; seeds 2–4 and the open-weight runs are
-  prepared but were not executed.
+  GPT-4o results cover seeds 0 and 1; GPT-4o seeds 2–4 were not executed. The
+  open-weight Qwen2.5-7B-Instruct run was executed on a Kaggle GPU (Tesla T4,
+  4-bit NF4) for seeds 0–4 and all four core conditions (2,000 calls; App. K.13,
+  `outputs/openweight/qwen2.5-7b-instruct/`): F1 0.797 ± 0.021 (VIGIL Full),
+  0.866 ± 0.007 (gate only), 0.871 ± 0.012 (matched), 0.868 ± 0.018 (no gate);
+  matched removal fixes 11 and breaks 10 (pooled McNemar p = 1.0, 0 of 400
+  identical-input pair-seed observations change) and removes all stale citations
+  (45 of 773 ungated); label display shifts the model toward NO (0 against 37,
+  ΔF1 −0.069). `notebooks/plre_openweight_5seed_kaggle.ipynb` is the notebook
+  used for the run.
   `scripts/run_openweight_eval.py --mock` is an offline plumbing check only (its
   records are marked `"mock": true` and are never paper results).

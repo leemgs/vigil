@@ -18,9 +18,9 @@ We report \plre{} P/R/F1, edge-error propagation, and stale-citation rate: the s
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
 
-One harness runs every condition on the 100 pairs: one chat completion (\texttt{gpt-4o-2024-08-06}, temperature 0.2, seeds 0 and 1) returns a label and citations.
+One harness runs every condition on the 100 pairs: one \texttt{gpt-4o-2024-08-06} call (temperature 0.2, seeds 0 and 1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc regenerates once, and \emph{gate only, matched prompt} uses the no-gate prompt with closed passages dropped.
-Weighting is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop; CIs are paired bootstrap (cross-model: Appendix~\ref{app:crossmodel}).
+Weighting is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop; CIs are paired bootstrap (cross-model and five-seed open-weight: Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
 
 \begin{table*}[t]
 \centering
