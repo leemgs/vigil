@@ -1110,3 +1110,38 @@ P2(마무리): 오류 유형 수동 라벨(`manual_label`) 미기입, severity n
 - final 모드 별도 빌드 `aclpubcheck --paper_type long`: **All Clear**.
 - `make_supplementary.sh`(`ANON_PATTERNS` 포함): **111 files**, 텍스트 스캔 0건, 수동 확인 `label_review_sheet.xlsx`만.
 - 검증된 한계: 100쌍 재실험에만 적용(372쌍 파이프라인 재분할 불가), 피고는 caption 유도 proxy(100쌍 파일에 defendant 필드 없음; 1,247 docket의 41.3%는 다른 모집단), 27 disputes로 sign-flip 해상도 제한, fold당 20쌍이라 검정력 절반.
+
+## 37. 가중 연산자·LOAO 선택 불안정·상위 3 피고 복잡도 분해 (2026-12-20)
+
+Top-tier 리뷰(72/100, Borderline)의 "보완하여 개선할 내용" 중 데이터로 답할 수 있는 세 가지 — treatment weighting 원인 미규명, Gemini seed 1 LOAO 조건 선택 불안정(0.771 vs 0.810), 상위 3 피고 라벨 효과 집중(복잡도 vs 피고 정체성) — 를 추가 유료 호출 없이 분해했습니다. 로컬 open-weight 런타임과 API 키가 없어 새 호출·seed 확장은 불가능했고, 기존 캐시 예측(25개 full run, 13개 crossmodel 파일)만 사용했습니다.
+
+### 37-1. 가중 연산자·stale 인용 진입 경로 (`analyze_weighting_paths.py`, 부록 K.9)
+
+- 방출된 검색 점수는 순위별 0.955 / 0.900 / 0.845 / 0.790(인접 간격 143개 모두 0.055). validity: open 179, narrowed 36, cautionary 7, closed 21.
+- Eq. (1) 시뮬레이션: raw top-1은 closed 20·약함 9·open 71; indicator만 적용하면 closed 0·약함 16·open 84; indicator+w는 closed 0·약함 2(`plre_00012`, `plre_00035`, open 생존자 없음)·open 98. w는 14쌍의 top-1과 15쌍의 순서를 바꾸고, 최대 가중 약한 점수 0.716 < 최소 open 0.790이라 약한 판례를 open 위에 두는 쌍은 없음.
+- closed 1순위 20쌍 모두 closed 0.955 vs 최선 open 0.900(비율 0.9424) → closed에 0.9424 미만의 soft weight면 20/20 강등(경성 indicator는 w(closed)=0의 극한).
+- 25개 full run: 2,597건 중 stale 8건(0.31%), 전부 비-gated 조건(no gate 3, date filter 1, B5 4; gated·posthoc 0). 3개 distractor 쌍(`plre_00017` 1, `plre_00018` 4, `plre_00020` 3)에 집중; 20개 closed 쌍 중 17쌍은 어떤 ungated run에서도 closed를 인용하지 않음. 진입 순위 1순위 5건(Oracle Fed. Cir. 2018), 3순위 3건(`plre_00020`의 `t_rawstory_2024b`). 6/8은 오답, 2/8은 정답.
+- w-민감 14쌍에서 라벨 표시(Full vs gate only): GPT-4o 7/0(모두 오답 파괴, p=0.016; 14% 쌍에 전체 16 YES-shift의 43.8%) vs 나머지 86쌍 9/3(p=0.146); Gemini 1/0 vs 8/8. 라벨은 가중의 대체가 아니라 반대 방향.
+- 372쌍 Table 4의 4.1%→7.8%는 per-instance log 소실로 재계산 불가. 후보 경로 A(1순위 closed distractor)·B(하위 순위 closed)는 indicator가 담당하고 w 무관, C(closing-edge miss: P2 missed-action 20.4%, point-in-time 오류 12%)는 status가 open이라 양쪽 w=1로 동일, D(약한 판례 순위: 14쌍)만 w 제거로 변함 → chaining 문맥에서만 설명 가능. 1,812-node/4,760-edge 그래프는 이번 릴리스에 없어 chaining 노출은 측정 불가임을 명시.
+
+### 37-2. LOAO 선택 불안정 분해 (`analyze_loao_instability.py`, 부록 K.10)
+
+- Gemini s1: 전수 선택 gate only(0.8125) vs Full(0.8060) 마진 0.0065(100쌍 중 0.7쌍). 3/5 fold(output reproduction·privacy·training-data held out)에서 나머지 4개 archetype이 80쌍 중 0.57~0.65쌍(0.006~0.008) 마진으로 Full을 선택 → held-out에서 1쌍(0.064~0.066) 손실; 나머지 2 fold는 gate only 유지·손실 0. 0.810→0.771 격차 0.0392 = (0.0641+0.0659+0.0659)/5.
+- archetype별 혼동: deployment Full 6/3/0/11 vs gate 6/5/0/9(+0.094), model-weight 4/1/2/13 vs 3/0/3/14(+0.061), output 5/2/1/12 vs 5/1/1/13(−0.064), privacy·training 6/2/0/12 vs 6/1/0/13(−0.066). 쌍 뒤집힘 11개(Full 우세 5, gate 우세 6), Gemini pooled 라벨 9/8(p=1.0). → 일관된 라벨 페널티가 아니라 1쌍 수준 near-tie.
+- 대조: GPT-4o s1 0 fold 전환(0.919/0.919), GPT-4o s0 1 fold가 B5 선택(마진 1.5쌍, 손실 0.044), Gemini s0 전환 0(전역 마진 5.7쌍), GPT-OSS-20B는 2/4 fold 전환(0.4~1.0쌍, 손실 0.014·0.076; 3쌍 model-weight slice F1 0 포함).
+
+### 37-3. 상위 3 피고 vs 복잡도 (`analyze_defendant_complexity.py`, 부록 K.11)
+
+- 상위 3 피고 44쌍 vs 나머지 56쌍: 약한 라벨 50.0% vs 28.6%(순열 p=0.038), closed 29.5% vs 12.5%(0.043), dispute 크기 7.96 vs 3.93(p<0.001), gold YES 18.2% vs 39.3%(0.028), 속성 카드 88.3 vs 97.9자(0.028); passage 수(p=0.292)·텍스트 길이(p=0.064)·CourtListener 인용 수(31.9 vs 35.4, p=0.686; b와 상관 r=+0.054)는 무차이.
+- 피고군별 라벨 shift(4 복제): Google 12/1(7쌍), Meta 2/0(2), Anthropic 0/2(0), 기타 11/8(5). 쌍 단위 Fisher 9/44 vs 5/56 p=0.146.
+- gold×weak 층화: NO·weak top-3 13/1(19쌍) vs 기타 0/4(11쌍); NO·open top-3 1/2 vs 기타 9/2. archetype×gold×weak 층화 순열: 관측 14 vs 기대 12.0, p=0.278(19 strata, 이동 가능 69쌍).
+- 권위 귀속: narrowed `t_google_books_2015`가 b 25건 중 10건(6개 Google 쌍; c 1건), top-3 밖 b 0; `t_doe_github_2024` narrowed 3건(2쌍); `d_gonzalez_2023` cautionary 0. weak 라벨 38쌍에서 b 13·c 5(8쌍), all-open 62쌍에서 b 12·c 6(6쌍). dispute별 d_oracle 8/1, d_google_books 4/0, d_walters 1/6.
+- 결론: 상위 3 피고 집중은 가용한 복잡도 지표로 설명되지 않고(1,812-node 그래프는 미포함으로 명시), Google Books narrowed 라벨 클러스터이며 Anthropic에는 공유되지 않고, 상태 구성 층화 후에는 살아남지 않음. 5~9쌍 규모라 피고 정체성과 특정 권위 암기(parametric knowledge)는 분리 불가.
+
+### 37-4. 반영 파일·검증
+
+- 신규: `scripts/analyze_weighting_paths.py`·`analyze_loao_instability.py`·`analyze_defendant_complexity.py`, `tests/test_weighting_paths.py`(5)·`test_loao_instability.py`(3)·`test_defendant_complexity.py`(5), `outputs/weighting_paths_summary.{md,csv}`·`loao_instability_summary.{md,csv}`·`defendant_complexity_summary.{md,csv}`.
+- 원고: `paper/110-appendix.tex`에 K.9(Table 45–48: `tab:operator_reach`, `tab:stale_paths`, `tab:weigh_label`, `tab:weigh_paths`)·K.10(`tab:loao_decomp`, `tab:loao_gemini_folds`, `tab:loao_conf`, `tab:loao_flips`)·K.11(`tab:cov_balance`, `tab:def_strata`, `tab:def_auth`) 신설; `paper/090-limitations.tex`의 "Unexplained weighting effect"를 "Weighting operator and stale-citation entry paths"로 교체하고 "Split structure"·"Extractor quality"에 분해 결과 추가; `paper/050-experiments.tex` §5.3·§5.4, `070-discussion.tex`, `100-conclusion.tex`, `060-related.tex`를 압축해 본문 Conclusion p8 종료 유지; `000-title.tex`의 중복 `\\\\`(빌드 로그 "There's no line here to end") 수정.
+- 문서: `README.md`, `SUPPLEMENTARY_README_EN.md`, `make_supplementary.sh`(세 summary 패턴), `ARR_CHECKLIST.md`(13차), `REVIEWER_ACCEPT_TODO.md`(13차), `SUPPLEMENTARY_CHECKLIST.md`(11차).
+- 검증: `pytest -q` **123 passed**; pdflatex 3-pass **39쪽**, Conclusion이 p8(line 670)에서 종료(Limitations p9 시작), Overfull 0, 미정의 참조 0, LaTeX 오류 0; final-mode `aclpubcheck --paper_type long` **All Clear**; `make_supplementary.sh` **123 files**, 텍스트 스캔 0건, 수동 확인 `label_review_sheet.xlsx`(creator=openpyxl만).
+- 여전히 남은 외부 자원 의존 항목: 372쌍 원본·예측 복구(P0-1), 독립 법률 전문가 맹검 교차 라벨링(P0-3), GPT-4o 추가 seed 2~4(P1-1), 1,812-node/4,760-edge 그래프 공개, dispute 수 확장(100쌍→수백 쌍). 이번 작업으로는 해결할 수 없음.

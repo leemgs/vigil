@@ -84,6 +84,20 @@ checks (27 disputes: cluster bootstrap, sign-flip test, leave-one-dispute-out
 range, dispute-balanced F1, dispute-blocked selection), and the top-3
 defendant sensitivity (Google, Meta Platforms, Anthropic; 44 pairs attributed
 from the focal case captions of the registry) -- `generalization_summary.{md,csv}`.
+`analyze_weighting_paths.py` applies Eq. (1) deterministically to the released
+retrieval scores and validity statuses (indicator vs. `w(.)` reach), locates
+every stale citation of the 25 full runs (condition, pair, entry rank, outcome),
+and measures the label-display proxy on the pairs where `w(.)` changes the
+ranking -- `weighting_paths_summary.{md,csv}`.
+`analyze_loao_instability.py` reports the selection margin and held-out loss of
+every leave-one-archetype-out fold, the per-archetype confusion and the
+pair-level flips of Gemini 3.5 Flash-Lite seed 1, and the fold summary of the
+other replications -- `loao_instability_summary.{md,csv}`.
+`analyze_defendant_complexity.py` compares the 44 top-3 defendant pairs with the
+other 56 on the available complexity proxies, decomposes the label shift by
+defendant group, gold label and weakened-label presence, runs a stratified
+permutation test, and attributes the shift to the displayed narrowed labels --
+`defendant_complexity_summary.{md,csv}`.
 `export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
 workbook from the pair files.
 
@@ -103,6 +117,8 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
            analyze_error_anatomy.py  analyze_inference.py  analyze_generalization.py
+           analyze_weighting_paths.py  analyze_loao_instability.py
+           analyze_defendant_complexity.py
            run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -159,6 +175,9 @@ seed, so the numbers can be checked without spending API budget:
 | `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `inference_summary.md` / `.csv` | `analyze_inference.py`: paired contrasts by model and seed, stratified pooled exact McNemar tests with odds-ratio CIs and paired-bootstrap CIs, per-archetype error decomposition, and the 25 full runs |
 | `generalization_summary.md` / `.csv` | `analyze_generalization.py`: per-archetype P/R/F1 for all conditions, leave-one-archetype-out contrasts and condition-selection transfer, dispute composition, top-3 defendant exclusion/inclusion sensitivity, dispute-cluster bootstrap, dispute-level sign-flip p, leave-one-dispute-out ranges, dispute-balanced F1 and dispute-blocked selection |
+| `weighting_paths_summary.md` / `.csv` | `analyze_weighting_paths.py`: Eq. (1) reach on the released candidate lists (indicator vs. `w(.)`), every stale citation of the 25 full runs with its entry rank and outcome, label display inside/outside the 14 `w`-sensitive pairs, and the candidate paths of the pre-loss weighting effect |
+| `loao_instability_summary.md` / `.csv` | `analyze_loao_instability.py`: fold-level selection margins and held-out losses of every replication, and the per-archetype confusion and pair-level flips of Gemini 3.5 Flash-Lite seed 1 |
+| `defendant_complexity_summary.md` / `.csv` | `analyze_defendant_complexity.py`: covariate balance (top-3 vs. other, permutation p), label shift by defendant group and by gold x weakened-label strata, stratified permutation test, authority-level attribution, and per-dispute counts |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
 

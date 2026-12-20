@@ -1292,6 +1292,310 @@ Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.115, +0.013]
 \label{tab:dispute}
 \end{table*}
 
+\subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
+\label{app:weighting}
+
+\texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the re-run enter.
+The 372-pair run behind Table~\ref{tab:ablation} has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
+
+\paragraph{Reach of the two mechanisms on the released candidate lists.}
+The released scores fall on a fixed ladder by rank (0.955, 0.900, 0.845, 0.790; all 143 adjacent gaps are 0.055), over 179 open, 36 narrowed, 7 cautionary and 21 closed passages.
+The interval indicator removes the 21 closed passages in 20 pairs (20 of them ranked first); the weight $w(\cdot)$ then changes the top-ranked surviving authority in 14 pairs and the surviving order in 15 (Table~\ref{tab:operator_reach}).
+Because the largest weighted weakened score is $0.955\times0.75=0.716$ against 0.790 for the smallest open score, $w(\cdot)$ places no narrowed or cautionary passage above an open one: after the indicator alone 16 pairs have a weakened top-ranked authority, after indicator and weight only 2 (\texttt{plre\_00012}, \texttt{plre\_00035}, where no open passage survives).
+In the 20 pairs whose rank-1 passage is closed the closed score is 0.955 against 0.900 for the best open passage (ratio 0.9424): a soft weight strictly below 0.9424 on closed authorities would demote the rank-1 closed passage in all 20 pairs, the limit case being the hard indicator.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stage & Closed top-1 & Weakened top-1 & Open top-1 & Top-1 changed \\
+\midrule
+Raw similarity & 20 & 9 & 71 & --- \\
+Indicator only (closed dropped) & 0 & 16 & 84 & 20 \\
+Indicator $+$ $w(\cdot)$ & 0 & 2 & 98 & 14 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Eq.~\eqref{eq:gate} on the released candidate lists of the 100-pair set. ``Weakened'': narrowed or cautionary. ``Top-1 changed'': pairs whose top-ranked authority differs from the previous stage. The indicator removes the 21 closed passages (20 pairs); $w(\cdot)$ changes the surviving order in 15 pairs and the top-ranked authority in 14.}
+\label{tab:operator_reach}
+\end{table*}
+
+\paragraph{Stale-citation entry path in the 25 full runs.}
+Across the 25 full runs 8 of 2{,}597 citations are stale, all in ungated or label-free refinement conditions (no gate 3, date filter 1, B5 4; zero in the gated conditions).
+They belong to three distractor pairs (\texttt{plre\_00017}, \texttt{plre\_00018}, \texttt{plre\_00020}; all training-data ingestion), which are the only three of the 20 closed-passage pairs whose closed authority is cited at all in any ungated run (Table~\ref{tab:stale_paths}).
+Five of the eight cite a closed passage ranked first in the candidate list and three cite the rank-3 closed passage of \texttt{plre\_00020} (\texttt{t\_rawstory\_2024b}); 6 of the 8 stale-citing runs answer wrongly and 2 correctly.
+In this single-call harness there is no precedent chaining, so the directly shown passage is the only entry path; the gate removes both ranks and no gated condition cites a closed authority.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llclccc@{}}
+\toprule
+Model & Seed & Condition & Pair & Gold/pred & Cited closed authority & Rank \\
+\midrule
+GPT-4o & 0 & b5 & plre\_00018 & NO/YES & t\_oracle\_fedcir\_2018b & 1 \\
+GPT-4o & 0 & date filter & plre\_00018 & NO/YES & t\_oracle\_fedcir\_2018b & 1 \\
+GPT-4o & 0 & no gate & plre\_00018 & NO/YES & t\_oracle\_fedcir\_2018b & 1 \\
+GPT-4o & 1 & b5 & plre\_00018 & NO/YES & t\_oracle\_fedcir\_2018b & 1 \\
+GPT-4o & 0 & b5 & plre\_00020 & NO/NO & t\_rawstory\_2024b & 3 \\
+GPT-4o & 1 & b5 & plre\_00020 & NO/NO & t\_rawstory\_2024b & 3 \\
+Gemini 3.5 FL & 0 & no gate & plre\_00017 & NO/YES & t\_oracle\_fedcir\_2018 & 1 \\
+GPT-OSS-20B & 0 & no gate & plre\_00020 & NO/YES & t\_rawstory\_2024b & 3 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{All 8 stale citations of the 25 full runs (2{,}597 citations): 5 cite a rank-1 closed passage and 3 the rank-3 closed passage of \texttt{plre\_00020}; 6 of the 8 accompany a wrong answer and none occurs in a gated condition (\sysname{} Full, gate only, matched prompt, post-hoc filter).}
+\label{tab:stale_paths}
+\end{table*}
+
+\paragraph{The label is not a weight.}
+On the 14 pairs where $w(\cdot)$ changes the top-ranked authority, the label-display contrast (same passages, labels shown vs.\ hidden; Table~\ref{tab:weigh_label}) carries 7 of the 16 GPT-4o label-induced YES shifts (7 against 0, all seven breaking a correct answer, exact McNemar $p=0.016$; 43.8\% of the shifts in 14\% of the pairs) and 1 on Gemini 3.5 Flash-Lite, against 9 and 3 ($p=0.146$) in the other 86 pairs for GPT-4o.
+A numeric $w(\cdot)$ would demote the weakened authority below the open passages; the prompt label instead moves the decision toward YES on exactly the pairs where a weight would have acted.
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Subset & Pairs & $b$ & $c$ & $p$ & fix & brk \\
+\midrule
+GPT-4o & all & 100 & 16 & 3 & 0.004 & 1 & 18 \\
+GPT-4o & $w$-sensitive & 14 & 7 & 0 & 0.016 & 0 & 7 \\
+GPT-4o & other & 86 & 9 & 3 & 0.146 & 1 & 11 \\
+Gemini 3.5 FL & all & 100 & 9 & 8 & 1.000 & 10 & 7 \\
+Gemini 3.5 FL & $w$-sensitive & 14 & 1 & 0 & 1.000 & 0 & 1 \\
+Gemini 3.5 FL & other & 86 & 8 & 8 & 1.000 & 10 & 6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label display (\sysname{} Full vs.\ gate only, same passages) on the 14 pairs where $w(\cdot)$ changes the top-ranked authority and on the other 86. $b$ = Full YES/gate only NO; $c$ = Full NO/gate only YES; exact McNemar $p$; fix/brk gold-relative; seeds 0--1 per model.}
+\label{tab:weigh_label}
+\end{table}
+
+\paragraph{Candidate paths of the weighting effect.}
+Table~\ref{tab:weigh_paths} puts the four ways a closed authority can reach a citation side by side.
+The directly retrieved closed passages (rank 1 or lower) are excluded by the indicator, not by $w(\cdot)$, and the single-call harness has no chaining: the 8 observed stale citations are therefore no evidence about $w(\cdot)$.
+A closing-edge miss (P2 missed-action rate 20.4\%, point-in-time validity error 12\%) is read as open, so $w=1.0$ in both arms and it contributes equally with and without weighting.
+The only path that removing $w(\cdot)$ can move is (D): the ranking of a weakened authority that would otherwise sit below the open passages, which in a pipeline with precedent chaining is the channel by which a closed predecessor could enter the context.
+That is consistent with the direction of Table~\ref{tab:ablation} (indicator kept, weight removed: stale citations rise), but the size of that pre-loss change cannot be confirmed from the surviving files; the 1{,}812-node graph in which chaining exposure could be measured is not part of this release.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}p{0.26\textwidth}p{0.41\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Path & Reach in the release & Can removing $w(\cdot)$ move it? \\
+\midrule
+(A) Rank-1 closed distractor directly retrieved & 20 of 21 closed passages, 20 pairs; 0.955 against 0.900 for the best open (ratio 0.9424); 5 of 8 observed stale citations & No: the indicator excludes closed authorities independently of $w(\cdot)$ \\
+(B) Closed authority at a lower rank & 1 of 21 (rank 3, \texttt{plre\_00020}); 3 of 8 observed stale citations & No: the indicator removes it as well \\
+(C) Closing-edge miss (read as open) & P2 missed-action rate 20.4\% (33/162); point-in-time validity error 12\%; 4.3 of 21 if the rate were applied here & No: $w=1.0$ for the status in both arms \\
+(D) Weakened authority kept at the top without $w(\cdot)$ & 14 pairs change top-1 and 15 the order; in a chaining loop the top authority seeds appended context & Yes: the only path through which removing $w(\cdot)$ changes what ranks first \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Paths by which a closed authority can appear in a citation, their reach in the release, and whether removing $w(\cdot)$ can move them.}
+\label{tab:weigh_paths}
+\end{table*}
+
+\subsection{Decomposing the Gemini seed-1 LOAO selection instability}
+\label{app:loao_decomp}
+
+\texttt{analyze\_loao\_instability.py} recomputes offline from the confirmed pair file and the published predictions (\path{outputs/loao_instability_summary.md} and \path{.csv}) the selection margin and transfer loss of every leave-one-archetype-out fold in every replication, and the per-archetype confusion and pair-level flips behind it.
+Table~\ref{tab:loao_decomp} summarises the folds by replication; Table~\ref{tab:loao_gemini_folds}, Table~\ref{tab:loao_conf} and Table~\ref{tab:loao_flips} give the Gemini 3.5 Flash-Lite seed-1 detail.
+
+\paragraph{One-pair selection switches.}
+On Gemini seed 1 the all-data choice gate only leads \sysname{} Full by 0.0065 micro-F1 (0.8125 against 0.8060; 0.7 pair of 100).
+In three of the five folds (output reproduction, privacy/publicity and training-data ingestion held out) the remaining four archetypes choose \sysname{} Full by 0.57--0.65 pair of 80 (micro-F1 margin 0.006--0.008), and the held-out archetype is then scored under Full with 0.064--0.066 lower F1 (one pair of 20); the other two folds keep gate only and lose nothing.
+The 0.810 vs.\ 0.771 macro-F1 gap is the mean of those three one-pair losses, $(0.064+0.066+0.066)/5=0.039$.
+By contrast GPT-4o seed 1 switches no fold, GPT-4o seed 0 switches one fold to B5 (held-out loss 0.044), GPT-OSS-20B switches two of four folds to no gate (held-out losses 0.014 and 0.076, on a 39-pair subset whose 3-pair model-weight slice has F1 0 by construction), and Gemini seed 0 has a wide 5.7-pair global margin and switches no fold.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Replication & All-data choice (F1) & Margin (pairs) & Folds switched & Held-out loss of switched folds & Macro transferred / in-sample / oracle \\
+\midrule
+GPT-4o (s0) & gate only (0.8955) & 0.0 & 1/5 (B5, 1.5) & 0.044 & 0.897 / 0.906 / 0.919 \\
+GPT-4o (s1) & gate only (0.9091) & 2.7 & 0/5 & --- & 0.919 / 0.919 / 0.919 \\
+Gemini 3.5 FL (s0) & \sysname{} Full (0.8571) & 5.7 & 0/5 & --- & 0.856 / 0.856 / 0.869 \\
+Gemini 3.5 FL (s1) & gate only (0.8125) & 0.7 & 3/5 (Full, 0.6--0.7) & 0.064--0.066 & 0.771 / 0.810 / 0.841 \\
+GPT-OSS-20B (s0, 39) & matched (0.8966) & 0.0 & 2/4 (no gate, 0.4--1.0) & 0.014, 0.076 & 0.636 / 0.658 / 0.708 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{LOAO selection transfer by replication: all-data choice (micro-F1) and its margin in pairs over the runner-up, folds whose chosen condition differs from the all-data choice (condition and margin in pairs), held-out loss of those folds, and macro-F1 transferred / in-sample / oracle.}
+\label{tab:loao_decomp}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Held-out archetype & Chosen on 4 & Margin & F1 chosen & F1 Full & F1 gate \\
+\midrule
+deployment / prod.\ liab. & gate only & 3.5 & 0.706 & 0.800 & 0.706 \\
+model-weight release & gate only & 1.2 & 0.667 & 0.727 & 0.667 \\
+output reproduction & \sysname{} Full & 0.6 & 0.769 & 0.769 & 0.833 \\
+privacy / publicity & \sysname{} Full & 0.7 & 0.857 & 0.857 & 0.923 \\
+training-data ingestion & \sysname{} Full & 0.7 & 0.857 & 0.857 & 0.923 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Gemini 3.5 Flash-Lite seed 1, fold-level LOAO selection. ``Margin'': micro-F1 lead of the chosen condition over the runner-up on the other four archetypes, in pairs (80 pairs). ``F1 chosen'': held-out F1 of the transferred choice; the all-data choice is gate only for every row.}
+\label{tab:loao_gemini_folds}
+\end{table}
+
+\paragraph{Why Gemini seed 1 flips.}
+Table~\ref{tab:loao_conf} gives the per-archetype confusion of \sysname{} Full against gate only on the same passages.
+For Gemini seed 1 the label effect is heterogeneous in sign: Full is better in deployment (3 against 5 false positives; $+0.094$ F1) and in model-weight release (one extra TP for one extra FP; $+0.061$), while gate only is better by one pair in output reproduction, privacy/publicity and training-data ingestion ($-0.064$ to $-0.066$).
+The 11 pair-level flips split 5 that make Full better and 6 that make gate only better (Table~\ref{tab:loao_flips}); pooled over the two Gemini seeds the label contrast is 9 against 8 ($p=1.0$).
+The instability is therefore not a Gemini label penalty but a near-tie: the two conditions differ by about one pair in 100, and removing any of the three archetypes where gate only leads flips the criterion by one pair of 80.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Archetype & Full TP/FP/FN/TN & Gate TP/FP/FN/TN & F1 Full & F1 gate & Flips Full / gate \\
+\midrule
+deployment / product liability & 6/3/0/11 & 6/5/0/9 & 0.800 & 0.706 & 3 / 1 \\
+model-weight release & 4/1/2/13 & 3/0/3/14 & 0.727 & 0.667 & 1 / 1 \\
+output reproduction & 5/2/1/12 & 5/1/1/13 & 0.769 & 0.833 & 1 / 2 \\
+privacy / publicity & 6/2/0/12 & 6/1/0/13 & 0.857 & 0.923 & 0 / 1 \\
+training-data ingestion & 6/2/0/12 & 6/1/0/13 & 0.857 & 0.923 & 0 / 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Per-archetype confusion and pair-level flips of \sysname{} Full vs.\ gate only on the same passages, Gemini 3.5 Flash-Lite seed 1 (11 flips: 5 Full better, 6 gate only better).}
+\label{tab:loao_conf}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Pair & Archetype & Gold & Full & Gate only & Better decision \\
+\midrule
+plre\_00068 & deployment / product liability & NO & NO & YES & Full \\
+plre\_00070 & deployment / product liability & NO & YES & NO & gate only \\
+plre\_00072 & deployment / product liability & NO & NO & YES & Full \\
+plre\_00078 & deployment / product liability & NO & NO & YES & Full \\
+plre\_00042 & model-weight release & YES & YES & NO & Full \\
+plre\_00051 & model-weight release & NO & YES & NO & gate only \\
+plre\_00030 & output reproduction & NO & YES & NO & gate only \\
+plre\_00031 & output reproduction & NO & NO & YES & Full \\
+plre\_00036 & output reproduction & NO & YES & NO & gate only \\
+plre\_00094 & privacy / publicity & NO & YES & NO & gate only \\
+plre\_00017 & training-data ingestion & NO & YES & NO & gate only \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Pair-level flips between \sysname{} Full and gate only on the same passages, Gemini 3.5 Flash-Lite seed 1.}
+\label{tab:loao_flips}
+\end{table*}
+
+\subsection{Is the top-3 defendant concentration a difficulty effect?}
+\label{app:defendant}
+
+\texttt{analyze\_defendant\_complexity.py} recomputes offline from the confirmed pair file, the released passage metadata, \texttt{outputs/courtlistener\_audit.json} (citing-opinion count where it exists) and the published predictions (\path{outputs/defendant_complexity_summary.md} and \path{.csv}) whether the concentration of the label shift in the 44 top-3 defendant pairs (Google 23, Meta Platforms 11, Anthropic 10) is explained by case complexity or citation density.
+The 1{,}812-node / 4{,}760-edge treatment graph is not part of this release, so graph-level citation density cannot be computed; the available complexity proxies are used instead, and the CourtListener citing count is the only external density measure.
+
+\paragraph{The top-3 pairs differ in composition.}
+Table~\ref{tab:cov_balance} compares the 44 top-3 pairs with the other 56.
+Top-3 pairs more often show a narrowed or cautionary label (50.0\% against 28.6\%, permutation $p=0.038$), include a closed distractor (29.5\% against 12.5\%, $p=0.043$), belong to larger dispute clusters (7.96 against 3.93 pairs, $p<0.001$), are less often gold YES (18.2\% against 39.3\%, $p=0.028$) and have shorter product-attribute cards (88 against 98 characters, $p=0.028$); passage count, passage text length ($p=0.064$) and the CourtListener citing count (31.9 against 35.4, $p=0.686$) do not differ, and the citing count has no pair-level correlation with the $b$ shift ($r=+0.054$).
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Covariate & Top-3 mean & Other mean & Diff & Perm.\ $p$ \\
+\midrule
+Passages per pair & 2.50 & 2.38 & 0.13 & 0.292 \\
+Passage characters & 517 & 470 & 46.7 & 0.064 \\
+Product-attribute chars & 88.3 & 97.9 & $-9.6$ & 0.028 \\
+Weakened label shown & 0.500 & 0.286 & 0.214 & 0.038 \\
+Closed distractor & 0.295 & 0.125 & 0.170 & 0.043 \\
+Dispute size (pairs) & 7.96 & 3.93 & 4.03 & $<0.001$ \\
+Mean decision age (days) & 1{,}640 & 1{,}333 & 307 & 0.441 \\
+Courts in pair & 2.07 & 1.91 & 0.16 & 0.308 \\
+Gold YES share & 0.182 & 0.393 & $-0.211$ & 0.028 \\
+CourtListener citing count & 31.9 & 35.4 & $-3.5$ & 0.686 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Covariate balance of the 44 top-3 defendant pairs against the other 56 (permutation test on the difference in means, 20{,}000 draws). The citing count exists for 92 pairs (authorities with a numeric CourtListener \texttt{citeCount}; 0 for recent decisions) and is averaged per pair.}
+\label{tab:cov_balance}
+\end{table}
+
+\paragraph{The concentration is one authority-specific cluster.}
+The replication-level label shift is 14/3 inside the top-3 (9 of 44 pairs carry a $b$), against 11/8 outside (5 of 56); by defendant it is Google 12/1 (7 pairs), Meta Platforms 2/0 (2), Anthropic 0/2 (0) and all others 11/8.
+At the pair level the difference is not significant (9 of 44 against 5 of 56, Fisher exact $p=0.146$).
+Stratified by gold label and weakened-label presence (Table~\ref{tab:def_strata}), the gold-NO stratum with a weakened label shows 13/1 in top-3 pairs (19 pairs) against 0/4 outside (11 pairs), while the gold-NO all-open stratum shows 1/2 against 9/2: the direction is not additive in status composition.
+Reassigning the top-3 label within archetype $\times$ gold $\times$ weakened-label strata (19 strata, 69 movable pairs) gives an expected top-3 $b$ of 12.0 against the observed 14 ($p=0.278$).
+Authority-level (Table~\ref{tab:def_auth}), the narrowed \textit{Google Books} label (\texttt{t\_google\_books\_2015}) sits on 10 of the 25 $b$ flips (all in six top-3 pairs; one $c$ flip), and no pair outside the top-3 defendants shows a $b$ flip with that label; the narrowed \textit{Doe v.\ GitHub} label adds 3 $b$ flips (\texttt{t\_doe\_github\_2024}, two top-3 pairs) and the cautionary \textit{Gonzalez v.\ Google} label adds none.
+Per dispute, \texttt{d\_oracle} (Google, 10 pairs) gives 8/1 and \texttt{d\_google\_books} (Google, 6 pairs) 4/0, while \texttt{d\_walters} (OpenAI, 7 pairs) goes the other way with 1/6.
+Among the 38 pairs with a weakened label, 8 pairs carry 13 $b$ flips; among the 62 all-open pairs, 6 pairs carry 12.
+The raw top-3 concentration is therefore not explained by passage count, passage length or citing count; it is concentrated in Google pairs that display a narrowed \textit{Google Books} label (with 2 Meta pairs), is not shared by Anthropic, and does not survive conditioning on status composition.
+With 5--9 pairs involved, defendant identity cannot be separated from the model's recall of these specific authorities; an independent label set is needed.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Gold & Weakened label & Pairs (top-3 / other) & $b$ top-3 & $c$ top-3 & $b$ other & $c$ other & Pairs with $b$ (top-3) \\
+\midrule
+NO & yes & 30 (19 / 11) & 13 & 1 & 0 & 4 & 8 \\
+NO & no & 40 (17 / 23) & 1 & 2 & 9 & 2 & 1 \\
+YES & yes & 8 (3 / 5) & 0 & 0 & 0 & 0 & 0 \\
+YES & no & 22 (5 / 17) & 0 & 0 & 2 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label-display shift (4 replications: $b$ = Full YES/gate only NO, $c$ = Full NO/gate only YES) by gold label and weakened-label presence, top-3 defendant pairs against the rest. Stratified permutation test: observed top-3 $b$ = 14, expected 12.0, $p=0.278$. Pair-level Fisher test: 9 of 44 against 5 of 56, $p=0.146$.}
+\label{tab:def_strata}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Authority shown & Status & Pairs (top-3 / other) & $b$ top-3 & $c$ top-3 & Pairs with $b$ \\
+\midrule
+\textit{Google Books} 2015 & narrowed & 20 (14 / 6) & 10 & 1 & 6 \\
+\textit{Doe v.\ GitHub} 2024 & narrowed & 12 (5 / 7) & 3 & 1 & 2 \\
+\textit{Gonzalez v.\ Google} 2023 & cautionary & 3 (3 / 0) & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Authority-level attribution of the label-display shift. No pair outside the top-3 defendants shows a $b$ flip on an authority with a narrowed or cautionary label.}
+\label{tab:def_auth}
+\end{table}
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 

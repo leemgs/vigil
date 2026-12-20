@@ -63,6 +63,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'error_analysis_seed*.md' 'error_analysis_seed*.csv' \
              'mechanism_seed*.md' 'mechanism_summary.csv' \
              'error_anatomy.*' 'inference_summary.*' 'generalization_summary.*' \
+             'weighting_paths_summary.*' 'loao_instability_summary.*' 'defendant_complexity_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md'; do
