@@ -10,7 +10,7 @@ Our claims rest on the graph and \plre{} (agentic loop and stopping rule: Append
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
 
-\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings) with a case/date/court header.
+\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings).
 \textbf{Embedding:} a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker had the highest Recall@10 on a 200-pair development set (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}).
 \textbf{Precedent chaining} appends a referenced prior opinion as secondary context and queries the graph for later treatment.
 
@@ -19,8 +19,7 @@ Our claims rest on the graph and \plre{} (agentic loop and stopping rule: Append
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
 Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$.
-The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges dated at or before $t$, so validity rests on a relational edge $(u\to v,\tau)$ from another document, not a timestamp on $v$; material narrowing lowers treatment weight.
-Edges encode \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Supersedes}, and \textsc{Overrules}.
+The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges dated at or before $t$, so validity rests on a relational edge from another document; material narrowing lowers treatment weight.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}
 \label{eq:gate}
@@ -30,7 +29,7 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \end{aligned}
 \end{equation}
 The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator.
-The indicator is interval membership $t_q \in [s_v,e_v(t_q))$, not a point comparison $d_v \le t_q$ (Proposition~\ref{prop:gate}).
+The indicator is interval membership, not a point comparison $d_v \le t_q$ (Proposition~\ref{prop:gate}).
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the difficulty is upstream, because the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
@@ -55,7 +54,7 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 \\
 \end{table}
 
 \paragraph{Graph construction.}
-Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors closing edges to a span, date, and source, with gold evaluation spans held out of prompts.
+Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source, with gold evaluation spans held out of prompts.
 A confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$; material \textsc{Narrows} sets $w=0.50$.
 The graph has 1{,}812 nodes and 4{,}760 edges; low-confidence negative edges go to human review rather than auto-closing intervals.
 
@@ -71,7 +70,7 @@ Validity enters at two points: a retrieval-time gate removes every $v$ with $t_q
 \begin{observation}[Status-label non-identifiability]
 \label{obs:labels}
 Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
-Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: when every $v \in S(t_q)$ is open, $\ell$ is constant and any decision change it causes is framing rather than differential evidence, and even when statuses vary, $\ell(v)$ reports graph state, not whether $v$ entails the product--theory link.
+Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: when every $v \in S(t_q)$ is open, $\ell$ is constant and any decision change it causes is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
 This motivates holding the prompt fixed when measuring removal.
 \end{observation}
 
@@ -80,7 +79,19 @@ A pair is positive only when attribute, theory, query date, and at least one val
 Annotators judged validity from docket text independently of \sysname{}'s graph.
 \begin{corollary}[Gate--label asymmetry]
 \label{cor:asymmetry}
-A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so no validity token reaches the decision rule and the only error channel is interval error, bounded by $\mu_t + \varphi_t$ (Proposition~\ref{prop:gate}).
-A prompt label keeps $v$ in $S(t_q)$ and adds $\ell(v)$, a function of the graph and not of the entailment relation (Observation~\ref{obs:labels}).
-At fixed passages a label-induced change is therefore not new evidence, and no bound of the form~\eqref{eq:gatebound} constrains it; removal is tested with the prompt fixed, label display with passages fixed.
+A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so no validity token reaches the decision rule and the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
+A prompt label keeps $v$ in $S(t_q)$ and adds $\ell(v)$, which reports the graph and not the entailment relation (Observation~\ref{obs:labels}); at fixed passages a label-induced change is therefore not new evidence, and removal is tested with the prompt fixed, label display with passages fixed.
 \end{corollary}
+
+\paragraph{Support gate.}
+Surviving passages can still be narrowed or cautionary.
+Since a positive \plre{} pair needs an operative authority that establishes exposure, validity acts twice: with $\hat{S}(x)$ the authorities the decision rule cites,
+\begin{equation}
+\label{eq:support}
+\begin{aligned}
+y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
+&\exists v \in \hat{S}(x): \sigma_{t_q}(v)=\mathrm{open}\big].
+\end{aligned}
+\end{equation}
+A YES whose non-empty cited support contains no open authority is abstained to NO as insufficient evidence; an empty citation set is unchanged.
+Statuses follow grounded validity (\S\ref{sec:problem}): on the 49-authority registry the interval is the exact depth-1 fragment (0 reinstatement chains; 1/21 closed passages has a closing edge dated after its query; Appendix~\ref{app:algebra}).

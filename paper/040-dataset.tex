@@ -1,12 +1,12 @@
 \section{Dataset}
 \label{sec:dataset}
 
-VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation for structured risk analysis.
+VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
 
 \subsection{Construction and Statistics}
 \label{sec:construction}
 
-The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025 (mostly 2023--2025) via retrospective keyword search, manually screened for AI development, training, or deployment; it spans privacy, publicity, product-liability, and contract theories, not only copyright.
+The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025 (mostly 2023--2025), manually screened for AI development, training, or deployment; it spans privacy, publicity, product-liability, and contract theories, not only copyright.
 One case is one docket.
 Table~\ref{tab:dataset} summarizes the 1{,}247 dockets; the top three defendants account for 41.3\%.
 
@@ -38,16 +38,16 @@ Status counts sum to 1{,}247.}
 \label{sec:annotation}
 
 An automated pre-labeler assigns a triage score from an additive keyword matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
-Three legal research specialists independently review a stratified sample of 400 cases under a fixed guideline, seeing docket text, product attributes, theory cards, and query dates but neither system identity nor pre-labeler scores; the remaining 847 cases retain pre-labels (5\% spot-check: 91\% agreement with at least one specialist).
+Three legal research specialists review a stratified sample of 400 cases under a fixed guideline, seeing docket text, product attributes, theory cards and query dates but not system identity or pre-labeler scores; the remaining 847 cases retain pre-labels (5\% spot-check: 91\% agreement).
 Inter-annotator agreement on the 400-case sample is mean pairwise $\kappa=0.74$ (Fleiss' $\kappa=0.72$); we record per-record provenance and restrict primary claims to human-only evaluation.
-Appendix~\ref{app:availability} lists the anonymized supplementary material (scripts, 100-pair set, 49-authority registry, predictions, aggregates, audit scripts, 50-pair blind kit, 5-seed open-weight runner); VIGIL-Dataset, guidelines, splits, and seeds are released at publication.
+Appendix~\ref{app:availability} lists the anonymized supplementary material; VIGIL-Dataset, guidelines, splits, and seeds are released at publication.
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
 
 Our primary controlled benchmark is the reproducible 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs per archetype, 30\% positive, 20 stale-authority distractors, and two to four passages per pair with a validity status at its query date.
 The 49 cited public U.S.\ orders carry court, docket, decision date, and any later closing or narrowing reference.
-Authors proposed labels from the public record (one-sentence rationale; review sheet records every verdict, 29 with notes) and confirmed 100/100 in December 2026; results are small, author-reviewed-label evidence.
-A single blind annotator labeled the released 50-pair kit from the blinded case text (accuracy 0.980, 49/50; $\kappa=0.953$, pair bootstrap 95\% CI [0.841, 1.000], dispute-cluster [0.840, 1.000]); a single-rater check on half the set, not independent adjudication; the 100-pair labels remain author-reviewed (\S\ref{sec:controlled}, Appendix~\ref{app:blind}).
+Authors proposed labels from the public record (one-sentence rationale; review sheet, 29 notes) and confirmed 100/100 in December 2026; results are small, author-reviewed-label evidence.
+A single blind annotator labeled the released 50-pair kit from the blinded case text (accuracy 0.980, 49/50; $\kappa=0.953$; Appendix~\ref{app:blind}); a single-rater check on half the set, not independent adjudication, so the 100-pair labels remain author-reviewed.
 
-The original 372-pair \plre{} file and predictions were lost on a failed disk and not recovered; Tables~\ref{tab:plre} and~\ref{tab:ablation} are therefore demoted to secondary historical reference: pre-loss point estimates that cannot be re-derived and carry no primary claim.
+The original 372-pair \plre{} file and predictions were lost on a failed disk; Tables~\ref{tab:plre} and~\ref{tab:ablation} are therefore secondary historical reference: pre-loss point estimates that cannot be re-derived.

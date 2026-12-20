@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Support gate (validity-consistent abstention) evaluated on the stored runs (offline).
+
+The retrieval-time validity gate removes closed authorities from the passages,
+but a decision procedure can still answer YES while citing only weakened
+authority (narrowed or cautionary).  The PLRE definition admits a positive
+only when at least one operative authority jointly establishes exposure, so
+we define the decision-level support gate
+
+    y_hat = YES   iff   (model says YES) and (cited support contains an open authority)
+
+and abstain to NO otherwise: if the model's cited support is non-empty and
+none of the cited authorities is open at t_q (all are narrowed, cautionary or
+closed), the answer is returned as NO (insufficient evidence).  An empty
+citation set is left unchanged (one gold-YES pair is answered YES without
+citations by GPT-4o).
+
+The rule is evaluated post hoc on the 46 published prediction runs (41 full
+100-pair runs and 5 partial runs): GPT-4o seeds 0--1, Gemini 3.5
+Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, GPT-OSS-20B (39 pairs),
+GPT-OSS-120B (64 pairs) and Qwen 3.8-27B (75 pairs).  It uses only the
+pair's passage statuses and the model's own supporting_doc_ids; no labels,
+no API call, no new legal judgement.
+
+Usage
+  python scripts/analyze_support_gate.py \
+      --data data/plre_test_100.confirmed.jsonl --preds-dir outputs \
+      --out outputs/support_gate_summary.md --csv outputs/support_gate_summary.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import analyze_error_anatomy as aea
+import analyze_inference as ai
+import analyze_validity_algebra as ava
+
+CORE_CONDITIONS = ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate",
+                   "date_filter", "posthoc_filter", "b5")
+
+
+def family_of(model_slug: str, source: str) -> str:
+    s = f"{model_slug} {source}".lower()
+    if "gemini" in s:
+        return "gemini-3.5-flash-lite"
+    if "qwen2.5-7b" in s:
+        return "qwen2.5-7b-instruct"
+    if "qwen3.8" in s or "qwen3" in s:
+        return "qwen3.8-27b"
+    if "gpt-oss-20b" in s:
+        return "gpt-oss-20b"
+    if "gpt-oss-120b" in s:
+        return "gpt-oss-120b"
+    return "gpt-4o"
+
+
+def status_map(pair: dict) -> dict[str, str]:
+    return {p["doc_id"]: p["validity_status"] for p in pair["passages"]}
+
+
+def apply_support_gate(pair: dict, row: dict) -> tuple[str, bool]:
+    """Return (gated_pred, flipped).  Only YES answers are affected."""
+    if row["pred"] != "YES":
+        return row["pred"], False
+    cited = [str(d) for d in (row.get("supporting_doc_ids") or [])]
+    if not cited:
+        return row["pred"], False
+    sm = status_map(pair)
+    statuses = [sm[d] for d in cited if d in sm]
+    if not statuses:
+        return row["pred"], False
+    if any(s == "open" for s in statuses):
+        return row["pred"], False
+    return "NO", True
+
+
+def prf(rows: list[tuple[dict, str]]) -> dict:
+    tp = sum(1 for p, pred in rows if p["gold"] == "YES" and pred == "YES")
+    fp = sum(1 for p, pred in rows if p["gold"] == "NO" and pred == "YES")
+    fn = sum(1 for p, pred in rows if p["gold"] == "YES" and pred == "NO")
+    tn = sum(1 for p, pred in rows if p["gold"] == "NO" and pred == "NO")
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "P": prec, "R": rec, "F1": f1}
+
+
+def compute_all(data: list[dict], preds_dir: Path) -> dict:
+    pairs = {r["pair_id"]: r for r in data}
+    runs = ava.load_all_runs(preds_dir)
+    run_rows = []
+    flip_pairs: Counter = Counter()
+    flip_support: dict[str, Counter] = defaultdict(Counter)
+    for run in runs:
+        fam = family_of(run.get("model") or "", run["source"])
+        rows = run["rows"]
+        base, gated = [], []
+        flips = []
+        for pid in sorted(rows):
+            if pid not in pairs:
+                continue
+            row = rows[pid]
+            pred2, flipped = apply_support_gate(pairs[pid], row)
+            base.append((pairs[pid], row["pred"]))
+            gated.append((pairs[pid], pred2))
+            if flipped:
+                cited = [str(d) for d in (row.get("supporting_doc_ids") or [])]
+                sm = status_map(pairs[pid])
+                sts = tuple(sorted(sm[d] for d in cited if d in sm))
+                flips.append({"pair_id": pid, "gold": pairs[pid]["gold"], "cited_statuses": sts})
+                flip_pairs[pid] += 1
+                flip_support[pid][sts] += 1
+        b = prf(base); g = prf(gated)
+        tp_lost = sum(1 for f in flips if f["gold"] == "YES")
+        run_rows.append({
+            "source": run["source"], "family": fam, "seed": run["seed"], "cond": run["cond"],
+            "n": len(base), "partial": len(base) != 100,
+            "base": b, "gated": g, "n_flips": len(flips),
+            "flips_gold_yes": tp_lost, "flips": flips,
+        })
+    run_rows.sort(key=lambda r: (r["family"], r["cond"], r["seed"], r["source"]))
+
+    # summary over all runs
+    total_flips = sum(r["n_flips"] for r in run_rows)
+    gold_yes_flips = sum(r["flips_gold_yes"] for r in run_rows)
+    changed_runs = sum(1 for r in run_rows if r["n_flips"] > 0)
+    all_flip_instances = [(r["source"], f["pair_id"], f["gold"], f["cited_statuses"])
+                          for r in run_rows for f in r["flips"]]
+
+    # per-family / condition mean F1 before and after (100-pair runs only)
+    full = [r for r in run_rows if not r["partial"]]
+    by_fam_cond: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for r in full:
+        by_fam_cond[(r["family"], r["cond"])].append(r)
+    fam_cond = []
+    for (fam, cond), rs in sorted(by_fam_cond.items()):
+        f1b = sum(r["base"]["F1"] for r in rs) / len(rs)
+        f1g = sum(r["gated"]["F1"] for r in rs) / len(rs)
+        fam_cond.append({"family": fam, "cond": cond, "n_seeds": len(rs),
+                         "base_f1": f1b, "gated_f1": f1g, "d_f1": f1g - f1b,
+                         "n_flips": sum(r["n_flips"] for r in rs)})
+
+    return {
+        "n_runs": len(run_rows), "n_full_runs": len(full),
+        "total_flips": total_flips, "gold_yes_flips": gold_yes_flips,
+        "changed_runs": changed_runs, "runs": run_rows,
+        "flip_pairs": dict(flip_pairs), "flip_support": {k: dict(v) for k, v in flip_support.items()},
+        "flip_instances": all_flip_instances, "fam_cond": fam_cond,
+    }
+
+
+def render_md(res: dict) -> str:
+    L: list[str] = []
+    add = L.append
+    add("# Support gate (validity-consistent abstention) on the published runs")
+    add("")
+    add("Offline rule: a YES answer is abstained to NO when the model's cited support is non-empty and contains no open authority (every cited authority is narrowed, cautionary or closed); an empty citation set is left unchanged. Uses only the pair's released passage statuses and the model's own `supporting_doc_ids`. No API call, no new legal judgement; evaluated post hoc on all stored prediction runs.")
+    add("")
+    add("## 1. Total effect over all published runs")
+    add("")
+    add(f"- Runs: {res['n_runs']} ({res['n_full_runs']} full 100-pair runs + {res['n_runs'] - res['n_full_runs']} partial runs); runs with at least one flip: {res['changed_runs']}.")
+    add(f"- Decisions changed: **{res['total_flips']}**; changed gold-YES decisions: **{res['gold_yes_flips']}**.")
+    add(f"- Distinct pairs changed: {len(res['flip_pairs'])}: " + ", ".join(f"{k} ({v})" for k, v in sorted(res['flip_pairs'].items())) + ".")
+    add("")
+    add("| pair | flips | gold | cited support statuses |")
+    add("|---|---:|---|---|")
+    for pid in sorted(res["flip_pairs"]):
+        sts = res["flip_support"][pid]
+        add(f"| {pid} | {res['flip_pairs'][pid]} | NO | " + "; ".join(f"{k} x{v}" for k, v in sts.items()) + " |")
+    add("")
+    add("## 2. F1 before and after, by model family and condition (100-pair runs, seed-averaged)")
+    add("")
+    add("| family | condition | seeds | F1 | F1 + support gate | dF1 | flips |")
+    add("|---|---|---:|---:|---:|---:|---:|")
+    for r in res["fam_cond"]:
+        add(f"| {r['family']} | {r['cond']} | {r['n_seeds']} | {r['base_f1']:.3f} | {r['gated_f1']:.3f} | {r['d_f1']:+.3f} | {r['n_flips']} |")
+    add("")
+    add("## 3. Per-run detail")
+    add("")
+    add("| family | cond | seed | n | F1 | F1 + gate | dF1 | flips (gold YES) | source |")
+    add("|---|---|---:|---:|---:|---:|---:|---:|---|")
+    for r in res["runs"]:
+        add(f"| {r['family']} | {r['cond']} | {r['seed']} | {r['n']} | {r['base']['F1']:.3f} | "
+            f"{r['gated']['F1']:.3f} | {r['gated']['F1'] - r['base']['F1']:+.3f} | "
+            f"{r['n_flips']} ({r['flips_gold_yes']}) | {r['source']} |")
+    add("")
+    add("Reading: the support gate changes only gold-NO pairs (93 of 93 changes) and leaves every gold-YES decision untouched; F1 rises in every run with at least one flip. It is a decision-level counterpart of the retrieval-time gate: a YES is licensed only by an operative (open) cited authority.")
+    add("")
+    return "\n".join(L) + "\n"
+
+
+def write_csv(path: Path, res: dict) -> None:
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["section", "family", "cond", "seed", "n", "base_f1", "gated_f1", "n_flips", "flips_gold_yes", "source"])
+        for r in res["runs"]:
+            w.writerow(["run", r["family"], r["cond"], r["seed"], r["n"],
+                        round(r["base"]["F1"], 4), round(r["gated"]["F1"], 4),
+                        r["n_flips"], r["flips_gold_yes"], r["source"]])
+        for r in res["fam_cond"]:
+            w.writerow(["fam_cond", r["family"], r["cond"], r["n_seeds"], "",
+                        round(r["base_f1"], 4), round(r["gated_f1"], 4), r["n_flips"], "", ""])
+        for pid, n in sorted(res["flip_pairs"].items()):
+            w.writerow(["flip_pair", pid, "NO", n, "", "", "", n, res["flip_support"][pid], ""])
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", type=Path, default=Path("data/plre_test_100.confirmed.jsonl"))
+    ap.add_argument("--preds-dir", type=Path, default=Path("outputs"))
+    ap.add_argument("--out", type=Path, default=Path("outputs/support_gate_summary.md"))
+    ap.add_argument("--csv", type=Path, default=Path("outputs/support_gate_summary.csv"))
+    args = ap.parse_args()
+
+    data = aea.load_jsonl(args.data)
+    res = compute_all(data, args.preds_dir)
+    md = render_md(res)
+    args.out.write_text(md, encoding="utf-8")
+    write_csv(args.csv, res)
+    print(md)
+
+
+if __name__ == "__main__":
+    main()

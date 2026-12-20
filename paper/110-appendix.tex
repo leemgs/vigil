@@ -1772,6 +1772,207 @@ Gonzalez, 9th Cir.\ (2021-06-22) & 4893729 & 66 / no & \textit{Gonzalez v.\ Goog
 \label{tab:cl_closed}
 \end{table}
 
+\section{Non-Monotonic Validity Algebra: Proofs and Registry Audit}
+\label{app:algebra}
+
+\paragraph{Definition and well-foundedness.}
+Write $\mathcal{E}^{\mathrm{close}}_t=\{(u\to v,\tau,r)\in E_t: r\in\{\textsc{Overrules},\textsc{Supersedes}\}\}$ (reversals and vacaturs count as closing, and the registry records ``not followed in the same district'' as superseding) and $\mathcal{E}^{\mathrm{weak}}_t$ for \textsc{Distinguishes}/\textsc{Narrows} edges.
+Call $(u\to v,\tau,r)$ \emph{active at $t$} iff $\tau\le t$ and $\sigma_t(u)\neq\mathrm{closed}$, and define $\sigma_t(v)\in\{\mathrm{open},\mathrm{weakened},\mathrm{closed}\}$ for $v\in\mathcal{V}_t$ in decreasing decision-date order: $\mathrm{closed}$ iff an active closing edge enters $v$; $\mathrm{weakened}$ iff not closed and an active weakening edge enters $v$; $\mathrm{open}$ otherwise.
+The recursion is well founded because every treatment edge points from a later decision to an earlier one, so a path has strictly decreasing decision dates; along a closing chain $w_0\to w_1\to\cdots\to w_k$ whose root $w_0$ is not closed, $\sigma_t(w_i)$ alternates between $\mathrm{closed}$ (odd $i$) and not closed (even $i$).
+Closure is therefore an alternating propagation, not a transitive closure: invalidity is not transitive.
+
+\paragraph{Proof of Observation~\ref{obs:nonmonotone}.}
+Let $w\to u\to v$ with dates $\tau_2>\tau_1$ be the only closing edges into $u$ and $v$.
+For $\tau_1\le t<\tau_2$, no closing edge into $u$ is active, so $\sigma_t(u)\ne\mathrm{closed}$, $(u\to v)$ is active and $\sigma_t(v)=\mathrm{closed}$, i.e.\ $t\ge e_v(t)=\tau_1$.
+For $t\ge\tau_2$, the edge $(w\to u)$ is active (if $w$ has no closer, $\sigma_t(w)\ne\mathrm{closed}$), so $\sigma_t(u)=\mathrm{closed}$, $(u\to v)$ is inactive and $\sigma_t(v)\ne\mathrm{closed}$ although $t\ge e_v(t)$.
+Adding the edge $(w\to u)$ thus changes $v$ from closed to not closed: the closure operator of Eq.~\eqref{eq:end} is not monotone in the edge set, and the valid times of $v$ are $[s_v,\tau_1)\cup[\tau_2,\infty)$, not one interval.\hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:depth}.}
+First clause: if no source of a closing edge into $\mathcal{V}_t$ is closed at $t$, every closing edge with $\tau\le t$ is active.
+By induction in the decreasing-date order, $\sigma_t(v)=\mathrm{closed}$ iff a closing edge with $\tau\le t$ enters $v$, i.e.\ iff $t\ge e_v(t)$ as defined in Eq.~\eqref{eq:end}.
+Second clause: let $H_t(v)$ be the derivation set of $\sigma_t(v)$---the witness closing edge $(u\to v)$ when $v$ is closed, together with the derivation of $u$'s status, recursively, and the closing edges entering those nodes---so $|H_t(v)|=m_v$.
+If the extracted and the true graph agree on every edge of $H_t(v)$, the recursion yields the same status for $v$; hence a misclassification of $v$ implies that at least one edge of $H_t(v)$ is missing (probability at most $\mu_t$ per edge) or spurious (at most $\varphi_t$ per edge).
+A union bound over the $m_v$ edges gives $\Pr[\hat{\sigma}_t(v)\ne\sigma_t(v)]\le m_v(\mu_t+\varphi_t)$, which for $m_v=1$ is the bound of Proposition~\ref{prop:gate}.\hfill$\square$
+
+\paragraph{Registry audit.}
+The treatment notes of the 49-authority registry name 9 closing edges from 5 sources and 3 weakening edges (Table~\ref{tab:algebra_edges}; the note fragment behind every edge is quoted in the supplement, \texttt{validity\_algebra\_summary.md}).
+At the 26 query dates of the 100-pair set no closing-edge source is closed, so grounded and interval closure coincide on all 243 passage instances and the maximum closing-chain depth is 1: 0 reinstatement chains (Table~\ref{tab:algebra_audit}).
+Three of the 21 closed instances are closed by a decision itself released as cautionary (\texttt{d\_gonzalez\_2023}, which left the question open); the algebra treats it as active because it is not closed.
+Reinstatement exposure is 21/21 of the closed instances: closing any one of the five sources would reopen those instances under grounded validity while the interval gate would keep them closed (Oracle 10, Andersen 4, Gonzalez 3, Intercept 2, Fox News 2).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}llllcc@{}}
+\toprule
+Source & Status & Target & Relation & Date & Inst. \\
+\midrule
+\texttt{t\_oracle\_scotus\_2021} & open & \texttt{t\_oracle\_fedcir\_2018} & reverses & 2021-04-05 & 5 \\
+\texttt{t\_oracle\_scotus\_2021} & open & \texttt{t\_oracle\_fedcir\_2018b} & reverses & 2021-04-05 & 5 \\
+\texttt{t\_fox\_2018} & open & \texttt{t\_fox\_2015} & reverses & 2018-02-27 & 1 \\
+\texttt{t\_fox\_2018} & open & \texttt{t\_fox\_2015b} & reverses & 2018-02-27 & 1 \\
+\texttt{d\_gonzalez\_2023} & cautionary & \texttt{d\_gonzalez\_2021} & vacates & 2023-05-18 & 2 \\
+\texttt{d\_gonzalez\_2023} & cautionary & \texttt{d\_gonzalez\_2021b} & vacates & 2023-05-18 & 1 \\
+\texttt{t\_andersen\_2024} & open & \texttt{t\_andersen\_2023} & supersedes & 2024-08-12 & 4 \\
+\texttt{t\_intercept\_2025} & open & \texttt{t\_rawstory\_2024} & not followed & 2025-02-20 & 1 \\
+\texttt{t\_intercept\_2025} & open & \texttt{t\_rawstory\_2024b} & not followed & 2025-02-20 & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The 9 closing edges of the 49-authority treatment subgraph, transcribed from the registry's treatment notes; the edge date is the decision date of the source and ``Inst.'' is the number of the 243 passage instances closed by the edge in the 100-pair set. Three weakening edges (Warhol to Google Books and Sony; Goldman to Perfect 10) are omitted.}
+\label{tab:algebra_edges}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Registry nodes / closed authorities & 49 / 9 \\
+Closing edges / sources / max closing-chain depth & 9 / 5 / 1 \\
+Grounded $=$ interval at the 26 query dates & yes \\
+Reinstatement chains & 0 \\
+Reinstatement exposure (closed instances reopened if a source closes) & 21/21 \\
+Passage instances / released closed & 243 / 21 \\
+Dated grounded closure $=$ released status & 242/243 (1 mismatch) \\
+Ex-post closure $=$ released status & 243/243 \\
+Premature closures & 1/21 (\texttt{t\_rawstory\_2024b}, 81 days) \\
+Post-query documents ($s_v>t_q$) & 11 instances in 11 pairs \\
+Ex-ante interval gate (closed $+$ post-query) & 32/243 vs.\ 21 in the harness \\
+\texttt{plre\_00020} stored predictions & 45 NO, 1 YES (46 runs) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Registry audit of the non-monotonic validity algebra (Appendix~\ref{app:algebra}); the 46-run consequence check uses the published predictions.}
+\label{tab:algebra_audit}
+\end{table}
+
+\paragraph{Point-in-time boundary findings.}
+Two boundary cases surface when the dated algebra is compared with the released statuses.
+(a)~Premature closure: 1 of the 21 closed instances, \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q = 2024$-$12$-$01$), is released as closed but its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query; dated closure leaves it open.
+The ex-post (undated) closure reproduces all 243 released statuses, the dated closure 242/243.
+On that pair 45 of 46 stored runs answer NO (the single YES is \texttt{vigil\_no\_gate} of GPT-OSS-20B), including every gated run, so the premature closure changes no decision.
+(b)~Post-query documents: 11 passage instances in 11 pairs have $s_v>t_q$ (all open), which the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes but the released harness does not; the date-filter condition, which removes exactly these 11 passages, agrees with no gate on all 11 pairs at both seeds (\S\ref{sec:controlled}).
+An ex-ante interval gate would therefore exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate.
+
+\section{Channel Decomposition and the Support Gate: Results}
+\label{app:channels}
+
+\paragraph{Exact channel identity.}
+With the four conditions of \S\ref{sec:controlled}---none (all passages, no-gate prompt), matched (closed removed, no-gate prompt), gate only (closed removed, announced prompt) and Full (labels shown on the same passages as gate only)---any statistic $\phi$ satisfies
+\[
+\begin{aligned}
+&\phi(\mathrm{Full})-\phi(\mathrm{none}) \\
+&\quad= [\phi(\mathrm{matched})-\phi(\mathrm{none})] \\
+&\quad\quad+ [\phi(\mathrm{gate\ only})-\phi(\mathrm{matched})] \\
+&\quad\quad+ [\phi(\mathrm{Full})-\phi(\mathrm{gate\ only})],
+\end{aligned}
+\]
+by telescoping.
+The three terms change one factor each: the \emph{evidence} channel removes closed passages with the prompt fixed, the \emph{instruction} channel exchanges the no-gate prompt for the announced gate-only prompt at fixed passages, and the \emph{cue} channel adds the validity labels and their prompt sentence at fixed passages.
+Table~\ref{tab:channels} gives condition F1 and the three terms for each replication; Table~\ref{tab:channels_pooled} pools the eight full four-condition replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4; 800 pair-replications) with stratified paired-bootstrap 95\% CIs, exact McNemar $p$, and unweighted family means.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Stratum & no gate & matched & gate only & Full & $\Delta$rem & $\Delta$ann & $\Delta$label & $\Delta$total \\
+\midrule
+GPT-4o s0 & 0.857 & 0.853 & 0.896 & 0.806 & $-0.004$ & $+0.043$ & $-0.090$ & $-0.052$ \\
+Gemini s0 & 0.761 & 0.743 & 0.800 & 0.857 & $-0.018$ & $+0.057$ & $+0.057$ & $+0.097$ \\
+Gemini s1 & 0.735 & 0.706 & 0.812 & 0.806 & $-0.029$ & $+0.107$ & $-0.007$ & $+0.071$ \\
+Qwen s0 & 0.877 & 0.877 & 0.862 & 0.786 & $+0.000$ & $-0.016$ & $-0.076$ & $-0.091$ \\
+Qwen s1 & 0.833 & 0.847 & 0.866 & 0.839 & $+0.014$ & $+0.018$ & $-0.027$ & $+0.005$ \\
+Qwen s2 & 0.877 & 0.877 & 0.879 & 0.780 & $+0.000$ & $+0.002$ & $-0.099$ & $-0.098$ \\
+Qwen s3 & 0.877 & 0.877 & 0.862 & 0.793 & $+0.000$ & $-0.016$ & $-0.068$ & $-0.084$ \\
+Qwen s4 & 0.877 & 0.877 & 0.862 & 0.786 & $+0.000$ & $-0.016$ & $-0.076$ & $-0.091$ \\
+\midrule
+GPT-4o s1 (20 distr.) & 0.800 & 0.833 & 0.923 & 0.667 & $+0.033$ & $+0.090$ & $-0.256$ & $-0.133$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Exact three-channel decomposition of the validity intervention per replication: F1 of the four conditions and the three telescoping terms (removal $=$ matched $-$ no gate, announcement $=$ gate only $-$ matched, label display $=$ Full $-$ gate only) with the total. Qwen: Qwen2.5-7B-Instruct, seeds 0--4. The last row is the 20-pair seed-1 distractor replication (partial).}
+\label{tab:channels}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Channel & $\Delta$F1 & 95\% CI & fix/break & b/c & McNemar $p$ \\
+\midrule
+removal & $-0.005$ & $[-0.029,+0.018]$ & 12/14 & 11/15 & 0.56 \\
+announcement & $+0.027$ & $[-0.000,+0.057]$ & 34/25 & 45/14 & $<10^{-4}$ \\
+label display & $-0.048$ & $[-0.080,-0.018]$ & 22/41 & 16/47 & $1.2\times10^{-4}$ \\
+total & $-0.026$ & $[-0.061,+0.009]$ & 32/44 & 36/40 & 0.73 \\
+\midrule
+family mean & removal & announcement & label display & total & \\
+GPT-4o & $-0.004$ & $+0.043$ & $-0.090$ & $-0.052$ & \\
+Gemini 3.5 FL & $-0.024$ & $+0.082$ & $+0.025$ & $+0.084$ & \\
+Qwen2.5-7B & $+0.003$ & $-0.005$ & $-0.069$ & $-0.072$ & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Channel decomposition pooled over the eight full four-condition replications (800 pair-replications; stratified paired bootstrap, 10{,}000 resamples) and unweighted family means of $\Delta$F1. b/c: discordant decisions of the first/second condition; fix/break: gold-relative.}
+\label{tab:channels_pooled}
+\end{table}
+
+\paragraph{Support gate.}
+Eq.~\eqref{eq:support} is evaluated post hoc on the 46 stored prediction runs (41 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs).
+The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made.
+It changes 93 YES answers in 42 of the 46 runs, all of them gold-NO pairs, and changes no gold-YES answer.
+The six changed pairs carry a single weakened cited authority: \texttt{plre\_00012} (3), \texttt{plre\_00027} (7) and \texttt{plre\_00036} (1) cite the narrowed \texttt{t\_doe\_github\_2024} or \texttt{t\_google\_books\_2015}; \texttt{plre\_00071} (32), \texttt{plre\_00072} (26) and \texttt{plre\_00078} (24) cite the cautionary \texttt{d\_moffatt\_2024}, a Canadian tribunal decision.
+An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES.
+Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+GPT-4o seed 0 condition & F1 & F1 $+$ support gate & $\Delta$F1 & flips \\
+\midrule
+\sysname{} Full & 0.806 & 0.841 & $+0.035$ & 3 \\
+gate only & 0.896 & 0.938 & $+0.042$ & 3 \\
+gate only, matched & 0.853 & 0.879 & $+0.026$ & 2 \\
+no gate & 0.857 & 0.882 & $+0.025$ & 2 \\
+date filter & 0.870 & 0.909 & $+0.040$ & 3 \\
+post-hoc filter & 0.870 & 0.896 & $+0.026$ & 2 \\
+B5 & 0.896 & 0.923 & $+0.028$ & 2 \\
+\midrule
+Family $\times$ condition & seeds & F1 & F1 $+$ gate & flips \\
+\midrule
+GPT-4o, gate only & 2 & 0.902 & 0.938 & 5 \\
+GPT-4o, \sysname{} Full & 2 & 0.795 & 0.835 & 7 \\
+Gemini 3.5 FL, gate only & 2 & 0.806 & 0.846 & 6 \\
+Gemini 3.5 FL, gate only, matched & 2 & 0.724 & 0.769 & 8 \\
+Qwen2.5-7B, gate only & 5 & 0.866 & 0.907 & 15 \\
+Qwen2.5-7B, \sysname{} Full & 5 & 0.797 & 0.825 & 10 \\
+Qwen2.5-7B, gate only, matched & 5 & 0.871 & 0.887 & 5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Support gate (validity-consistent abstention, Eq.~\eqref{eq:support}) on the stored runs: F1 and number of flips for GPT-4o seed 0 by condition (top) and seed-averaged by model family (bottom). All flips are gold NO; no gold-YES answer is changed.}
+\label{tab:support}
+\end{table}
+
+\paragraph{Reading.}
+The support gate raises F1 in every run in which it fires without a single true-positive loss, but it is a decision-level rule evaluated on stored outputs: it is not a model re-run, and it was formulated after inspection of the label-effect records, so its effect size on unseen pairs is not estimated.
+The channel decomposition shows why the retrieval-time gain is hard to see on 100 pairs: the evidence channel is $0\pm0.02$ in every replication while the instruction and cue channels move 45 vs.\ 14 and 16 vs.\ 47 YES decisions, respectively.
+
 
 \section{Artifact Availability}
 \label{app:availability}

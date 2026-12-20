@@ -104,6 +104,20 @@ other 56 on the available complexity proxies, decomposes the label shift by
 defendant group, gold label and weakened-label presence, runs a stratified
 permutation test, and attributes the shift to the displayed narrowed labels --
 `defendant_complexity_summary.{md,csv}`.
+`analyze_validity_algebra.py` transcribes the closing/weakening edges of the
+49-authority registry from its treatment notes and evaluates the grounded
+(non-monotonic) validity recursion at the 26 query dates of the 100-pair set
+(depth-1 fragment, 0 reinstatement chains, 1/21 premature closure, 11
+post-query passages) -- `validity_algebra_summary.{md,csv}`.
+`analyze_channel_decomposition.py` computes the exact telescoping identity
+`Full - none = (matched - none) + (gate only - matched) + (Full - gate only)`
+(evidence, instruction and cue channels) per four-condition replication with
+paired-bootstrap CIs and exact McNemar tests --
+`channel_decomposition_summary.{md,csv}`.
+`analyze_support_gate.py` applies the support gate (Eq. 5: a YES whose
+non-empty cited support contains no open authority is abstained to NO) post hoc
+to the 46 stored runs: 93 changes, all on gold-NO pairs, 0 gold-YES; F1 rises
+wherever it fires -- `support_gate_summary.{md,csv}`.
 `export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
 workbook from the pair files.
 
@@ -125,7 +139,8 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_openweight_multiseed.py  run_openweight_eval.py
            analyze_error_anatomy.py  analyze_inference.py  analyze_generalization.py
            analyze_weighting_paths.py  analyze_loao_instability.py
-           analyze_defendant_complexity.py
+           analyze_defendant_complexity.py  analyze_validity_algebra.py
+           analyze_channel_decomposition.py  analyze_support_gate.py
            run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -191,6 +206,9 @@ seed, so the numbers can be checked without spending API budget:
 | `weighting_paths_summary.md` / `.csv` | `analyze_weighting_paths.py`: Eq. (1) reach on the released candidate lists (indicator vs. `w(.)`), every stale citation of the 25 full runs with its entry rank and outcome, label display inside/outside the 14 `w`-sensitive pairs, and the candidate paths of the pre-loss weighting effect |
 | `loao_instability_summary.md` / `.csv` | `analyze_loao_instability.py`: fold-level selection margins and held-out losses of every replication, and the per-archetype confusion and pair-level flips of Gemini 3.5 Flash-Lite seed 1 |
 | `defendant_complexity_summary.md` / `.csv` | `analyze_defendant_complexity.py`: covariate balance (top-3 vs. other, permutation p), label shift by defendant group and by gold x weakened-label strata, stratified permutation test, authority-level attribution, and per-dispute counts |
+| `validity_algebra_summary.md` / `.csv` | `analyze_validity_algebra.py`: the 9 closing and 3 weakening edges of the registry with their quotes, grounded vs. interval closure at the 26 query dates, reinstatement exposure, and the point-in-time audit of the 243 passage instances (1/21 premature closure, 11 post-query passages, 45/46 NO on `plre_00020`) |
+| `channel_decomposition_summary.md` / `.csv` | `analyze_channel_decomposition.py`: condition F1 and the exact three-channel terms per replication, pooled contrasts with bootstrap CIs and exact McNemar p, and unweighted family means |
+| `support_gate_summary.md` / `.csv` | `analyze_support_gate.py`: the support gate (validity-consistent abstention) on the 46 stored runs: flips per pair (6 pairs, 93 changes, all gold-NO), F1 before/after by family and condition, and the per-run table |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
 
