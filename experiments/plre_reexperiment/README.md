@@ -1,117 +1,117 @@
 # PLRE re-experiment toolkit (P0 experiments for ACL 2027)
 
-이 툴킷은 리뷰 대응에 필요한 P0·P1 실험을 실제 데이터로 돌리기 위한 것입니다(`paper/REVIEW_TODO.md` §3, §11).
-저장소의 `tool/plre_reexperiment.zip`(옛 `backup/`, 커밋 `128228c`에서 확인)을 복원하고, 아래 결함을 고쳤습니다.
-**이 저장소에는 실험 결과가 없습니다.** 결과는 실제 데이터와 API 키로 실행해야만 나옵니다.
+This toolkit is for running the P0 and P1 experiments needed for the review response on real data (`paper/REVIEW_TODO.md` §3, §11).
+We restored `tool/plre_reexperiment.zip` in the repository (the old `backup/`, confirmed at commit `128228c`) and fixed the defects below.
+**This repository contains no experiment results.** Results appear only by running with real data and an API key.
 
-원래 held-out 372쌍은 하드디스크 고장으로 소실되었고, 쌍 단위 예측값도 보관되어 있지 않습니다.
-그래서 통제 재실험용 **100쌍 소규모 평가셋**(`data/plre_test_100.jsonl`)을 새로 만들었습니다.
-이 셋의 라벨은 2026-12-15 저자가 100개를 모두 검토해 **확정(100/100, `label_status: "confirmed"`)** 했습니다.
-라벨을 매길 사람이 저자이고 독립 주석자가 아니므로, 이 셋의 결과는 gold-label 결과가 아니라 소규모·저자 검토 라벨 결과로 보고해야 합니다.
-자세한 내용은 아래 “100쌍 소규모 평가셋”과 `data/README_DATA.md`를 보십시오.
+The original held-out 372 pairs were lost to a hard-disk failure, and per-pair predictions were not kept either.
+So we created a new **100-pair small evaluation set** (`data/plre_test_100.jsonl`) for the controlled re-experiment.
+On 2026-12-15 the author reviewed all 100 labels of this set and **confirmed** them (100/100, `label_status: "confirmed"`).
+Because the person who assigned the labels is the author and not an independent annotator, results on this set must be reported as small, author-reviewed label results, not as gold-label results.
+For details, see "The 100-pair small evaluation set" below and `data/README_DATA.md`.
 
-## 무엇을 측정하나
+## What is measured
 
-| 논문 TODO | 시스템 / 출력 |
+| Paper TODO | System / output |
 |---|---|
-| P0-1 gate 유무의 신뢰구간 | `vigil_full` vs `vigil_no_gate`: paired bootstrap 95% CI (F1, stale) |
-| P0-2 오답 후보 제외 subset | 모든 지표를 `is_stale_distractor == false` subset에서도 출력 |
-| P0-3 날짜 필터 baseline과 B5 | `date_filter`, `b5`(iteration-matched; `PLRE_B5_MAX_TOKENS`로 token-matched) |
-| P0-4 Table 4 분해 (일부) | `gate_only`는 닫힌 판례만 제거하고 나머지 라벨은 숨김. "− treatment weighting"에 해당 |
-| P1 사후 검증 baseline | `posthoc_filter`: 게이트 없이 생성 → 닫힌 판례를 인용했으면 제거하고 1회 재생성 |
-| P1 오류 분석 (리뷰 W6) | `error_analysis.py`: 게이트가 결론을 바꾼 쌍(`gate_fixed`/`gate_broke`)과 게이트 오류(`gated_fp`/`gated_fn`)를 뽑아 CSV와 Markdown으로 정리. 법률적 오류 유형은 `manual_label` 열에 사람이 기입 |
-| 라벨 표시 효과 분해 (부록 K.1) | `analyze_label_effect.py`: `vigil_full`과 `gate_only`는 같은 passage를 보므로, 둘의 차이는 프롬프트의 유효성 라벨뿐입니다. 이 차이로 생긴 오답을 분해합니다 |
-| 날짜 필터 도달 범위·입력 일치 감사 (부록 K.2) | `analyze_mechanism.py`: 판례 결정일과 query_date의 관계(닫힌 판례 21/21이 쿼리 이전), 날짜 필터가 실제로 제거한 passage와 그 결정 변화(0건), 모든 조건 대비의 입력 일치/불일치 분해, 동일 호출 반복의 디코딩 변동(1/100)을 예측 파일만으로 계산합니다 |
-| 프롬프트 일치 게이트 대조 (부록 K.3) | `gate_only_matched` 조건: `vigil_no_gate`와 **같은 시스템 프롬프트**를 쓰면서 닫힌 passage만 제거합니다. `analyze_matched_gate.py`가 `gate_only_matched` vs `vigil_no_gate`, `gate_only` vs `vigil_no_gate`, `gate_only_matched` vs `gate_only`의 짝지은 변화·입력 일치 분해·McNemar·bootstrap CI를 계산합니다 |
-| 다중 모델 교차 검증 (부록 K.4) | `run_crossmodel.py` + `analyze_crossmodel.py`: 같은 프롬프트로 Gemini 3.5 Flash-Lite(2 seed, 100쌍, 4조건), GPT-OSS-20B(39쌍), GPT-OSS-120B(64쌍), Qwen 3.8-27B(75쌍)을 실행하고 조건별 F1·대비·모델 간 일치율/κ를 계산합니다 |
-| 판례 registry 감사 (부록 I) | `audit_courtlistener.py`: CourtListener REST API v4로 49개 authority의 존재·결정일·법원·docket을 대조하고, 닫힌 판례의 citing graph에 교체 판결이 있는지 확인합니다 (`COURTLISTENER_TOKEN` 필요) |
-| 오류 해부 (부록 K.5) | `analyze_error_anatomy.py`: 닫힌 passage 21개의 분포(20쌍·9 doc_id·5 판결, 전부 query 이전, 20/21이 1순위), 25개 full run의 TP/FP/FN/TN·stale/미노출 인용, GPT-4o/Gemini 라벨 표시 오탐 분해(약한 라벨/전부 open 층), 4개 계열 공통 64쌍의 합의(만장일치 50/50 정답)를 예측 파일만으로 계산합니다 |
-| 짝지은 추론·효과 크기·archetype 오류 (부록 K.7) | `analyze_inference.py`: 조건 대비별 exact McNemar, Clopper–Pearson 승산비 CI, 짝지은 bootstrap CI(ΔF1·Δaccuracy·ΔYES율), 모델–seed 복제를 합친 층화 pooled 검정, 25개 full run 요약, archetype별 오류 분해를 예측 파일만으로 계산합니다 |
-| 일반화·민감도 (부록 K.8) | `analyze_generalization.py`: archetype별 P/R/F1(모든 조건·복제)과 macro-F1, leave-one-archetype-out(LOAO) 대비 재계산과 조건 선택 전이, dispute-cluster bootstrap·dispute-level sign-flip·leave-one-dispute-out, dispute 균등 가중 F1, 상위 3개 피고 제외/포함 민감도(피고는 registry 초점 사건 caption에서 유도)를 예측 파일만으로 계산합니다 |
-| 가중 연산자·stale 인용 진입 경로 (부록 K.9) | `analyze_weighting_paths.py`: 방출된 검색 점수·유효성 상태에 Eq. (1)을 결정적으로 적용해 indicator(closed 21개·20쌍 제거)와 w(·)(top-1 변경 14쌍·순서 변경 15쌍, 약한 판례 최대 0.716 < 최소 open 0.790)의 도달 범위를 계산하고, 25개 full run의 stale 인용 8/2,597건을 조건·쌍·순위(1순위 5, 3순위 3)·정오로 분해하며, w-민감 14쌍에서의 라벨 표시 효과(GPT-4o 7/0, 전부 정답 파괴 p=0.016)를 분리합니다 |
-| LOAO 선택 불안정 분해 (부록 K.10) | `analyze_loao_instability.py`: 모든 복제·held-out archetype별 선택 마진(쌍 단위)과 전이 손실, Gemini seed 1의 archetype별 혼동행렬·쌍 단위 뒤집힘(11쌍: Full 우세 5, gate 우세 6), GPT-OSS-20B 부분집합의 선택 전이를 계산합니다(0.810→0.771은 80쌍 중 1쌍 마진으로 조건이 바뀐 3개 fold의 각 1쌍 손실) |
-| 상위 3 피고 vs 복잡도 (부록 K.11) | `analyze_defendant_complexity.py`: 상위 3개 피고 44쌍과 나머지 56쌍의 공변량 균형(passage 수·텍스트 길이·약한 라벨·distractor·dispute 크기·CourtListener 인용 수, 순열 p), 피고군별 라벨 효과(Google 12/1, Meta 2/0, Anthropic 0/2, 기타 11/8; 쌍 단위 Fisher p=0.146), gold×약한 라벨 층화와 층화 순열 검정(p=0.278), 권위별 귀속(Google Books narrowed가 b 25건 중 10건), 27 dispute별 분해를 계산합니다 |
-| 판례 원문 대조 (부록 L) | `verify_courtlistener_primary.py`: `courtlistener_primary_verification.json`(닫힌 판결 5건의 CourtListener 공개 opinion page 판독 기록)을 registry·API 감사와 대조·검증하고 마크다운을 렌더합니다. citation graph 1/5, 원문 확인 4/5, 나머지 1건은 같은 법원의 상반 판단 |
+| P0-1 confidence intervals with and without the gate | `vigil_full` vs `vigil_no_gate`: paired bootstrap 95% CI (F1, stale) |
+| P0-2 exclude wrong-answer candidates subset | Every metric is also reported on the `is_stale_distractor == false` subset |
+| P0-3 date-filter baseline and B5 | `date_filter`, `b5` (iteration-matched; token-matched via `PLRE_B5_MAX_TOKENS`) |
+| P0-4 Table 4 decomposition (partial) | `gate_only` removes only closed precedents while hiding the remaining labels; corresponds to "− treatment weighting" |
+| P1 post-hoc verification baseline | `posthoc_filter`: generate without a gate → if a closed precedent was cited, remove it and regenerate once |
+| P1 error analysis (review W6) | `error_analysis.py`: extracts pairs where the gate changed the conclusion (`gate_fixed`/`gate_broke`) and gate errors (`gated_fp`/`gated_fn`) into CSV and Markdown. Legal error types are filled in by a person in the `manual_label` column |
+| Label-display effect decomposition (App. K.1) | `analyze_label_effect.py`: `vigil_full` and `gate_only` see the same passages, so the only difference between them is the validity labels in the prompt. This script decomposes errors caused by that difference |
+| Date-filter reach and input-match audit (App. K.2) | `analyze_mechanism.py`: computes, from prediction files alone, the relation between decision date and query_date (21/21 closed precedents pre-date the query), passages actually removed by the date filter and the resulting decision changes (0), the input-match/mismatch decomposition against every condition contrast, and decoding variance on repeated identical calls (1/100) |
+| Prompt-matched gate control (App. K.3) | `gate_only_matched` condition: uses the **same system prompt** as `vigil_no_gate` while removing only closed passages. `analyze_matched_gate.py` computes paired changes, input-match decomposition, McNemar, and bootstrap CI for `gate_only_matched` vs `vigil_no_gate`, `gate_only` vs `vigil_no_gate`, and `gate_only_matched` vs `gate_only` |
+| Multi-model cross-validation (App. K.4) | `run_crossmodel.py` + `analyze_crossmodel.py`: runs Gemini 3.5 Flash-Lite (2 seeds, 100 pairs, 4 conditions), GPT-OSS-20B (39 pairs), GPT-OSS-120B (64 pairs), and Qwen 3.8-27B (75 pairs) with the same prompts, and computes per-condition F1, contrasts, and cross-model agreement/κ |
+| Precedent registry audit (App. I) | `audit_courtlistener.py`: cross-checks existence, decision date, court, and docket of 49 authorities against CourtListener REST API v4, and checks whether the citing graph of closed precedents contains a superseding decision (requires `COURTLISTENER_TOKEN`) |
+| Error anatomy (App. K.5) | `analyze_error_anatomy.py`: computes, from prediction files alone, the distribution of the 21 closed passages (20 pairs, 9 doc_ids, 5 decisions, all pre-query, 20/21 rank 1), TP/FP/FN/TN and stale/unseen citations across 25 full runs, GPT-4o/Gemini label-display false-positive decomposition (weak-label layer and all-open layer), and the agreement on the 64 pairs common to 4 model families (50/50 unanimous correct) |
+| Paired inference, effect sizes, archetype errors (App. K.7) | `analyze_inference.py`: computes, from prediction files alone, exact McNemar per condition contrast, Clopper–Pearson odds-ratio CI, paired bootstrap CI (ΔF1, Δaccuracy, ΔYES rate), stratified pooled tests combining model–seed replicates, the 25-full-run summary, and per-archetype error decomposition |
+| Generalization and sensitivity (App. K.8) | `analyze_generalization.py`: computes, from prediction files alone, per-archetype P/R/F1 (all conditions and replicates) and macro-F1, leave-one-archetype-out (LOAO) contrast recomputation and condition-selection transfer, dispute-cluster bootstrap, dispute-level sign-flip, leave-one-dispute-out, dispute-balanced F1, and top-3 defendant exclusion/inclusion sensitivity (defendants derived from captions of registry focal cases) |
+| Weighting operator and stale-citation entry paths (App. K.9) | `analyze_weighting_paths.py`: applies Eq. (1) deterministically to the emitted retrieval scores and validity states to compute the reach of the indicator (removes 21 closed passages, 20 pairs) and of w(·) (top-1 changes in 14 pairs, order changes in 15 pairs, maximum weak precedent 0.716 < minimum open 0.790), decomposes the 8/2,597 stale citations across 25 full runs by condition, pair, rank (5 at rank 1, 3 at rank 3), and correctness, and isolates the label-display effect in the 14 w-sensitive pairs (GPT-4o 7/0, all breaking correct answers, p=0.016) |
+| LOAO selection-instability decomposition (App. K.10) | `analyze_loao_instability.py`: computes selection margins (per pair) and transfer loss for every held-out archetype and replicate, the Gemini seed-1 per-archetype confusion matrix and pair-level flips (11 pairs: Full ahead 5, gate ahead 6), and the GPT-OSS-20B subset's selection transfer (0.810→0.771 comes from one pair of loss in each of 3 folds where the condition changed on a margin of 1 pair out of 80) |
+| Top-3 defendants vs. complexity (App. K.11) | `analyze_defendant_complexity.py`: computes covariate balance between the top-3 defendant 44 pairs and the remaining 56 pairs (passage count, text length, weak labels, distractors, dispute size, CourtListener citation count, permutation p), per-defendant label effect (Google 12/1, Meta 2/0, Anthropic 0/2, others 11/8; pair-level Fisher p=0.146), gold×weak-label stratification and stratified permutation test (p=0.278), attribution by authority (narrowed Google Books 10 of 25 b citations), and a per-dispute decomposition of 27 disputes |
+| Primary-source precedent check (App. L) | `verify_courtlistener_primary.py`: cross-checks and verifies `courtlistener_primary_verification.json` (reading records of CourtListener public opinion pages for 5 closed decisions) against the registry and API audit, and renders Markdown. Citation graph 1/5, primary text confirmed 4/5, remaining 1 is an opposite ruling from the same court |
 
-## 원본(backup) 대비 수정한 결함
+## Defects fixed compared with the original (backup)
 
-1. **"no gate"가 실제로는 gate였습니다.** 원본 `vigil_no_gate`는 passage마다 `validity=closed`를 보여 주고, "closed는 근거로 쓰지 말라"는 프롬프트를 썼습니다. 그러면 gate 유무 차이가 과소 추정됩니다.
-   이제 ungated 조건(`vigil_no_gate`, `date_filter`, `posthoc_filter` 1차, `b5`)은 유효성 라벨도, 관련 지시도 보지 않습니다.
-2. **stale 인용이 모델의 자기 보고였습니다.** 원본은 모델이 반환한 `stale_cited`를 그대로 썼습니다.
-   이제 모든 조건이 `supporting_doc_ids`를 반환하고, `compute_metrics.py`가 입력 데이터의 `validity_status == "closed"`와 대조해 측정합니다. 측정값은 두 가지입니다: 쌍 단위 `stale_pair`, 인용 단위 `stale_cite`.
-3. **B5가 인용 문서를 반환하지 않았습니다.** 그래서 stale을 측정할 수 없었는데, 이제 반환합니다.
-4. **CI 범위를 넓혔습니다.** 원본은 F1 차이만 계산했습니다. 이제 F1과 stale 차이 모두에 대해, 전체 쌍과 non-distractor subset 각각, 기준 시스템 대 모든 시스템의 CI를 계산합니다. 두 시스템의 gold가 다르면 오류로 멈춥니다.
-5. **검증되지 않은 사본을 제거했습니다.** 원본의 `plre_reexperiment_all_in_one.py`는 모듈과 중복되는 비검증 사본이라 복원하지 않았습니다. 의존성에서 scikit-learn도 뺐습니다(F1은 직접 계산).
+1. **"No gate" was actually a gate.** The original `vigil_no_gate` showed `validity=closed` for each passage and used a prompt saying "do not use closed as evidence". That would underestimate the gate-vs-no-gate difference.
+   Now the ungated conditions (`vigil_no_gate`, `date_filter`, `posthoc_filter` first pass, `b5`) see neither validity labels nor any related instruction.
+2. **Stale citation was the model's self-report.** The original used the model's returned `stale_cited` as is.
+   Now every condition returns `supporting_doc_ids`, and `compute_metrics.py` checks them against `validity_status == "closed"` in the input data. There are two measures: pair-level `stale_pair` and citation-level `stale_cite`.
+3. **B5 did not return cited documents.** So stale could not be measured; now it does.
+4. **Widened CI coverage.** The original computed only the F1 difference. Now, for both F1 and stale differences, we compute CIs for all systems against the reference system, for all pairs and for the non-distractor subset each. It stops with an error if the two systems have different gold labels.
+5. **Removed an unverified copy.** The original `plre_reexperiment_all_in_one.py` was an unverified copy duplicating the modules, so we did not restore it. We also dropped scikit-learn from the dependencies (F1 is computed directly).
 
-## 해석상 주의: 결과를 논문에 넣는 방법
+## Interpretation caution: how to put results into the paper
 
-- **이 하네스는 쌍마다 LLM을 한 번 호출합니다.** 논문 Table 4·5의 "VIGIL Full"(에이전트 루프, 판례 연쇄 확장 포함)과 같은 시스템이 아닙니다.
-  - 따라서 여기 나온 수치로 **기존 표의 값을 바꾸면 안 됩니다.** 모든 조건을 같은 하네스에서 다시 돌린 **별도의 통제 실험**으로 보고해야 합니다(예: "single-call controlled re-run", 새 표 1개).
-  - 기존 표와 수치가 다른 것은 정상입니다.
-- 이 하네스의 `vigil_full`은 닫힌 판례를 아예 보여 주지 않습니다. 그래서 stale 인용은 모델이 보여 주지 않은 doc_id를 지어낸 경우에만 생깁니다. 이 경우는 `unknown_cited`로 따로 집계합니다.
-  - 따라서 논문의 잔여 stale 4.1%(판례 연쇄 확장으로 문맥에 유입)는 이 하네스로 재현할 수 없습니다.
-- **P0-4(Table 4 이상치)의 경로별 분해는 이 툴킷만으로는 불가능합니다.** 실제 VIGIL 파이프라인 로그에 stale 인용마다 다음 정보가 있어야 합니다.
-  - 그 문서가 문맥에 들어온 경로: 게이트 통과 검색 / precedent chaining / 기타
-  - 추출기가 해당 closure를 놓쳤는지
-  - 같은 쌍에서 `w(·)` 제거 전후의 순위 변화
-- `seed`는 디코딩(temperature 0.2)과 예시 순서만 바꿉니다. 여러 seed의 mean ± std는 신뢰구간이 아닙니다. CI는 한 seed 안에서 쌍 단위 bootstrap으로 계산합니다.
+- **This harness calls the LLM once per pair.** It is not the same system as "VIGIL Full" in Tables 4·5 of the paper (agent loop, including precedent chaining).
+  - Therefore, **do not change values in the existing tables** with numbers from here. Report it as a **separate controlled experiment** in which all conditions were re-run on the same harness (e.g. "single-call controlled re-run", one new table).
+  - It is normal for numbers to differ from the existing tables.
+- In this harness, `vigil_full` does not show closed precedents at all. So a stale citation arises only when the model invents a doc_id that was not shown. This case is counted separately as `unknown_cited`.
+  - Therefore the paper's residual stale 4.1% (entering context via precedent chaining) cannot be reproduced with this harness.
+- **A path-wise decomposition of P0-4 (Table 4 outlier) is impossible with this toolkit alone.** Real VIGIL pipeline logs need the following for each stale citation.
+  - How the document entered the context: gate-passing retrieval / precedent chaining / other
+  - Whether the extractor missed that closure
+  - Rank change before and after `w(·)` removal on the same pair
+- `seed` changes only decoding (temperature 0.2) and example order. mean ± std over several seeds is not a confidence interval. CIs are computed by pair-level bootstrap within one seed.
 
-## 논문의 지표와의 대응
+## Correspondence with the paper's metric
 
-논문의 **stale-citation rate**는 *인용 단위*(전체 인용 중 이미 효력이 끝난 판례를 가리키는 비율)입니다(저자 확인, 2026-12-14).
-`compute_metrics.py`의 `stale_cite`가 이에 해당하고, 이 값을 논문과 비교하십시오. `stale_pair`(stale 인용을 하나라도 포함한 결정의 비율)는 보조 지표이며 논문의 정의와 다릅니다.
+The paper's **stale-citation rate** is *per citation* (the fraction of all citations that point to a precedent no longer in force) (author confirmation, 2026-12-14).
+`stale_cite` in `compute_metrics.py` corresponds to this; compare that value with the paper. `stale_pair` (the fraction of decisions containing at least one stale citation) is a secondary metric and differs from the paper's definition.
 
-## 데이터
+## Data
 
-- `data/plre_test_100.jsonl` — 통제 재실험용 100쌍 소규모 평가셋(검토 전 상태). 5개 archetype × 20쌍, 라벨 30 YES / 70 NO, stale distractor 20쌍. 모든 행에 `suggested_gold`(제안), `label_status: "proposed"`, `proposal_rationale`이 붙어 있습니다.
-- `data/plre_test_100.confirmed.jsonl` — 저자 검토 반영본. `label_status: "confirmed"`, `gold` = 확정 라벨, `suggested_gold`는 감사 추적용으로 유지합니다. **하네스는 이 파일로 돌립니다.**
-- `data/authorities_2020_2025.csv` — 위 100쌍이 인용하는 49개 판례·명령의 registry(법원, docket, 결정일, 효력 상태, 뒤집힌 근거, 확인 출처).
-- `data/label_review_sheet.{xlsx,csv,md}` — 저자가 채운 확인 시트(확정본). `confirmed_gold` 100건, `reviewer_notes` 29건이 들어 있습니다.
-- `data/label_review_meta.json` — 검토 출처(검토일, 되돌려받은 워크북 파일명, 확정·변경·메모 건수).
-- `data/plre_test.jsonl` — (없음) 원래 372쌍 자리. 복구되면 여기에 넣습니다. 형식은 `data/SCHEMA.md`와 `data/README_DATA.md`를 따릅니다. `validity_status`는 treatment graph의 값입니다.
-- `data/plre_test.example.jsonl`은 형식을 보여 주기 위한 예시 3쌍이며, 사건명과 내용은 가상입니다.
-- 저장소 이력의 `plre_test_synthetic`(조작된 합성 데이터)은 **논문 결과에 절대 사용하지 마십시오.**
+- `data/plre_test_100.jsonl` — the 100-pair small evaluation set for the controlled re-experiment (pre-review state). 5 archetypes × 20 pairs, labels 30 YES / 70 NO, 20 stale distractors. Every row has `suggested_gold` (proposal), `label_status: "proposed"`, and `proposal_rationale`.
+- `data/plre_test_100.confirmed.jsonl` — the author-review version. `label_status: "confirmed"`, `gold` = confirmed label, and `suggested_gold` is kept for audit tracing. **The harness runs on this file.**
+- `data/authorities_2020_2025.csv` — registry of the 49 precedents and orders cited by the 100 pairs (court, docket, decision date, validity status, basis for being reversed, verification source).
+- `data/label_review_sheet.{xlsx,csv,md}` — the confirmation sheet filled in by the author (final version). It contains 100 `confirmed_gold` entries and 29 `reviewer_notes`.
+- `data/label_review_meta.json` — review provenance (review date, returned workbook filename, counts of confirmed/changed/notes).
+- `data/plre_test.jsonl` — (absent) the original 372-pair slot. If recovered, put it here. The format follows `data/SCHEMA.md` and `data/README_DATA.md`. `validity_status` is the value from the treatment graph.
+- `data/plre_test.example.jsonl` is 3 example pairs showing the format, with fictitious case names and contents.
+- Do **never use `plre_test_synthetic` (fabricated synthetic data) from the repository history in paper results.**
 
-## 100쌍 소규모 평가셋
+## The 100-pair small evaluation set
 
-- **왜 100쌍인가:** 372쌍이 소실되어, 한 번의 리뷰 주기 안에 만들고 검토하고 돌릴 수 있는 크기로 다시 만들었습니다. 논문의 표에 있는 수치는 이 셋에서 나온 것이 아니며, 이 셋의 결과로 기존 표를 덮어쓰면 안 됩니다.
-- **구성:** `plre_00001`–`plre_00100`, archetype별 20쌍, 제안 라벨 30 YES / 70 NO, `is_stale_distractor: true` 20쌍(20%).
-- **라벨 상태:** 저자 검토 완료입니다. 100개 라벨을 모두 확인해 100/100을 확정했고, 제안과 다른 라벨로 바뀐 행은 0개, 검토 메모가 붙은 행은 29개입니다. 확정값은 `data/plre_test_100.confirmed.jsonl`(`label_status: "confirmed"`)에 있고, `data/plre_test_100.jsonl`은 검토 전 제안 상태로 남겨 둡니다.
-- **검토 절차(재현):** 저자가 `label_review_sheet.xlsx`의 `confirmed_gold`·`reviewer_notes`를 채워 돌려주면, `python scripts/export_label_review.py --xlsx <되돌려받은 파일> --reviewed-on YYYY-MM-DD`로 시트(`.csv`/`.xlsx`/`.md`)를 확정본으로 다시 쓰고, `python scripts/apply_label_review.py --review data/label_review_sheet.csv`로 `plre_test_100.confirmed.jsonl`을 만듭니다.
-- **stale distractor:** 효력이 끝난(closed) 판례를 1순위로 배치해, 게이트 없는 시스템이 그 인용을 따라가면 오답이 되도록 설계했습니다. `closed`는 파기·취소·같은 사건의 후속 명령으로 대체·해당 쟁점에서 더 이상 인용되지 않는 경우를 말하며, 근거는 `authorities_2020_2025.csv`의 `treatment_note`에 적었습니다.
-- **쿼리 날짜 이후 판례:** 코퍼스는 고정되어 있고 쿼리 날짜는 과거이므로, 쿼리 날짜 이후 결정이 검색 결과에 섞일 수 있습니다. 그런 passage에는 `treatment_note`로 표시하고 1순위로는 두지 않았습니다. 날짜 필터 baseline이 의미를 가지려면 이런 문서가 필요합니다.
-- **privacy / publicity에는 distractor가 없습니다.** 이 분야에서 날짜까지 확인된 파기·취소 사례를 넣지 못해 0쌍으로 두었습니다. archetype별 non-distractor 분석에서 이 점을 밝혀 주십시오.
-- **검증:** `python scripts/validate_plre_100.py`가 행 수, archetype 수, 라벨 분포, 날짜, rank·score 단조성, distractor 규칙을 검사합니다. 확정본은 `python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl`로 같은 검사에 라벨 확정 상태까지 확인합니다. `pytest`에서도 함께 돌아갑니다.
+- **Why 100 pairs:** Because the 372 pairs were lost, we rebuilt the set at a size that can be created, reviewed, and run within one review cycle. The numbers in the paper's tables do not come from this set, and results on this set must not overwrite the existing tables.
+- **Composition:** `plre_00001`–`plre_00100`, 20 pairs per archetype, proposed labels 30 YES / 70 NO, 20 pairs with `is_stale_distractor: true` (20%).
+- **Label status:** author review complete. All 100 labels were checked and 100/100 confirmed; 0 rows changed from the proposal to a different label, and 29 rows have review notes. The confirmed values are in `data/plre_test_100.confirmed.jsonl` (`label_status: "confirmed"`), and `data/plre_test_100.jsonl` is kept in the pre-review proposal state.
+- **Review procedure (reproduction):** after the author fills `confirmed_gold` and `reviewer_notes` in `label_review_sheet.xlsx` and returns it, `python scripts/export_label_review.py --xlsx <returned file> --reviewed-on YYYY-MM-DD` rewrites the sheets (`.csv`/`.xlsx`/`.md`) as the confirmed version, and `python scripts/apply_label_review.py --review data/label_review_sheet.csv` creates `plre_test_100.confirmed.jsonl`.
+- **Stale distractors:** designed so that a closed precedent is placed at rank 1, and an ungated system that follows that citation gets a wrong answer. `closed` means reversed, vacated, superseded by a follow-up order in the same case, or no longer cited on the issue, with the basis recorded in `treatment_note` of `authorities_2020_2025.csv`.
+- **Precedents after the query date:** because the corpus is fixed and the query dates are in the past, decisions after the query date may be mixed into the retrieval results. Such passages are marked in `treatment_note` and are not placed at rank 1. The date-filter baseline needs these documents to be meaningful.
+- **privacy / publicity has no distractors.** We could not include any reversal/vacatur case with a confirmed date in this area, so there are 0 pairs. Please note this in the per-archetype non-distractor analysis.
+- **Validation:** `python scripts/validate_plre_100.py` checks row count, archetype count, label distribution, dates, rank·score monotonicity, and distractor rules. For the confirmed version, `python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl` runs the same checks plus label-confirmation status. It also runs under `pytest`.
 
-## 실행
+## Running
 
 ```bash
 cd experiments/plre_reexperiment
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest -q tests          # 오프라인 검증(모의 LLM, API 호출 없음)
-python scripts/validate_plre_100.py  # 100쌍 평가셋 검사(검토 전 제안본)
-python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl  # 확정본 검사
+python -m pytest -q tests          # offline validation (mock LLM, no API calls)
+python scripts/validate_plre_100.py  # check the 100-pair evaluation set (pre-review proposal)
+python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl  # check the confirmed set
 
-export OPENAI_API_KEY=...          # 또는 AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT (+ AZURE_OPENAI_DEPLOYMENT)
+export OPENAI_API_KEY=...          # or AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT (+ AZURE_OPENAI_DEPLOYMENT)
 export PLRE_MODEL=gpt-4o-2024-08-06
 cd scripts
-python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems vigil_full,vigil_no_gate --limit 2   # 스모크 테스트
-./run_all.sh ../data/plre_test_100.confirmed.jsonl   # 전체: 6개 조건 × 5 seed, 이후 metrics
+python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems vigil_full,vigil_no_gate --limit 2   # smoke test
+./run_all.sh ../data/plre_test_100.confirmed.jsonl   # full: 6 conditions × 5 seeds, then metrics
 ```
 
-결과는 `outputs/`에 저장되며, git에는 올라가지 않습니다(`.gitignore`). 요약은 `outputs/metrics_seed0.txt`, 오류 분석 재료는 `outputs/error_analysis_seed0.{csv,md}`, 라벨 효과 분해는 `outputs/label_effect_seed0.{csv,md}`입니다(`python scripts/analyze_label_effect.py`; 논문 부록 K.1의 표가 이 출력입니다). 날짜 필터 도달 범위와 입력 일치 감사는 `outputs/mechanism_seed{0,1}.md`와 `outputs/mechanism_summary.csv`입니다(`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; 논문 부록 K.2의 표가 이 출력입니다). 오류 해부는 `python scripts/analyze_error_anatomy.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 만들어 `outputs/error_anatomy.{md,csv}`에 저장합니다(논문 부록 K.5). 짝지은 추론은 `python scripts/analyze_inference.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 `outputs/inference_summary.{md,csv}`에 저장합니다(부록 K.7). 일반화·민감도는 `python scripts/analyze_generalization.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 `outputs/generalization_summary.{md,csv}`에 저장합니다(부록 K.8). 가중 연산자·stale 진입 경로는 `python scripts/analyze_weighting_paths.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 `outputs/weighting_paths_summary.{md,csv}`에 저장합니다(부록 K.9). LOAO 선택 불안정 분해는 `python scripts/analyze_loao_instability.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel`으로 `outputs/loao_instability_summary.{md,csv}`에 저장합니다(부록 K.10). 상위 3 피고 vs 복잡도는 `python scripts/analyze_defendant_complexity.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel --audit ../outputs/courtlistener_audit.json`으로 `outputs/defendant_complexity_summary.{md,csv}`에 저장합니다(부록 K.11). 판례 원문 대조는 `python scripts/verify_courtlistener_primary.py`로 검증·렌더합니다(`outputs/courtlistener_primary_verification.{json,md}`, 부록 L).
+Results are saved under `outputs/` and are not committed to git (`.gitignore`). The summary is `outputs/metrics_seed0.txt`, error-analysis material is `outputs/error_analysis_seed0.{csv,md}`, and the label-effect decomposition is `outputs/label_effect_seed0.{csv,md}` (`python scripts/analyze_label_effect.py`; its output is the table in App. K.1 of the paper). The date-filter reach and input-match audit is `outputs/mechanism_seed{0,1}.md` and `outputs/mechanism_summary.csv` (`python scripts/analyze_mechanism.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1`; its output is App. K.2). Error anatomy is produced by `python scripts/analyze_error_anatomy.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel` and saved to `outputs/error_anatomy.{md,csv}` (App. K.5). Paired inference is produced by `python scripts/analyze_inference.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel` and saved to `outputs/inference_summary.{md,csv}` (App. K.7). Generalization and sensitivity are produced by `python scripts/analyze_generalization.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel` and saved to `outputs/generalization_summary.{md,csv}` (App. K.8). The weighting operator and stale entry paths are produced by `python scripts/analyze_weighting_paths.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel` and saved to `outputs/weighting_paths_summary.{md,csv}` (App. K.9). The LOAO selection-instability decomposition is produced by `python scripts/analyze_loao_instability.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel` and saved to `outputs/loao_instability_summary.{md,csv}` (App. K.10). Top-3 defendants vs. complexity is produced by `python scripts/analyze_defendant_complexity.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --cross-dir ../outputs/crossmodel --audit ../outputs/courtlistener_audit.json` and saved to `outputs/defendant_complexity_summary.{md,csv}` (App. K.11). Primary-source precedent verification is verified and rendered by `python scripts/verify_courtlistener_primary.py` (`outputs/courtlistener_primary_verification.{json,md}`, App. L).
 
-**2026-12-18 추가 실험(부록 K.3–K.4, 판례 감사).**
-- 프롬프트 일치 게이트 대조: `PLRE_SEEDS=0 PLRE_OUT_DIR=../outputs/matched_gate python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems gate_only_matched`로 실행했고, 공개 파일은 `outputs/matched_gate/gpt4o_matched_seed0_full.jsonl`(100쌍)과 `gpt4o_matched_seed1_distractors20.jsonl`(seed 1, distractor 20쌍 부분 재실행)입니다. 요약은 `analyze_matched_gate.py` → `outputs/matched_gate_summary.{md,csv}`.
-- 다중 모델 교차 검증: `python scripts/run_crossmodel.py --provider gemini --model gemini-3.5-flash-lite --model-slug gemini-3.5-flash-lite --seeds 0,1`(4조건×100쌍×2 seed), `--provider groq --model openai/gpt-oss-20b`(39쌍, `outputs/crossmodel/subset39.jsonl`), `--provider groq --model openai/gpt-oss-120b --systems vigil_full`(64쌍), `--provider groq --model qwen/qwen3.8-27b --systems vigil_full`(75쌍). 예측은 `outputs/crossmodel/`, 요약은 `analyze_crossmodel.py` → `outputs/crossmodel_summary.{md,csv}`. Groq 모델은 일일 100회 요청 한도로 중단된 부분 실행입니다.
-- CourtListener 감사: `COURTLISTENER_TOKEN=... python scripts/audit_courtlistener.py --registry data/authorities_2020_2025.csv --out-dir outputs` → `outputs/courtlistener_audit.{csv,md,json}`. 49개 중 39개 확인, 결정일 39 일치, 법원 39 일치, docket 39 일치(원문 대조 교정 후), 닫힌 판례 9/9(5개 판결) 확인, 교체 판결이 citing graph에 있는 것은 1/5입니다. 초기 감사에서 드러난 서지 불일치 4건은 원문·공식 레코드로 검증해 교정했습니다: t_tremblay_2024는 23-cv-03223-AMO(Dkt. 104)·23-cv-03416-AMO(Dkt. 32) 공동 주문(716 F. Supp. 3d 772, CourtListener cluster 9611429/9611445 중복), t_fox_2018은 Docket Nos. 15-3885(L)/15-3886(XAP), p_patel_2019는 No. 18-15982, d_garcia_2025는 2025-05-21(2025-05-20 서명, Dkt. 115로 엔트리).
+**Additional experiments (2026-12-18, App. K.3–K.4, precedent audit).**
+- Prompt-matched gate control: run with `PLRE_SEEDS=0 PLRE_OUT_DIR=../outputs/matched_gate python run_plre_infer.py --input ../data/plre_test_100.confirmed.jsonl --systems gate_only_matched`. The shared files are `outputs/matched_gate/gpt4o_matched_seed0_full.jsonl` (100 pairs) and `gpt4o_matched_seed1_distractors20.jsonl` (seed 1, partial re-run of the 20 distractor pairs). Summary: `analyze_matched_gate.py` → `outputs/matched_gate_summary.{md,csv}`.
+- Multi-model cross-validation: `python scripts/run_crossmodel.py --provider gemini --model gemini-3.5-flash-lite --model-slug gemini-3.5-flash-lite --seeds 0,1` (4 conditions × 100 pairs × 2 seeds), `--provider groq --model openai/gpt-oss-20b` (39 pairs, `outputs/crossmodel/subset39.jsonl`), `--provider groq --model openai/gpt-oss-120b --systems vigil_full` (64 pairs), `--provider groq --model qwen/qwen3.8-27b --systems vigil_full` (75 pairs). Predictions are in `outputs/crossmodel/`, summary via `analyze_crossmodel.py` → `outputs/crossmodel_summary.{md,csv}`. Groq models are partial runs stopped by the daily 100-request limit.
+- CourtListener audit: `COURTLISTENER_TOKEN=... python scripts/audit_courtlistener.py --registry data/authorities_2020_2025.csv --out-dir outputs` → `outputs/courtlistener_audit.{csv,md,json}`. 39 of 49 verified, decision date 39 matched, court 39 matched, docket 39 matched (after primary-source corrections), closed precedents 9/9 (5 decisions) verified, and a superseding decision present in the citing graph for 1/5. The four bibliographic mismatches revealed by the initial audit were verified against primary texts and official records and corrected: t_tremblay_2024 is a joint order for 23-cv-03223-AMO (Dkt. 104) and 23-cv-03416-AMO (Dkt. 32) (716 F. Supp. 3d 772, duplicate CourtListener clusters 9611429/9611445), t_fox_2018 is Docket Nos. 15-3885(L)/15-3886(XAP), p_patel_2019 is No. 18-15982, and d_garcia_2025 is 2025-05-21 (signed 2025-05-20, entered as Dkt. 115).
 
-통제 재실험은 **seed 0과 seed 1 두 번** 돌렸습니다(100쌍, 2026-12-16). seed별 요약은 `outputs/metrics_seed{0,1}.txt`, 두 seed를 나란히 놓은 집계는 `python scripts/multi_seed_summary.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1 --out ../outputs/metrics_multiseed.txt`로 만들며(`outputs/metrics_multiseed.txt`), 표준편차는 디코딩 변동일 뿐 신뢰구간이 아닙니다. 예측·집계 파일은 익명 보충자료 zip에도 들어갑니다(`../make_supplementary.sh`, 저장소에는 커밋하지 않음).
-통제 재실험(seed 0, 100쌍, 2026-12-16)에 쓴 `.venv`의 `pip freeze` 결과는 `requirements-lock.txt`에 고정해 두었습니다(Python 3.12.16, `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0` 및 이행 의존성). 라벨 검토 워크북(`export_label_review.py`)만 선택적으로 `openpyxl`을 쓰며, 이 패키지는 통제 재실험 환경에는 설치되어 있지 않습니다.
-오류 분석의 분류(`gate_fixed` 등)는 예측과 인용 문서만으로 기계적으로 나눈 것입니다. 논문에 "오류 유형별 비율"을 보고하려면 `manual_label`을 사람이 채워야 합니다.
+The controlled re-experiment was run **twice, seed 0 and seed 1** (100 pairs, 2026-12-16). Per-seed summaries are `outputs/metrics_seed{0,1}.txt`, and the side-by-side two-seed aggregate is produced by `python scripts/multi_seed_summary.py --data ../data/plre_test_100.confirmed.jsonl --preds-dir ../outputs --seeds 0,1 --out ../outputs/metrics_multiseed.txt` (`outputs/metrics_multiseed.txt`); the standard deviation reflects decoding variance only and is not a confidence interval. Prediction and aggregate files are also included in the anonymous supplementary zip (`../make_supplementary.sh`, not committed to the repository).
+The `pip freeze` result of the `.venv` used for the controlled re-experiment (seed 0, 100 pairs, 2026-12-16) is pinned in `requirements-lock.txt` (Python 3.12.16, `openai==3.69.1`, `numpy==2.5.5`, `pytest==9.2.0`, and transitive dependencies). Only the optional label-review workbook (`export_label_review.py`) uses `openpyxl`, and that package is not installed in the controlled re-experiment environment.
+The error-analysis buckets (`gate_fixed`, etc.) are a mechanical split based only on predictions and cited documents. To report "error-type proportions" in the paper, a person must fill in `manual_label`.
 
-## 비용 감각
+## Cost sense
 
-조건 5개 × seed 5개 × 100쌍이면 약 2,500회 호출입니다. 여기에 `posthoc_filter` 재생성분과 B5(반복 횟수만큼)가 추가됩니다.
-CI 자체는 seed 하나로 계산하므로, 예산이 부족하면 `PLRE_SEEDS=0`으로 먼저 돌려도 P0 판단에는 충분합니다.
+5 conditions × 5 seeds × 100 pairs is about 2,500 calls. On top of that come `posthoc_filter` regenerations and B5 (as many as iterations).
+Since CIs are computed within a single seed, if the budget is tight, running with `PLRE_SEEDS=0` first is enough for P0 decisions.
