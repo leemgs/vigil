@@ -144,12 +144,45 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
                          "base_f1": f1b, "gated_f1": f1g, "d_f1": f1g - f1b,
                          "n_flips": sum(r["n_flips"] for r in rs)})
 
+    # Rule boundaries: what the support gate leaves untouched and what the set looks like.
+    leaves = Counter()          # (gold, reason for leaving a YES answer unchanged)
+    for run in runs:
+        sm_by_pair = {}
+        for pid, row in run["rows"].items():
+            if pid not in pairs or row["pred"] != "YES":
+                continue
+            gold = pairs[pid]["gold"]
+            cited = [str(d) for d in (row.get("supporting_doc_ids") or [])]
+            if not cited:
+                leaves[(gold, "empty_citation")] += 1
+                continue
+            sm = sm_by_pair.setdefault(pid, status_map(pairs[pid]))
+            sts = [sm[d] for d in cited if d in sm]
+            if not sts:
+                leaves[(gold, "citation_not_in_pair_passages")] += 1
+            elif any(x == "open" for x in sts):
+                leaves[(gold, "has_open_cited_authority")] += 1
+            else:
+                leaves[(gold, "flipped_no_open_cited_authority")] += 1
+    gold_yes = [pid for pid, pr in pairs.items() if pr["gold"] == "YES"]
+    no_open_pairs = sorted(pid for pid, pr in pairs.items()
+                           if not any(ps["validity_status"] == "open" for ps in pr["passages"]))
+    boundaries = {
+        "yes_answers": {f"{g}:{r}": v for (g, r), v in sorted(leaves.items())},
+        "gold_yes_pairs": len(gold_yes),
+        "gold_yes_pairs_with_open_authority": sum(
+            1 for pid in gold_yes if any(ps["validity_status"] == "open" for ps in pairs[pid]["passages"])),
+        "pairs_with_no_open_authority": no_open_pairs,
+        "pairs_with_no_open_authority_gold": {pid: pairs[pid]["gold"] for pid in no_open_pairs},
+    }
+
     return {
         "n_runs": len(run_rows), "n_full_runs": len(full),
         "total_flips": total_flips, "gold_yes_flips": gold_yes_flips,
         "changed_runs": changed_runs, "runs": run_rows,
         "flip_pairs": dict(flip_pairs), "flip_support": {k: dict(v) for k, v in flip_support.items()},
         "flip_instances": all_flip_instances, "fam_cond": fam_cond,
+        "boundaries": boundaries,
     }
 
 
@@ -188,6 +221,29 @@ def render_md(res: dict) -> str:
             f"{r['gated']['F1']:.3f} | {r['gated']['F1'] - r['base']['F1']:+.3f} | "
             f"{r['n_flips']} ({r['flips_gold_yes']}) | {r['source']} |")
     add("")
+    bd = res.get("boundaries")
+    if bd:
+        add("## 4. Rule boundaries (what the support gate cannot move)")
+        add("")
+        add("The rule is one-directional: it only turns a YES into NO, so it can never repair a false negative "
+            "(a NO answer, right or wrong, is returned unchanged), and it is a post hoc decision-layer rule on "
+            "stored outputs, so every rate here is in-sample for the 100 pairs and the stored runs.")
+        add("")
+        add("| YES answers across the 46 stored runs | gold YES | gold NO |")
+        add("|---|---:|---:|")
+        rows = [("left unchanged: empty citation set (e.g. plre_00045)", "empty_citation"),
+                ("left unchanged: cited id not among the pair's released passages", "citation_not_in_pair_passages"),
+                ("kept: cited support contains an open authority", "has_open_cited_authority"),
+                ("abstained to NO: cited support is non-empty and all narrowed/cautionary", "flipped_no_open_cited_authority")]
+        for label, key in rows:
+            add(f"| {label} | {bd['yes_answers'].get('YES:' + key, 0)} | {bd['yes_answers'].get('NO:' + key, 0)} |")
+        add("")
+        add(f"Set structure: {bd['gold_yes_pairs_with_open_authority']}/{bd['gold_yes_pairs']} gold-YES pairs contain "
+            f"at least one open authority, so no gold-YES answer can be abstained on this set; the "
+            f"{len(bd['pairs_with_no_open_authority'])} pairs with no open authority "
+            f"({', '.join(bd['pairs_with_no_open_authority'])}) are all gold NO. A future gold YES resting only on a "
+            "weakened authority would be lost by this rule, a configuration absent from the 100 pairs.")
+        add("")
     add("Reading: the support gate changes only gold-NO pairs (93 of 93 changes) and leaves every gold-YES decision untouched; F1 rises in every run with at least one flip. It is a decision-level counterpart of the retrieval-time gate: a YES is licensed only by an operative (open) cited authority.")
     add("")
     return "\n".join(L) + "\n"

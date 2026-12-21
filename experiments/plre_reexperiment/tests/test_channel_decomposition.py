@@ -106,3 +106,15 @@ def test_pooled_and_family_means(result):
     assert fam["gemini"]["label_display"] == pytest.approx(0.0253, abs=1e-3)
     assert fam["qwen"]["removal"] == pytest.approx(0.0028, abs=1e-3)
     assert fam["qwen"]["label_display"] == pytest.approx(-0.0692, abs=1e-3)
+    # family-equal weighting: each model family counts once (Qwen is 5 of the 8 strata)
+    assert result["family_seeds"] == {"gpt4o": 1, "gemini": 2, "qwen": 5}
+    eq = result["family_equal_weight"]
+    assert eq["removal"] == pytest.approx(-0.0084, abs=1e-3)
+    assert eq["announcement"] == pytest.approx(0.0400, abs=1e-3)
+    assert eq["label_display"] == pytest.approx(-0.0447, abs=1e-3)
+    assert eq["total"] == pytest.approx(-0.0133, abs=1e-3)
+    disc = result["family_discordant"]
+    assert (disc["gpt4o"]["label_display"]["b"], disc["gpt4o"]["label_display"]["c"]) == (7, 2)
+    assert (disc["gemini"]["label_display"]["b"], disc["gemini"]["label_display"]["c"]) == (9, 8)
+    assert (disc["qwen"]["label_display"]["b"], disc["qwen"]["label_display"]["c"]) == (0, 37)
+    assert disc["qwen"]["announcement"]["b"] == 41 and disc["qwen"]["announcement"]["c"] == 0

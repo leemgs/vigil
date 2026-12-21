@@ -39,6 +39,16 @@ def test_totals(result):
     }
     assert all(k in (("narrowed",), ("cautionary",))
                for d in result["flip_support"].values() for k in d)
+    bd = result["boundaries"]
+    yes = bd["yes_answers"]
+    assert yes.get("YES:empty_citation", 0) == 11 and yes.get("NO:empty_citation", 0) == 0
+    assert yes.get("NO:citation_not_in_pair_passages", 0) == 8
+    assert yes.get("YES:citation_not_in_pair_passages", 0) == 6
+    assert yes.get("NO:flipped_no_open_cited_authority", 0) == 93
+    assert yes.get("YES:flipped_no_open_cited_authority", 0) == 0
+    assert bd["gold_yes_pairs_with_open_authority"] == 30 and bd["gold_yes_pairs"] == 30
+    assert bd["pairs_with_no_open_authority"] == ["plre_00012", "plre_00035"]
+    assert bd["pairs_with_no_open_authority_gold"] == {"plre_00012": "NO", "plre_00035": "NO"}
 
 
 def test_rule_edges(result):

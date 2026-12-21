@@ -143,7 +143,23 @@ def compute_all(data: list[dict], strata: dict, pairs: dict[str, dict],
             name: float(sum(s["channels"][name]["d_f1"] for s in fs) / len(fs))
             for name, *_ in CHANNELS
         }
-    return {"per_stratum": per_stratum, "pooled": pooled, "family": fam}
+    # seeds per family (the pooled statistics weight Qwen 5/8 of the 800 pair-replications)
+    fam_seeds = {family: len([s for s in full if s["family"] == family])
+                 for family in ("gpt4o", "gemini", "qwen")}
+    # equal-weight family mean: each model family counts once, regardless of seed count
+    equal = {}
+    for name, *_ in CHANNELS:
+        vals = [fam[f][name] for f in fam]
+        equal[name] = float(sum(vals) / len(vals)) if vals else 0.0
+    # discordant counts summed within each family (b = first condition YES / second NO,
+    # c = first NO / second YES; first/second as in CHANNELS)
+    fam_disc = {f: {name: {"b": sum(s["channels"][name]["b"] for s in full if s["family"] == f),
+                           "c": sum(s["channels"][name]["c"] for s in full if s["family"] == f)}
+                    for name, *_ in CHANNELS}
+                for f in ("gpt4o", "gemini", "qwen")}
+    return {"per_stratum": per_stratum, "pooled": pooled, "family": fam,
+            "family_seeds": fam_seeds, "family_equal_weight": equal,
+            "family_discordant": fam_disc}
 
 
 def render_md(res: dict) -> str:
@@ -189,6 +205,39 @@ def render_md(res: dict) -> str:
     for family, d in res["family"].items():
         add(f"| {family} | {d['removal']:+.3f} | {d['announcement']:+.3f} | {d['label_display']:+.3f} | {d['total']:+.3f} |")
     add("")
+    add("## 5. Family-equal weighting and within-family discordant counts")
+    add("")
+    add("The pooled table above weights each pair-replication equally, so Qwen2.5-7B-Instruct "
+        "(5 seeds of the 8 replications; seed counts " + ", ".join(f"{k} {v}" for k, v in res["family_seeds"].items()) + ") "
+        "carries five eighths of the pooled estimate. The family-equal mean below gives each of the three model "
+        "families weight one third.")
+    add("")
+    add("| weighting | removal | announcement | label display | total |")
+    add("|---|---:|---:|---:|---:|")
+    p = res["pooled"]; eq = res["family_equal_weight"]
+    add(f"| pooled (800 pair-replications; Qwen 5/8) | {p['removal']['d_f1']:+.3f} | {p['announcement']['d_f1']:+.3f} | "
+        f"{p['label_display']['d_f1']:+.3f} | {p['total']['d_f1']:+.3f} |")
+    add(f"| equal-weight family mean (3 families) | {eq['removal']:+.3f} | {eq['announcement']:+.3f} | "
+        f"{eq['label_display']:+.3f} | {eq['total']:+.3f} |")
+    add("")
+    add("| family | seeds | removal b/c | announcement b/c | label display b/c |")
+    add("|---|---:|---:|---:|---:|")
+    for family, d in res["family_discordant"].items():
+        add(f"| {family} | {res['family_seeds'][family]} | {d['removal']['b']}/{d['removal']['c']} | "
+            f"{d['announcement']['b']}/{d['announcement']['c']} | {d['label_display']['b']}/{d['label_display']['c']} |")
+    add("")
+    fd = res["family_discordant"]
+    g_lab = f"{fd['gpt4o']['label_display']['b']}/{fd['gpt4o']['label_display']['c']}"
+    q_lab = f"{fd['qwen']['label_display']['b']}/{fd['qwen']['label_display']['c']}"
+    ge_lab = f"{fd['gemini']['label_display']['b']}/{fd['gemini']['label_display']['c']}"
+    add("Reading (family-equal): the ordering is unchanged -- removal is zero within +-0.01 in every family, "
+        "announcement is positive (driven by GPT-4o and Gemini 3.5 Flash-Lite) and label display is negative on average. "
+        "The sign and the decision direction of the label-display channel differ by family: on GPT-4o the labels shift "
+        f"answers toward YES (b/c {g_lab}: Full YES where gate only answered NO), on Qwen2.5-7B they shift answers "
+        f"toward NO (b/c {q_lab}: every label-induced change is a YES that turns into NO), and on Gemini the "
+        f"decision-level shift is null ({ge_lab}, p=1.0) with a positive mean dF1 only from seed 0. The pooled "
+        "label row (16/47) is therefore not a model-independent effect: it sums a GPT-4o YES shift and a Qwen NO shift.")
+    add("")
     add("Reading: the removal channel is indistinguishable from zero in every stratum (pooled dF1 within +-0.03 and the 95% CI covers 0). The announcement channel carries the positive effect for GPT-4o and Gemini 3.5 Flash-Lite and is null or slightly negative on Qwen2.5-7B-Instruct. The label-display channel is negative on GPT-4o seed 0 and on Qwen (five seeds), and positive only on Gemini seed 0. Because the terms sum exactly to the total, the full apparatus (labels + removal) never exceeds the no-gate condition on GPT-4o or Qwen, while on Gemini the total gain sits in the announcement channel.")
     add("")
     return "\n".join(L) + "\n"
@@ -212,6 +261,13 @@ def write_csv(path: Path, res: dict) -> None:
         for family, d in res["family"].items():
             for name, *_ in CHANNELS:
                 w.writerow(["family_mean", family, name, round(d[name], 4), "", "", "", "", "", "", ""])
+        for name, *_ in CHANNELS:
+            w.writerow(["family_equal_weight", "3_families", name,
+                        round(res["family_equal_weight"][name], 4), "", "", "", "", "", "", ""])
+        for family, d in res["family_discordant"].items():
+            for name, *_ in CHANNELS:
+                w.writerow(["family_discordant", family, name, "", "", "", "", "",
+                            d[name]["b"], d[name]["c"], ""])
 
 
 def main() -> None:
