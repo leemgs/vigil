@@ -87,7 +87,23 @@ def test_consequence_check(result):
     c = result["consequences"][0]
     assert c["pair_id"] == "plre_00020"
     assert c["gold"] == "NO"
-    assert c["n_runs"] == 46
-    assert c["pred_counts"] == {"NO": 45, "YES": 1}
-    assert c["by_condition"]["gate_only"] == {"NO": 9}
-    assert c["by_condition"]["vigil_no_gate"] == {"NO": 9, "YES": 1}
+    assert c["n_runs"] == 66
+    assert c["pred_counts"] == {"NO": 65, "YES": 1}
+    assert c["by_condition"]["gate_only"] == {"NO": 14}
+    assert c["by_condition"]["vigil_no_gate"] == {"NO": 14, "YES": 1}
+
+
+def test_dated_closure_sensitivity_and_reinstatement_simulation(result):
+    ds = result["dated_sensitivity"]
+    assert ds["released_closed_instances"] == 21 and ds["dated_closed_instances"] == 20
+    assert ds["changed_pairs"] == ["plre_00020"]
+    assert ds["released_stale"] == 108 and ds["dated_stale"] == 95
+    assert ds["released_stale"] == ds["by_group"]["api"]["released_stale"] + ds["by_group"]["openweight"]["released_stale"]
+    assert ds["runs_released_stale"] == 16 and ds["runs_dated_stale"] == 15
+    assert ds["ex_ante_dated"] == 31 and ds["ex_ante_released"] == 32
+    sim = result["reinstatement_simulation"]
+    assert sim["n_scenarios"] == 32
+    assert sim["two_hop_closing_triples_in_released_registry"] == 0
+    assert sim["all_closed_scenario"]["reinstated"] == 21
+    assert sim["all_closed_scenario"]["closed_instances"] == 25
+    assert sim["by_size"]["1"]["reinstated_min"] >= 2

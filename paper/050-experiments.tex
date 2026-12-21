@@ -20,7 +20,7 @@ We report \plre{} P/R/F1, edge-error propagation, and stale-citation rate: the s
 
 One harness runs every condition on the 100 pairs: one \texttt{gpt-4o-2024-08-06} call (temperature 0.2, seeds 0 and 1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc regenerates once, and the matched control uses the no-gate prompt with closed passages dropped.
-Weighting is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop; CIs are paired bootstrap (cross-model and five-seed open-weight: Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
+Weighting is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop; CIs are paired bootstrap (Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
 
 \begin{table*}[t]
 \centering
@@ -62,17 +62,17 @@ Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.0
 \paragraph{Error anatomy.}
 Errors are precision errors; stale citations occur only where closed passages can enter (8 of 2{,}597, none gated).
 On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and correct; all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
-Leave-one-archetype-out, top-3 defendant and stratified checks keep every contrast's sign except the null Gemini label (Appendix~\ref{app:generalization}).
+LOAO, top-3 defendant and stratified checks keep every contrast's sign except the null Gemini label (Appendix~\ref{app:generalization}).
 
 \paragraph{Support gate and channel decomposition.}
-Post hoc on the 46 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 93 YES answers, all on gold-NO pairs (YES$\to$NO only; empty or out-of-pair citations unchanged): at seed 0 F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate), with no true-positive loss.
-The validity channels telescope exactly: pooled over eight four-condition replications, removal is null ($\Delta$F1 $-0.005$ $[-0.029,+0.018]$), announcement $+0.027$ and label display $-0.048$. Five of the eight replications are Qwen2.5-7B seeds; the equal-weight family mean is removal $-0.008$, announcement $+0.040$, label $-0.045$, and the label channel reverses by family (Appendix~\ref{app:channels}).
+Post hoc on the 66 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs (YES$\to$NO only; empty or out-of-pair citations unchanged): at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate). Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.040$ $[+0.001,+0.093]$, held-out $+0.043$; Appendix~\ref{app:channels}).
+The channels telescope exactly: pooled over 13 four-condition replications (four model families), removal is $+0.006$ $[-0.008,+0.020]$, announcement $-0.021$ $[-0.038,-0.003]$, label display $+0.001$ $[-0.019,+0.020]$; the family-equal mean is removal $-0.002$, announcement $+0.014$, label $-0.023$, total $-0.010$; both channels reverse sign across families (Appendix~\ref{app:channels}).
 
 \subsection{Secondary Reference: Pre-Loss 372-Pair \plre{} Results}
 \label{sec:rq1}
 
 \plre{} pairs product-attribute cards (five archetypes) with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ is reported with its sample and raters undocumented in this release).
-Table~\ref{tab:plre} reports the pre-loss 372-pair run for historical context: VIGIL Full at 0.78 F1 ($+$0.06 vs.\ no-gate; $+$0.05--0.13 vs.\ non-VIGIL baselines); VIGIL without gating (0.72) matches RAG-only (0.73).
+Table~\ref{tab:plre} reports the pre-loss 372-pair run for historical context: VIGIL Full at 0.78 F1 against 0.72 without gating (RAG-only 0.73).
 
 \begin{table}[t]
 \centering

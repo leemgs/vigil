@@ -45,15 +45,23 @@ support, not legal advice.
   consistent penalty on Gemini 3.5 Flash-Lite); a gate acts on the evidence
   set before scoring, a label describes it.
 - **Support gate (Eq. 5, Appendix N).** A YES whose non-empty cited support
-  contains no open authority is abstained to NO. Applied post hoc to the 46
-  stored runs, it changes 93 answers, all on gold-NO pairs (0 gold-YES):
+  contains no open authority is abstained to NO. Applied post hoc to the 66
+  stored runs, it changes 258 answers, all on gold-NO pairs (0 gold-YES):
   GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
   (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
+  Dispute-level checks: cluster-bootstrap mean ΔF1 +0.040 [+0.001, +0.093];
+  dispute-blocked 2-fold held-out mean +0.043 (0 gold-YES flips, 200 splits);
+  leave-one-dispute-out +0.016 to +0.045; flip purity 258/258
+  (one-sided CP 95% lower 0.989).
 - **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
   none) + (gate only − matched) + (Full − gate only)` separates the removal,
   announcement and label-display channels. Pooled over 8 four-condition strata
-  (800 pair-replications): removal ΔF1 −0.005 [−0.029, +0.018] (p = 0.56),
-  announcement +0.027 (p < 10⁻⁴), label display −0.048 (p = 1.2×10⁻⁴).
+  (1,300 pair-replications): removal ΔF1 +0.006 [−0.008, +0.020] (p = 0.50),
+  announcement −0.021 [−0.038, −0.003], label display +0.001 [−0.019, +0.020];
+  the four-family equal-weight mean is removal −0.002, announcement +0.014,
+  label display −0.023, total −0.010; both channels reverse sign by family
+  (announcement positive on GPT-4o/Gemini, negative on Qwen/Mistral; label
+  display toward YES on GPT-4o, null on Gemini, toward NO on Qwen/Mistral).
 - **Model families and open-weight replication (Appendices K.4, K.13).** GPT-4o,
   Gemini 3.5 Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B agree on 81–94% of
   decisions. A five-seed Qwen2.5-7B-Instruct run (4-bit NF4 on a Tesla T4, four
@@ -62,7 +70,19 @@ support, not legal advice.
   0.868 ± 0.018 (no gate); 45 of 773 ungated citations are stale vs. 0 gated;
   matched removal corrects 11 and breaks 10 (p = 1.00; 0 of 400 identical-input
   pair-seed observations change); label display shifts 37 decisions toward NO
-  (ΔF1 −0.069), opposite to GPT-4o.
+  (ΔF1 −0.069), opposite to GPT-4o. A second open-weight family,
+  Mistral-7B-Instruct-v0.3 (5 seeds, 2,000 calls), gives F1 0.596 (Full),
+  0.552 (gate only), 0.616 (matched) and 0.597 (no gate); 55 of 583 ungated
+  citations are stale vs. 0 gated; matched removal +0.018, announced prompt
+  −0.045, label display +0.043 (3 toward YES vs. 58 toward NO).
+- **Registry time consistency and temporal controls (Appendices M, N).**
+  49-authority registry: 9 closing edges/5 sources, 0 actual reinstatement
+  chains (depth 1); a 2^5 subset simulation reinstates 2–21 of 21 instances in
+  every non-empty scenario and 21/21 with all five sources closed. Dated
+  closure leaves 20/21 closed instances and lowers stored stale citations from
+  108 to 95 of 7,739 (16 to 15 runs). Stored date filter F1 0.870; a
+  recency-decay reranker (λ=1) clears 16/20 closed passages, drops an open
+  authority in 13/100 pairs and matches the gate in 87/100 pairs.
 - **Treatment extraction (Appendix B).** The temporal precedent graph has 1,812
   nodes and 4,760 edges; negative-treatment micro-F1 is 0.80 on 600 gold spans
   and 0.81 against a citator (400 edges); errors are asymmetric (missed negative
@@ -98,7 +118,7 @@ vigil/
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
 | [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
-| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebook for the five-seed Qwen2.5-7B-Instruct run |
+| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
 | [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
@@ -124,7 +144,8 @@ predictions and confirmed pairs under `outputs/` (no API key, no network):
 python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
 python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
 python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
-python scripts/analyze_openweight_multiseed.py  # Appendix K.13: Qwen2.5-7B-Instruct, 5 seeds
+python scripts/analyze_openweight_multiseed.py  # Appendix K.13: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
+python scripts/analyze_temporal_controls.py    # Appendix N: date filter vs. recency-decay reranker
 python scripts/analyze_generalization.py        # Appendix K.8: LOAO, disputes, top-3 defendants
 python scripts/analyze_matched_gate.py --data data/plre_test_100.confirmed.jsonl      # Appendix K.3: prompt-matched gate control
 python scripts/analyze_inference.py             # Appendix K.7: paired inference and error decomposition

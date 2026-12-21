@@ -38,7 +38,8 @@ def _stratum(result, sid):
 def test_strata_and_condition_f1(result):
     assert [s["stratum"] for s in result["per_stratum"]] == [
         "gpt4o_s0", "gemini_s0", "gemini_s1", "qwen_s0", "qwen_s1",
-        "qwen_s2", "qwen_s3", "qwen_s4", "gpt4o_s1_distractors20"]
+        "qwen_s2", "qwen_s3", "qwen_s4", "mistral_s0", "mistral_s1", "mistral_s2",
+        "mistral_s3", "mistral_s4", "gpt4o_s1_distractors20"]
     g0 = _stratum(result, "gpt4o_s0")
     assert g0["n"] == 100
     assert g0["f1"]["vigil_no_gate"] == pytest.approx(0.8571, abs=1e-3)
@@ -79,26 +80,33 @@ def test_other_strata_channels(result):
     assert q0["label_display"]["b"] == 0 and q0["label_display"]["c"] == 9
     d20 = _stratum(result, "gpt4o_s1_distractors20")["channels"]
     assert d20["label_display"]["d_f1"] == pytest.approx(-0.2564, abs=1e-3)
+    m0 = _stratum(result, "mistral_s0")
+    assert m0["f1"]["vigil_no_gate"] == pytest.approx(0.596, abs=1e-3)
+    assert m0["f1"]["gate_only"] == pytest.approx(0.547, abs=1e-3)
+    assert m0["channels"]["removal"]["d_f1"] == pytest.approx(0.021, abs=1e-3)
+    assert m0["channels"]["announcement"]["d_f1"] == pytest.approx(-0.070, abs=1e-3)
+    assert m0["channels"]["label_display"]["d_f1"] == pytest.approx(0.049, abs=1e-3)
+    assert m0["channels"]["label_display"]["b"] == 0 and m0["channels"]["label_display"]["c"] == 12
 
 
 def test_pooled_and_family_means(result):
     p = result["pooled"]
-    assert p["removal"]["d_f1"] == pytest.approx(-0.0054, abs=1e-3)
-    assert (p["removal"]["fixed"], p["removal"]["broken"]) == (12, 14)
-    assert (p["removal"]["b"], p["removal"]["c"]) == (11, 15)
-    assert p["removal"]["p"] == pytest.approx(0.5572, abs=1e-3)
-    assert p["announcement"]["d_f1"] == pytest.approx(0.0274, abs=1e-3)
-    assert (p["announcement"]["fixed"], p["announcement"]["broken"]) == (34, 25)
-    assert (p["announcement"]["b"], p["announcement"]["c"]) == (45, 14)
+    assert p["removal"]["n"] == 1300
+    assert p["removal"]["d_f1"] == pytest.approx(0.006, abs=1e-3)
+    assert (p["removal"]["fixed"], p["removal"]["broken"]) == (21, 14)
+    assert (p["removal"]["b"], p["removal"]["c"]) == (15, 20)
+    assert p["removal"]["p"] == pytest.approx(0.4996, abs=1e-3)
+    assert p["announcement"]["d_f1"] == pytest.approx(-0.021, abs=1e-3)
+    assert (p["announcement"]["fixed"], p["announcement"]["broken"]) == (39, 84)
+    assert (p["announcement"]["b"], p["announcement"]["c"]) == (104, 19)
     assert p["announcement"]["p"] < 1e-4
-    assert p["label_display"]["d_f1"] == pytest.approx(-0.0477, abs=1e-3)
-    assert (p["label_display"]["fixed"], p["label_display"]["broken"]) == (22, 41)
-    assert (p["label_display"]["b"], p["label_display"]["c"]) == (16, 47)
-    assert p["label_display"]["p"] == pytest.approx(0.00012, abs=1e-5)
-    assert p["total"]["d_f1"] == pytest.approx(-0.0257, abs=1e-3)
-    assert (p["total"]["fixed"], p["total"]["broken"]) == (32, 44)
-    assert p["total"]["p"] == pytest.approx(0.731, abs=1e-3)
-    assert p["removal"]["n"] == 800
+    assert p["label_display"]["d_f1"] == pytest.approx(0.001, abs=1e-3)
+    assert (p["label_display"]["fixed"], p["label_display"]["broken"]) == (75, 49)
+    assert (p["label_display"]["b"], p["label_display"]["c"]) == (19, 105)
+    assert p["label_display"]["p"] < 1e-4
+    assert p["total"]["d_f1"] == pytest.approx(-0.014, abs=1e-3)
+    assert (p["total"]["fixed"], p["total"]["broken"]) == (57, 69)
+    assert p["total"]["p"] == pytest.approx(0.656, abs=1e-3)
     fam = result["family"]
     assert fam["gpt4o"]["removal"] == pytest.approx(-0.0042, abs=1e-3)
     assert fam["gpt4o"]["label_display"] == pytest.approx(-0.090, abs=1e-3)
@@ -106,15 +114,20 @@ def test_pooled_and_family_means(result):
     assert fam["gemini"]["label_display"] == pytest.approx(0.0253, abs=1e-3)
     assert fam["qwen"]["removal"] == pytest.approx(0.0028, abs=1e-3)
     assert fam["qwen"]["label_display"] == pytest.approx(-0.0692, abs=1e-3)
-    # family-equal weighting: each model family counts once (Qwen is 5 of the 8 strata)
-    assert result["family_seeds"] == {"gpt4o": 1, "gemini": 2, "qwen": 5}
+    assert fam["mistral"]["removal"] == pytest.approx(0.018, abs=1e-3)
+    assert fam["mistral"]["announcement"] == pytest.approx(-0.063, abs=1e-3)
+    assert fam["mistral"]["label_display"] == pytest.approx(0.043, abs=1e-3)
+    # family-equal weighting: each of the four model families counts once
+    assert result["family_seeds"] == {"gpt4o": 1, "gemini": 2, "qwen": 5, "mistral": 5}
     eq = result["family_equal_weight"]
-    assert eq["removal"] == pytest.approx(-0.0084, abs=1e-3)
-    assert eq["announcement"] == pytest.approx(0.0400, abs=1e-3)
-    assert eq["label_display"] == pytest.approx(-0.0447, abs=1e-3)
-    assert eq["total"] == pytest.approx(-0.0133, abs=1e-3)
+    assert eq["removal"] == pytest.approx(-0.002, abs=1e-3)
+    assert eq["announcement"] == pytest.approx(0.014, abs=1e-3)
+    assert eq["label_display"] == pytest.approx(-0.023, abs=1e-3)
+    assert eq["total"] == pytest.approx(-0.010, abs=1e-3)
     disc = result["family_discordant"]
     assert (disc["gpt4o"]["label_display"]["b"], disc["gpt4o"]["label_display"]["c"]) == (7, 2)
     assert (disc["gemini"]["label_display"]["b"], disc["gemini"]["label_display"]["c"]) == (9, 8)
     assert (disc["qwen"]["label_display"]["b"], disc["qwen"]["label_display"]["c"]) == (0, 37)
+    assert (disc["mistral"]["announcement"]["b"], disc["mistral"]["announcement"]["c"]) == (59, 5)
+    assert (disc["mistral"]["label_display"]["b"], disc["mistral"]["label_display"]["c"]) == (3, 58)
     assert disc["qwen"]["announcement"]["b"] == 41 and disc["qwen"]["announcement"]["c"] == 0

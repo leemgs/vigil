@@ -28,23 +28,24 @@ def result():
 
 
 def test_totals(result):
-    assert result["n_runs"] == 46
-    assert result["n_full_runs"] == 41
-    assert result["total_flips"] == 93
+    assert result["n_runs"] == 66
+    assert result["n_full_runs"] == 61
+    assert result["total_flips"] == 258
     assert result["gold_yes_flips"] == 0
-    assert result["changed_runs"] == 42
+    assert result["changed_runs"] == 62
     assert result["flip_pairs"] == {
-        "plre_00071": 32, "plre_00072": 26, "plre_00078": 24,
-        "plre_00027": 7, "plre_00012": 3, "plre_00036": 1,
+        "plre_00071": 52, "plre_00072": 46, "plre_00078": 44, "plre_00027": 7,
+        "plre_00012": 3, "plre_00036": 11, "plre_00016": 20, "plre_00018": 20,
+        "plre_00040": 20, "plre_00014": 10, "plre_00015": 10, "plre_00034": 4,
+        "plre_00035": 5, "plre_00038": 5, "plre_00069": 1,
     }
-    assert all(k in (("narrowed",), ("cautionary",))
-               for d in result["flip_support"].values() for k in d)
+    assert all("open" not in k for d in result["flip_support"].values() for k in d)
     bd = result["boundaries"]
     yes = bd["yes_answers"]
     assert yes.get("YES:empty_citation", 0) == 11 and yes.get("NO:empty_citation", 0) == 0
     assert yes.get("NO:citation_not_in_pair_passages", 0) == 8
     assert yes.get("YES:citation_not_in_pair_passages", 0) == 6
-    assert yes.get("NO:flipped_no_open_cited_authority", 0) == 93
+    assert yes.get("NO:flipped_no_open_cited_authority", 0) == 258
     assert yes.get("YES:flipped_no_open_cited_authority", 0) == 0
     assert bd["gold_yes_pairs_with_open_authority"] == 30 and bd["gold_yes_pairs"] == 30
     assert bd["pairs_with_no_open_authority"] == ["plre_00012", "plre_00035"]
@@ -95,3 +96,21 @@ def test_family_condition_means(result):
     assert fc[("qwen2.5-7b-instruct", "gate_only")]["gated_f1"] == pytest.approx(0.9073, abs=1e-3)
     assert fc[("qwen2.5-7b-instruct", "vigil_full")]["base_f1"] == pytest.approx(0.7966, abs=1e-3)
     assert fc[("qwen2.5-7b-instruct", "vigil_full")]["gated_f1"] == pytest.approx(0.8249, abs=1e-3)
+
+
+def test_dispute_level_checks(result):
+    dc = result["dispute_checks"]
+    cb = dc["cluster_bootstrap"]
+    assert cb["n_disputes"] == 27 and cb["resamples"] == 2000
+    assert cb["observed_mean_df1"] == pytest.approx(0.040, abs=2e-3)
+    assert 0.0 <= cb["ci95"][0] <= 0.002 and 0.08 <= cb["ci95"][1] <= 0.10
+    assert cb["share_resamples_positive"] >= 0.99
+    cv = dc["dispute_blocked_cv"]
+    assert cv["splits"] == 200
+    assert cv["held_out_gold_yes_flips"] == 0 and cv["train_gold_yes_flips"] == 0
+    assert cv["held_out_df1_mean"] == pytest.approx(0.043, abs=2e-3)
+    assert cv["splits_with_any_flip"] >= 190
+    lo = dc["leave_one_dispute_out"]
+    assert lo["n_folds"] == 27 and lo["folds_with_gold_yes_flip"] == 0
+    fp = dc["flip_purity"]
+    assert fp["gold_no"] == fp["total"] == 258 and fp["cp95_lower"] > 0.98

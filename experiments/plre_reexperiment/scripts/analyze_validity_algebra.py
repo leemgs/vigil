@@ -164,19 +164,22 @@ def load_all_runs(preds_dir: Path) -> list[dict]:
     runs = aea.load_runs(preds_dir, preds_dir / "crossmodel")
     out = [{"model": r["model"], "seed": r["seed"], "cond": r["cond"],
             "partial": r["partial"], "rows": r["rows"], "source": r["source"]} for r in runs]
-    ow = preds_dir / "openweight" / "qwen2.5-7b-instruct"
-    if ow.exists():
-        for p in sorted(ow.glob("preds_*_seed*.jsonl")):
-            rows = {r["pair_id"]: r for r in aea.load_jsonl(p) if r.get("pair_id")}
-            if not rows:
+    ow_root = preds_dir / "openweight"
+    if ow_root.exists():
+        for ow in sorted(ow_root.iterdir()):
+            if not ow.is_dir():
                 continue
-            first = next(iter(rows.values()))
-            out.append({
-                "model": first.get("model", "qwen2.5-7b-instruct"),
-                "seed": int(first.get("seed", 0)),
-                "cond": first.get("system", "unknown"),
-                "partial": len(rows) != 100, "rows": rows, "source": p.name,
-            })
+            for p in sorted(ow.glob("preds_*_seed*.jsonl")):
+                rows = {r["pair_id"]: r for r in aea.load_jsonl(p) if r.get("pair_id")}
+                if not rows:
+                    continue
+                first = next(iter(rows.values()))
+                out.append({
+                    "model": first.get("model", ow.name),
+                    "seed": int(first.get("seed", 0)),
+                    "cond": first.get("system", "unknown"),
+                    "partial": len(rows) != 100, "rows": rows, "source": p.name,
+                })
     return out
 
 
@@ -316,9 +319,146 @@ def compute_all(data: list[dict], registry: dict[str, dict], runs: list[dict],
                 "by_condition": {k: dict(v) for k, v in sorted(by_cond.items())},
             })
 
+    # 5. dated-closure sensitivity: apply dated closure (closing edge date <= t_q)
+    dated_closed_by_pair = {
+        r["pair_id"]: {p["doc_id"] for p in r["passages"]
+                       if any(e["target"] == p["doc_id"] and e["date"] <= r["query_date"] for e in closing)}
+        for r in data
+    }
+    released_closed_by_pair = {
+        r["pair_id"]: {p["doc_id"] for p in r["passages"] if p["validity_status"] == "closed"} for r in data
+    }
+    sens = {
+        "cites": 0, "released_stale": 0, "dated_stale": 0,
+        "runs_released_stale": 0, "runs_dated_stale": 0, "n_runs": len(runs),
+        "released_stale_pairs": set(), "dated_stale_pairs": set(),
+        "released_closed_instances": sum(len(v) for v in released_closed_by_pair.values()),
+        "dated_closed_instances": sum(len(v) for v in dated_closed_by_pair.values()),
+        "released_closed_pairs": sum(1 for v in released_closed_by_pair.values() if v),
+        "dated_closed_pairs": sum(1 for v in dated_closed_by_pair.values() if v),
+        "changed_pairs": sorted(pid for pid in released_closed_by_pair
+                                if released_closed_by_pair[pid] != dated_closed_by_pair[pid]),
+        "by_group": {},
+        "stale_docs_released": Counter(),
+    }
+    for run in runs:
+        model = str(run.get("model") or "").lower()
+        group = "openweight" if ("qwen2.5-7b" in model or "mistral" in model) else "api"
+        g = sens["by_group"].setdefault(group, {"cites": 0, "released_stale": 0, "dated_stale": 0,
+                                                "runs_released_stale": 0, "runs_dated_stale": 0,
+                                                "n_runs": 0, "released_stale_pairs": set(),
+                                                "dated_stale_pairs": set()})
+        g["n_runs"] += 1
+        r_run = d_run = 0
+        for pid, row in run["rows"].items():
+            if pid not in released_closed_by_pair:
+                continue
+            cited = [str(x) for x in (row.get("supporting_doc_ids") or [])]
+            sens["cites"] += len(cited)
+            g["cites"] += len(cited)
+            rel = sum(1 for x in cited if x in released_closed_by_pair[pid])
+            dat = sum(1 for x in cited if x in dated_closed_by_pair[pid])
+            sens["released_stale"] += rel; sens["dated_stale"] += dat
+            g["released_stale"] += rel; g["dated_stale"] += dat
+            r_run += rel; d_run += dat
+            if rel:
+                sens["released_stale_pairs"].add(pid); g["released_stale_pairs"].add(pid)
+                for x in cited:
+                    if x in released_closed_by_pair[pid]:
+                        sens["stale_docs_released"][x] += 1
+            if dat:
+                sens["dated_stale_pairs"].add(pid); g["dated_stale_pairs"].add(pid)
+        if r_run: sens["runs_released_stale"] += 1; g["runs_released_stale"] += 1
+        if d_run: sens["runs_dated_stale"] += 1; g["runs_dated_stale"] += 1
+    for d in (sens, *sens["by_group"].values()):
+        for k in ("released_stale_pairs", "dated_stale_pairs"):
+            if k in d and isinstance(d[k], set):
+                d[k] = sorted(d[k])
+    for k, v in sens["by_group"].items():
+        for kk in ("released_stale_pairs", "dated_stale_pairs"):
+            if isinstance(v[kk], set):
+                v[kk] = sorted(v[kk])
+    sens["stale_docs_released"] = dict(sens["stale_docs_released"])
+    sens["changed_pair_details"] = [
+        {"pair_id": pid,
+         "released_closed": sorted(released_closed_by_pair[pid]),
+         "dated_closed": sorted(dated_closed_by_pair[pid])}
+        for pid in sens["changed_pairs"]
+    ]
+    sens["ex_ante_released"] = sens["released_closed_instances"] + len(post_query)
+    sens["ex_ante_dated"] = sens["dated_closed_instances"] + len(post_query)
+
+    # 6. controlled reinstatement simulation on the released 49-authority registry:
+    #    assume every subset of the 5 closing sources is itself closed at the
+    #    query date, re-run the grounded fixed point, and count reinstated
+    #    (released-closed -> open) passage instances of the 243.
+    closing_sources = sorted({e["source"] for e in closing})
+    inst = [(r["pair_id"], r["query_date"], p["doc_id"], p["validity_status"])
+            for r in data for p in r["passages"]]
+    two_hop = [(e1["source"], e1["target"], e2["source"]) for e1 in closing for e2 in closing
+               if e1["source"] == e2["target"]]
+
+    def _closure_with(t_q: str, extra: set[str]) -> dict[str, bool]:
+        cm = dict(grounded_closure(t_q, registry, closing))
+        for sname in extra:
+            if registry.get(sname, {}).get("decision_date", "9999") <= t_q:
+                cm[sname] = True
+        changed = True
+        while changed:
+            changed = False
+            for d, r in registry.items():
+                if r["decision_date"] > t_q:
+                    continue
+                new = (d in extra) or any(
+                    e["target"] == d and e["date"] <= t_q and not cm.get(e["source"], False)
+                    for e in closing)
+                if new != cm.get(d, False):
+                    cm[d] = new
+                    changed = True
+        return cm
+
+    sims = []
+    for mask in range(1 << len(closing_sources)):
+        extra = {closing_sources[i] for i in range(len(closing_sources)) if (mask >> i) & 1}
+        versions = {t: _closure_with(t, extra) for t in query_dates}
+        n_closed = sum(1 for (_pid, t, d, _st) in inst if versions[t].get(d, False))
+        reinst = sum(1 for (_pid, t, d, st) in inst if st == "closed" and not versions[t].get(d, False))
+        sims.append({"subset": sorted(extra), "k": len(extra),
+                     "closed_instances": n_closed, "reinstated": reinst})
+    by_k = {}
+    for k in sorted({x["k"] for x in sims}):
+        xs = [x for x in sims if x["k"] == k]
+        by_k[str(k)] = {"n_scenarios": len(xs),
+                        "closed_min": min(x["closed_instances"] for x in xs),
+                        "closed_max": max(x["closed_instances"] for x in xs),
+                        "reinstated_min": min(x["reinstated"] for x in xs),
+                        "reinstated_max": max(x["reinstated"] for x in xs),
+                        "mean_reinstated": round(sum(x["reinstated"] for x in xs) / len(xs), 2)}
+    per_source = {}
+    for src in closing_sources:
+        x = next(x for x in sims if x["subset"] == [src])
+        per_source[src] = {"reinstated": x["reinstated"],
+                           "closes_instances": sum(1 for e in closing if e["source"] == src
+                                                   for (_pid, _t, d, st) in inst
+                                                   if st == "closed" and d == e["target"])}
+    simulation = {
+        "closing_sources": closing_sources,
+        "n_scenarios": len(sims),
+        "two_hop_closing_triples_in_released_registry": len(two_hop),
+        "two_hop_examples": two_hop[:5],
+        "by_size": by_k,
+        "per_source": per_source,
+        "scenarios_with_any_reinstatement": sum(1 for x in sims if x["reinstated"] > 0),
+        "baseline_closed_instances": sum(1 for x in sims if x["k"] == 0 for _ in [0]) and
+                                     next(x["closed_instances"] for x in sims if x["k"] == 0),
+        "all_closed_scenario": next(x for x in sims if x["k"] == len(closing_sources)),
+    }
+
     return {
         "graph": graph,
         "query_dates": len(query_dates),
+        "dated_sensitivity": sens,
+        "reinstatement_simulation": simulation,
         "reinstatement_dates": sorted(set(reinstatement_edges)),
         "reinstatement_paths": reinstatement_paths,
         "grounded_equals_interval": grounded_equals_interval,
@@ -389,6 +529,60 @@ def render_md(res: dict) -> str:
     for c in res["consequences"]:
         add(f"- {c['pair_id']} (gold {c['gold']}): over {c['n_runs']} published runs the label is {c['pred_counts']}; by condition: " + ", ".join(f"{k}={v}" for k, v in c["by_condition"].items()) + ".")
     add("")
+    sens = res.get("dated_sensitivity")
+    if sens:
+        add("## 5. Dated-closure sensitivity (premature closure corrected)")
+        add("")
+        add("Dated closure counts a closing edge only at or after its decision date (edge date <= t_q). "
+            f"Under the released (ex-post) statuses there are {sens['released_closed_instances']} closed passage "
+            f"instances in {sens['released_closed_pairs']} pairs; under dated closure {sens['dated_closed_instances']} "
+            f"in {sens['dated_closed_pairs']} pairs. Changed pair(s): "
+            + "; ".join(f"{d['pair_id']} released={d['released_closed']} dated={d['dated_closed']}" for d in sens["changed_pair_details"]) + ".")
+        add(f"An ex-ante interval gate would exclude {sens['ex_ante_dated']} of {res['n_instances']} instances "
+            f"under dated closure ({sens['dated_closed_instances']} closed + {len(res['post_query'])} post-query) "
+            f"against {sens['ex_ante_released']} under the released statuses.")
+        add("")
+        add("| definition | citations | stale citations | runs with a stale citation | pairs with a stale citation |")
+        add("|---|---:|---:|---:|---:|")
+        add(f"| released (ex-post) statuses | {sens['cites']} | {sens['released_stale']} | {sens['runs_released_stale']}/{sens['n_runs']} | "
+            f"{len(sens['released_stale_pairs'])} |")
+        add(f"| dated closure | {sens['cites']} | {sens['dated_stale']} | {sens['runs_dated_stale']}/{sens['n_runs']} | "
+            f"{len(sens['dated_stale_pairs'])} |")
+        add("")
+        for group, g in sorted(sens["by_group"].items()):
+            add(f"- {group}: released {g['released_stale']}/{g['cites']} stale in {g['runs_released_stale']}/{g['n_runs']} runs; "
+                f"dated {g['dated_stale']}/{g['cites']} stale in {g['runs_dated_stale']}/{g['n_runs']} runs; stale pairs released "
+                f"{g['released_stale_pairs']} vs dated {g['dated_stale_pairs']}.")
+        add("")
+        add(f"Released stale citations by cited authority: {sens['stale_docs_released']}. "
+            "Gold labels and F1 are unchanged (the labels are stored in the confirmed pair file and do not depend on the status field); "
+            "the gated conditions never show a closed passage, so their stale count stays 0 under both definitions.")
+        add("")
+    sim = res.get("reinstatement_simulation")
+    if sim:
+        add("## 6. Controlled reinstatement simulation (all 2^5 subsets of closing sources closed)")
+        add("")
+        add(f"The released registry has {len(sim['closing_sources'])} closing sources and "
+            f"{sim['two_hop_closing_triples_in_released_registry']} two-hop closing triples "
+            f"(a closing source that is itself the target of a closing edge). Enumerating every subset of closing "
+            f"sources assumed closed at the query date ({sim['n_scenarios']} scenarios) and re-running the grounded "
+            f"fixed point on the 243 passage instances: {sim['scenarios_with_any_reinstatement']} of "
+            f"{sim['n_scenarios']} scenarios reinstate at least one of the 21 released-closed instances "
+            f"(the k=0 baseline is the dated closure, which already reinstates the one premature closure; "
+            f"closed instances can rise above 20 when an assumed-closed source is itself a passage authority).")
+        add("")
+        add("| closed sources assumed closed (k) | scenarios | closed instances (min-max) | reinstated of 21 (min-max) | mean reinstated |")
+        add("|---|---:|---|---|---:|")
+        for k, v in sim["by_size"].items():
+            add(f"| {k} | {v['n_scenarios']} | {v['closed_min']}-{v['closed_max']} | "
+                f"{v['reinstated_min']}-{v['reinstated_max']} | {v['mean_reinstated']} |")
+        add("")
+        add("- Singly closing what each source closed: " + ", ".join(
+            f"{src} -> {v['reinstated']} reinstated of {v['closes_instances']}" for src, v in sim["per_source"].items()) + ".")
+        ac = sim["all_closed_scenario"]
+        add(f"- All {len(sim['closing_sources'])} closing sources closed: closed instances {ac['closed_instances']} of 243, "
+            f"reinstated {ac['reinstated']} of 21.")
+        add("")
     return "\n".join(L) + "\n"
 
 

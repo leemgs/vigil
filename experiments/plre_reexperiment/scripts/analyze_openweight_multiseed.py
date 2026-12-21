@@ -287,7 +287,15 @@ def ai_agreement_kappa(a: list[str], b: list[str]) -> float:
 
 def render_md(cond_res, contrast_res, nondist, agree, seeds, preds_dir) -> str:
     L: list[str] = []
-    L.append(f"# Five-seed open-weight check: Qwen2.5-7B-Instruct ({preds_dir})\n")
+    _model_label = "open-weight model"
+    _first = sorted(preds_dir.glob("preds_*.jsonl"))
+    if _first:
+        try:
+            _rec = json.loads(_first[0].read_text(encoding="utf-8").splitlines()[0])
+            _model_label = str(_rec.get("model") or _model_label)
+        except Exception:
+            pass
+    L.append(f"# Five-seed open-weight check: {_model_label} ({preds_dir})\n")
     L.append(
         f"Predictions: {len(CONDITIONS)} conditions x {len(seeds)} seeds {seeds} x 100 pairs "
         f"= {len(CONDITIONS) * len(seeds) * 100} single calls, same confirmed 100-pair file, "

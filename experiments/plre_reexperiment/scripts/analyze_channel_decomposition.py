@@ -55,9 +55,13 @@ CHANNELS = (
      "total (labels + removal vs. no gate)"),
 )
 STRATUM_ORDER = ("gpt4o_s0", "gemini_s0", "gemini_s1", "qwen_s0", "qwen_s1",
-                 "qwen_s2", "qwen_s3", "qwen_s4")
+                 "qwen_s2", "qwen_s3", "qwen_s4",
+                 "mistral_s0", "mistral_s1", "mistral_s2", "mistral_s3", "mistral_s4")
 FAMILY = {"gpt4o_s0": "gpt4o", "gemini_s0": "gemini", "gemini_s1": "gemini",
-          "qwen_s0": "qwen", "qwen_s1": "qwen", "qwen_s2": "qwen", "qwen_s3": "qwen", "qwen_s4": "qwen"}
+          "qwen_s0": "qwen", "qwen_s1": "qwen", "qwen_s2": "qwen", "qwen_s3": "qwen", "qwen_s4": "qwen",
+          "mistral_s0": "mistral", "mistral_s1": "mistral", "mistral_s2": "mistral",
+          "mistral_s3": "mistral", "mistral_s4": "mistral"}
+FAMILIES = ("gpt4o", "gemini", "qwen", "mistral")
 
 
 def _load(path: Path) -> dict[str, dict]:
@@ -83,6 +87,12 @@ def load_strata(preds_dir: Path) -> dict[str, dict[str, dict[str, dict]]]:
         strata[f"qwen_s{seed}"] = {
             c: _load(ow / f"preds_{c}_seed{seed}.jsonl") for c in CONDS
         }
+    owm = preds_dir / "openweight" / "mistral-7b-instruct-v0.3"
+    if owm.exists():
+        for seed in range(5):
+            files = {c: owm / f"preds_{c}_seed{seed}.jsonl" for c in CONDS}
+            if all(f.exists() for f in files.values()):
+                strata[f"mistral_s{seed}"] = {c: _load(files[c]) for c in CONDS}
     # GPT-4o seed 1: matched removal exists only on the 20 distractor pairs
     s1_path = preds_dir / "matched_gate" / "gpt4o_matched_seed1_distractors20.jsonl"
     if s1_path.exists():
@@ -135,7 +145,7 @@ def compute_all(data: list[dict], strata: dict, pairs: dict[str, dict],
 
     # family means of the dF1 channels (unweighted mean over seeds)
     fam = {}
-    for family in ("gpt4o", "gemini", "qwen"):
+    for family in FAMILIES:
         fs = [s for s in full if s["family"] == family]
         if not fs:
             continue
@@ -145,7 +155,7 @@ def compute_all(data: list[dict], strata: dict, pairs: dict[str, dict],
         }
     # seeds per family (the pooled statistics weight Qwen 5/8 of the 800 pair-replications)
     fam_seeds = {family: len([s for s in full if s["family"] == family])
-                 for family in ("gpt4o", "gemini", "qwen")}
+                 for family in FAMILIES if any(s["family"] == family for s in full)}
     # equal-weight family mean: each model family counts once, regardless of seed count
     equal = {}
     for name, *_ in CHANNELS:
@@ -156,7 +166,7 @@ def compute_all(data: list[dict], strata: dict, pairs: dict[str, dict],
     fam_disc = {f: {name: {"b": sum(s["channels"][name]["b"] for s in full if s["family"] == f),
                            "c": sum(s["channels"][name]["c"] for s in full if s["family"] == f)}
                     for name, *_ in CHANNELS}
-                for f in ("gpt4o", "gemini", "qwen")}
+                for f in FAMILIES if any(s["family"] == f for s in full)}
     return {"per_stratum": per_stratum, "pooled": pooled, "family": fam,
             "family_seeds": fam_seeds, "family_equal_weight": equal,
             "family_discordant": fam_disc}
@@ -167,7 +177,7 @@ def render_md(res: dict) -> str:
     add = L.append
     add("# Exact three-channel decomposition of the validity intervention")
     add("")
-    add("Offline computation from the confirmed 100-pair set and the published predictions (GPT-4o seed 0; Gemini 3.5 Flash-Lite seeds 0--1; Qwen2.5-7B-Instruct seeds 0--4; GPT-4o seed 1 matched on 20 distractor pairs). No API call. For any statistic phi the identity `phi(Full) - phi(no gate) = [phi(matched) - phi(no gate)] + [phi(gate only) - phi(matched)] + [phi(Full) - phi(gate only)]` holds exactly; the three terms are the removal, announcement and label-display channels. Each channel is a paired contrast on the same pairs (exact McNemar on discordant labels, conditional OR with Clopper-Pearson CI, paired-bootstrap 95% CI for dF1).")
+    add("Offline computation from the confirmed 100-pair set and the published predictions (GPT-4o seed 0; Gemini 3.5 Flash-Lite seeds 0--1; Qwen2.5-7B-Instruct seeds 0--4; Mistral-7B-Instruct-v0.3 seeds 0--4; GPT-4o seed 1 matched on 20 distractor pairs). No API call. For any statistic phi the identity `phi(Full) - phi(no gate) = [phi(matched) - phi(no gate)] + [phi(gate only) - phi(matched)] + [phi(Full) - phi(gate only)]` holds exactly; the three terms are the removal, announcement and label-display channels. Each channel is a paired contrast on the same pairs (exact McNemar on discordant labels, conditional OR with Clopper-Pearson CI, paired-bootstrap 95% CI for dF1).")
     add("")
     add("## 1. Condition F1 per stratum")
     add("")
@@ -189,7 +199,7 @@ def render_md(res: dict) -> str:
             add(f"| {s['stratum']} | {name} | {p['d_f1']:+.3f} | [{p['d_f1_ci'][0]:+.3f}, {p['d_f1_ci'][1]:+.3f}] | "
                 f"{p['fixed']}/{p['broken']} | {p['b']}/{p['c']} | {p['p']:.4f} |")
     add("")
-    add("## 3. Pooled over the 8 full strata (800 pair-replications)")
+    add(f"## 3. Pooled over the {len(STRATUM_ORDER)} full strata ({100 * len(STRATUM_ORDER)} pair-replications)")
     add("")
     add("| channel | dF1 | 95% CI | fix/break | b/c | exact McNemar p |")
     add("|---|---:|---|---:|---:|---:|")
@@ -207,17 +217,18 @@ def render_md(res: dict) -> str:
     add("")
     add("## 5. Family-equal weighting and within-family discordant counts")
     add("")
-    add("The pooled table above weights each pair-replication equally, so Qwen2.5-7B-Instruct "
-        "(5 seeds of the 8 replications; seed counts " + ", ".join(f"{k} {v}" for k, v in res["family_seeds"].items()) + ") "
-        "carries five eighths of the pooled estimate. The family-equal mean below gives each of the three model "
-        "families weight one third.")
+    nfam = len(res["family"])
+    add("The pooled table above weights each pair-replication equally; seed counts are "
+        + ", ".join(f"{k} {v}" for k, v in res["family_seeds"].items())
+        + f" (out of {len(STRATUM_ORDER)} replications). The family-equal mean below gives each of the "
+        + f"{nfam} model families weight 1/{nfam}.")
     add("")
     add("| weighting | removal | announcement | label display | total |")
     add("|---|---:|---:|---:|---:|")
     p = res["pooled"]; eq = res["family_equal_weight"]
-    add(f"| pooled (800 pair-replications; Qwen 5/8) | {p['removal']['d_f1']:+.3f} | {p['announcement']['d_f1']:+.3f} | "
+    add(f"| pooled ({100 * len(STRATUM_ORDER)} pair-replications; equal per replication) | {p['removal']['d_f1']:+.3f} | {p['announcement']['d_f1']:+.3f} | "
         f"{p['label_display']['d_f1']:+.3f} | {p['total']['d_f1']:+.3f} |")
-    add(f"| equal-weight family mean (3 families) | {eq['removal']:+.3f} | {eq['announcement']:+.3f} | "
+    add(f"| equal-weight family mean ({nfam} families) | {eq['removal']:+.3f} | {eq['announcement']:+.3f} | "
         f"{eq['label_display']:+.3f} | {eq['total']:+.3f} |")
     add("")
     add("| family | seeds | removal b/c | announcement b/c | label display b/c |")
@@ -230,15 +241,26 @@ def render_md(res: dict) -> str:
     g_lab = f"{fd['gpt4o']['label_display']['b']}/{fd['gpt4o']['label_display']['c']}"
     q_lab = f"{fd['qwen']['label_display']['b']}/{fd['qwen']['label_display']['c']}"
     ge_lab = f"{fd['gemini']['label_display']['b']}/{fd['gemini']['label_display']['c']}"
-    add("Reading (family-equal): the ordering is unchanged -- removal is zero within +-0.01 in every family, "
-        "announcement is positive (driven by GPT-4o and Gemini 3.5 Flash-Lite) and label display is negative on average. "
-        "The sign and the decision direction of the label-display channel differ by family: on GPT-4o the labels shift "
-        f"answers toward YES (b/c {g_lab}: Full YES where gate only answered NO), on Qwen2.5-7B they shift answers "
-        f"toward NO (b/c {q_lab}: every label-induced change is a YES that turns into NO), and on Gemini the "
-        f"decision-level shift is null ({ge_lab}, p=1.0) with a positive mean dF1 only from seed 0. The pooled "
-        "label row (16/47) is therefore not a model-independent effect: it sums a GPT-4o YES shift and a Qwen NO shift.")
+    def _bc_dir(fam_: str) -> str:
+        b, c = fd[fam_]["label_display"]["b"], fd[fam_]["label_display"]["c"]
+        if b > c:
+            return f"{fam_} toward YES (b/c {b}/{c})"
+        if c > b:
+            return f"{fam_} toward NO (b/c {b}/{c})"
+        return f"{fam_} null ({b}/{c})"
+    add("Reading (family-equal): family means per channel: "
+        + "; ".join(f"{f}: removal {res['family'][f]['removal']:+.3f}, announcement {res['family'][f]['announcement']:+.3f}, "
+                    f"label {res['family'][f]['label_display']:+.3f}, total {res['family'][f]['total']:+.3f}"
+                    for f in res["family"]) + ". "
+        "The decision direction of the label-display channel by family: "
+        + "; ".join(_bc_dir(f) for f in res["family_discordant"]) + ". "
+        "The pooled label row is therefore not a model-independent effect: it sums family-specific shifts of opposite sign.")
     add("")
-    add("Reading: the removal channel is indistinguishable from zero in every stratum (pooled dF1 within +-0.03 and the 95% CI covers 0). The announcement channel carries the positive effect for GPT-4o and Gemini 3.5 Flash-Lite and is null or slightly negative on Qwen2.5-7B-Instruct. The label-display channel is negative on GPT-4o seed 0 and on Qwen (five seeds), and positive only on Gemini seed 0. Because the terms sum exactly to the total, the full apparatus (labels + removal) never exceeds the no-gate condition on GPT-4o or Qwen, while on Gemini the total gain sits in the announcement channel.")
+    add(f"Reading: the removal channel is indistinguishable from zero in every stratum (pooled dF1 {p['removal']['d_f1']:+.3f} "
+        f"[{p['removal']['d_f1_ci'][0]:+.3f}, {p['removal']['d_f1_ci'][1]:+.3f}]). The announcement channel is "
+        f"{p['announcement']['d_f1']:+.3f} pooled, and the label-display channel is {p['label_display']['d_f1']:+.3f} pooled; "
+        f"the total is {p['total']['d_f1']:+.3f}. Because the terms telescope exactly, the channel values are the whole "
+        "difference between the four conditions.")
     add("")
     return "\n".join(L) + "\n"
 
@@ -255,14 +277,14 @@ def write_csv(path: Path, res: dict) -> None:
                             p["fixed"], p["broken"], p["b"], p["c"], round(p["p"], 5)])
         for name, *_ in CHANNELS:
             p = res["pooled"][name]
-            w.writerow(["pooled", "8_full_strata", name, round(p["d_f1"], 4),
+            w.writerow(["pooled", f"{len(STRATUM_ORDER)}_full_strata", name, round(p["d_f1"], 4),
                         round(p["d_f1_ci"][0], 4), round(p["d_f1_ci"][1], 4),
                         p["fixed"], p["broken"], p["b"], p["c"], round(p["p"], 5)])
         for family, d in res["family"].items():
             for name, *_ in CHANNELS:
                 w.writerow(["family_mean", family, name, round(d[name], 4), "", "", "", "", "", "", ""])
         for name, *_ in CHANNELS:
-            w.writerow(["family_equal_weight", "3_families", name,
+            w.writerow(["family_equal_weight", f"{len(res['family'])}_families", name,
                         round(res["family_equal_weight"][name], 4), "", "", "", "", "", "", ""])
         for family, d in res["family_discordant"].items():
             for name, *_ in CHANNELS:

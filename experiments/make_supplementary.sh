@@ -77,7 +77,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'mechanism_seed*.md' 'mechanism_summary.csv' \
              'error_anatomy.*' 'inference_summary.*' 'generalization_summary.*' \
              'weighting_paths_summary.*' 'loao_instability_summary.*' 'defendant_complexity_summary.*' \
-             'validity_algebra_summary.*' 'channel_decomposition_summary.*' 'support_gate_summary.*' \
+             'validity_algebra_summary.*' 'channel_decomposition_summary.*' 'support_gate_summary.*' 'temporal_controls_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md'; do
@@ -96,14 +96,18 @@ if [[ -d "$ROUNDIR" ]]; then
     mkdir -p "$ROOT/outputs/crossmodel"
     cp "$ROUNDIR"/crossmodel/preds_*.jsonl "$ROUNDIR"/crossmodel/subset39.jsonl "$ROOT/outputs/crossmodel/" 2>/dev/null || true
   fi
-  # Open-weight five-seed predictions and summary (Qwen2.5-7B-Instruct, seeds
-  # 0-4), kept under their own subdirectory like the cross-model runs.
-  if [[ -d "$ROUNDIR/openweight/qwen2.5-7b-instruct" ]]; then
-    mkdir -p "$ROOT/outputs/openweight/qwen2.5-7b-instruct"
-    for pat in 'preds_*.jsonl' 'metrics_seed0.txt' 'metrics_multiseed.txt' \
-               'openweight_summary.md' 'openweight_summary.csv'; do
-      for f in "$ROUNDIR"/openweight/qwen2.5-7b-instruct/$pat; do
-        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/openweight/qwen2.5-7b-instruct/"
+  # Open-weight five-seed predictions and summary (Qwen2.5-7B-Instruct and
+  # Mistral-7B-Instruct-v0.3, seeds 0-4), kept under their own subdirectories.
+  if [[ -d "$ROUNDIR/openweight" ]]; then
+    for ow in "$ROUNDIR"/openweight/*/; do
+      ow_name="$(basename "$ow")"
+      [[ -f "${ow}metrics_multiseed.txt" ]] || continue
+      mkdir -p "$ROOT/outputs/openweight/$ow_name"
+      for pat in 'preds_*.jsonl' 'metrics_seed0.txt' 'metrics_multiseed.txt' \
+                 'openweight_summary.md' 'openweight_summary.csv'; do
+        for f in "$ow"/$pat; do
+          [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/openweight/$ow_name/"
+        done
       done
     done
   fi

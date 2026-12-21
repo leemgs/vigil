@@ -47,6 +47,8 @@ def family_of(model_slug: str, source: str) -> str:
     s = f"{model_slug} {source}".lower()
     if "gemini" in s:
         return "gemini-3.5-flash-lite"
+    if "mistral" in s:
+        return "mistral-7b-instruct-v0.3"
     if "qwen2.5-7b" in s:
         return "qwen2.5-7b-instruct"
     if "qwen3.8" in s or "qwen3" in s:
@@ -93,6 +95,7 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
     pairs = {r["pair_id"]: r for r in data}
     runs = ava.load_all_runs(preds_dir)
     run_rows = []
+    pair_level: list[dict] = []
     flip_pairs: Counter = Counter()
     flip_support: dict[str, Counter] = defaultdict(Counter)
     for run in runs:
@@ -107,6 +110,12 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
             pred2, flipped = apply_support_gate(pairs[pid], row)
             base.append((pairs[pid], row["pred"]))
             gated.append((pairs[pid], pred2))
+            pair_level.append({
+                "run": run["source"], "family": fam, "cond": run["cond"], "seed": run["seed"],
+                "partial": len(rows) != 100, "pair_id": pid,
+                "dispute": pairs[pid].get("dispute_id", pid), "gold": pairs[pid]["gold"],
+                "base": row["pred"], "gated": pred2, "flipped": flipped,
+            })
             if flipped:
                 cited = [str(d) for d in (row.get("supporting_doc_ids") or [])]
                 sm = status_map(pairs[pid])
@@ -176,6 +185,136 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
         "pairs_with_no_open_authority_gold": {pid: pairs[pid]["gold"] for pid in no_open_pairs},
     }
 
+    # ------------------------------------------------------------------
+    # Dispute-level validation of the (parameter-free) support-gate rule
+    # ------------------------------------------------------------------
+    import random
+
+    def f1_of(records: list[dict], key: str) -> float:
+        tp = sum(1 for r in records if r["gold"] == "YES" and r[key] == "YES")
+        fp = sum(1 for r in records if r["gold"] == "NO" and r[key] == "YES")
+        fn = sum(1 for r in records if r["gold"] == "YES" and r[key] == "NO")
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / (tp + fn) if tp + fn else 0.0
+        return 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+
+    full_sources = {r["source"] for r in run_rows if not r["partial"]}
+    by_run: dict[str, list[dict]] = defaultdict(list)
+    for rec in pair_level:
+        if rec["run"] in full_sources:
+            by_run[rec["run"]].append(rec)
+    disputes = sorted({rec["dispute"] for rec in pair_level})
+
+    def delta_f1(records: list[dict]) -> tuple[float, int, int]:
+        """Mean ΔF1 over the full 100-pair runs on the selected pair records and flip purity."""
+        per_run: dict[str, list[dict]] = defaultdict(list)
+        for rec in records:
+            if rec["run"] in full_sources:
+                per_run[rec["run"]].append(rec)
+        dfs = []
+        flips = gold_yes = 0
+        for run_source, recs in per_run.items():
+            if not recs:
+                continue
+            dfs.append(f1_of(recs, "gated") - f1_of(recs, "base"))
+        for rec in records:
+            if rec["flipped"]:
+                flips += 1
+                if rec["gold"] == "YES":
+                    gold_yes += 1
+        return (sum(dfs) / len(dfs) if dfs else 0.0), flips, gold_yes
+
+    obs_df1, obs_flips, obs_gy = delta_f1(pair_level)
+
+    # (a) dispute-cluster bootstrap: resample the disputes with replacement
+    rng = random.Random(20261221)
+    by_dispute: dict[str, list[dict]] = defaultdict(list)
+    for rec in pair_level:
+        by_dispute[rec["dispute"]].append(rec)
+    boots = []
+    for _ in range(2000):
+        sample = []
+        for _d in range(len(disputes)):
+            sample.extend(by_dispute[rng.choice(disputes)])
+        boots.append(delta_f1(sample)[0])
+    boots.sort()
+    cluster_boot = {
+        "n_disputes": len(disputes), "resamples": len(boots), "seed": 20261221,
+        "observed_mean_df1": round(obs_df1, 4),
+        "ci95": [round(boots[int(0.025 * len(boots))], 4), round(boots[int(0.975 * len(boots)) - 1], 4)],
+        "share_resamples_positive": round(sum(1 for b in boots if b > 0) / len(boots), 3),
+    }
+
+    # (b) dispute-blocked 2-fold cross-validation (rule fixed; no parameters fitted)
+    cv = {"splits": 200, "seed": 20261221, "held_out_df1": [], "held_out_flips": [],
+          "held_out_gold_yes_flips": 0, "train_gold_yes_flips": 0,
+          "splits_with_any_flip": 0}
+    rng = random.Random(20261221)
+    for _ in range(cv["splits"]):
+        d = disputes[:]
+        rng.shuffle(d)
+        cut = len(d) // 2
+        train_d, test_d = set(d[:cut]), set(d[cut:])
+        train = [rec for rec in pair_level if rec["dispute"] in train_d]
+        test = [rec for rec in pair_level if rec["dispute"] in test_d]
+        df1_t, flips_t, gy_t = delta_f1(test)
+        _, flips_tr, gy_tr = delta_f1(train)
+        cv["held_out_df1"].append(df1_t)
+        cv["held_out_flips"].append(flips_t)
+        cv["held_out_gold_yes_flips"] += gy_t
+        cv["train_gold_yes_flips"] += gy_tr
+        if flips_t:
+            cv["splits_with_any_flip"] += 1
+    cv["held_out_df1_mean"] = round(sum(cv["held_out_df1"]) / len(cv["held_out_df1"]), 4)
+    cv["held_out_df1_min"] = round(min(cv["held_out_df1"]), 4)
+    cv["held_out_df1_max"] = round(max(cv["held_out_df1"]), 4)
+    cv["held_out_flips_mean"] = round(sum(cv["held_out_flips"]) / len(cv["held_out_flips"]), 2)
+    cv["held_out_flips_max"] = max(cv["held_out_flips"])
+    del cv["held_out_df1"], cv["held_out_flips"]
+
+    # (c) leave-one-dispute-out
+    lodo = []
+    for d in disputes:
+        recs = [rec for rec in pair_level if rec["dispute"] != d]
+        df1, flips, gy = delta_f1(recs)
+        lodo.append({"dispute": d, "df1": round(df1, 4), "flips": flips, "gold_yes_flips": gy})
+    lodo_summary = {
+        "n_folds": len(lodo),
+        "folds_with_gold_yes_flip": sum(1 for x in lodo if x["gold_yes_flips"] > 0),
+        "flips_min": min(x["flips"] for x in lodo), "flips_max": max(x["flips"] for x in lodo),
+        "df1_min": min(x["df1"] for x in lodo), "df1_max": max(x["df1"] for x in lodo),
+        "disputes_carrying_flips": sorted({r["dispute"] for r in pair_level
+                                           if r["flipped"]}),
+    }
+
+    # (d) Clopper-Pearson one-sided 95% lower bound for the flip purity (93/93)
+    def _binom_cdf(k: int, n: int, p: float) -> float:
+        import math
+        if k >= n: return 1.0
+        if p <= 0.0: return 1.0
+        if p >= 1.0: return 0.0
+        return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+
+    def cp_lower(k: int, n: int, alpha: float = 0.05) -> float:
+        if k <= 0:
+            return 0.0
+        lo, hi = 0.0, 1.0
+        for _ in range(120):
+            mid = (lo + hi) / 2
+            if _binom_cdf(k - 1, n, mid) > 1 - alpha:
+                lo = mid
+            else:
+                hi = mid
+        return round((lo + hi) / 2, 4)
+
+    dispute_checks = {
+        "cluster_bootstrap": cluster_boot,
+        "dispute_blocked_cv": cv,
+        "leave_one_dispute_out": lodo_summary,
+        "flip_purity": {"gold_no": total_flips - gold_yes_flips, "total": total_flips,
+                        "cp95_lower": cp_lower(total_flips - gold_yes_flips, total_flips)},
+    }
+
     return {
         "n_runs": len(run_rows), "n_full_runs": len(full),
         "total_flips": total_flips, "gold_yes_flips": gold_yes_flips,
@@ -183,6 +322,7 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
         "flip_pairs": dict(flip_pairs), "flip_support": {k: dict(v) for k, v in flip_support.items()},
         "flip_instances": all_flip_instances, "fam_cond": fam_cond,
         "boundaries": boundaries,
+        "dispute_checks": dispute_checks,
     }
 
 
@@ -244,7 +384,33 @@ def render_md(res: dict) -> str:
             f"({', '.join(bd['pairs_with_no_open_authority'])}) are all gold NO. A future gold YES resting only on a "
             "weakened authority would be lost by this rule, a configuration absent from the 100 pairs.")
         add("")
-    add("Reading: the support gate changes only gold-NO pairs (93 of 93 changes) and leaves every gold-YES decision untouched; F1 rises in every run with at least one flip. It is a decision-level counterpart of the retrieval-time gate: a YES is licensed only by an operative (open) cited authority.")
+    dc = res.get("dispute_checks")
+    if dc:
+        add("## 5. Dispute-level validation (out-of-fold checks and cluster bootstrap)")
+        add("")
+        cb = dc["cluster_bootstrap"]
+        add(f"Disputes (clusters) in the 100-pair set: {cb['n_disputes']}. "
+            f"Cluster bootstrap ({cb['resamples']} resamples of disputes with replacement, seed {cb['seed']}): "
+            f"mean $\\Delta$F1 over the full 100-pair runs = {cb['observed_mean_df1']:+.4f}, "
+            f"95% CI [{cb['ci95'][0]:+.4f}, {cb['ci95'][1]:+.4f}], "
+            f"share of resamples with positive $\\Delta$F1 = {cb['share_resamples_positive']:.3f}.")
+        add("")
+        cv = dc["dispute_blocked_cv"]
+        add(f"Dispute-blocked 2-fold cross-validation ({cv['splits']} random dispute splits, seed {cv['seed']}; the rule has no fitted parameters): "
+            f"held-out mean $\\Delta$F1 {cv['held_out_df1_mean']:+.4f} (range {cv['held_out_df1_min']:+.4f} to {cv['held_out_df1_max']:+.4f}), "
+            f"mean held-out flips {cv['held_out_flips_mean']:.2f} (max {cv['held_out_flips_max']}), "
+            f"gold-YES flips on held-out halves {cv['held_out_gold_yes_flips']}, on discovery halves {cv['train_gold_yes_flips']}, "
+            f"splits with at least one held-out flip {cv['splits_with_any_flip']}/{cv['splits']}.")
+        add("")
+        lo = dc["leave_one_dispute_out"]
+        add(f"Leave-one-dispute-out ({lo['n_folds']} folds): folds with any gold-YES flip {lo['folds_with_gold_yes_flip']}; "
+            f"flips range {lo['flips_min']}--{lo['flips_max']}, $\\Delta$F1 range {lo['df1_min']:+.4f} to {lo['df1_max']:+.4f}; "
+            f"flips occur in disputes {lo['disputes_carrying_flips']}.")
+        fp = dc["flip_purity"]
+        add(f"Flip purity: {fp['gold_no']}/{fp['total']} flips are gold NO "
+            f"(exact one-sided 95% Clopper-Pearson lower bound {fp['cp95_lower']:.4f}).")
+        add("")
+    add(f"Reading: the support gate changes only gold-NO pairs ({res['total_flips']} of {res['total_flips']} changes) and leaves every gold-YES decision untouched; F1 rises in every run with at least one flip. It is a decision-level counterpart of the retrieval-time gate: a YES is licensed only by an operative (open) cited authority.")
     add("")
     return "\n".join(L) + "\n"
 

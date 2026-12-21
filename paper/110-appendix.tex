@@ -770,16 +770,16 @@ This is multi-model cross-validation, not independent human adjudication.
 We repeated four conditions with the same prompts, temperature 0.2 and seed argument on three other model families through their public APIs: Gemini 3.5 Flash-Lite (Google; seeds 0 and 1, all 100 pairs, four conditions), GPT-OSS-20B (OpenAI open weights, Groq; a 39-pair subset consisting of the 20 distractor pairs plus the first 19 non-distractor pairs, matched and no-gate conditions), GPT-OSS-120B (Groq; \texttt{vigil\_full} on the first 64 pairs) and Qwen 3.8-27B (Alibaba, Groq; \texttt{vigil\_full} on the first 75 pairs).
 The last two stopped at the provider's 100-request-per-day limit, so only one seed-0 condition was obtained for them.
 Predictions are under \texttt{outputs/crossmodel/} (\texttt{run\_crossmodel.py}); \texttt{analyze\_crossmodel.py} reproduces Tables~\ref{tab:crossmodel}--\ref{tab:crossmodel_agreement} offline.
-The local open-weight five-seed run of Qwen2.5-7B-Instruct is reported separately in Appendix~\ref{app:openweight}.
+The local open-weight five-seed runs of Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 are reported separately in Appendix~\ref{app:openweight}.
 
 Table~\ref{tab:crossmodel} gives the condition scores.
 The prompt-matched contrast replicates the GPT-4o pattern on the other models (Table~\ref{tab:crossmodel_contrast}): Gemini 3.5 Flash-Lite changes zero of 80 identical-input pairs and corrects none and breaks one (seed 0) or two (seed 1) on the 20 removal pairs, while its prompt-confounded gate-only condition corrects five of one and seven of one, with three and six of the changes on identical inputs.
 GPT-OSS-20B corrects two and breaks two on the 39-pair subset (four changes, all on the 20 distractor pairs; F1 0.897 for both conditions, stale citations 0.0\% vs.\ 2.7\%).
-Across the four model families and the six models tested (including the five-seed open-weight run of Appendix~\ref{app:openweight}), no model shows a correction surplus from removing closed passages under the matched prompt.
+Across the five model families and the seven models tested (including the two five-seed open-weight runs of Appendix~\ref{app:openweight}), no model shows a correction surplus from removing closed passages under the matched prompt.
 
 The label-display contrast is model-dependent: GPT-4o loses heavily (1 corrected against 8 broken in favour of the display), Gemini 3.5 Flash-Lite gains slightly at seed 0 (5 against 1, F1 0.857 vs.\ 0.800) and is level at seed 1 (5 against 6, 0.806 vs.\ 0.812), and GPT-OSS-20B has no gate-only condition.
 All models nevertheless agree with one another on 81--94\% of decisions (Cohen's $\kappa$ 0.61--0.86; Table~\ref{tab:crossmodel_agreement}), so the author-confirmed labels are not idiosyncratic to one model family; the disagreement is about what prompt-level status information does.
-The 4-bit Qwen2.5-7B model of Appendix~\ref{app:openweight} agrees with GPT-4o and Gemini less often (0.78--0.88, $\kappa$ 0.52--0.74), as expected of a smaller quantized model.
+The 4-bit Qwen2.5-7B model of Appendix~\ref{app:openweight} agrees with GPT-4o and Gemini less often (0.78--0.88, $\kappa$ 0.52--0.74), as expected of a smaller quantized model. The second 4-bit 7B family, Mistral-7B-Instruct-v0.3, is weaker still (condition F1 0.55--0.62) and agrees with GPT-4o and Gemini on 0.57--0.70 of decisions ($\kappa$ 0.24--0.44); it shows a positive matched-removal contrast ($+0.018$), a negative announced-prompt effect ($-0.045$ overall) and a label display that moves decisions toward NO (3/58).
 On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 decisions are unanimous and all 50 are correct, majority-of-4 is 60/64 (0.938), and all 14 disagreements contain an error (Table~\ref{tab:consensus_anatomy}; Appendix~\ref{app:anatomy}).
 This is agreement among models, not agreement with an independent human adjudicator.
 
@@ -888,7 +888,7 @@ total & 20 & 21 & 6 & 20 \\
 \end{table}
 
 Table~\ref{tab:run_anatomy} gives the confusion counts and citation anatomy of the 25 API full runs of the 100-pair set.
-The five-seed open-weight block (20 further full runs, Qwen2.5-7B-Instruct) is reported separately in Appendix~\ref{app:openweight}.
+The five-seed open-weight blocks (40 further full runs: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, five seeds each) are reported separately in Appendix~\ref{app:openweight}.
 The errors are precision errors: across the 25 full runs, recall is 0.750--1.000 (21 runs at or above 0.867) while precision is 0.632--1.000, and the condition contrasts move precision far more than recall.
 Stale citations occur only where closed passages can enter: 8 of 2{,}597 citations across all runs (GPT-4o no gate 1/107, date filter 1/118 and B5 2/142 per seed; Gemini seed 0 no gate 1/79; GPT-OSS-20B no gate 1/37); every gated and matched run cites none.
 Citations of identifiers absent from the shown passages (unseen cites in Table~\ref{tab:run_anatomy}) are counted separately and are not stale citations by construction.
@@ -992,7 +992,7 @@ Table~\ref{tab:scope} states what separates the secondary historical 372-pair pi
 \midrule
 Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; blind 50-pair single-rater check $\kappa=0.953$; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
-Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replication (Qwen2.5-7B-Instruct); predictions, metrics, and analyses released \\
+Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replications (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
 Role & Historical context only & Primary controlled evidence for removal versus label display; not those magnitudes \\
 \bottomrule
@@ -1051,7 +1051,7 @@ Table~\ref{tab:inference} pools independent model--seed replications: the exact 
 Under the matched prompt, removal corrects 3 decisions and breaks 6 across the four replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, GPT-OSS-20B; 339 pairs; McNemar $p=0.51$; $\Delta$F1 $-0.015$ $[-0.043,+0.009]$), bounding any benefit below the announced-prompt contrast (three 100-pair replications, 300 pairs: 16 corrections against 3, $p=0.004$; $\Delta$F1 $+0.052$ $[+0.015,+0.091]$).
 Label display on identical passages shifts GPT-4o toward YES (16 against 3, $p=0.004$; $\Delta$YES $+6.5$ points $[+2.5,+11.0]$; $\Delta$F1 $-0.108$ $[-0.164,-0.057]$) and does not replicate on Gemini 3.5 Flash-Lite (9 against 8, $p=1.0$; $\Delta$YES $+0.5$ points $[-3.5,+4.5]$).
 At fixed passages the prompt alone (matched against gate-only prompt, GPT-4o seed 0) moves 3 decisions one way and 2 the other ($\Delta$F1 $-0.043$ $[-0.111,+0.013]$), consistent with the announced sentence carrying the gate-only gain.
-The five-seed open-weight Qwen2.5-7B-Instruct block of Appendix~\ref{app:openweight} is pooled separately: its matched-removal contrast corrects 11 and breaks 10 over 500 pair-seed observations ($p=1.00$), its announced prompt shifts 41 decisions toward YES against 1 without an F1 gain, and its label display shifts 37 decisions toward NO against 0 ($\Delta$F1 $-0.069$ $[-0.111,-0.028]$).
+The five-seed open-weight Qwen2.5-7B-Instruct block of Appendix~\ref{app:openweight} is pooled separately: its matched-removal contrast corrects 11 and breaks 10 over 500 pair-seed observations ($p=1.00$), its announced prompt shifts 41 decisions toward YES against 1 without an F1 gain, and its label display shifts 37 decisions toward NO against 0 ($\Delta$F1 $-0.069$ $[-0.111,-0.028]$). The five-seed Mistral-7B-Instruct-v0.3 block is likewise pooled separately: matched removal corrects 9 and breaks 0 (500 pair-seed observations; $\Delta$F1 $+0.018$ $[+0.007,+0.032]$), the announced prompt moves 58 toward YES against 5 ($\Delta$F1 $-0.045$ $[-0.066,-0.024]$), and label display moves 58 toward NO against 3 ($\Delta$F1 $+0.043$ $[+0.022,+0.065]$).
 
 \begin{table}[h]
 \centering
@@ -1704,6 +1704,67 @@ On seed 0, Qwen2.5-7B agrees with GPT-4o on 0.78--0.88 of decisions ($\kappa$ 0.
 On the 64 pairs shared by the five seed-0 \sysname{} Full models, 44 decisions are unanimous and all 44 correct, the majority of five is 60/64 (0.938), and all 20 disagreements contain an error, against 50/64 unanimous (all correct) and 60/64 for the majority of four on the same pairs (Table~\ref{tab:consensus_anatomy}).
 A smaller quantized model is thus a noisier voter, not a different verdict on the mechanism.
 
+\subsection{Second open-weight five-seed check: Mistral-7B-Instruct-v0.3}
+\label{app:openweight_mistral}
+
+The same released runner (\path{scripts/run_openweight_eval.py}, 4-bit NF4 on a Kaggle Tesla T4, temperature 0.2, same 100 pairs, four conditions, seeds 0--4) was repeated with a second open-weight model family, \path{mistralai/Mistral-7B-Instruct-v0.3} (Apache-2.0, ungated; 2{,}000 single calls, no paid API; predictions under \path{outputs/openweight/mistral-7b-instruct-v0.3/}).
+The model is weaker than Qwen2.5-7B on this task (condition F1 0.55--0.62) but reproduces the channel pattern in the opposite direction for the prompt channels: removal is positive, the announced gate-only prompt hurts, and the label display helps by moving decisions toward NO.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccccc}
+\toprule
+Condition & F1 s0 & F1 s1 & F1 s2 & F1 s3 & F1 s4 & Mean $\pm$ std & P/R mean \\
+\midrule
+\sysname{} Full & 0.596 & 0.596 & 0.596 & 0.596 & 0.596 & 0.596 $\pm$ 0.000 & 0.438/0.933 \\
+Gate only & 0.547 & 0.558 & 0.542 & 0.558 & 0.558 & 0.552 $\pm$ 0.007 & 0.387/0.967 \\
+Gate only, matched & 0.617 & 0.617 & 0.611 & 0.617 & 0.617 & 0.616 $\pm$ 0.003 & 0.452/0.967 \\
+No gate & 0.596 & 0.596 & 0.604 & 0.596 & 0.596 & 0.597 $\pm$ 0.003 & 0.438/0.940 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Five-seed open-weight check, second family: Mistral-7B-Instruct-v0.3 (4-bit NF4), 100 pairs per condition and seed (2{,}000 calls), temperature 0.2. F1 per seed, mean $\pm$ std over five seeds, and mean precision/recall. Stale citations are 0.0\% in the three gated conditions; the ungated condition cites a closed authority in 9.3--9.6\% of citations (11.0\% of pairs; 55 of 583 citations pooled).}
+\label{tab:openweight_mistral_scores}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccccc}
+\toprule
+Contrast & Pooled fix/brk & $b/c$ & McNemar $p$ & $\Delta$F1 [95\% CI] & Same-in.\ chg. & Diff-in.\ chg. \\
+\midrule
+Gate matched vs.\ no gate & 9/0 & 4/5 & 1.00 & $+0.018$ $[+0.007,+0.032]$ & 0/400 & 9/100 \\
+Gate only vs.\ no gate & 9/54 & 58/5 & $1.7\times10^{-12}$ & $-0.045$ $[-0.066,-0.024]$ & 44/400 & 19/100 \\
+Gate matched vs.\ gate only & 59/5 & 5/59 & $9.0\times10^{-13}$ & $+0.063$ $[+0.046,+0.082]$ & 64/500 & 0/0 \\
+\sysname{} Full vs.\ gate only & 53/8 & 3/58 & $3.3\times10^{-14}$ & $+0.043$ $[+0.022,+0.065]$ & 61/500 & 0/0 \\
+\sysname{} Full vs.\ no gate & 25/25 & 24/26 & 0.89 & $-0.002$ $[-0.025,+0.022]$ & 36/400 & 14/100 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Paired contrasts of the Mistral-7B-Instruct-v0.3 five-seed check (seeds 0--4; 500 pair-seed observations). Cells and conventions as Table~\ref{tab:openweight_contrast}.}
+\label{tab:openweight_mistral_contrast}
+\end{table}
+
+\paragraph{Removal under the matched prompt.}
+Removing closed passages under the no-gate prompt corrects 9 decisions and breaks 0 (b/c 4/5; exact McNemar $p=1.00$; $\Delta$F1 $+0.018$ $[+0.007,+0.032]$); no identical-input observation (0/400) changes and all 9 changes fall on the 20 removal-pair observations.
+Ungated stale citations fall from 55 of 583 (9.4\%, in 11\% of pairs) to zero in the gated conditions.
+On the non-distractor 80 pairs the two conditions are identical (F1 0.574 for matched and no gate against 0.557 for \sysname{} Full and 0.529 for gate only; 0 changed decisions of 400).
+
+\paragraph{Announcement and label display.}
+The announced gate-only prompt moves decisions toward YES (58 against 5, $p=1.7\times10^{-12}$) and loses F1: 0.552 against 0.616 matched ($\Delta$F1 $-0.045$ $[-0.066,-0.024]$; gate only vs.\ gate matched 59/5 corrected against broken).
+Labels on identical passages move decisions toward NO (3 toward YES against 58 toward NO, $p=3.3\times10^{-14}$; 53 corrected against 8 broken; $\Delta$F1 $+0.043$ $[+0.022,+0.065]$), the opposite of GPT-4o (7/2 toward YES) and the same direction as Qwen2.5-7B (0/37).
+The two 7B open-weight families therefore share the direction of the label channel (toward NO, i.e.\ labels curb a YES-heavy recall-friendly answer distribution), while the two larger API families split (GPT-4o toward YES, Gemini null); in both cases the label channel is a framing cue rather than a validity mechanism.
+\sysname{} Full against no gate is 25 against 25 ($p=0.89$; $b/c$ 24/26; $\Delta$F1 $-0.002$ $[-0.025,+0.022]$).
+
+\paragraph{Agreement with the API runs.}
+On seed 0, Mistral-7B agrees with GPT-4o on 0.57--0.70 of decisions ($\kappa$ 0.24--0.44) and with Gemini 3.5 Flash-Lite on 0.57--0.68 ($\kappa$ 0.26--0.39); across the two 7B families the two open-weight directions of the prompt channels differ (announcement $-0.063$ for Mistral against $-0.005$ for Qwen; label $+0.043$ against $-0.069$), so the open-weight evidence supports the mechanism signs (removal $\ge 0$, label shifts toward NO on both) but not a universal prompt-channel effect.
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 
@@ -1844,7 +1905,9 @@ Ex-post closure $=$ released status & 243/243 \\
 Premature closures & 1/21 (\texttt{t\_rawstory\_2024b}, 81 days) \\
 Post-query documents ($s_v>t_q$) & 11 instances in 11 pairs \\
 Ex-ante interval gate (closed $+$ post-query) & 32/243 vs.\ 21 in the harness \\
-\texttt{plre\_00020} stored predictions & 45 NO, 1 YES (46 runs) \\
+\texttt{plre\_00020} stored predictions & 65 NO, 1 YES (66 runs) \\
+Stale citations, released vs.\ dated statuses (66 runs) & 108 vs.\ 95 of 7{,}739 (16 vs.\ 15 runs) \\
+Reinstatement simulation ($2^5$ source-closure subsets) & 32 scenarios; 21/21 reopened when all 5 close \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1853,15 +1916,28 @@ Ex-ante interval gate (closed $+$ post-query) & 32/243 vs.\ 21 in the harness \\
 \end{table}
 
 \paragraph{Reading: no actual reinstatement chain, dated closure 242/243.}
-Three facts must be read together. (i)~\emph{The registry has no actual reinstatement chain.} At the 26 query dates no closing-edge source is itself closed, so grounded validity equals the interval on all 243 passage instances and the maximum closing-chain depth is 1 (0 chains). Observation~\ref{obs:nonmonotone} is therefore analytic, and its empirical content is counterfactual: closing any one of the five closing sources would reopen 21/21 closed instances under grounded validity while the interval gate would keep them closed (Oracle 10, Andersen 4, Gonzalez 3, Intercept 2, Fox News 2). (ii)~\emph{The released statuses are ex-post closures.} The undated (ex-post) closure reproduces all 243 released statuses; the dated closure matches 242/243. The single mismatch is one premature closure: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q=$ 2024-12-01) is released closed although its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query. On that pair 45 of the 46 stored runs answer NO (the only YES is GPT-OSS-20B \texttt{vigil\_no\_gate}), including every gated run, so the boundary case changes no decision. (iii)~\emph{Eleven post-query documents.} Eleven passage instances in 11 pairs have $s_v>t_q$ (all open); the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes them whereas the released harness does not, so an ex-ante interval gate would exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate. The date-filter condition removes exactly those 11 passages and agrees with no gate on all 11 pairs at both seeds, so this discrepancy changes no measured decision either.
+Three facts must be read together. (i)~\emph{The registry has no actual reinstatement chain.} At the 26 query dates no closing-edge source is itself closed, so grounded validity equals the interval on all 243 passage instances and the maximum closing-chain depth is 1 (0 chains). Observation~\ref{obs:nonmonotone} is therefore analytic, and its empirical content is counterfactual: closing any one of the five closing sources would reopen 21/21 closed instances under grounded validity while the interval gate would keep them closed (Oracle 11, Andersen 5, Gonzalez 4, Fox News 3, Intercept 2, including the one premature instance already open at the dated baseline). (ii)~\emph{The released statuses are ex-post closures.} The undated (ex-post) closure reproduces all 243 released statuses; the dated closure matches 242/243. The single mismatch is one premature closure: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q=$ 2024-12-01) is released closed although its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query. On that pair 65 of the 66 stored runs answer NO (the only YES is GPT-OSS-20B \texttt{vigil\_no\_gate}), including every gated run, so the boundary case changes no decision. (iii)~\emph{Eleven post-query documents.} Eleven passage instances in 11 pairs have $s_v>t_q$ (all open); the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes them whereas the released harness does not, so an ex-ante interval gate would exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate. The date-filter condition removes exactly those 11 passages and agrees with no gate on all 11 pairs at both seeds, so this discrepancy changes no measured decision either.
 
 \paragraph{Point-in-time boundary findings.}
 Two boundary cases surface when the dated algebra is compared with the released statuses.
 (a)~Premature closure: 1 of the 21 closed instances, \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q = 2024$-$12$-$01$), is released as closed but its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query; dated closure leaves it open.
 The ex-post (undated) closure reproduces all 243 released statuses, the dated closure 242/243.
-On that pair 45 of 46 stored runs answer NO (the single YES is \texttt{vigil\_no\_gate} of GPT-OSS-20B), including every gated run, so the premature closure changes no decision.
+On that pair 65 of 66 stored runs answer NO (the single YES is \texttt{vigil\_no\_gate} of GPT-OSS-20B), including every gated run, so the premature closure changes no decision.
 (b)~Post-query documents: 11 passage instances in 11 pairs have $s_v>t_q$ (all open), which the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes but the released harness does not; the date-filter condition, which removes exactly these 11 passages, agrees with no gate on all 11 pairs at both seeds (\S\ref{sec:controlled}).
 An ex-ante interval gate would therefore exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate.
+
+\paragraph{Dated-closure sensitivity.}
+Re-running the analysis with dated closure (a closing edge counts only when its decision date is at or before the query date) changes one passage instance: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} becomes open, so the closed set is 20 instances in 20 pairs instead of 21 (20 pairs); an ex-ante interval gate would then exclude 31 of 243 instances (20 closed $+$ 11 post-query) against 32 under the released statuses and 21 in the released gate.
+Gold labels are stored in the confirmed pair file and do not depend on the status field, so F1 is unchanged under either definition.
+The stale-citation counts of the 66 stored runs, recomputed with dated closure, fall from 108 of 7{,}739 citations in 16 runs (14 pairs) to 95 of 7{,}739 in 15 runs (14 pairs): API runs 8 $\to$ 5 (6 $\to$ 5 runs), open-weight runs 100 $\to$ 90 (same 10 of 40 runs).
+The gated conditions never show a closed passage and have zero stale citations under both definitions.
+No stored decision changes: the only pair with a changed status is \texttt{plre\_00020}, where 65 of 66 runs answer NO (Table~\ref{tab:algebra_audit}).
+
+\paragraph{Reinstatement simulation.}
+The released 49-authority registry contains 0 two-hop closing triples (a closing source that is itself the target of a closing edge).
+To probe how Observation~\ref{obs:nonmonotone} would act, we enumerate all $2^5=32$ subsets of the five closing sources, assume each chosen source is itself closed at the query date, and re-run the grounded fixed point on the 243 passage instances (\texttt{scripts/\allowbreak analyze\_validity\_algebra.py}; \texttt{outputs/\allowbreak validity\_algebra\_\allowbreak summary.md}).
+The $k=0$ baseline is the dated closure (20 closed instances, 1 premature reinstatement); every non-empty subset reinstates at least 2 of the 21 released-closed instances, the mean reinstated count rises monotonically with $k$ (5.0, 9.0, 13.0, 17.0 for $k=1..4$), and closing all five sources reinstates 21/21.
+The effect is therefore real but conditional: the corpus never exhibits a closing chain (depth 1 everywhere), so the empirical evidence for non-monotonicity comes from this controlled edge-set simulation and the counterfactual exposure of Appendix~\ref{app:algebra}, not from an observed reinstatement.
 
 \section{Channel Decomposition and the Support Gate: Results}
 \label{app:channels}
@@ -1878,7 +1954,7 @@ With the four conditions of \S\ref{sec:controlled}---none (all passages, no-gate
 \]
 by telescoping.
 The three terms change one factor each: the \emph{evidence} channel removes closed passages with the prompt fixed, the \emph{instruction} channel exchanges the no-gate prompt for the announced gate-only prompt at fixed passages, and the \emph{cue} channel adds the validity labels and their prompt sentence at fixed passages.
-Table~\ref{tab:channels} gives condition F1 and the three terms for each replication; Table~\ref{tab:channels_pooled} pools the eight full four-condition replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4; 800 pair-replications) with stratified paired-bootstrap 95\% CIs, exact McNemar $p$, and unweighted family means.
+Table~\ref{tab:channels} gives condition F1 and the three terms for each replication; Table~\ref{tab:channels_pooled} pools the 13 full four-condition replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4; 1{,}300 pair-replications) with stratified paired-bootstrap 95\% CIs, exact McNemar $p$, and unweighted family means.
 
 \begin{table}[h]
 \centering
@@ -1897,12 +1973,17 @@ Qwen s1 & 0.833 & 0.847 & 0.866 & 0.839 & $+0.014$ & $+0.018$ & $-0.027$ & $+0.0
 Qwen s2 & 0.877 & 0.877 & 0.879 & 0.780 & $+0.000$ & $+0.002$ & $-0.099$ & $-0.098$ \\
 Qwen s3 & 0.877 & 0.877 & 0.862 & 0.793 & $+0.000$ & $-0.016$ & $-0.068$ & $-0.084$ \\
 Qwen s4 & 0.877 & 0.877 & 0.862 & 0.786 & $+0.000$ & $-0.016$ & $-0.076$ & $-0.091$ \\
+Mistral s0 & 0.596 & 0.617 & 0.547 & 0.596 & $+0.021$ & $-0.070$ & $+0.049$ & $+0.000$ \\
+Mistral s1 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
+Mistral s2 & 0.604 & 0.611 & 0.542 & 0.596 & $+0.006$ & $-0.068$ & $+0.054$ & $-0.008$ \\
+Mistral s3 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
+Mistral s4 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
 \midrule
 GPT-4o s1 (20 distr.) & 0.800 & 0.833 & 0.923 & 0.667 & $+0.033$ & $+0.090$ & $-0.256$ & $-0.133$ \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Exact three-channel decomposition of the validity intervention per replication: F1 of the four conditions and the three telescoping terms (removal $=$ matched $-$ no gate, announcement $=$ gate only $-$ matched, label display $=$ Full $-$ gate only) with the total. Qwen: Qwen2.5-7B-Instruct, seeds 0--4. The last row is the 20-pair seed-1 distractor replication (partial).}
+\caption{Exact three-channel decomposition of the validity intervention per replication: F1 of the four conditions and the three telescoping terms (removal $=$ matched $-$ no gate, announcement $=$ gate only $-$ matched, label display $=$ Full $-$ gate only) with the total. Qwen: Qwen2.5-7B-Instruct, seeds 0--4; Mistral: Mistral-7B-Instruct-v0.3, seeds 0--4. The last row is the 20-pair seed-1 distractor replication (partial).}
 \label{tab:channels}
 \end{table}
 
@@ -1915,32 +1996,33 @@ GPT-4o s1 (20 distr.) & 0.800 & 0.833 & 0.923 & 0.667 & $+0.033$ & $+0.090$ & $-
 \toprule
 Channel & $\Delta$F1 & 95\% CI & fix/break & b/c & McNemar $p$ \\
 \midrule
-removal & $-0.005$ & $[-0.029,+0.018]$ & 12/14 & 11/15 & 0.56 \\
-announcement & $+0.027$ & $[-0.000,+0.057]$ & 34/25 & 45/14 & $<10^{-4}$ \\
-label display & $-0.048$ & $[-0.080,-0.018]$ & 22/41 & 16/47 & $1.2\times10^{-4}$ \\
-total & $-0.026$ & $[-0.061,+0.009]$ & 32/44 & 36/40 & 0.73 \\
+removal & $+0.006$ & $[-0.008,+0.020]$ & 21/14 & 15/20 & 0.50 \\
+announcement & $-0.021$ & $[-0.038,-0.003]$ & 39/84 & 104/19 & $<10^{-4}$ \\
+label display & $+0.001$ & $[-0.019,+0.020]$ & 75/49 & 19/105 & $<10^{-4}$ \\
+total & $-0.014$ & $[-0.036,+0.008]$ & 57/69 & 60/66 & 0.66 \\
 \midrule
 family mean & removal & announcement & label display & total & \\
 GPT-4o & $-0.004$ & $+0.043$ & $-0.090$ & $-0.052$ & \\
 Gemini 3.5 FL & $-0.024$ & $+0.082$ & $+0.025$ & $+0.084$ & \\
 Qwen2.5-7B & $+0.003$ & $-0.005$ & $-0.069$ & $-0.072$ & \\
+Mistral-7B & $+0.018$ & $-0.063$ & $+0.043$ & $-0.002$ & \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Channel decomposition pooled over the eight full four-condition replications (800 pair-replications; stratified paired bootstrap, 10{,}000 resamples) and unweighted family means of $\Delta$F1. b/c: discordant decisions of the first/second condition; fix/break: gold-relative.}
+\caption{Channel decomposition pooled over the 13 full four-condition replications (1{,}300 pair-replications; stratified paired bootstrap, 10{,}000 resamples) and unweighted family means of $\Delta$F1. b/c: discordant decisions of the first/second condition; fix/break: gold-relative.}
 \label{tab:channels_pooled}
 \end{table}
 
-\paragraph{Family-equal weighting.}
+\paragraph{Family-equal weighting.} The pooled row weights each pair-replication equally, so the two 7B families supply ten of the 13 replications (Qwen2.5-7B and Mistral-7B 5 each; GPT-4o 1, Gemini 3.5 Flash-Lite 2). Giving each of the four model families equal weight leaves the channel ordering: removal $-0.002$, announcement $+0.014$, label display $-0.023$ and total $-0.010$ $\Delta$F1. Within-family discordant counts ($b/c$: first-condition YES with second NO / first NO with second YES): removal $0/2$ (GPT-4o), $1/2$ (Gemini), $10/11$ (Qwen), $4/5$ (Mistral); announcement $2/3$, $2/11$, $41/0$, $59/5$; label display $7/2$, $9/8$, $0/37$, $3/58$. Both channels are family-specific: the announcement channel is positive on GPT-4o ($+0.043$) and Gemini ($+0.082$) but negative on Qwen ($-0.005$) and Mistral ($-0.063$); the label-display channel moves decisions toward YES on GPT-4o (7 toward YES, 2 toward NO), is null on Gemini ($9/8$), and moves decisions toward NO on Qwen ($0/37$) and Mistral ($3/58$). The pooled rows are therefore not model-independent constants: they sum family-specific shifts of opposite sign.
 The pooled row weights each pair-replication equally, so Qwen2.5-7B-Instruct supplies five of the eight replications (seeds 0--4; GPT-4o 1, Gemini 3.5 Flash-Lite 2). Giving each model family equal weight (one third) leaves the ordering unchanged: removal $-0.008$, announcement $+0.040$, label display $-0.045$ and total $-0.013$ $\Delta$F1. Within-family discordant counts show where the pooled numbers come from ($b/c$: first-condition YES with second NO / first NO with second YES): removal $0/2$ (GPT-4o), $1/2$ (Gemini) and $10/11$ (Qwen); announcement $2/3$, $2/11$ and $41/0$; label display $7/2$, $9/8$ and $0/37$. The direction of the label channel is therefore family-specific: on GPT-4o the labels move seven decisions toward YES (false positives on identical evidence), on Qwen2.5-7B every one of the 37 changes moves toward NO ($p<10^{-4}$), and on Gemini the decision-level movement is null ($9/8$, $p=1.0$) with the positive family mean coming from seed 0 only. The pooled label effect ($16/47$) sums these opposite shifts and is not a model-independent constant.
 
-\paragraph{The support gate is a post hoc, one-directional decision rule.}
+\paragraph{The support gate is a post hoc, one-directional decision rule.} Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 66 stored runs (61 full 100-pair runs and 5 partial): it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 258 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 258 flips occur in 15 pairs whose cited support holds no open authority: narrowed authorities (e.g.\ \texttt{plre\_00012}, \texttt{plre\_00027}, \texttt{plre\_00036}, \texttt{plre\_00016}, \texttt{plre\_00018}, \texttt{plre\_00040}), the cautionary \texttt{d\_moffatt\_2024} (\texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078}) and closed distractors cited where they are shown; every flip is gold NO (258/258, one-sided 95\% Clopper--Pearson lower bound 0.989).
 Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 46 stored runs: it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 93 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 93 flips come from six pairs whose cited support is a single weakened authority: \texttt{plre\_00012}, \texttt{plre\_00027} and \texttt{plre\_00036} (narrowed), and \texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078} (cautionary \texttt{d\_moffatt\_2024}). Because the rule never changes a NO, ``all flips are gold NO'' is a property of these six pairs, an in-sample upper bound rather than an accuracy guarantee.
 
-\paragraph{What applying the support gate to ``no gate'' means.}
+\paragraph{What applying the support gate to ``no gate'' means.} In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The F1 gain in that condition is $+0.018$ (Qwen2.5-7B), $+0.025$ at GPT-4o seed 0 ($+0.031$ over its two seeds), $+0.046$ (Gemini) and $+0.055$ (Mistral-7B; Table~\ref{tab:support}); in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
 In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The $+0.018$--$+0.046$ F1 gain in that condition (GPT-4o seed 0: $+0.025$; Table~\ref{tab:support}) is that headroom; in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
 
-\paragraph{Support gate.}
+\paragraph{Support gate.} Eq.~\eqref{eq:support} is evaluated post hoc on the 66 stored prediction runs (61 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs). The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made. It changes 258 YES answers in 62 of the 66 runs, all of them gold-NO pairs, and changes no gold-YES answer. The 15 changed pairs cite a single non-open authority or a mixture with none open: narrowed-only support \texttt{plre\_00012} (3), \texttt{plre\_00014} (10), \texttt{plre\_00027} (7), \texttt{plre\_00034} (4), \texttt{plre\_00036} (11), \texttt{plre\_00038} (5), \texttt{plre\_00040} (20), \texttt{plre\_00035} (5); narrowed with closed \texttt{plre\_00015} (10), \texttt{plre\_00016} (20), \texttt{plre\_00018} (20); the cautionary \texttt{d\_moffatt\_2024} \texttt{plre\_00071} (52), \texttt{plre\_00072} (46), \texttt{plre\_00078} (44); and one cautionary-supported \texttt{plre\_00069} (1). An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES. Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
 Eq.~\eqref{eq:support} is evaluated post hoc on the 46 stored prediction runs (41 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs).
 The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made.
 It changes 93 YES answers in 42 of the 46 runs, all of them gold-NO pairs, and changes no gold-YES answer.
@@ -1974,6 +2056,10 @@ Gemini 3.5 FL, gate only, matched & 2 & 0.724 & 0.769 & 8 \\
 Qwen2.5-7B, gate only & 5 & 0.866 & 0.907 & 15 \\
 Qwen2.5-7B, \sysname{} Full & 5 & 0.797 & 0.825 & 10 \\
 Qwen2.5-7B, gate only, matched & 5 & 0.871 & 0.887 & 5 \\
+Mistral-7B, gate only & 5 & 0.552 & 0.617 & 55 \\
+Mistral-7B, \sysname{} Full & 5 & 0.596 & 0.644 & 35 \\
+Mistral-7B, gate only, matched & 5 & 0.616 & 0.665 & 35 \\
+Mistral-7B, no gate & 5 & 0.597 & 0.653 & 40 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1983,7 +2069,11 @@ Qwen2.5-7B, gate only, matched & 5 & 0.871 & 0.887 & 5 \\
 
 \paragraph{Reading.}
 The support gate raises F1 in every run in which it fires without a single true-positive loss, but it is a decision-level rule evaluated on stored outputs: it is not a model re-run, and it was formulated after inspection of the label-effect records, so its effect size on unseen pairs is not estimated.
-The channel decomposition shows why the retrieval-time gain is hard to see on 100 pairs: the evidence channel is $0\pm0.02$ in every replication while the instruction and cue channels move 45 vs.\ 14 and 16 vs.\ 47 YES decisions, respectively.
+The channel decomposition shows why the retrieval-time gain is hard to see on 100 pairs: the evidence channel is $0\pm0.02$ in every replication while the instruction and cue channels move 104 vs.\ 19 and 19 vs.\ 105 YES decisions, respectively.
+
+\paragraph{Dispute-level validation.} With the rule fixed (no fitted parameter), three cluster-level checks evaluate it out of fold on the 66 runs. A dispute-cluster bootstrap (2{,}000 resamples of the 27 disputes with replacement, seed 20261221) gives mean $\Delta$F1 $+0.040$ over the full 100-pair runs, 95\% CI $[+0.001,+0.093]$, positive in 99.7\% of resamples. Dispute-blocked 2-fold cross-validation (200 random splits of disputes; the same rule applied on held-out disputes) gives held-out mean $\Delta$F1 $+0.043$ (range $0.000$ to $+0.095$), mean held-out flips 143.6, and 0 gold-YES flips on either half; 197 of 200 splits contain at least one held-out flip. Leave-one-dispute-out (27 folds) keeps 0 gold-YES flips and $\Delta$F1 $+0.016$ to $+0.045$; flips occur in five disputes (\texttt{d\_doe\_github}, \texttt{d\_gonzalez}, \texttt{d\_google\_books}, \texttt{d\_oracle}, \texttt{d\_walters}). Flip purity is 258/258 gold NO (one-sided 95\% Clopper--Pearson lower bound 0.989). No parameter is fitted, but the rule was still formulated after viewing the label-effect records, so these checks measure stability rather than confirm a prospective gain.
+
+\paragraph{Temporal controls: date filter and recency-decay reranker.} Two comparators are audited offline on the released candidate passages (\texttt{scripts/\allowbreak analyze\_temporal\_controls.py}; \texttt{outputs/\allowbreak temporal\_controls\_\allowbreak summary.md}). The stored document-date filter removes no closed passage (all closed passages pre-date their query) and has F1 0.870 at both GPT-4o seeds. A recency-decay reranker scores each released passage as $\mathrm{relevance}\cdot e^{-\lambda\,\mathrm{age\ in\ years}}$ and keeps the top $k$ passages, where $k$ is the number of open passages in the pair (the validity gate's output size). At $\lambda=1$: it clears the closed passage in 16/20 pairs but still shows one in 4/20; it wrongly drops an open authority in 13/100 pairs (in 1 pair while also clearing the closed passage); its top-1 is a closed passage in 1/100 pairs; its selection equals the validity gate's open set in 87/100 pairs (mean Jaccard 0.890). Without decay ($\lambda=0$, pure relevance) it clears only 1/20 closed passages and picks a closed top-1 in 19/100 pairs. These are retrieval-composition audits without model calls; the validity gate is exact by construction on this corpus (20/20 closed pairs cleared, no open passage dropped).
 
 
 \section{Artifact Availability}
@@ -2007,7 +2097,7 @@ Artifact & Status \\
 Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & supplement \\
 50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & supplement \\
 Per-instance predictions, aggregates, and error-anatomy outputs, seeds 0 and 1 & supplement \\
-Qwen2.5-7B-Instruct five-seed open-weight predictions, metrics, and summary (App.~\ref{app:openweight}) & supplement \\
+Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 five-seed open-weight predictions, metrics, and summaries (App.~\ref{app:openweight}) & supplement \\
 Schemas and empty templates of the other splits & supplement \\
 VIGIL-Dataset (1{,}247 dockets), splits, seeds & at publication \\
 Annotation guidelines, defendant-frequency table & at publication \\
