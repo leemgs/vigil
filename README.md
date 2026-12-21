@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/vigil-logo.png" alt="VIGIL logo" width="900">
+</p>
+
 # VIGIL
 
 Code, data and paper sources for *Supersession Is Not a Date, and a Gate Is Not a
