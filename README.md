@@ -1,0 +1,176 @@
+# VIGIL
+
+Code, data and paper sources for *Supersession Is Not a Date, and a Gate Is Not a
+Prompt: Validity-Interval Gating of Legal Precedent for Product–Litigation Risk
+Entailment* (ACL 2027 submission, anonymous review; sources in [paper/](paper/)).
+
+VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
+Risk Entailment (PLRE)**: whether a product's attributes entail a legal-risk
+theory under the authority operative at a query date. In law a close precedent
+may already be narrowed or overruled by a later opinion that need not resemble
+it, so semantically close documents are not interchangeable evidence. VIGIL
+extracts treatment edges from later opinions into relational validity intervals
+`[s_v, e_v(t))` and gates retrieval at query time (Eq. 1). VIGIL is decision
+support, not legal advice.
+
+## What the paper shows
+
+- **Supersession is not a date (Observation 1; Proposition 1).** An authority's
+  interval ends at a later document that vacates, overrules or supersedes it, so
+  the closing event is not a property of the authority; no document-local filter
+  (date, recency, version) can implement it. All 21 closed passages pre-date
+  their query, so a date filter removes none of them; gate error is bounded by
+  missed closing edges and false closures (Proposition 2).
+- **Validity is non-monotonic (Observation 2; Proposition 3, Appendix M).**
+  Grounded validity is defined by well-founded recursion over the dated
+  treatment graph: a closing decision can itself be closed, so a precedent can
+  be closed on one interval and operative again later. The interval gate is the
+  exact depth-1 fragment; the reinstatement error is bounded by
+  `m_v(μ_t + φ_t)`. Registry audit: 9 closing edges from 5 sources and 3
+  weakening edges; 0 reinstatement chains at the 26 query dates; grounded =
+  interval on all 243 passage instances; 1/21 closed instances is a premature
+  closure; 11 post-query passages.
+- **A gate is not a prompt (Observation 3; Corollary 1).** On the primary
+  100-pair prompt-matched benchmark (author-reviewed, 30 YES / 70 NO, 20
+  stale-authority distractors, five archetypes, seeds 0 and 1), the apparent
+  gate-only gain (0.902 vs. 0.851) is prompt wording: with the same no-gate
+  prompt and the same passages dropped, F1 is 0.853 vs. 0.857 (1 corrected,
+  1 broken; pooled over four replications 3 vs. 6, p = 0.51, against 16 vs. 3
+  for the announced prompt, p = 0.004). Validity labels on identical passages
+  act as an affirmation cue (GPT-4o 16 YES-shifts against 3, p = 0.004; no
+  consistent penalty on Gemini 3.5 Flash-Lite); a gate acts on the evidence
+  set before scoring, a label describes it.
+- **Support gate (Eq. 5, Appendix N).** A YES whose non-empty cited support
+  contains no open authority is abstained to NO. Applied post hoc to the 46
+  stored runs, it changes 93 answers, all on gold-NO pairs (0 gold-YES):
+  GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
+  (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
+- **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
+  none) + (gate only − matched) + (Full − gate only)` separates the removal,
+  announcement and label-display channels. Pooled over 8 four-condition strata
+  (800 pair-replications): removal ΔF1 −0.005 [−0.029, +0.018] (p = 0.56),
+  announcement +0.027 (p < 10⁻⁴), label display −0.048 (p = 1.2×10⁻⁴).
+- **Model families and open-weight replication (Appendices K.4, K.13).** GPT-4o,
+  Gemini 3.5 Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B agree on 81–94% of
+  decisions. A five-seed Qwen2.5-7B-Instruct run (4-bit NF4 on a Tesla T4, four
+  conditions × seeds 0–4 × 100 pairs = 2,000 calls) gives F1 0.797 ± 0.021
+  (VIGIL Full), 0.866 ± 0.007 (gate only), 0.871 ± 0.012 (matched) and
+  0.868 ± 0.018 (no gate); 45 of 773 ungated citations are stale vs. 0 gated;
+  matched removal corrects 11 and breaks 10 (p = 1.00; 0 of 400 identical-input
+  pair-seed observations change); label display shifts 37 decisions toward NO
+  (ΔF1 −0.069), opposite to GPT-4o.
+- **Treatment extraction (Appendix B).** The temporal precedent graph has 1,812
+  nodes and 4,760 edges; negative-treatment micro-F1 is 0.80 on 600 gold spans
+  and 0.81 against a citator (400 edges); errors are asymmetric (missed negative
+  actions 20.4% vs. action-changing false actions 4.5%; material Narrows is
+  weakest, F1 0.75).
+- **Blind annotation and CourtListener audit (Appendices K.12, L).** A single
+  blind annotator labeled the 50-pair kit at accuracy 0.980 (49/50; 95% CI
+  0.940–1.000) and Cohen's κ 0.953; this is a single-rater check on half the
+  set, not independent adjudication. CourtListener resolves 39/49 authorities;
+  its citation graph holds 1 of 5 closing edges while the primary opinions
+  confirm 4 of 5.
+- **Secondary reference.** The pre-loss 372-pair run (F1 0.72 → 0.78; stale
+  citations 12.7% → 4.1%) and predictions were lost to a disk failure and are
+  reported only as historical point estimates; the reproducible 100-pair
+  prompt-matched set is the primary benchmark.
+
+## Repository layout
+
+```
+vigil/
+├── paper/                          ACL 2027 manuscript sources, main.pdf, build script
+├── experiments/
+│   ├── SUPPLEMENTARY_README_EN.md  anonymous supplementary README (scripts, results, data)
+│   ├── make_supplementary.sh       builds and scans the anonymous supplementary zip
+│   └── plre_reexperiment/          harness: scripts/, tests/, data/, blind_annotation/, notebooks/
+└── tool/                           archived source zips of the re-experiment harness
+```
+
+| Path | Contents |
+|---|---|
+| [paper/](paper/) | `main.tex` and section files, `references.bib`, `main.pdf`, `acl.sty` / `acl_natbib.bst`, `run.sh`; `ARR_CHECKLIST.md` is the running verification log, with `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` |
+| [experiments/plre_reexperiment/scripts/](experiments/plre_reexperiment/scripts/) | Inference harness, offline analysis scripts (`analyze_*.py`), CourtListener audit and blinding kit |
+| [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
+| [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
+| [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
+| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebook for the five-seed Qwen2.5-7B-Instruct run |
+| [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
+| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
+| [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
+
+The per-instance predictions and aggregate results live in
+`experiments/plre_reexperiment/outputs/`, which is git-ignored and travels
+inside the anonymous supplementary zip built by `make_supplementary.sh`
+(`experiments/dist/supplementary_anonymous.zip`).
+
+## Running the tests and analyses
+
+```bash
+cd experiments/plre_reexperiment
+pip install -r requirements.txt
+python -m pytest -q tests          # 160 passed, offline, no API access
+python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
+```
+
+The offline analyses re-derive the paper's numbers from the released
+predictions and confirmed pairs under `outputs/` (no API key, no network):
+
+```bash
+python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
+python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
+python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
+python scripts/analyze_openweight_multiseed.py  # Appendix K.13: Qwen2.5-7B-Instruct, 5 seeds
+python scripts/analyze_generalization.py        # Appendix K.8: LOAO, disputes, top-3 defendants
+python scripts/analyze_matched_gate.py --data data/plre_test_100.confirmed.jsonl      # Appendix K.3: prompt-matched gate control
+python scripts/analyze_inference.py             # Appendix K.7: paired inference and error decomposition
+python scripts/analyze_error_anatomy.py --data data/plre_test_100.confirmed.jsonl   # Appendix K.5: error anatomy
+python scripts/audit_courtlistener.py           # Appendix L: CourtListener audit (saved output committed; rerun needs COURTLISTENER_TOKEN)
+python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record check (offline)
+```
+
+Re-running the controlled harness needs API access and the same model snapshot;
+see `experiments/SUPPLEMENTARY_README_EN.md` for the command and the
+`scripts/run_all.sh` entry point. `scripts/run_openweight_eval.py --mock` is an
+offline plumbing check only (its records are marked `"mock": true`).
+
+## Building the paper and anonymity checks
+
+```bash
+cd paper
+./run.sh      # pdflatex + bibtex + 2x pdflatex -> main.pdf
+```
+
+The paper source is anonymous (`[review]` mode, `Anonymous ACL submission`,
+blank PDF title/author metadata, UTC creation date). `aclpubcheck -p long` on a
+`[final]` build of the same sources reports **All Clear**; in `[review]` mode
+only the expected line-number margin errors appear. The anonymous
+supplementary archive is built and scanned by:
+
+```bash
+bash experiments/make_supplementary.sh    # expected: OK: 171 files -> experiments/dist/supplementary_anonymous.zip
+```
+
+The script exits non-zero if any staged text file contains an e-mail address,
+a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
+`Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
+
+**Latest verification:** `pytest -q tests` 160 passed; `pdflatex` 3-pass
+44 pages, Conclusion ends on page 8, 0 overfull, 0 undefined references;
+`aclpubcheck --paper_type long` (final mode) All Clear; `make_supplementary.sh`
+171 files, 0 scan hits.
+
+## Data notes
+
+- `data/plre_test_100.confirmed.jsonl` is the author-reviewed 100-pair set
+  (30 YES / 70 NO, 20 stale-authority distractors, five archetypes of 20 pairs);
+  `data/plre_test_100.jsonl` keeps the pre-review proposals for audit.
+- Labels are author-reviewed, not independently adjudicated; the 50-pair blind
+  annotation is a single-rater check on half the set. Passage texts are short
+  author-written summaries of the holdings; case names, courts, dockets and
+  dates are those of the real public authorities in
+  `data/authorities_2020_2025.csv`.
+- VIGIL-Dataset (1,247 dockets, 8,934 documents, 2020–2025), the annotation
+  guidelines, splits and seeds are described in the paper and released at
+  publication. The original 372-pair held-out set is not part of this
+  repository.
