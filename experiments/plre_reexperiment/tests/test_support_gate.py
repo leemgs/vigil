@@ -102,15 +102,20 @@ def test_dispute_level_checks(result):
     dc = result["dispute_checks"]
     cb = dc["cluster_bootstrap"]
     assert cb["n_disputes"] == 27 and cb["resamples"] == 2000
-    assert cb["observed_mean_df1"] == pytest.approx(0.040, abs=2e-3)
+    assert cb["observed_mean_df1"] == pytest.approx(0.0377, abs=1e-3)
+    assert cb["bootstrap_mean"] == pytest.approx(0.0381, abs=2e-3)
     assert 0.0 <= cb["ci95"][0] <= 0.002 and 0.08 <= cb["ci95"][1] <= 0.10
     assert cb["share_resamples_positive"] >= 0.99
     cv = dc["dispute_blocked_cv"]
     assert cv["splits"] == 200
     assert cv["held_out_gold_yes_flips"] == 0 and cv["train_gold_yes_flips"] == 0
-    assert cv["held_out_df1_mean"] == pytest.approx(0.043, abs=2e-3)
+    assert cv["held_out_df1_mean"] == pytest.approx(0.0402, abs=2e-3)
+    assert cv["held_out_df1_min"] == pytest.approx(0.0, abs=1e-4)
+    assert cv["held_out_df1_max"] == pytest.approx(0.0889, abs=2e-3)
     assert cv["splits_with_any_flip"] >= 190
     lo = dc["leave_one_dispute_out"]
     assert lo["n_folds"] == 27 and lo["folds_with_gold_yes_flip"] == 0
+    assert lo["df1_min"] == pytest.approx(0.0146, abs=2e-3)
+    assert lo["df1_max"] == pytest.approx(0.0417, abs=2e-3)
     fp = dc["flip_purity"]
     assert fp["gold_no"] == fp["total"] == 258 and fp["cp95_lower"] > 0.98

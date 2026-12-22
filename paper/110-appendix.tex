@@ -1296,6 +1296,122 @@ Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.115, +0.013]
 \label{tab:dispute}
 \end{table*}
 
+\subsection{Dispute-clustered inference for the open-weight runs, stale citations, and power}
+\label{app:dispute_clustered}
+
+\texttt{analyze\_dispute\_clustered.py} recomputes offline from the confirmed 100-pair file and the stored predictions (\path{outputs/dispute_clustered_summary.md}, \path{.csv}) the dispute-clustered counterpart of the key contrasts for the five-seed open-weight runs and for stale citations, and quantifies the power of the 100-pair / 30-positive / 27-dispute design.
+The 100 pairs come from 27 \texttt{dispute\_id} clusters; pairs of one dispute share retrieved authorities and query date.
+For each contrast the tables give the exact pair-level McNemar $p$ on the discordant decisions, the paired-bootstrap 95\% CI for $\Delta$F1 (pairs resampled within each replication), the dispute-cluster bootstrap 95\% CI (the 27 disputes resampled with replacement, all pairs of a dispute entering together), a dispute-level sign-flip $p$ (the net discordant count of each dispute flipped as one unit; exact enumeration when at most 16 disputes are informative; $D$ = informative disputes), and the design effect DEFF $=$ Var$_{\mathrm{cluster}}(\Delta$F1$)$ / Var$_{\mathrm{pair}}(\Delta$F1$)$ from the two bootstraps.
+The API pooled rows computed the same way reproduce Table~\ref{tab:dispute}: the announced gate-only prompt has cluster interval $[+0.017,+0.092]$ and sign-flip $p=0.055$ ($D=8$); the GPT-4o label display $[-0.168,-0.054]$, $p=0.094$ ($D=7$); the all-replication label display $[-0.089,+0.001]$, $p=0.277$ ($D=10$); and the matched removal $[-0.044,+0.009]$, $p=0.688$ ($D=5$).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Contrast & Model (5 seeds) & $b/c$ & McNemar $p$ & Pair-boot $\Delta$F1 [95\% CI] & Dispute-cluster $\Delta$F1 [95\% CI] & Sign-flip $p$ ($D$) & DEFF \\
+\midrule
+Removal, matched prompt & Qwen2.5-7B & 10/11 & 1.000 & $+0.003$ $[-0.032,+0.037]$ & $+0.003$ $[+0.000,+0.010]$ & 1.000 (1) & 0.03 \\
+Gate-only prompt vs.\ no gate & Qwen2.5-7B & 41/1 & $<0.001$ & $-0.002$ $[-0.042,+0.039]$ & $-0.002$ $[-0.048,+0.041]$ & 0.006 (10) & 1.20 \\
+Gate only vs.\ matched & Qwen2.5-7B & 41/0 & $<0.001$ & $-0.005$ $[-0.046,+0.035]$ & $-0.005$ $[-0.050,+0.037]$ & 0.004 (9) & 1.13 \\
+Label display (Full vs.\ gate only) & Qwen2.5-7B & 0/37 & $<0.001$ & $-0.069$ $[-0.108,-0.029]$ & $-0.069$ $[-0.114,-0.024]$ & 0.004 (9) & 1.23 \\
+Full vs.\ no gate & Qwen2.5-7B & 24/21 & 0.766 & $-0.071$ $[-0.117,-0.025]$ & $-0.071$ $[-0.108,-0.033]$ & 0.869 (10) & 0.62 \\
+\midrule
+Removal, matched prompt & Mistral-7B & 4/5 & 1.000 & $+0.018$ $[+0.007,+0.033]$ & $+0.018$ $[+0.007,+0.032]$ & 1.000 (2) & 1.00 \\
+Gate-only prompt vs.\ no gate & Mistral-7B & 58/5 & $<0.001$ & $-0.045$ $[-0.066,-0.024]$ & $-0.045$ $[-0.063,-0.023]$ & 0.004 (9) & 0.89 \\
+Gate only vs.\ matched & Mistral-7B & 59/5 & $<0.001$ & $-0.063$ $[-0.082,-0.046]$ & $-0.063$ $[-0.083,-0.042]$ & 0.008 (8) & 1.29 \\
+Label display (Full vs.\ gate only) & Mistral-7B & 3/58 & $<0.001$ & $+0.043$ $[+0.023,+0.064]$ & $+0.043$ $[+0.013,+0.072]$ & 0.023 (8) & 2.04 \\
+Full vs.\ no gate & Mistral-7B & 24/26 & 0.888 & $-0.002$ $[-0.025,+0.023]$ & $-0.002$ $[-0.024,+0.022]$ & 0.938 (5) & 0.93 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Dispute-clustered inference for the two five-seed open-weight runs (seeds 0--4, 500 pair-seed observations per row; Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 4-bit NF4). Pair-boot: paired bootstrap resampling pairs within each seed. Dispute-cluster: bootstrap resampling the 27 disputes with replacement within each seed. Sign-flip: two-sided dispute-level sign-flip test on the net discordant counts ($D$ = informative disputes; exact). $b$ = A YES/B NO, $c$ = A NO/B YES; McNemar $p$ is the exact two-sided pair-level test on the pooled discordant counts. DEFF = Var$_{\mathrm{cluster}}$(dF1) / Var$_{\mathrm{pair}}$(dF1).}
+\label{tab:dc_openweight}
+\end{table*}
+
+The cluster-level inference confirms the direction of the prompt channels on the five-seed runs (Qwen label display $\Delta$F1 $-0.069$, cluster 95\% CI $[-0.114,-0.024]$, sign-flip $p=0.004$, $D=9$; Mistral gate-only prompt $-0.045$ $[-0.063,-0.023]$, $p=0.004$, $D=9$; Mistral label display $+0.043$ $[+0.013,+0.072]$, $p=0.023$, $D=8$) while the removal contrast stays non-informative at the dispute level ($D=1$ for Qwen, $D=2$ for Mistral; $p=1.000$).
+The pair-level and cluster intervals are close because a discordant decision falls in a dispute whose net sign is usually one way, but the sign-flip test has only $D\le10$ informative disputes per contrast.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Family (seeds) & Gated & No gate & $\Delta$ per 100 cites & pairs $b/c$ & McNemar $p$ & Sign-flip $p$ ($D$) \\
+\midrule
+GPT-4o s0 & 0/103 & 1/107 & $-0.93$ $[-2.61,+0.00]$ & 0/1 & 1.000 & 1.000 (1) \\
+Gemini 3.5 FL (s0--s1) & 0/171 & 1/173 & $-0.58$ $[-1.92,+0.00]$ & 0/1 & 1.000 & 1.000 (1) \\
+Qwen2.5-7B (s0--s4) & 0/688 & 45/773 & $-5.82$ $[-8.28,-3.51]$ & 0/42 & $4.5\times10^{-13}$ & 0.125 (4) \\
+Mistral-7B (s0--s4) & 0/559 & 55/583 & $-9.43$ $[-16.72,-2.89]$ & 0/55 & $5.6\times10^{-17}$ & 0.500 (2) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stale citations under the dispute unit (contrast: matched, closed removed vs.\ no gate; ``Gated'' is gate only, matched, in which stale citations are zero in every family). Counts are stale citations / total citations. $\Delta$ per 100 citations is the cluster-bootstrap 95\% CI difference (gated $-$ no gate; disputes resampled). pairs $b/c$: pairs with at least one stale citation in the first/second condition; exact McNemar $p$; dispute-level sign-flip $p$ ($D$). The gate-only vs.\ no-gate contrast has the same stale pair counts (Qwen 0/663 vs.\ 45/773; Mistral 0/543 vs.\ 55/583; GPT-4o seeds 0--1 0/224 vs.\ 1/211, $\Delta$ $-0.47$ $[-1.46,+0.00]$); Full and gate only are both zero, so the label cue has no stale-citation contrast.}
+\label{tab:dc_stale}
+\end{table}
+
+\paragraph{Power and minimum detectable effect.}
+\texttt{analyze\_dispute\_clustered.py} also computes a conditional McNemar power analysis for the 100-pair / 30-positive / 27-dispute file.
+The observed discordant pairs of a contrast are held fixed and each is assumed to favour condition A (A correct, B wrong) with probability $0.5+e/2$ (concordant pairs keep their identical prediction); 600 simulated replicates per $e$ (fixed seed), and power is the share of replicates rejecting at two-sided $\alpha=0.05$ with the pair-level exact McNemar test or the dispute-level sign-flip test on the observed dispute allocation.
+The MDE is the smallest $e$ reaching 80\% power, translated to the mean $\Delta$F1 and $\Delta$accuracy of the simulated replicates.
+Table~\ref{tab:mde_design} gives the design-level grid: on 100 pairs from 27 disputes with 30 positives, 80\% power requires an accuracy difference of 9--15 points at 10--30\% discordance (pair-level), and 9--18 points under the dispute sign-flip test; at 5\% discordance ($m=5$) even $e=1$ cannot reach $p<0.05$ with the two-sided exact McNemar test.
+Table~\ref{tab:mde_plug} applies the same calculation to the observed contrasts: the API pooled label display ($m=36$) has a pair-level MDE $e=0.49$ ($\Delta$F1 $+0.056$, $\Delta$accuracy $+4.4$ points) and a cluster MDE $e=0.56$; the pooled removal contrast ($m=9$) has $e=0.81$ pair-level and no attainable cluster-level MDE ($>1.0$), and the single-replication GPT-4o seed-0 removal, announced-prompt and prompt-only contrasts ($m=2$--5) cannot reach $p<0.05$ even if every discordant pair favours one side.
+The observed $|e|$ lies below the pair MDE in most contrasts (e.g.\ GPT-4o seed-0 label display 0.78 against 0.82; API pooled label display 0.39 against 0.49; Qwen gate-only prompt 0.14 against 0.44); it exceeds the MDE where the discordant pairs are concentrated in one direction (API pooled announced prompt 0.68 against 0.66; Mistral prompt channels 0.71--0.74 against 0.36; Gemini prompt-only contrast 1.00 against 0.76).
+The design can therefore reject a large effect, not a small one.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Discordance & $m$ & Pair MDE $e$ & Dispute MDE $e$ & Pair $\Delta$acc & Dispute $\Delta$acc \\
+\midrule
+5\% & 5 & $>1.0$ & $>1.0$ & --- & --- \\
+10\% & 10 & 0.90 & 0.90 & 9.0 pp & 9.0 pp \\
+15\% & 15 & 0.70 & 0.80 & 10.5 pp & 12.0 pp \\
+20\% & 20 & 0.70 & 0.70 & 14.0 pp & 14.0 pp \\
+30\% & 30 & 0.50 & 0.60 & 15.0 pp & 18.0 pp \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Design-level MDE for the 100-pair / 30-positive / 27-dispute file: discordant pairs placed uniformly at random (fixed seed), conditional McNemar power (600 replicates, 80\% power, two-sided $\alpha=0.05$). $e$: probability $0.5+e/2$ that a discordant pair favours A; $>1.0$: not attainable even at $e=1$. $\Delta$acc = expected accuracy difference $e\,m/100$.}
+\label{tab:mde_design}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Design & Contrast & $m$ & Observed $|e|$ & Pair MDE $e$ ($\Delta$F1, $\Delta$acc) & Cluster MDE $e$ ($\Delta$F1, $\Delta$acc) \\
+\midrule
+GPT-4o s0 & Removal, matched prompt & 2 & 0.00 & $>1.0$ & $>1.0$ \\
+GPT-4o s0 & Gate-only prompt vs.\ no gate & 5 & 0.60 & $>1.0$ & $>1.0$ \\
+GPT-4o s0 & Label display & 9 & 0.78 & 0.82 ($+0.095$, $+7.4$ pp) & 0.91 ($+0.105$, $+8.3$ pp) \\
+GPT-4o s0 & Full vs.\ no gate & 8 & 0.50 & 0.95 ($+0.094$, $+7.6$ pp) & $>1.0$ \\
+API pooled (3 repl.) & Gate-only prompt vs.\ no gate & 19 & 0.68 & 0.66 ($+0.054$, $+4.1$ pp) & 0.75 ($+0.062$, $+4.7$ pp) \\
+API pooled (4 repl.) & Removal, matched prompt & 9 & 0.33 & 0.81 ($+0.031$, $+2.1$ pp) & $>1.0$ \\
+API pooled (4 repl.) & Label display & 36 & 0.39 & 0.49 ($+0.056$, $+4.4$ pp) & 0.56 ($+0.065$, $+5.0$ pp) \\
+Qwen2.5-7B (5 seeds) & Removal, matched prompt & 21 & 0.05 & 0.61 ($+0.049$, $+2.5$ pp) & $>1.0$ \\
+Qwen2.5-7B (5 seeds) & Gate-only prompt vs.\ no gate & 42 & 0.14 & 0.44 ($+0.058$, $+3.7$ pp) & 0.54 ($+0.071$, $+4.5$ pp) \\
+Qwen2.5-7B (5 seeds) & Label display & 37 & 0.41 & 0.45 ($+0.057$, $+3.3$ pp) & 0.56 ($+0.071$, $+4.1$ pp) \\
+Mistral-7B (5 seeds) & Gate-only prompt vs.\ no gate & 63 & 0.71 & 0.36 ($+0.029$, $+4.6$ pp) & 0.49 ($+0.039$, $+6.1$ pp) \\
+Mistral-7B (5 seeds) & Label display & 61 & 0.74 & 0.36 ($+0.029$, $+4.4$ pp) & 0.53 ($+0.041$, $+6.4$ pp) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Plug-in MDE for the observed contrasts: the observed discordant pairs $m$ are fixed and the observed accuracy effect $|e|$ = $|$fixed $-$ broken$|/m$ is shown for reference; pair and cluster MDE $e$ with the mean $\Delta$F1 and $\Delta$accuracy of the simulated replicates at that $e$. $>1.0$: even $e=1$ does not reach 80\% power. The conditional power conditions on the observed $m$ (a plug-in estimate from the same 100 pairs).}
+\label{tab:mde_plug}
+\end{table*}
+
 \subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
 \label{app:weighting}
 
@@ -2062,7 +2178,18 @@ Mistral-7B, no gate & 5 & 0.597 & 0.653 & 40 \\
 The support gate raises F1 in every run in which it fires without a single true-positive loss, but it is a decision-level rule evaluated on stored outputs: it is not a model re-run, and it was formulated after inspection of the label-effect records, so its effect size on unseen pairs is not estimated.
 The channel decomposition shows why the retrieval-time gain is hard to see on 100 pairs: the evidence channel is $0\pm0.02$ in every replication while the instruction and cue channels move 104 vs.\ 19 and 19 vs.\ 105 YES decisions, respectively.
 
-\paragraph{Dispute-level validation.} With the rule fixed (no fitted parameter), three cluster-level checks evaluate it out of fold on the 66 runs. A dispute-cluster bootstrap (2{,}000 resamples of the 27 disputes with replacement, seed 20261221) gives mean $\Delta$F1 $+0.040$ over the full 100-pair runs, 95\% CI $[+0.001,+0.093]$, positive in 99.7\% of resamples. Dispute-blocked 2-fold cross-validation (200 random splits of disputes; the same rule applied on held-out disputes) gives held-out mean $\Delta$F1 $+0.043$ (range $0.000$ to $+0.095$), mean held-out flips 143.6, and 0 gold-YES flips on either half; 197 of 200 splits contain at least one held-out flip. Leave-one-dispute-out (27 folds) keeps 0 gold-YES flips and $\Delta$F1 $+0.016$ to $+0.045$; flips occur in five disputes (\texttt{d\_doe\_github}, \texttt{d\_gonzalez}, \texttt{d\_google\_books}, \texttt{d\_oracle}, \texttt{d\_walters}). Flip purity is 258/258 gold NO (one-sided 95\% Clopper--Pearson lower bound 0.989). No parameter is fitted, but the rule was still formulated after viewing the label-effect records, so these checks measure stability rather than confirm a prospective gain.
+\paragraph{Dispute-level validation.} With the rule fixed (no fitted parameter), three cluster-level checks evaluate it out of fold on the 66 runs; each run is identified by family, condition, seed and file, because the API and open-weight runs share prediction file names. A dispute-cluster bootstrap (2{,}000 resamples of the 27 disputes with replacement, seed 20261221) gives mean $\Delta$F1 $+0.038$ (bootstrap mean $+0.038$) over the full 100-pair runs, 95\% CI $[+0.001,+0.090]$, positive in 99.7\% of resamples. Dispute-blocked 2-fold cross-validation (200 random splits of disputes; the same rule applied on held-out disputes) gives held-out mean $\Delta$F1 $+0.040$ (range $0.000$ to $+0.089$), mean held-out flips 143.6, and 0 gold-YES flips on either half; 197 of 200 splits contain at least one held-out flip. Leave-one-dispute-out (27 folds) keeps 0 gold-YES flips and $\Delta$F1 $+0.015$ to $+0.042$; flips occur in five disputes (\texttt{d\_doe\_github}, \texttt{d\_gonzalez}, \texttt{d\_google\_books}, \texttt{d\_oracle}, \texttt{d\_walters}). Flip purity is 258/258 gold NO (one-sided 95\% Clopper--Pearson lower bound 0.989). No parameter is fitted, but the rule was still formulated after viewing the label-effect records, so these checks measure stability rather than confirm a prospective gain.
+
+\paragraph{Retrospective cross-validation of the frozen rule and gold-YES weakened-authority risk.}
+\texttt{analyze\_support\_gate\_cv.py} re-evaluates the frozen Eq.~\eqref{eq:support} on held-out folds of the existing stored runs (\path{outputs/support_gate_cv_summary.md}, \path{.csv}); no new model call, model output or annotation is made, and because the rule was formulated after viewing the label-effect records this is retrospective cross-validation, not a prospective test.
+Leave-one-archetype-out (5 folds) shows that the rule fires only in the three archetypes that contain weakened-authority pairs: deployment/product liability (142 flips, fold $\Delta$F1 $+0.092$), output reproduction (52 flips, $+0.044$) and training-data ingestion (63 flips, $+0.050$); model-weight release and privacy/publicity have zero flips ($\Delta$F1 $0.000$).
+Excluding any one archetype keeps the mean $\Delta$F1 positive ($+0.018$ to $+0.051$).
+Leave-one-dispute-out (27 folds) gives $\Delta$F1 $+0.015$ to $+0.042$ with no gold-YES flip in any fold; excluding \texttt{d\_walters} removes most of the gain ($+0.015$; 116 of 257 full-run flips), followed by \texttt{d\_oracle} ($+0.031$) and \texttt{d\_google\_books} ($+0.033$).
+The gain is, however, fragile to gold-YES false abstentions.
+All 30 gold-YES pairs contain at least one open authority, but three (\texttt{plre\_00061}--\texttt{00063}) have a single open authority (\texttt{d\_garcia\_2025}), and 1{,}104 of the 1{,}742 gold-YES YES answers across the 66 stored runs (1{,}064 of 1{,}674 in the 61 full runs; median 18 per full run) cite exactly one open authority; the authorities most often cited as the sole open support are \texttt{t\_bartz\_2025} (160), \texttt{d\_garcia\_2025} (158) and \texttt{t\_ross\_2025} (132) of 18 authorities.
+In a counterfactual that reclassifies \texttt{d\_garcia\_2025} as narrowed for the three single-open gold-YES pairs, 145 gold-YES answers in the 61 full runs (158 across all 66 runs) would be abstained and the mean $\Delta$F1 falls from $+0.038$ to $-0.004$ (range $-0.044$ to $+0.029$; 36/61 runs negative); reclassifying it wherever it appears (8 pairs: 3 gold YES, 5 gold NO) gives $+0.013$ (15/61 runs negative).
+In every full run, wrongly abstaining $k=1$--5 currently-correct gold-YES answers (median 3) would erase the gate's F1 gain (distribution $1{:}11$, $2{:}14$, $3{:}21$, $4{:}11$, $5{:}4$).
+The reported $+0.038$ gain therefore assumes a registry free of a single false weakening on the gold-YES support; a gold YES resting only on a weakened authority is absent from the 100 pairs but would be lost.
 
 \paragraph{Temporal controls: date filter and recency-decay reranker.} Two comparators are audited offline on the released candidate passages (\texttt{scripts/\allowbreak analyze\_temporal\_controls.py}; \texttt{outputs/\allowbreak temporal\_controls\_\allowbreak summary.md}). The stored document-date filter removes no closed passage (all closed passages pre-date their query) and has F1 0.870 at both GPT-4o seeds. A recency-decay reranker scores each released passage as $\mathrm{relevance}\cdot e^{-\lambda\,\mathrm{age\ in\ years}}$ and keeps the top $k$ passages, where $k$ is the number of open passages in the pair (the validity gate's output size). At $\lambda=1$: it clears the closed passage in 16/20 pairs but still shows one in 4/20; it wrongly drops an open authority in 13/100 pairs (in 1 pair while also clearing the closed passage); its top-1 is a closed passage in 1/100 pairs; its selection equals the validity gate's open set in 87/100 pairs (mean Jaccard 0.890). Without decay ($\lambda=0$, pure relevance) it clears only 1/20 closed passages and picks a closed top-1 in 19/100 pairs. These are retrieval-composition audits without model calls; the validity gate is exact by construction on this corpus (20/20 closed pairs cleared, no open passage dropped).
 
@@ -2073,33 +2200,47 @@ The channel decomposition shows why the retrieval-time gain is hard to see on 10
 \label{app:availability}
 
 Table~\ref{tab:availability} separates what is in the anonymized supplementary material now from what is released at publication and what cannot be released.
-Nothing in the first group depends on the withheld data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
-The error-anatomy tables (Appendix~\ref{app:anatomy}) and the mechanism, label, matched-gate, cross-model, and five-seed open-weight summaries (Appendix~\ref{app:openweight}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_error\_anatomy.py}, \texttt{analyze\_openweight\_multiseed.py}, and the other \texttt{analyze\_*.py}).
+The supplementary archive is staged by \path{experiments/make_supplementary.sh}: the git repository carries the harness, tests, data, registry and schemas, while the per-instance predictions and aggregate summaries live only under \path{outputs/} (git-ignored) and travel inside the archive.
+\path{experiments/plre_reexperiment/MANIFEST_SHA256.csv} lists the SHA-256 of every committed file and every file under \path{outputs/} (and, with an empty checksum, each withheld or lost artifact); \path{ARTIFACT_AVAILABILITY.md} gives the same partition in prose.
+Nothing in the supplement depends on the withheld or lost data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
+The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
 The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
 The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, and one blind annotator completed the 50-pair kit (\S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}).
+The three archives in \path{tool/} are kept for audit only: \path{plre_reexperiment.zip} is the pre-fix harness backup, \path{plre_test_shells_372.zip} holds 372 blank record shells (no gold label, product attribute or passage text), and \path{plre_test_synthetic.zip} holds fabricated records marked as synthetic; none is the lost 372-pair test set and none is used for any number in this paper.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{3.5cm}p{3.0cm}}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}p{0.56\columnwidth}p{0.36\columnwidth}@{}}
 \toprule
 Artifact & Status \\
 \midrule
-100-pair set, proposal file, review sheets, 49-authority registry & supplement \\
-Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & supplement \\
-50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & supplement \\
-Per-instance predictions, aggregates, and error-anatomy outputs, seeds 0 and 1 & supplement \\
-Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 five-seed open-weight predictions, metrics, and summaries (App.~\ref{app:openweight}) & supplement \\
-Schemas and empty templates of the other splits & supplement \\
-VIGIL-Dataset (1{,}247 dockets), splits, seeds & released at publication \\
-Annotation guidelines, defendant-frequency table & released at publication \\
-P2 cross-walk, seeds, agreement statistics & released at publication \\
-P1 supersession testbed (queries, judgments, scorer) & released at publication \\
-372-pair test file and its predictions & lost, not released \\
+\multicolumn{2}{@{}l}{\textit{Committed in the git repository (SHA-256 in MANIFEST\_SHA256.csv)}} \\
+100-pair confirmed set, proposal file, review sheets, 49-authority registry & committed \\
+Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & committed \\
+50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & committed \\
+Schemas and empty templates of the other splits & committed \\
+Legacy harness backup; 372 blank record shells (no labels); synthetic test data & committed, not results \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{In the anonymous supplementary archive only (\path{outputs/}, not in git)}} \\
+Per-instance predictions: GPT-4o seeds 0--1, prompt-matched control, Gemini 3.5 Flash-Lite seeds 0--1, partial GPT-OSS-20B/120B and Qwen 3.8-27B runs & supplement \\
+Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 five-seed open-weight predictions, metrics and summaries & supplement \\
+Aggregate summaries: inference, generalization, channel decomposition, support gate and CV, dispute-clustered and MDE, error anatomy & supplement \\
+CourtListener audit and primary-record verification outputs & supplement \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Not available in this release}} \\
+VIGIL-Dataset (1{,}247 dockets), splits and seed lists & at publication \\
+Treatment graph (1{,}812 nodes, 4{,}760 edges) and per-edge extraction records & at publication \\
+Annotation guidelines, defendant-frequency table & at publication \\
+P2 cross-walk, seeds, agreement statistics and raw agreement records & at publication; citator product name omitted (licence) \\
+P1 supersession testbed (queries, judgments, scorer) & at publication \\
+372-pair test file and its predictions & lost on a failed disk \\
 Citator content (Shepard's, KeyCite) & never redistributed \\
 \bottomrule
 \end{tabular}
-\caption{Artifact availability. ``supplement'': in the anonymized supplementary material submitted with the paper.}
+\end{adjustbox}
+\caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (\texttt{outputs/}, git-ignored); ``at publication'': released with VIGIL-Dataset at publication, not in this supplement; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
 \label{tab:availability}
 \end{table}

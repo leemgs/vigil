@@ -15,10 +15,11 @@ closed), the answer is returned as NO (insufficient evidence).  An empty
 citation set is left unchanged (one gold-YES pair is answered YES without
 citations by GPT-4o).
 
-The rule is evaluated post hoc on the 46 published prediction runs (41 full
+The rule is evaluated post hoc on the 66 published prediction runs (61 full
 100-pair runs and 5 partial runs): GPT-4o seeds 0--1, Gemini 3.5
-Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, GPT-OSS-20B (39 pairs),
-GPT-OSS-120B (64 pairs) and Qwen 3.8-27B (75 pairs).  It uses only the
+Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3
+seeds 0--4, GPT-OSS-20B (39 pairs), GPT-OSS-120B (64 pairs) and Qwen 3.8-27B
+(75 pairs).  It uses only the
 pair's passage statuses and the model's own supporting_doc_ids; no labels,
 no API call, no new legal judgement.
 
@@ -111,7 +112,8 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
             base.append((pairs[pid], row["pred"]))
             gated.append((pairs[pid], pred2))
             pair_level.append({
-                "run": run["source"], "family": fam, "cond": run["cond"], "seed": run["seed"],
+                "run": run["source"], "run_id": f"{fam}|{run['cond']}|{run['seed']}|{run['source']}",
+                "family": fam, "cond": run["cond"], "seed": run["seed"],
                 "partial": len(rows) != 100, "pair_id": pid,
                 "dispute": pairs[pid].get("dispute_id", pid), "gold": pairs[pid]["gold"],
                 "base": row["pred"], "gated": pred2, "flipped": flipped,
@@ -198,19 +200,22 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
         rec = tp / (tp + fn) if tp + fn else 0.0
         return 2 * prec * rec / (prec + rec) if prec + rec else 0.0
 
-    full_sources = {r["source"] for r in run_rows if not r["partial"]}
+    # A unique run id (family|condition|seed|file): the API and open-weight runs
+    # share prediction file names, so the file name alone is not a run key.
+    full_sources = {f"{r['family']}|{r['cond']}|{r['seed']}|{r['source']}"
+                    for r in run_rows if not r["partial"]}
     by_run: dict[str, list[dict]] = defaultdict(list)
     for rec in pair_level:
-        if rec["run"] in full_sources:
-            by_run[rec["run"]].append(rec)
+        if rec["run_id"] in full_sources:
+            by_run[rec["run_id"]].append(rec)
     disputes = sorted({rec["dispute"] for rec in pair_level})
 
     def delta_f1(records: list[dict]) -> tuple[float, int, int]:
         """Mean ΔF1 over the full 100-pair runs on the selected pair records and flip purity."""
         per_run: dict[str, list[dict]] = defaultdict(list)
         for rec in records:
-            if rec["run"] in full_sources:
-                per_run[rec["run"]].append(rec)
+            if rec["run_id"] in full_sources:
+                per_run[rec["run_id"]].append(rec)
         dfs = []
         flips = gold_yes = 0
         for run_source, recs in per_run.items():
@@ -241,6 +246,7 @@ def compute_all(data: list[dict], preds_dir: Path) -> dict:
     cluster_boot = {
         "n_disputes": len(disputes), "resamples": len(boots), "seed": 20261221,
         "observed_mean_df1": round(obs_df1, 4),
+        "bootstrap_mean": round(sum(boots) / len(boots), 4),
         "ci95": [round(boots[int(0.025 * len(boots))], 4), round(boots[int(0.975 * len(boots)) - 1], 4)],
         "share_resamples_positive": round(sum(1 for b in boots if b > 0) / len(boots), 3),
     }
@@ -369,7 +375,7 @@ def render_md(res: dict) -> str:
             "(a NO answer, right or wrong, is returned unchanged), and it is a post hoc decision-layer rule on "
             "stored outputs, so every rate here is in-sample for the 100 pairs and the stored runs.")
         add("")
-        add("| YES answers across the 46 stored runs | gold YES | gold NO |")
+        add("| YES answers across the 66 stored runs | gold YES | gold NO |")
         add("|---|---:|---:|")
         rows = [("left unchanged: empty citation set (e.g. plre_00045)", "empty_citation"),
                 ("left unchanged: cited id not among the pair's released passages", "citation_not_in_pair_passages"),

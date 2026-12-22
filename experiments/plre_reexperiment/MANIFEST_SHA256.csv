@@ -1,0 +1,254 @@
+path,category,bytes,sha256,note
+.gitignore,repo,133,d6b0e9fe5bfa14c0d683b731f24ca8bd57ec4804462c7b117fcc937804a15fa2,
+LICENSE.md,repo,11358,cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30,
+README.md,repo,13901,c5c954c69c43f8a49b79cae895bb9e89f074d6cb814a2124e628c8d7a031fef8,
+assets/vigil-logo.png,repo,730099,5210b15701d49cba100ed497ab07e41e70e39094533196b02f0dff22a14b23f8,
+experiments/.gitignore,repo,67,434b957a83128f352f9eae139c5ad2848bb20e840f74a37f75c8ad73ba1018ab,
+experiments/SUPPLEMENTARY_README_EN.md,repo,23570,94e6b5c131c45d38526a38401b22304ca4332d440b8463bc0035b6c48243dbde,
+experiments/make_supplementary.sh,repo,7765,bb8b659e4cdd8dbec439992dcbc9bd7a9bc312857ae42eec8674f3f145a532ea,
+experiments/plre_reexperiment/.gitignore,repo,718,f88a9218f6545cfcab8ee44ad9bcf5635dddfea1f57309a6a4236ac4fb6b9adb,
+experiments/plre_reexperiment/README.md,repo,31145,0a84d220d093bde3bbe2cdb5639de72f464466446f3154b4149f1781de23c9fb,
+experiments/plre_reexperiment/blind_annotation/README.md,repo-blind-annotation,5036,c1095796d80fcd5a0acd78dad15dd76d04162f33d80ac46534ba085a4615bafb,
+experiments/plre_reexperiment/blind_annotation/blind_50_annotator.csv,repo-blind-annotation,69772,12ad4ade22c2f84041a3ffdc128735987baa0fc8ff0565688e50f4f1d25a6093,
+experiments/plre_reexperiment/blind_annotation/blind_50_annotator_labeled.csv,repo-blind-annotation,78244,bf54e17baafafb897d233093b0c6dce46764d76868394f9257ff7efdb5b6df2f,
+experiments/plre_reexperiment/blind_annotation/blind_50_score.json,repo-blind-annotation,8085,08b5dcd54deeee2961646b25d059e6636322c8fbbc7645bb3787a942c92e5a6f,
+experiments/plre_reexperiment/blind_annotation/blind_50_score.md,repo-blind-annotation,1332,ae5f734c12738392544d29dcb53b680c41952f6f4ee02894b4a5a0bc6d048ee5,
+experiments/plre_reexperiment/data/FIELD_DICTIONARY.csv,repo-data,3470,3c3702215b25666d6002ae32739a624626ef57fae01e65022b090e0451ea7087,
+experiments/plre_reexperiment/data/README_DATA.md,repo-data,7691,cdcc6d79cff2d43285ed2899edf15891952104aaf2a94774f2c473cef71380b8,
+experiments/plre_reexperiment/data/SCHEMA.md,repo-data,2891,145386ce8b28cbfd11f2bfd034e2951843570ecfc442090543ce5cea2bd95763,
+experiments/plre_reexperiment/data/authorities_2020_2025.csv,repo-data,19736,87a628001e99884acdbfd3cb144dfaed2de62b168de3490d62a05cf65846e403,
+experiments/plre_reexperiment/data/dispute_map.template.csv,repo-data,429,96b525e40b3a20b93b29efe58920254e1e241a58857ac08a7aa98283439ae39d,
+experiments/plre_reexperiment/data/label_review_meta.json,repo-data,200,2a1b8f38853613914282023ae513ff629f4a1be50be2c016a93f34b605d08c49,
+experiments/plre_reexperiment/data/label_review_sheet.csv,repo-data,46073,cc6e5eba3c7269f5d0f140b92aa2af7cf2e1f67b235aa050fa0f26f5797eec1f,
+experiments/plre_reexperiment/data/label_review_sheet.md,repo-data,5467,f68a59901edd525985524a772495ed5b834278224bca511d095514514f2197fd,
+experiments/plre_reexperiment/data/label_review_sheet.xlsx,repo-data,25137,6bfa8d96730db8a1712652f463581a0b2ae61f30cf6842de4059b3a995980d6b,
+experiments/plre_reexperiment/data/plre_test.example.jsonl,repo-data,2785,b872b6a044ecef45441029076e37721e6fb48026c91c5150785baadaa6aeab7c,
+experiments/plre_reexperiment/data/plre_test.template.jsonl,repo-data,2785,b872b6a044ecef45441029076e37721e6fb48026c91c5150785baadaa6aeab7c,
+experiments/plre_reexperiment/data/plre_test_100.confirmed.jsonl,repo-data,195489,f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6,
+experiments/plre_reexperiment/data/plre_test_100.jsonl,repo-data,192959,15df5c00522475f2ba09513e102480cb60e22f1488fafb6b699c28d2fefdbec7,
+experiments/plre_reexperiment/data/plre_train.template.jsonl,repo-data,1249,7a163e82ddbcb267b1a4ab447966fb2044782aa148a9029edda8b8bd06701612,
+experiments/plre_reexperiment/data/plre_val.template.jsonl,repo-data,616,266dadb88056faf59e41d2a7c1de3094771840cb64063c98018643f0380a246f,
+experiments/plre_reexperiment/data/triage_test.template.jsonl,repo-data,669,e8fad8e3d0ebaf12fdbe906915623aa51ea6b5992370ef29e981b5536ef504cc,
+experiments/plre_reexperiment/notebooks/plre_openweight_5seed_kaggle.ipynb,repo-notebook,8037,2ef62d2abffd10408a3a945c37b668db9035c1b2ce607ab061a7c39592f04a95,
+experiments/plre_reexperiment/requirements-lock.txt,repo,587,6313adc74cbea4c73311068f511a4f71c616b93cf16268979d1ee5f83f279b1f,
+experiments/plre_reexperiment/requirements-openweight.txt,repo,390,116f43042f108eb7c366b6013ffc094df24b9ae38ac74bdd1fba069831fd02d6,
+experiments/plre_reexperiment/requirements.txt,repo,41,55e87e4cd5f5681d83d1d67bf369c45605a186b7cb34b5c98637faf293b72eee,
+experiments/plre_reexperiment/scripts/analyze_channel_decomposition.py,repo-code,16830,301754abdc50886d2aa2808ed733ec0a1fcc0de81a5493dd1da950426d00253d,
+experiments/plre_reexperiment/scripts/analyze_crossmodel.py,repo-code,13269,6d79d1059c1ac245d9b533710eceb7168893401a6746c42fc2abed45ba0c1bfa,
+experiments/plre_reexperiment/scripts/analyze_defendant_complexity.py,repo-code,22250,7936c8bf8161a001a0014bb704045dadc783e9f35aa84bf04519c5ee0081766a,
+experiments/plre_reexperiment/scripts/analyze_dispute_clustered.py,repo-code,47492,abe99b22f784a0b2857dc6bd20a8977abb4a86a066de3e0fbb5926c79cebb9b5,
+experiments/plre_reexperiment/scripts/analyze_error_anatomy.py,repo-code,21760,0a5041acf98b7727829ba808169e6cd8a79899b022216bf82e99d8e1ca130e59,
+experiments/plre_reexperiment/scripts/analyze_generalization.py,repo-code,48201,cf1849d2f4850c92ea9275d879c67117fc1346dd0e7d840f2331dd5c52f2d1a3,
+experiments/plre_reexperiment/scripts/analyze_inference.py,repo-code,32484,6f3e0781c712d72095e78c81f2eb6a6d0b0952c507c0f1b57cb2b865cabad860,
+experiments/plre_reexperiment/scripts/analyze_label_effect.py,repo-code,21507,cf16e88538bfcf78ea8f3efcb133f934d46d220a3231e04035cf18ae010973b0,
+experiments/plre_reexperiment/scripts/analyze_loao_instability.py,repo-code,14906,5378c9e0c5774ef7fa0656bf585cbf9160764b8d2d2adb69a60d17a43884d361,
+experiments/plre_reexperiment/scripts/analyze_matched_gate.py,repo-code,12253,6dc9864c32cd20344d4617e7212382d0d76e99dee87eeccfce79011264f46857,
+experiments/plre_reexperiment/scripts/analyze_mechanism.py,repo-code,19483,f6aba4956e17c1d5e8284436920787733dce526596484669e1d35daf985ba42c,
+experiments/plre_reexperiment/scripts/analyze_openweight_multiseed.py,repo-code,20501,c86c9d4f866d16426d3d164dc0d71f4a5ed4dec35fd0e4d03f0571d5e1c566c8,
+experiments/plre_reexperiment/scripts/analyze_support_gate.py,repo-code,22838,97b2a58d29d3410a1d86689e4857f66eb83013cc0b305bd9c095c70571bedd38,
+experiments/plre_reexperiment/scripts/analyze_support_gate_cv.py,repo-code,29768,d204fd69d2c65418938618db2e23e29f136578680ec78bc57114a31bdc05ba47,
+experiments/plre_reexperiment/scripts/analyze_temporal_controls.py,repo-code,9518,ee8fe5e8a4001b2a426949515724a3f472325a4c1fbf7f8829d28dc3fc6fc65c,
+experiments/plre_reexperiment/scripts/analyze_validity_algebra.py,repo-code,34850,eb2f638ff139e832d5fea528b7ca77dccf1dbb648e173612bf0c2a6b821a54d2,
+experiments/plre_reexperiment/scripts/analyze_weighting_paths.py,repo-code,24990,c3a6150dc63cb8e01b243f9ac84e9fa95f2c371972aaf24bc93125a449a8f8ee,
+experiments/plre_reexperiment/scripts/apply_label_review.py,repo-code,3052,df047eb20455581bdf4e3c274a74b16e621069c2cd4a277d923a8a283d7818f7,
+experiments/plre_reexperiment/scripts/audit_artifact_availability.py,repo-code,15464,d2ba4c4169e1e34e5fd0942a211b1d0b02961db2bbe82b2d5d5ca1698fd8ce52,
+experiments/plre_reexperiment/scripts/audit_courtlistener.py,repo-code,19940,f63323d5712249040627bed60d0d9561db15e8a77e6a4a93f28979ab1a8966d9,
+experiments/plre_reexperiment/scripts/blind_annotation_kit.py,repo-code,28447,e20eede98a6b9c45101c6d114c1c2be7f6937e16c87a1266eca1bea1e76d11f3,
+experiments/plre_reexperiment/scripts/build_plre_100.py,repo-code,90852,35b79e80adba12388d05fb3d7ca66d4da0a8354eaa8fe9792a41bd2a05be25aa,
+experiments/plre_reexperiment/scripts/compute_metrics.py,repo-code,7156,829adfe0ce95b2a63d7a30204f38e3692ecdf032cfdf98658270b00f3ccf83af,
+experiments/plre_reexperiment/scripts/config.py,repo-code,1133,ad31758aba4988848d1e1c4946167d43c07b5c4e67cc8879c7e75dd8dc71e1a5,
+experiments/plre_reexperiment/scripts/error_analysis.py,repo-code,7248,e69961769cba4808696c29fe8f3e02a0f73fa5d26681016ff6ff5de63f3d270e,
+experiments/plre_reexperiment/scripts/export_label_review.py,repo-code,7342,229078f79be99c7d7a3ad74348ed8030daabc5c54c61f45b070b969dd2a9957f,
+experiments/plre_reexperiment/scripts/llm_client.py,repo-code,2893,5616861dbd10766926d5626f288b834d5b81024d70c1a96d90bb22adb9cbae1d,
+experiments/plre_reexperiment/scripts/multi_seed_summary.py,repo-code,6783,4acfe450ee12ea4d4a0d1d2d1b00750a72ecbc342ebe994cf7d70b5d5d8ccbd8,
+experiments/plre_reexperiment/scripts/prompts.py,repo-code,3779,10252024b0ad95c6ed65a997f3d93a840475db46b7591655cf7ad79d32dc4f0d,
+experiments/plre_reexperiment/scripts/regex_gate_passages.py,repo-code,1578,e93dde5dc025beca0c81e490dac75b4b32737686144002b7d96d329871e4c6e3,
+experiments/plre_reexperiment/scripts/run_all.sh,repo-code,2256,6f94eb514855ee08facb83475115cfba0651415710b02a3f4fbc392caee9c4cb,
+experiments/plre_reexperiment/scripts/run_b5_plre.py,repo-code,3478,1ec03be3e4427bca17ce1f9091b077632bb51d0cf91e8a1a937bdd600178fc92,
+experiments/plre_reexperiment/scripts/run_crossmodel.py,repo-code,16366,145828af70f42de44ae4d1ae0fc1221d703c1b2c1c01376bd87c964f4975e670,
+experiments/plre_reexperiment/scripts/run_openweight_eval.py,repo-code,10639,b513744a5c94190b9de1aec87e31f76a48de2e31109c7ff5c4230b6c10538070,
+experiments/plre_reexperiment/scripts/run_plre_infer.py,repo-code,6128,b5ff6a0eaba85a63ae4d8e77337e871d02bd77dc35e52a9744cb6c1fceb2e6e6,
+experiments/plre_reexperiment/scripts/validate_plre_100.py,repo-code,9365,7bf1ab39cc6405321bcf4730a0af68255a4c9ef86520d3168259fd549f7fe392,
+experiments/plre_reexperiment/scripts/verify_courtlistener_primary.py,repo-code,9077,58e9aa49d66bd8cd624183c55796f58ada8f2152fd02daee3171b5b5fc950054,
+experiments/plre_reexperiment/tests/test_blind_annotation_kit.py,repo-tests,12217,7f741bf5cfcf1153e32588bdb0e06777ed7bf942a52b46c6e16193f76c809025,
+experiments/plre_reexperiment/tests/test_channel_decomposition.py,repo-tests,7286,e00eb143b6c553675eecab80b2fa5a7d4c893d32686f2c773eb8d80ba45b7204,
+experiments/plre_reexperiment/tests/test_courtlistener.py,repo-tests,4573,973ff63989dae26edd4659a6eddcd75948455d4c534b9936285f546c221b906c,
+experiments/plre_reexperiment/tests/test_courtlistener_primary.py,repo-tests,4359,d959a0301c5e4c629a6f504ab16d424b5de80a11e8d00afb9b5620b5a03be5d1,
+experiments/plre_reexperiment/tests/test_crossmodel.py,repo-tests,4324,0b0a9f6457669898398eb10eb018bff6fb538609f58fe01e8c902fe3354c7aed,
+experiments/plre_reexperiment/tests/test_defendant_complexity.py,repo-tests,4563,06636975409a254a164e57078f373ec71fa65faec44db0a527d71c1379d3bb65,
+experiments/plre_reexperiment/tests/test_dispute_clustered.py,repo-tests,7780,3690ef6d4f2c2248fb2a2844a64fe7ce9091818a69708e27016c9753581ae73d,
+experiments/plre_reexperiment/tests/test_error_analysis.py,repo-tests,2760,2e68fb1a125078cbe633e797f2a11b025a21ffc429e083ceb501401f79275be5,
+experiments/plre_reexperiment/tests/test_error_anatomy.py,repo-tests,4679,11fe39ff61ba61b5c34480fb2483bcab69ba65d370a42a9b241d43c6b25b1386,
+experiments/plre_reexperiment/tests/test_generalization.py,repo-tests,14939,adfab0aeb82047752b121d4a4ceb7918775b70f81a2de7a76dcf09ddc6e0743f,
+experiments/plre_reexperiment/tests/test_harness.py,repo-tests,4950,480d160dad0ff4098cf0c5f042ace75eedcd4973fdb5c93e0aecba36bcd05682,
+experiments/plre_reexperiment/tests/test_inference.py,repo-tests,6208,220b9b0c140febfcca9fed592b992a4aaa8584e9fd1ddeae00cc96b664a89a97,
+experiments/plre_reexperiment/tests/test_label_effect.py,repo-tests,5206,8bc35480d367f5aa8d8b70dba3a2519ad9937d7b5366d09fc18910a33d6db436,
+experiments/plre_reexperiment/tests/test_loao_instability.py,repo-tests,4862,7d08239601befb6486403303b1b92cdf775c1c7c04b9e2f6f882340bc6bc80cf,
+experiments/plre_reexperiment/tests/test_matched_gate.py,repo-tests,2991,3f2a99dc0ebc6b652749ad3891d1ad7932dbce0a90421284c22e4a95bddc7fa2,
+experiments/plre_reexperiment/tests/test_mechanism.py,repo-tests,5614,d4426e7bbd9eb08fc02317348cdf7784e38cc1a9e53c55bf3070e5da78cfcb71,
+experiments/plre_reexperiment/tests/test_multi_seed_summary.py,repo-tests,4628,f6c6ec5fec33204973894382f1f2a3c6a4b218dc65a66ad908a7b6d792cdf8b7,
+experiments/plre_reexperiment/tests/test_openweight_multiseed.py,repo-tests,5788,9034a5e8b3439be9c0d865f02109fe68fdf6b0322b33bcca2f2c216d846d156e,
+experiments/plre_reexperiment/tests/test_openweight_results.py,repo-tests,4540,fb1077dbfb24654938cb16582701058d61e77fb74f7401ed30f25a49584ae1b9,
+experiments/plre_reexperiment/tests/test_plre_100.py,repo-tests,5426,de95c1f5e71b8c852ebd887c4374a1765cca0d2bae77f2cfc8dec8ddd727416c,
+experiments/plre_reexperiment/tests/test_support_gate.py,repo-tests,5649,c33f27d0e19b1000656f3bf4fcff7593a06c851fab4807658e7222b06efec139,
+experiments/plre_reexperiment/tests/test_support_gate_cv.py,repo-tests,5180,bdb0e09a2fc7bec189fa1165e7145cef2628ae663f579199ba1335ae147b9bbc,
+experiments/plre_reexperiment/tests/test_validity_algebra.py,repo-tests,4561,eee69533a866613c44dcd9b2c3894a57888b30b661de2707634ec8cef6aa75bf,
+experiments/plre_reexperiment/tests/test_weighting_paths.py,repo-tests,4506,4b1d863c7360b024c00444730723a7614842ab66e16e352d4f3d8459fb8d658f,
+paper/000-title.tex,repo-paper,183,1764ce7faa6cf7252f77a75122a36d89f67419ad19740ad27237c50530d0bca8,
+paper/005-abstract.tex,repo-paper,2528,93199c4018e9a0b983cb721b575fdff81e1ba20efc91326e21cb7cbab2968a84,
+paper/010-introduction.tex,repo-paper,5872,b472545c65eeddf9bf52a2cfdba0344dfa095324450703351686b957c24d9563,
+paper/015-figure1.tex,repo-paper,4333,e4e23f2d7691cc1279d8aa26177180ec8c76c1958d9286a87d2c371b1c2c0298,
+paper/020-problem.tex,repo-paper,5323,55074c1e4b63a37a3ee896eec5297676ed89a7fdc052a6d5bace9d043ce8f2e1,
+paper/030-method.tex,repo-paper,7150,930bc37e0e8d2ab354f1e87ff59e5bf221065fb8727ffb0bd7c0ebc0b97c268c,
+paper/040-dataset.tex,repo-paper,3281,227fcdc82f3f73a4bc95fc7daa52758820269dba97a841577d948fd21923b9b2,
+paper/050-experiments.tex,repo-paper,8801,37c8bd55b0097cbeef22794e697d4e86d600fc4cbecd14dc54445927922f0427,
+paper/060-related.tex,repo-paper,3861,7b1026f676bbaec9d9a418ccdc533fa137fc8213ca3a8f7ff81ae8e02a618ef9,
+paper/070-discussion.tex,repo-paper,1493,e9966245bc79669dbe357555f528547575fc11c7a16a6d982e73b906a4b54c97,
+paper/085-ethics.tex,repo-paper,5485,520ab02ba16e2dfb1b7fb26ad5c01e65faacef10434d61d735a2d592ba23b098,
+paper/090-limitations.tex,repo-paper,16645,0ba2b04556a0460c6f8cb69cd853d7deb3da7818a9957f6a2458673dbc3f32ec,
+paper/100-conclusion.tex,repo-paper,754,79813024597e2e6350a610c075e9edce17b56bfff3c089987bfe30b064fece08,
+paper/110-appendix.tex,repo-paper,186440,1586d6da1b7d6ffe629329c39a8e56ae48b50d35198b634fa12bf00bdb666191,
+paper/ARR_CHECKLIST.md,repo-paper,52111,3e85b25441636bc80e36c1b48750849a7fcc868a95733cb578e440b77f555a60,
+paper/BESTPAPER_ANALYSIS.md,repo-paper,5090,9903414c6f139b872d70d9ccc9f7b704bacaecf373b03e686f7cc07e016b7ea2,
+paper/REVIEWER_ACCEPT_TODO.md,repo-paper,22518,12f5b86393fa0fc4a29963cc08a3a88a7a80893909e78eeca93cd6beda613619,
+paper/REVIEW_TODO.md,repo-paper,152803,180de06eaf76505fd33254f62ec613a11d523236a71896da00995ed2d7473297,
+paper/SUPPLEMENTARY_CHECKLIST.md,repo-paper,11156,f183be232dba032bbedf39a5adc0b3ae3d093c4983872ff5806cb0f3a517791b,
+paper/acl.sty,repo-paper,11615,19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de,
+paper/acl_natbib.bst,repo-paper,45442,6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e,
+paper/main.bbl,repo-paper,28597,8b2dde22da9a2d2957dfb729298a64a7f4b9e2f4f88f99496d2594e27277e055,
+paper/main.blg,repo-paper,1296,3dc82ae0597c7a3930736f11e7805ba1adbfe9625b3e1039f23d9c6496f61caf,
+paper/main.pdf,repo-paper,641963,2c2ed2c0ffcd9ec3866a8370925e2e3c35557a3f6d3d3fad333a4353c4bcff0c,
+paper/main.tex,repo-paper,2335,02cc11adb30f1049b4f6f49503ac97ed2d68050dffbf5e3ccae6574a6e7f8093,
+paper/references.bib,repo-paper,33917,5694a2eb0ef1090b655bab20b2b895d39d93471ae30e333e6e32ae440704fb30,
+paper/run.sh,repo-paper,188,b6b57b1734d4661e48f795399e14d1420193357ade199192d2db40fcbfd6200f,
+tool/plre_reexperiment.zip,repo-legacy-harness-backup,25904,0502d4aa956791cf7aacb49da6f6664e43185ad3d305cc1a412056e3017b3de2,
+tool/plre_test_shells_372.zip,repo-372-empty-shells,1868,f2ff4eec83489753ce0d32e7cf3a8a250a25e192faee5549610b4f1769188470,
+tool/plre_test_synthetic.zip,repo-synthetic-not-for-results,5470,8370d0b904d21ba3c3de0595db6842d0628de56b92bf0490819252aee0b636e9,
+experiments/plre_reexperiment/outputs/channel_decomposition_summary.csv,"supplement-only (outputs/, not in git)",5693,0e64c320138c42e8343fb3c12a03a4977ef909ff6cf2325e1f385609b3b0e678,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/channel_decomposition_summary.md,"supplement-only (outputs/, not in git)",9104,93de78d8f49ffdc2dfb8cc68a6d87485a4268bab034d6c5d9072835b468b2785,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/courtlistener_audit.csv,"supplement-only (outputs/, not in git)",16048,4873183404f4a5b04203f4aec4aa51050a4b859c35b977ae4e332d3b979d749b,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/courtlistener_audit.json,"supplement-only (outputs/, not in git)",44150,6c18d6d5fded840d2b59677a49979eb8fd8d945d9881f8b419e5c50bfed67702,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/courtlistener_audit.md,"supplement-only (outputs/, not in git)",9639,244ba0bd8f735e42ab24c89294ec46d3cc3ac19afc9bb6f3896d7efd6ef0a7f1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/courtlistener_primary_verification.json,"supplement-only (outputs/, not in git)",9454,2d245c45d118168df0bc7a06da75f28cc984e08e926c6ef7dd87b22d28a8520f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/courtlistener_primary_verification.md,"supplement-only (outputs/, not in git)",7496,7e6004e8877fddd2412ab26380c6ab26900957718de52694aa7719004c68c73e,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_gate_only_matched_seed0.jsonl,"supplement-only (outputs/, not in git)",40335,aedad488b4fd979dff5bae73650e4864972b50d0553b5073e4ebda535501373f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_gate_only_matched_seed1.jsonl,"supplement-only (outputs/, not in git)",40602,fe0be8e2ea920f9f684d6dc6a33fe82fda4e8f18079a30eb59cb7e4d02112e90,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_gate_only_seed0.jsonl,"supplement-only (outputs/, not in git)",39852,c84f69916d17cf0ca433234b4ed19f83a9e3c60a67b28bb31e61dcb0a2c10298,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_gate_only_seed1.jsonl,"supplement-only (outputs/, not in git)",40040,7e6db9a2bdfdfe5f48f7566a3eb2bbe4a14989676094ebf1b460458bdb750c2d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",40333,a8e43a47ce005e2c060a05f91d6f5ec50bd6f845dd605a95a55f1e0743b8fd02,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_vigil_full_seed1.jsonl,"supplement-only (outputs/, not in git)",40421,9a1b87335ee44ee86ed390ab3c44f0d1c6b22f25b67ba9a38ac43c504b9b08c0,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_vigil_no_gate_seed0.jsonl,"supplement-only (outputs/, not in git)",40382,eb10b9f483fad7f678065f0f3380bb0d338cea7a02081709d5e909679d0686da,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gemini-3.5-flash-lite_vigil_no_gate_seed1.jsonl,"supplement-only (outputs/, not in git)",40630,c20c2a49e801365e86d36aef45ebdceeb3d17dda259b22f6258dc04d6869a9f9,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gpt-oss-120b_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",25495,6912f573c83e1acebe83c9d294f848d03845b99adb5948b172171d45aa289009,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gpt-oss-20b_gate_only_matched_seed0.jsonl,"supplement-only (outputs/, not in git)",15891,693a24f74aa645c00178d9f30c9e0fe1bbe0f30c7a76030b7bfc3a5649ef064c,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_gpt-oss-20b_vigil_no_gate_seed0.jsonl,"supplement-only (outputs/, not in git)",16109,b039c88a575026b3fd7b0247f9cfff588da9b3fe7c0372be8f7c64902b8b18d7,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/preds_qwen3.8-27b_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",30762,e0d9e53bd2b95027231f345364e7d681ea94e30e095a83896784bbe3bb63b3d3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel/subset39.jsonl,"supplement-only (outputs/, not in git)",89982,bfbc6dfc9247f05778713b4f65954cf868ad74322bdfd181bf1930420e23bcd6,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel_summary.csv,"supplement-only (outputs/, not in git)",17984,bb0dfeb660b1d6c3daa024bc72e2faf9e3dc21d5803ef6f97793f36c4d43fb12,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/crossmodel_summary.md,"supplement-only (outputs/, not in git)",4527,c56448c96943e222c9b07e172f2952f9969018a5e15e606cd8c6a1fe2aa33107,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/defendant_complexity_summary.csv,"supplement-only (outputs/, not in git)",2430,56890cef847559c9ba2db7dfbc7bb5a38412a19149828299c2c9a4c0f374738f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/defendant_complexity_summary.md,"supplement-only (outputs/, not in git)",5554,37c1c38d32b27ee70da80d0f90c5d380746b8326f0643e9ecc9487bf2071e62d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/dispute_clustered_summary.csv,"supplement-only (outputs/, not in git)",18854,3a2bff3448a953175a9bd5e01f76f309871edbdf1c8df10a488ebae9d212d714,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/dispute_clustered_summary.md,"supplement-only (outputs/, not in git)",25694,d93d8be2c2136a3df7efa57804b09c9d03d6a8c8a08a3b19601c3c3f09da5e69,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/error_analysis_seed0.csv,"supplement-only (outputs/, not in git)",8004,56eddceaf58f820cf4bf9ad29ca6e12f9b83fc9d57a7afe16dd034a46cd1a14c,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/error_analysis_seed0.md,"supplement-only (outputs/, not in git)",6633,5fc5556e741aab964a205d25385c0e098f2b73eecfacf5f692142bb55be3ca23,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/error_anatomy.csv,"supplement-only (outputs/, not in git)",25851,eb0b4dfcd08bdd3510cac1dcfb6d1697c4bfd181ca674a2ee3b49be5fea23ef7,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/error_anatomy.md,"supplement-only (outputs/, not in git)",8540,1eee50fed5314301a3427c6eb384c32b0063e3af26c776b3a734e00bc8e6d190,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/generalization_summary.csv,"supplement-only (outputs/, not in git)",216228,7a0413b03bb50293efbffe0dd52097a452b33b6bfb946c2d617dd99aeaced7af,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/generalization_summary.md,"supplement-only (outputs/, not in git)",19723,3052b2dadd3d56d39dd3c45a747df1f480f0ec95314fe3b7d504cd746cc948bc,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/inference_summary.csv,"supplement-only (outputs/, not in git)",90270,f88ed5d73195e103584ea953d149cfe2b3380d62a3859a7829d581025b8d7830,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/inference_summary.md,"supplement-only (outputs/, not in git)",10923,7362c2cf98a5fefcb1d10fbe2da5f29b34902d562dcd96226ad5a5633b364dcb,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/label_effect_seed0.csv,"supplement-only (outputs/, not in git)",1342,d265e8518d2dc9533de071ea3aa5920457a5122fddc3ff7a3ae04d22880663e5,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/label_effect_seed0.md,"supplement-only (outputs/, not in git)",5957,466c8b4071858d3fd40578942541760c0c5ec13a28f191826df4d48a61fcde82,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/label_effect_seed1.csv,"supplement-only (outputs/, not in git)",1492,a671f3a2a4f7aab2d0a5ea6747ce894c6b61baec4338dc7a55aec0d23b44270d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/label_effect_seed1.md,"supplement-only (outputs/, not in git)",6092,7ef6ffcbf6370ff67e568ad15a0087f80aabf2b0e740cd7c443b177702add459,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/loao_instability_summary.csv,"supplement-only (outputs/, not in git)",7871,12e98019e9f2561058253e7efda924f71a425d51fb2f768f3247aff553567ffe,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/loao_instability_summary.md,"supplement-only (outputs/, not in git)",10807,6ffa65565ec81630910975af9c9439edcc736bfb213196ed6fee9b5a0e8ce11b,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/matched_gate/gpt4o_matched_seed0_full.jsonl,"supplement-only (outputs/, not in git)",34066,6400957acb7c0cb86d7ac2b9b25b236f8e6c48b06595fe4d1407d0c6a3de418a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/matched_gate/gpt4o_matched_seed1_distractors20.jsonl,"supplement-only (outputs/, not in git)",6880,c9d162a94e66f32f0b8d296a37c1b22f765a31c968513cd05bd6ed440294b417,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/matched_gate_summary.csv,"supplement-only (outputs/, not in git)",4052,ed48a39fc3983c6b6dec9acd87715859218fe6c7a037576c3bed64774db7b60f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/matched_gate_summary.md,"supplement-only (outputs/, not in git)",2182,5b4b1e35c1413961caaf2198af89f7175c63dbbfcecde0fd8dbf3ad1070b689e,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/mechanism_seed0.md,"supplement-only (outputs/, not in git)",3848,8c17e9edd2aaaa014778bb2a3f9332514c4146a01e849254dd7994d887733aef,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/mechanism_seed1.md,"supplement-only (outputs/, not in git)",3866,b5487b967fa59d4ece2b024557f3d40da5240f0b9c8f3922e0bf29e9e9c48cb9,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/mechanism_summary.csv,"supplement-only (outputs/, not in git)",4698,b2c4dec52cc79d34070d5e0bfd8f64c3ba44cba8687ab0279d15e1887f2005e8,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/metrics_multiseed.txt,"supplement-only (outputs/, not in git)",1995,0797b454a6efb48725fbaad535d8949ebd42d65cfaf8bdcd1c5f82969cd15c64,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/metrics_seed0.txt,"supplement-only (outputs/, not in git)",2827,2ceef1891afbc0735667845f9ef640ca8a683bb4c66fd568e38422f21380a6bc,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/metrics_seed1.txt,"supplement-only (outputs/, not in git)",2827,5034925eefc96897fde923d7847b3fe217ade43d3b6e6694f5a4392775f08bfe,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/metrics_multiseed.txt,"supplement-only (outputs/, not in git)",2359,2644dd565a6147dd9bb94a47e51060908eaf876307ba6ae6e97a087934a202f0,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/metrics_seed0.txt,"supplement-only (outputs/, not in git)",1957,66fb45f51ce76c7efc633d6035be51caf0207c42959f4b758e14ff6dc9f98f2f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/openweight_summary.csv,"supplement-only (outputs/, not in git)",32355,4b2fcdfd3747875cfa1ac77307e42edfea96dcec02ade011fad5efcec545adfc,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/openweight_summary.md,"supplement-only (outputs/, not in git)",3758,66d1b9862c5785004e4428a63cf4cb8839e22fb4ffed62732fba100a710b9a68,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_matched_seed0.jsonl,"supplement-only (outputs/, not in git)",43823,23f13e717fdf07d7d7c0cd11d51a35b6142425e0a03bc980b3b22f9bbf5a321d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_matched_seed1.jsonl,"supplement-only (outputs/, not in git)",43787,d83bd5c465bfa574c0c1383b5a21be9c90b5d11916f9b107fb73172592a58d46,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_matched_seed2.jsonl,"supplement-only (outputs/, not in git)",43846,41c8ff9f4aac658b75829317d89dcd3b983664d14459dd41e03d3be31fb9c3fc,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_matched_seed3.jsonl,"supplement-only (outputs/, not in git)",43825,e88e0f220554306d8d1c431b84a2cf98a5183dcc201ee18c5da30b483dbdd80e,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_matched_seed4.jsonl,"supplement-only (outputs/, not in git)",43820,032b15a29d06ace6ae41c0257ebcf6a2c16f0d23b4c3069cbd5cfc01e71a9ae5,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_seed0.jsonl,"supplement-only (outputs/, not in git)",42979,aee884ceb8ab82e488558f707d99f11441a93bee0967e5e1ccdc26383bb07ead,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_seed1.jsonl,"supplement-only (outputs/, not in git)",42979,f7a5741ce9ad3e2b1cc75b886560943ecde40e64c880f1d2562ebef848ccd8c6,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_seed2.jsonl,"supplement-only (outputs/, not in git)",42963,aa97e12118a51a4a87b4642188b49b68edff19371bdd1c36141dcd5b43c2d5e3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_seed3.jsonl,"supplement-only (outputs/, not in git)",42979,3e2c74c8b4c67d542950f3b3b41315c21c4bb0e9354e954f3cbed4e509e197ca,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_gate_only_seed4.jsonl,"supplement-only (outputs/, not in git)",42960,e74f03572275d7e64d1214288e00841df4552c6e6df5a45cf296bd6dd98bea04,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",43073,7749938a24386547ed82786aeab5dbb1a5b90a1d40a5389964fc2150299165f1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_full_seed1.jsonl,"supplement-only (outputs/, not in git)",43054,da9336ad5aa8d12db28cf8d531d5614276d77aa7d3598a28ca70749fdbedc30d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_full_seed2.jsonl,"supplement-only (outputs/, not in git)",43071,cc8bb82f50a8deda4c7bb90b7430c89db466ad7f2aa1e3a4033e1f3ac4de4a45,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_full_seed3.jsonl,"supplement-only (outputs/, not in git)",43035,9eacfec848b60eff17fca5b31b9af3006a33aa732ddd3fff2b6ccb7a423a85a1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_full_seed4.jsonl,"supplement-only (outputs/, not in git)",43054,540b83488d79f9a93d7210ab8fc21296a38e6cd47ed71f1d54651085920d1b21,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_no_gate_seed0.jsonl,"supplement-only (outputs/, not in git)",43994,7ab97efdd5c0a947b5887242a05e00696b26157f10c2a9d133f910000f063ae3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_no_gate_seed1.jsonl,"supplement-only (outputs/, not in git)",43959,f132f67e81768620217b1deec772a5ed25135039146d5671695353ef6727cdef,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_no_gate_seed2.jsonl,"supplement-only (outputs/, not in git)",44019,fd87c28bce30c8e4bb826bfd299407cae8a86ed522ea3024ed4af68745324ed5,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_no_gate_seed3.jsonl,"supplement-only (outputs/, not in git)",43976,dcd82e4201f341b8a7f948d39dea3f988f66b0f283c89929e35ac4e1dbf2d41d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/mistral-7b-instruct-v0.3/preds_vigil_no_gate_seed4.jsonl,"supplement-only (outputs/, not in git)",43993,298ee2773cbee45bc3b321a3cf46a324c608cfd85baa1566fbd9350badf11467,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/metrics_multiseed.txt,"supplement-only (outputs/, not in git)",2359,33d54056e39301667a9eb23ba3bd70b621c127f3106d975163a8d62f19f2f55f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/metrics_seed0.txt,"supplement-only (outputs/, not in git)",1957,a86b007c70c98783ef72eca664a459df9866198e08cfaf97bfc5c1c3b504418a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/openweight_summary.csv,"supplement-only (outputs/, not in git)",32656,74dd12d5b5898562c3a25801da767d93099d9143fc168b3f4fcf79f33fe60b94,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/openweight_summary.md,"supplement-only (outputs/, not in git)",3735,bfeb6561360c8cf77187bf09087bb593db8af14ddd5e42a3563332b8b0830aad,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_matched_seed0.jsonl,"supplement-only (outputs/, not in git)",43382,f8d4febe36347ec6b0e855c0ad5ebe756f9708fbcbdf7d57a9ab1db8a6502587,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_matched_seed1.jsonl,"supplement-only (outputs/, not in git)",43229,5413b404bfb21082e75e2b064f69e990c92d5f04b08ed6afd24b179c8f75e4d1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_matched_seed2.jsonl,"supplement-only (outputs/, not in git)",43475,04a90827b7e62e2f084ad4f344cb66ed3b96e04e5258a6b21509ca2c9a056708,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_matched_seed3.jsonl,"supplement-only (outputs/, not in git)",43294,aa27f0577ed1521b8d0e530429b0f5f4fb906f252c6035c7d49d3620b5d054e3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_matched_seed4.jsonl,"supplement-only (outputs/, not in git)",43469,bd1d6bf069ba829b8477cdfd21ce5fda1ac0a46f8e7f9afd7cfbc0503cf04665,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_seed0.jsonl,"supplement-only (outputs/, not in git)",42459,f827c614ad6d47150c6142a4570006bbfd2247b75d25d0b5f953ca0d7644d2a2,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_seed1.jsonl,"supplement-only (outputs/, not in git)",42402,76ed5fce0de9593177890ef242ee4d72b2fd3d769e9593c5a1014e9255217159,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_seed2.jsonl,"supplement-only (outputs/, not in git)",42458,5656da187147faa9c2f790d9b2563c27ddc2f511e9c84d9d4c311eaedde1cb23,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_seed3.jsonl,"supplement-only (outputs/, not in git)",42545,e2771b45984add5b9d71e0258fe1ead6f2f40ce5464c486802b11edbecd20dda,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_gate_only_seed4.jsonl,"supplement-only (outputs/, not in git)",42551,2c9de66d3eed8485e2b62cf6978c106f4f7c4ead861d4d30de1250c42b62b470,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",42991,4bf12c883f6340299dbfb459387de4909f04896829047998d8d946f23a9046ec,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_full_seed1.jsonl,"supplement-only (outputs/, not in git)",42933,b8c315dc4b09beb30df2aeaede61f2c307334242aa222d5a7181b99e2af2267e,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_full_seed2.jsonl,"supplement-only (outputs/, not in git)",43050,759b8ae4c2f5de66a3b37b9efdf5d4018db64f9eff443cd1f2c0694925d38225,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_full_seed3.jsonl,"supplement-only (outputs/, not in git)",42959,44ba1deaea08325763d0dfba62460decf7b7ebe26a183cee04257f2a2cc4a361,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_full_seed4.jsonl,"supplement-only (outputs/, not in git)",42975,7eb80e0021fc67fcc1dc4a4a7758dd243b7e51795f1e7015c38f551b20493685,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_no_gate_seed0.jsonl,"supplement-only (outputs/, not in git)",43751,846269cc91f499e5e510b240114efb6777ed3422ae3ec8256702d5d7acc4d9a2,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_no_gate_seed1.jsonl,"supplement-only (outputs/, not in git)",43655,5de57c4602440dcad86279a43b093018f24086817a3bcd0a265ae382e1896ff4,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_no_gate_seed2.jsonl,"supplement-only (outputs/, not in git)",43868,45c6ecd879a76a9789adc4a1b8ee353154b0a890d3af95f9dc59cfd9f639f43d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_no_gate_seed3.jsonl,"supplement-only (outputs/, not in git)",43723,b37276b75b0a7ef823cdbebc01d4cd7810a2de26005c247a8a44106f3546628b,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/openweight/qwen2.5-7b-instruct/preds_vigil_no_gate_seed4.jsonl,"supplement-only (outputs/, not in git)",43904,108e0db2b2805b24ebbfc27391fb7b08427faa42026c79f0d9153de9509db6c5,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_b5_seed0.jsonl,"supplement-only (outputs/, not in git)",167328,d2bd00d114c86136ceaea432fb18d7e05f0803d2867c81bf9365e0d4a423fd72,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_b5_seed1.jsonl,"supplement-only (outputs/, not in git)",168790,610e230e0b745ad9d66da62b17e7717d9d186c6c0dddf8e949afed6b4fdd87b4,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_date_filter_seed0.jsonl,"supplement-only (outputs/, not in git)",34006,cd42bd3463e7f7b44913a16b52e184eb3a12bae3113bbec3f6587f69bf8d1c9f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_date_filter_seed1.jsonl,"supplement-only (outputs/, not in git)",34027,23258200c16462a05238f2aa845181fb63528b7789c50f17c0a8d4b3fdd0c78a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_gate_only_seed0.jsonl,"supplement-only (outputs/, not in git)",33430,9a13d5eae287c8d4ba9cfc9b070f74e497a9516f5cd097a2a4487147cce4b084,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_gate_only_seed1.jsonl,"supplement-only (outputs/, not in git)",33364,f270dcb478548ed4fc3f365c804789243a79f17e2ceb90e48d9eb5929b7f050a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_posthoc_filter_seed0.jsonl,"supplement-only (outputs/, not in git)",45580,9e27116609aa63a2b31f7a1581f4fcec5f0c017df2198dedb65359d7a5851491,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_posthoc_filter_seed1.jsonl,"supplement-only (outputs/, not in git)",45671,b3a200c0c79ba6609035e41aa2593e27310094c4750fd055f4f9d01043218435,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_vigil_full_seed0.jsonl,"supplement-only (outputs/, not in git)",33954,b5f3323f3d973da9a4720e1aa2152c74556c53f5d608e45091f2f123c2cc4505,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_vigil_full_seed1.jsonl,"supplement-only (outputs/, not in git)",33898,ee7a463b727f83c1f4e5292929b1ab22916a7d9dbc0abd3e00b1ca63c52f5ac0,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_vigil_no_gate_seed0.jsonl,"supplement-only (outputs/, not in git)",34173,967a0c3b471960a5ab0fe74b6bea124c2b5c9abf727cba0b8b737c2bd8994224,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/preds_vigil_no_gate_seed1.jsonl,"supplement-only (outputs/, not in git)",34081,bd846ed7ba663b7d543d544c769399ddbba1eb6853b35711577fa4ecd587d1d4,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/support_gate_cv_summary.csv,"supplement-only (outputs/, not in git)",1784,d775428788b7ba3721a03ccf489106d6112d8467999037792dc5b5fd946c649c,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/support_gate_cv_summary.md,"supplement-only (outputs/, not in git)",5851,a6863f690733f9dc1d47b8d3448e695b3afac44a58ec8723cba32da924269c09,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/support_gate_summary.csv,"supplement-only (outputs/, not in git)",8366,c9db68bced95354db4becf8c76ea819fb3b087f342f16defa2da77f41879ccf2,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/support_gate_summary.md,"supplement-only (outputs/, not in git)",13414,60791ba8849a2e78161ae2465c273e91c10d4c5c031057dfc77b599c19ea7eb1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/temporal_controls_summary.csv,"supplement-only (outputs/, not in git)",2469,ef3b6bbaffa9fec870f0fb6409f1298d7868c364481b4c08cef298f2b963ab69,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/temporal_controls_summary.md,"supplement-only (outputs/, not in git)",1547,bf19a0b942f0b1f5681bbb19efcbafb768c8744a6944559990f48ae1eee7c670,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/validity_algebra_summary.csv,"supplement-only (outputs/, not in git)",1355,323fbb0f2f922558f936864894471426aaca5a3903cd8e8f42faf79993471e6a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/validity_algebra_summary.md,"supplement-only (outputs/, not in git)",8345,714bb9a8f25fa7924560c16ce74bbac6a1c0794f24e78863946f4ebf2e03fc58,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/weighting_paths_summary.csv,"supplement-only (outputs/, not in git)",3032,6797c39fd13bc2768a6d258afc447497664dd7036ffdd2beac54474000ba5009,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/weighting_paths_summary.md,"supplement-only (outputs/, not in git)",8759,c638ee5181b03280bf1c337fb6892b557bca48d44ab698c5754273415aa977e3,staged into the anonymous supplement by experiments/make_supplementary.sh
+372-pair held-out PLRE test file (data/plre_test.jsonl),lost,,,"Lost on a failed disk; no copy exists in git, the tool zips, or the supplement. The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text)."
+per-instance predictions of the 372-pair run,lost,,,Same disk loss; Tables 4--5 and the ablation table report pre-loss point estimates only and cannot be recomputed.
+"VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists",withheld-publication,,,Stated in the paper as released at publication; not in the anonymous supplement.
+annotation guidelines and defendant-frequency table,withheld-publication,,,Stated in the paper as released at publication.
+"P2 citator cross-walk, seeds, agreement statistics, and raw P2 agreement records",withheld-licence,,,The commercial citator product name is omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription.
+"P1 supersession testbed (queries, judgments, scorer)",withheld-publication,,,Stated in the paper as released at publication.
+"treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",withheld-publication,,,Not in this release (Appendix M); not recomputable from the 49-authority registry alone.
+Shepard's / KeyCite citator content,withheld-licence,,,Never redistributed.

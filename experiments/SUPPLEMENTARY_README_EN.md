@@ -16,7 +16,10 @@ CourtListener audit of the 49-authority registry with its primary-record check
 (App. L). Every number
 in that section can therefore be re-derived from this archive alone, either from the published
 files under `outputs/` or by re-running the harness on
-`data/plre_test_100.confirmed.jsonl`.
+`data/plre_test_100.confirmed.jsonl`. The archive also carries
+`MANIFEST_SHA256.csv` (SHA-256 of every repository and output file, plus the
+withheld/lost items with an empty checksum) and `ARTIFACT_AVAILABILITY.md`
+(the availability audit in prose).
 
 ## What the harness does
 
@@ -116,8 +119,21 @@ paired-bootstrap CIs and exact McNemar tests --
 `channel_decomposition_summary.{md,csv}`.
 `analyze_support_gate.py` applies the support gate (Eq. 5: a YES whose
 non-empty cited support contains no open authority is abstained to NO) post hoc
-to the 46 stored runs: 93 changes, all on gold-NO pairs, 0 gold-YES; F1 rises
-wherever it fires -- `support_gate_summary.{md,csv}`.
+to the 66 stored runs: 258 changes in 15 pairs, all on gold-NO pairs, 0 gold-YES;
+F1 rises wherever it fires -- `support_gate_summary.{md,csv}`.
+`analyze_dispute_clustered.py` computes dispute-clustered inference (pair
+bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design
+effects) for the open-weight five-seed contrasts and for stale citations, and a
+conditional McNemar power / minimum detectable effect (MDE) analysis for the
+100-pair / 30-positive / 27-dispute design -- `dispute_clustered_summary.{md,csv}`.
+`analyze_support_gate_cv.py` re-evaluates the frozen support gate on held-out
+folds of the stored runs (leave-one-archetype-out, leave-one-dispute-out,
+corrected dispute-cluster bootstrap and 2-fold checks) and quantifies gold-YES
+weakened-authority risk (single-open-support exposure, a counterfactual and the
+break-even number of gold-YES losses) -- `support_gate_cv_summary.{md,csv}`.
+`audit_artifact_availability.py` writes `MANIFEST_SHA256.csv` and
+`ARTIFACT_AVAILABILITY.md`, the checksum list and availability audit of every
+repository and supplement artifact.
 `export_label_review.py` (optional, needs `openpyxl`) rebuilds the review
 workbook from the pair files.
 
@@ -141,6 +157,8 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_weighting_paths.py  analyze_loao_instability.py
            analyze_defendant_complexity.py  analyze_validity_algebra.py
            analyze_channel_decomposition.py  analyze_support_gate.py
+           analyze_dispute_clustered.py  analyze_support_gate_cv.py
+           analyze_temporal_controls.py  audit_artifact_availability.py
            run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -198,8 +216,10 @@ seed, so the numbers can be checked without spending API budget:
 | `crossmodel/subset39.jsonl` | the 39-pair subset (20 distractor + 19 non-distractor) used for GPT-OSS-20B |
 | `crossmodel_summary.md` / `.csv` | `analyze_crossmodel.py`: condition scores, paired contrasts and pairwise inter-model agreement |
 | `openweight/qwen2.5-7b-instruct/preds_{condition}_seed{0..4}.jsonl` | `run_openweight_eval.py` on Kaggle GPU (Tesla T4, 4-bit NF4): Qwen2.5-7B-Instruct, four core conditions, seeds 0--4, 100 pairs each (2,000 calls) |
+| `openweight/mistral-7b-instruct-v0.3/preds_{condition}_seed{0..4}.jsonl` | the same runner on a second family: Mistral-7B-Instruct-v0.3, four core conditions, seeds 0--4, 100 pairs each (2,000 calls) |
 | `openweight/qwen2.5-7b-instruct/metrics_seed0.txt`, `metrics_multiseed.txt` | `compute_metrics.py` and `multi_seed_summary.py` reports of the open-weight run |
 | `openweight/qwen2.5-7b-instruct/openweight_summary.md` / `.csv` | `analyze_openweight_multiseed.py`: per-seed scores, paired contrasts per seed and pooled over seeds, non-distractor subset, and agreement with GPT-4o / Gemini seed 0 |
+| `openweight/mistral-7b-instruct-v0.3/openweight_summary.md` / `.csv` | the same for Mistral-7B-Instruct-v0.3 |
 | `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `inference_summary.md` / `.csv` | `analyze_inference.py`: paired contrasts by model and seed, stratified pooled exact McNemar tests with odds-ratio CIs and paired-bootstrap CIs, per-archetype error decomposition, and the 25 full runs |
 | `generalization_summary.md` / `.csv` | `analyze_generalization.py`: per-archetype P/R/F1 for all conditions, leave-one-archetype-out contrasts and condition-selection transfer, dispute composition, top-3 defendant exclusion/inclusion sensitivity, dispute-cluster bootstrap, dispute-level sign-flip p, leave-one-dispute-out ranges, dispute-balanced F1 and dispute-blocked selection |
@@ -208,7 +228,10 @@ seed, so the numbers can be checked without spending API budget:
 | `defendant_complexity_summary.md` / `.csv` | `analyze_defendant_complexity.py`: covariate balance (top-3 vs. other, permutation p), label shift by defendant group and by gold x weakened-label strata, stratified permutation test, authority-level attribution, and per-dispute counts |
 | `validity_algebra_summary.md` / `.csv` | `analyze_validity_algebra.py`: the 9 closing and 3 weakening edges of the registry with their quotes, grounded vs. interval closure at the 26 query dates, reinstatement exposure, and the point-in-time audit of the 243 passage instances (1/21 premature closure, 11 post-query passages, 45/46 NO on `plre_00020`) |
 | `channel_decomposition_summary.md` / `.csv` | `analyze_channel_decomposition.py`: condition F1 and the exact three-channel terms per replication, pooled contrasts with bootstrap CIs and exact McNemar p, and unweighted family means |
-| `support_gate_summary.md` / `.csv` | `analyze_support_gate.py`: the support gate (validity-consistent abstention) on the 46 stored runs: flips per pair (6 pairs, 93 changes, all gold-NO), F1 before/after by family and condition, and the per-run table |
+| `support_gate_summary.md` / `.csv` | `analyze_support_gate.py`: the support gate (validity-consistent abstention) on the 66 stored runs: flips per pair (15 pairs, 258 changes, all gold-NO), F1 before/after by family and condition, the per-run table, and the dispute-level checks |
+| `support_gate_cv_summary.md` / `.csv` | `analyze_support_gate_cv.py`: retrospective leave-one-archetype-out and leave-one-dispute-out cross-validation of the frozen support gate, the corrected dispute-cluster bootstrap and 2-fold checks, and the gold-YES weakened-authority risk (single-open-support exposure, counterfactual, break-even) |
+| `dispute_clustered_summary.md` / `.csv` | `analyze_dispute_clustered.py`: dispute-clustered inference for the open-weight five-seed contrasts and stale citations, and the conditional McNemar power / MDE analysis for 100 pairs / 30 positives / 27 disputes |
+| `temporal_controls_summary.md` / `.csv` | `analyze_temporal_controls.py`: the document-date filter and the recency-decay reranker audited on the released candidate passages |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
 

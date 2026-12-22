@@ -49,10 +49,13 @@ support, not legal advice.
   stored runs, it changes 258 answers, all on gold-NO pairs (0 gold-YES):
   GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
   (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
-  Dispute-level checks: cluster-bootstrap mean ΔF1 +0.040 [+0.001, +0.093];
-  dispute-blocked 2-fold held-out mean +0.043 (0 gold-YES flips, 200 splits);
-  leave-one-dispute-out +0.016 to +0.045; flip purity 258/258
-  (one-sided CP 95% lower 0.989).
+  Retrospective dispute-level checks: cluster-bootstrap mean ΔF1 +0.038
+  [+0.001, +0.090]; dispute-blocked 2-fold held-out mean +0.040 (0 gold-YES
+  flips, 200 splits); leave-one-dispute-out +0.015 to +0.042; leave-one-
+  archetype-out +0.018 to +0.051; flip purity 258/258 (one-sided CP 95%
+  lower 0.989). The gain is fragile to gold-YES losses (a median of 3 wrong
+  gold-YES abstentions erases it; weakening the sole open authority of the
+  three single-open gold-YES pairs gives mean ΔF1 −0.004).
 - **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
   none) + (gate only − matched) + (Full − gate only)` separates the removal,
   announcement and label-display channels. Pooled over 8 four-condition strata
@@ -62,7 +65,7 @@ support, not legal advice.
   label display −0.023, total −0.010; both channels reverse sign by family
   (announcement positive on GPT-4o/Gemini, negative on Qwen/Mistral; label
   display toward YES on GPT-4o, null on Gemini, toward NO on Qwen/Mistral).
-- **Model families and open-weight replication (Appendices K.4, K.13).** GPT-4o,
+- **Model families and open-weight replication (Appendices K.4, K.14).** GPT-4o,
   Gemini 3.5 Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B agree on 81–94% of
   decisions. A five-seed Qwen2.5-7B-Instruct run (4-bit NF4 on a Tesla T4, four
   conditions × seeds 0–4 × 100 pairs = 2,000 calls) gives F1 0.797 ± 0.021
@@ -88,7 +91,7 @@ support, not legal advice.
   and 0.81 against a citator (400 edges); errors are asymmetric (missed negative
   actions 20.4% vs. action-changing false actions 4.5%; material Narrows is
   weakest, F1 0.75).
-- **Blind annotation and CourtListener audit (Appendices K.12, L).** A single
+- **Blind annotation and CourtListener audit (Appendices K.13, L).** A single
   blind annotator labeled the 50-pair kit at accuracy 0.980 (49/50; 95% CI
   0.940–1.000) and Cohen's κ 0.953; this is a single-rater check on half the
   set, not independent adjudication. CourtListener resolves 39/49 authorities;
@@ -120,6 +123,7 @@ vigil/
 | [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
 | [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
+| [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
 | [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
 | [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
 
@@ -133,7 +137,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 160 passed, offline, no API access
+python -m pytest -q tests          # 178 passed, 1 skipped with outputs/ restored; 61 passed, 118 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -143,8 +147,11 @@ predictions and confirmed pairs under `outputs/` (no API key, no network):
 ```bash
 python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
 python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
+python scripts/analyze_support_gate_cv.py       # Appendix N: retrospective CV of the frozen support gate and gold-YES risk
+python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power
+python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
 python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
-python scripts/analyze_openweight_multiseed.py  # Appendix K.13: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
+python scripts/analyze_openweight_multiseed.py  # Appendix K.14/K.15: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
 python scripts/analyze_temporal_controls.py    # Appendix N: date filter vs. recency-decay reranker
 python scripts/analyze_generalization.py        # Appendix K.8: LOAO, disputes, top-3 defendants
 python scripts/analyze_matched_gate.py --data data/plre_test_100.confirmed.jsonl      # Appendix K.3: prompt-matched gate control
@@ -173,7 +180,7 @@ only the expected line-number margin errors appear. The anonymous
 supplementary archive is built and scanned by:
 
 ```bash
-bash experiments/make_supplementary.sh    # expected: OK: 171 files -> experiments/dist/supplementary_anonymous.zip
+bash experiments/make_supplementary.sh    # expected: OK: 209 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,

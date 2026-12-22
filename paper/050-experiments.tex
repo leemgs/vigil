@@ -49,23 +49,23 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \paragraph{Removal versus prompt wording.}
 At seed 0 (the values in Table~\ref{tab:controlled}; seeds 0--1 means: gate only 0.902, no gate 0.851; Appendix~\ref{app:controlled}), gate only raises F1 from 0.857 to 0.896 without stale citations but announces the removal.
 Matched (no-gate prompt, same passages dropped): F1 0.853 (1 corrected, 1 broken), 0 of 80 identical-input pairs change; pooled over four replications, removal corrects 3 and breaks 6 ($p=0.51$), against 16 and 3 for the announced prompt ($p=0.004$).
+With the dispute as the unit, sign-flip tests give $p=0.055$ (announced prompt) and $p=0.094$ (GPT-4o labels) against pair-level $p=0.004$; the conditional McNemar MDE is $e=0.49$--$0.82$ (Appendix~\ref{app:dispute_clustered}).
 The gain is the prompt sentence; removal keeps closed authorities out of context (0 vs.\ 1/107 stale).
 
 \paragraph{Why a date filter cannot reach closure.}
-All 21 closed passages pre-date their query, so the date filter removes none and changes no decision; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
+All 21 closed passages pre-date the query: the date filter removes none (0.870 vs.\ 0.857 on identical passages; Appendix~\ref{app:mechanism}).
 
 \paragraph{Prompt-label interference.}
 \sysname{} Full and gate only see the same passages and differ only in the \texttt{validity=} field and its sentence.
 Labels add GPT-4o false positives on identical evidence (13 vs.\ 7 at seed 0; 15 vs.\ 6 at seed 1) with no added true positive.
 Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$), while Gemini 3.5 Flash-Lite shows none (9 against 8, $p=1.0$): labels are an unreliable framing cue (Observation~\ref{obs:labels}; Corollary~\ref{cor:asymmetry}).
-Across API models from four families (GPT-4o, Gemini 3.5 Flash-Lite, GPT-OSS, Qwen 3.8-27B; seed-0, shared pairs and conditions; Appendix~\ref{app:crossmodel}) agreement is 81--94\% ($\kappa$ 0.61--0.86); the 4-bit 7B open-weight families agree with GPT-4o and Gemini on 78--88\% (Qwen2.5-7B-Instruct) and 57--70\% (Mistral-7B-Instruct-v0.3).
+Across four API model families (GPT-4o, Gemini 3.5 Flash-Lite, GPT-OSS, Qwen 3.8-27B; seed-0, shared pairs/conditions; Appendix~\ref{app:crossmodel}) agreement is 81--94\% ($\kappa$ 0.61--0.86); the 4-bit 7B open-weight families agree on 78--88\% (Qwen2.5-7B) and 57--70\% (Mistral-7B).
 
 \paragraph{Error anatomy.}
 Errors are precision errors; stale citations occur only where closed passages can enter (8 of 2{,}597, none gated).
-On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and correct; all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
 
 \paragraph{Support gate and channel decomposition.}
-Post hoc on the 66 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate; the no-gate $+$ support-gate case supplies the registry statuses externally, an oracle-status post-hoc check, not a prompt-matched condition). Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.040$ $[+0.001,+0.093]$, held-out $+0.043$; Appendix~\ref{app:channels}).
+Post hoc on the 66 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate; the no-gate $+$ support-gate case supplies the registry statuses externally, an oracle-status post-hoc check, not a prompt-matched condition). Retrospective dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.038$ $[+0.001,+0.090]$, held-out $+0.040$; Appendix~\ref{app:channels}).
 The channels telescope exactly: pooled over 13 four-condition replications, removal is $+0.006$ $[-0.008,+0.020]$, announcement $-0.021$ $[-0.038,-0.003]$, label display $+0.001$ $[-0.019,+0.020]$; both channels reverse sign across families (Appendix~\ref{app:channels}).
 
 \subsection{Secondary Reference: Pre-Loss 372-Pair \plre{} Results}

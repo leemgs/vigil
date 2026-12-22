@@ -57,6 +57,8 @@ if [[ -f "$SRC/blind_annotation/blind_50_annotator.csv" ]]; then
   done
 fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
+# Checksum manifest and availability audit of the repository and outputs.
+cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
   mkdir -p "$ROOT/extra"
   cp -r "$d" "$ROOT/extra/$(basename "$d")"
@@ -78,6 +80,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'error_anatomy.*' 'inference_summary.*' 'generalization_summary.*' \
              'weighting_paths_summary.*' 'loao_instability_summary.*' 'defendant_complexity_summary.*' \
              'validity_algebra_summary.*' 'channel_decomposition_summary.*' 'support_gate_summary.*' 'temporal_controls_summary.*' \
+             'dispute_clustered_summary.*' 'support_gate_cv_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md'; do
