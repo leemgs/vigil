@@ -2204,7 +2204,7 @@ Table~\ref{tab:availability} separates what is in the anonymized supplementary m
 The supplementary archive is staged by \path{experiments/make_supplementary.sh}: the git repository carries the harness, tests, data, registry and schemas, while the per-instance predictions and aggregate summaries live only under \path{outputs/} (git-ignored) and travel inside the archive.
 \path{experiments/plre_reexperiment/MANIFEST_SHA256.csv} lists the SHA-256 of every committed file and every file under \path{outputs/} (and, with an empty checksum, each withheld or lost artifact); \path{ARTIFACT_AVAILABILITY.md} gives the same partition in prose.
 Nothing in the supplement depends on the withheld or lost data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
-For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the 26 query-date closure states (1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
+For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the query-state table at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
 The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
 The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
@@ -2226,7 +2226,7 @@ Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight r
 50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & committed \\
 Schemas and empty templates of the other splits & committed \\
 Legacy harness backup; 372 blank record shells (no labels); synthetic test data & committed, not results \\
-Released 49-authority primary-benchmark subgraph: nodes/edges (9 closing $+$ 3 weakening), intervals, 26 query-date states, 27 dispute clusters, archetype summary; data/graph card & committed \\
+Released 49-authority primary-benchmark subgraph: nodes/edges (9 closing $+$ 3 weakening), intervals, query-state rows at 26 query dates (1,274), 27 dispute clusters, archetype summary; data/graph card & committed \\
 One-command reproduction check (\texttt{reproduce\_vigil.py}: \texttt{--mode full} / \texttt{bare}) & committed \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{In the anonymous supplementary archive only (\path{outputs/}, not in git)}} \\
@@ -2332,7 +2332,9 @@ $\rho$ & design eff. & effective $n$ & HW ($0.7$) & HW ($0.5$) \\
 \end{table}
 
 \paragraph{Frozen packet checksums.}
-The blind kit files given to annotators are frozen; their SHA-256 digests (verified against the kit's \texttt{SHA256SUMS.txt}) are listed in Table~\ref{tab:humanchecksums-vigil}.
+The blind kit files given to annotators, and the kit's \texttt{SHA256SUMS.txt} manifest, are frozen and stored locally by the authors; they are not bundled in this anonymous repository, so the digests cannot be recomputed from files released here.
+Their SHA-256 digests, verified against the local \texttt{SHA256SUMS.txt}, are listed in Table~\ref{tab:humanchecksums-vigil}.
+What is checkable from the repository is the deterministic export: \texttt{scripts/human\_eval\_protocol.py --verify-export} re-checks the packet structure from the committed 100-pair file ($100$ rows, $30$~YES/$70$~NO, $20$ per archetype, $27$ disputes, $20$ distractors, empty response columns).
 The key files (mapping, gold labels, model predictions) and author identifiers are excluded from the repository and this paper.
 
 \begin{table*}[t]

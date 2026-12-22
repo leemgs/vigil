@@ -21,7 +21,7 @@ files under `outputs/` or by re-running the harness on
 withheld/lost items with an empty checksum), `ARTIFACT_AVAILABILITY.md`
 (the availability audit in prose), and `DATA_AND_GRAPH_CARD.md` (the anonymous
 data and authority-graph card). The released 49-authority subgraph, validity
-intervals, query-date closure states, dispute clusters and archetype summary
+intervals, query-state rows at 26 query dates (1,274 = 49 authorities x 26), dispute clusters and archetype summary
 are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
 `data/authority_query_states.csv`, `data/dispute_clusters.csv` and
 `data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
@@ -34,8 +34,8 @@ without `outputs/`).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 266 rows, of
-  which 258 are hashed files (136 committed in the git repository and 122 under
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 268 rows, of
+  which 260 are hashed files (138 committed in the git repository and 122 under
   `outputs/`, this archive only) and 8 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -45,8 +45,8 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 70 passed, 121 skipped; with
-  `outputs/`: 190 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 76 passed, 121 skipped; with
+  `outputs/`: 196 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
   `python reproduce_vigil.py --mode full` (requires `outputs/`, 233 checks) or
   `python reproduce_vigil.py --mode bare` (no `outputs/`, 45 checks). In full

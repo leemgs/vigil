@@ -88,7 +88,7 @@ WITHHELD_DETAILS = [
         "status": "withheld-publication",
         "counts_schema": "1,812 nodes / 4,760 edges; node fields (doc_id, case_name, court, decision_date, validity_status); edge fields (source_doc_id, target_doc_id, relation, edge_date, confidence, evidence span, extraction record). The released subgraph in data/authority_graph_edges.csv has 49 nodes and 12 edges (9 closing + 3 weakening) transcribed only where the registry treatment_note names the source decision.",
         "sha256": "not published (global graph absent; not reconstructible from the 49-authority registry alone)",
-        "boundary": "No vertex or edge of the global graph is fabricated here. Only the 49-authority primary-benchmark subgraph, its intervals, 26 query-date closure states and 27 dispute clusters are released.",
+        "boundary": "No vertex or edge of the global graph is fabricated here. Only the 49-authority primary-benchmark subgraph, its intervals, the 1,274 query-state rows (49 authorities x 26 query dates) and 27 dispute clusters are released.",
     },
     {
         "artifact": "Annotation guidelines and defendant-frequency table",
@@ -299,7 +299,7 @@ def main() -> None:
     if "graph_nodes" in facts:
         a(f"- Released authority subgraph: {facts['graph_nodes']} nodes, {facts['graph_edges']} edges "
           f"({facts['graph_closing_edges']} closing + {facts['graph_weakening_edges']} weakening), "
-          f"{facts['graph_query_states']} query-date closure states (49 x 26), "
+          f"{facts['graph_query_states']} query-state rows (49 authorities x 26 query dates), "
           f"{facts['graph_disputes']} dispute clusters, {facts['graph_archetypes']} archetypes; "
           f"exports and DATA_AND_GRAPH_CARD.md current: {facts['graph_exports_current']}.")
         a("- New committed data files: `data/authority_graph_nodes.csv`, `data/authority_graph_edges.csv`, "
@@ -334,10 +334,10 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-22 (updated after adding the authority-graph and reproduction tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 70 passed, 121 skipped, 0 failed.")
+    a("- Measured test status on 2026-12-23 (updated after adding the human-evaluation protocol tests):")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 76 passed, 121 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 190 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 196 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
