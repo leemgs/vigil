@@ -1,0 +1,28 @@
+dispute_id,defendant_proxy,n_pairs,gold_yes,gold_no,n_stale_distractors,archetypes,pair_ids,n_authorities,authorities,query_date_min,query_date_max
+d_kadrey,Meta Platforms,11,0,11,0,model-weight release; output reproduction,plre_00030; plre_00047; plre_00048; plre_00049; plre_00050; plre_00051; plre_00053; plre_00054; plre_00055; plre_00056; plre_00057,8,t_andersen_2024; t_bartz_2025; t_doe_github_2024; t_hachette_2023; t_kadrey_2025; t_oracle_scotus_2021; t_ross_2025; w_kadrey_2023,2024-08-01,2025-09-01
+d_oracle,Google,10,0,10,10,model-weight release; output reproduction; training-data ingestion,plre_00012; plre_00015; plre_00016; plre_00017; plre_00018; plre_00027; plre_00028; plre_00033; plre_00058; plre_00059,8,t_andersen_2024; t_doe_github_2024; t_google_books_2015; t_oracle_fedcir_2018; t_oracle_fedcir_2018b; t_oracle_scotus_2021; t_warhol_2023; w_kadrey_2023,2024-02-01,2025-01-01
+d_bartz,Anthropic,8,4,4,0,model-weight release; training-data ingestion,plre_00001; plre_00007; plre_00008; plre_00009; plre_00013; plre_00041; plre_00044; plre_00046,9,t_andersen_2024; t_bartz_2025; t_google_books_2015; t_harper_row_1985; t_hathitrust_2014; t_kadrey_2025; t_ross_2025; t_tremblay_2024; w_kadrey_2023,2025-07-01,2025-09-01
+d_andersen,Stability AI,7,2,5,4,model-weight release; output reproduction; training-data ingestion,plre_00003; plre_00019; plre_00020; plre_00029; plre_00039; plre_00043; plre_00060,8,t_andersen_2023; t_andersen_2024; t_doe_github_2024; t_harper_row_1985; t_kadrey_2025; t_rawstory_2024b; t_warhol_2023; w_kadrey_2023,2024-09-01,2025-03-01
+d_walters,OpenAI,7,0,7,0,deployment / product liability,plre_00067; plre_00068; plre_00071; plre_00072; plre_00078; plre_00079; plre_00080,4,d_garcia_2025; d_mobley_2024; d_moffatt_2024; d_walters_2025,2025-06-01,2025-06-01
+d_google_books,Google,6,0,6,0,output reproduction; training-data ingestion,plre_00014; plre_00032; plre_00034; plre_00036; plre_00038; plre_00040,5,t_google_books_2015; t_hachette_2023; t_hachette_ca2_2024; t_harper_row_1985; t_kadrey_2025,2024-03-01,2025-04-01
+d_gonzalez,Google,4,3,1,3,deployment / product liability,plre_00061; plre_00062; plre_00063; plre_00069,6,d_garcia_2025; d_gonzalez_2021; d_gonzalez_2021b; d_gonzalez_2023; d_moffatt_2024; d_walters_2025,2024-06-01,2025-07-01
+d_hachette,Internet Archive,4,2,2,0,model-weight release; output reproduction; training-data ingestion,plre_00005; plre_00010; plre_00025; plre_00052,6,t_google_books_2015; t_hachette_2023; t_hachette_ca2_2024; t_harper_row_1985; t_sega_1992; w_kadrey_2023,2023-06-01,2025-04-01
+d_lehrman,Lovo,4,2,2,0,privacy / publicity,plre_00082; plre_00086; plre_00092; plre_00098,3,p_lehrman_2025; p_maloney_2017; p_young_2024,2025-08-01,2025-08-01
+d_maloney,T3Media,4,0,4,0,privacy / publicity,plre_00087; plre_00093; plre_00097; plre_00099,4,p_maloney_2017; p_young_2024; t_goldman_2018; t_perfect10_2007,2024-04-01,2024-12-01
+d_ross,ROSS Intelligence,4,4,0,0,model-weight release; training-data ingestion,plre_00002; plre_00006; plre_00042; plre_00045,7,t_google_books_2015; t_hachette_2023; t_meta_brightdata_2024; t_ross_2025; t_sony_2000; t_warhol_2023; w_kadrey_2023,2025-03-01,2025-06-01
+d_young,NeoCortext,4,2,2,0,privacy / publicity,plre_00081; plre_00085; plre_00090; plre_00091,2,p_maloney_2017; p_young_2024,2025-01-01,2025-01-01
+d_dinerstein,Google,3,0,3,0,privacy / publicity,plre_00088; plre_00089; plre_00096,3,p_clearview_2025; p_dinerstein_2023; p_patel_2019,2024-02-01,2024-09-01
+d_mobley,Workday,3,1,2,0,deployment / product liability,plre_00064; plre_00070; plre_00076,2,d_itutor_2023; d_mobley_2024,2024-09-01,2024-09-01
+d_clearview,Clearview AI,2,1,1,0,privacy / publicity,plre_00083; plre_00100,3,p_clearview_2025; p_patel_2019; p_rosenbach_2019,2025-04-01,2025-04-01
+d_concord,Anthropic,2,1,1,0,output reproduction,plre_00024; plre_00031,4,t_concord_2025; t_harper_row_1985; t_kadrey_2025; t_warhol_2023,2025-06-01,2025-06-01
+d_doe_github,GitHub,2,0,2,0,output reproduction,plre_00035; plre_00037,3,t_doe_github_2024; t_google_books_2015; t_oracle_scotus_2021,2024-06-01,2024-09-01
+d_fox,TVEyes,2,2,0,2,output reproduction,plre_00021; plre_00022,5,t_fox_2015; t_fox_2015b; t_fox_2018; t_harper_row_1985; t_warhol_2023,2020-06-01,2025-05-01
+d_garcia,Character Technologies,2,0,2,0,deployment / product liability,plre_00075; plre_00077,2,d_garcia_2025; d_walters_2025,2025-06-01,2025-06-01
+d_itutor,iTutorGroup,2,1,1,0,deployment / product liability,plre_00066; plre_00074,2,d_itutor_2023; d_mobley_2024,2023-10-01,2024-01-01
+d_mata,Avianca,2,1,1,0,deployment / product liability,plre_00065; plre_00073,2,d_mata_2023; d_park_2024,2024-03-01,2024-06-01
+d_rosenbach,Six Flags,2,1,1,0,privacy / publicity,plre_00084; plre_00094,3,p_cothron_2023; p_patel_2019; p_rosenbach_2019,2024-01-01,2024-03-01
+d_brightdata,Bright Data,1,0,1,0,training-data ingestion,plre_00011,2,t_google_books_2015; t_meta_brightdata_2024,2024-06-01,2024-06-01
+d_harper_row,Nation Enterprises,1,1,0,0,output reproduction,plre_00026,3,t_hachette_ca2_2024; t_harper_row_1985; t_warhol_2023,2024-11-01,2024-11-01
+d_nyt,Microsoft,1,1,0,0,training-data ingestion,plre_00004,3,t_harper_row_1985; t_nyt_2025; t_warhol_2023,2025-05-01,2025-05-01
+d_patel,Facebook,1,0,1,0,privacy / publicity,plre_00095,2,p_patel_2019; p_rosenbach_2019,2024-07-01,2024-07-01
+d_rawstory,OpenAI,1,1,0,1,output reproduction,plre_00023,3,t_dailynews_2025; t_intercept_2025; t_rawstory_2024,2025-06-01,2025-06-01

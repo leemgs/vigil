@@ -4,9 +4,10 @@ LICENSE.md,repo,11358,cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc
 README.md,repo,13901,c5c954c69c43f8a49b79cae895bb9e89f074d6cb814a2124e628c8d7a031fef8,
 assets/vigil-logo.png,repo,730099,5210b15701d49cba100ed497ab07e41e70e39094533196b02f0dff22a14b23f8,
 experiments/.gitignore,repo,67,434b957a83128f352f9eae139c5ad2848bb20e840f74a37f75c8ad73ba1018ab,
-experiments/SUPPLEMENTARY_README_EN.md,repo,25274,70ababfd71ce6e42d68180b51140d5a917c6b9ade7d50c30783f4e8576834bd5,
-experiments/make_supplementary.sh,repo,7765,bb8b659e4cdd8dbec439992dcbc9bd7a9bc312857ae42eec8674f3f145a532ea,
+experiments/SUPPLEMENTARY_README_EN.md,repo,31971,73613e42c451dcd0fd00b7f1a4d6109bc19ee2ad3eaee179cca7d249c8b3c26c,
+experiments/make_supplementary.sh,repo,8960,772dd54600f4ebbcd939ea2dab2052f28e7b8ff747ed7f75039bc9355a99e3a5,
 experiments/plre_reexperiment/.gitignore,repo,718,f88a9218f6545cfcab8ee44ad9bcf5635dddfea1f57309a6a4236ac4fb6b9adb,
+experiments/plre_reexperiment/DATA_AND_GRAPH_CARD.md,repo-data,18166,ebbe0ca3be4c0b1d79bc0d4ac3dbe631dd237b43062179c5b93c95508ed390c8,
 experiments/plre_reexperiment/README.md,repo,31145,0a84d220d093bde3bbe2cdb5639de72f464466446f3154b4149f1781de23c9fb,
 experiments/plre_reexperiment/blind_annotation/README.md,repo-blind-annotation,5036,c1095796d80fcd5a0acd78dad15dd76d04162f33d80ac46534ba085a4615bafb,
 experiments/plre_reexperiment/blind_annotation/blind_50_annotator.csv,repo-blind-annotation,69772,12ad4ade22c2f84041a3ffdc128735987baa0fc8ff0565688e50f4f1d25a6093,
@@ -14,9 +15,15 @@ experiments/plre_reexperiment/blind_annotation/blind_50_annotator_labeled.csv,re
 experiments/plre_reexperiment/blind_annotation/blind_50_score.json,repo-blind-annotation,8085,08b5dcd54deeee2961646b25d059e6636322c8fbbc7645bb3787a942c92e5a6f,
 experiments/plre_reexperiment/blind_annotation/blind_50_score.md,repo-blind-annotation,1332,ae5f734c12738392544d29dcb53b680c41952f6f4ee02894b4a5a0bc6d048ee5,
 experiments/plre_reexperiment/data/FIELD_DICTIONARY.csv,repo-data,3470,3c3702215b25666d6002ae32739a624626ef57fae01e65022b090e0451ea7087,
-experiments/plre_reexperiment/data/README_DATA.md,repo-data,7691,cdcc6d79cff2d43285ed2899edf15891952104aaf2a94774f2c473cef71380b8,
+experiments/plre_reexperiment/data/README_DATA.md,repo-data,9113,8d9e639731df5b33620c52017f74595f41e2a9ba34509c49053340c53e3fc3ff,
 experiments/plre_reexperiment/data/SCHEMA.md,repo-data,2891,145386ce8b28cbfd11f2bfd034e2951843570ecfc442090543ce5cea2bd95763,
+experiments/plre_reexperiment/data/archetype_summary.csv,repo-data,544,42f91794d8bf8d52de5539a96536e92451250e52a80fd5d75169067150cdc346,
 experiments/plre_reexperiment/data/authorities_2020_2025.csv,repo-data,19736,87a628001e99884acdbfd3cb144dfaed2de62b168de3490d62a05cf65846e403,
+experiments/plre_reexperiment/data/authority_graph_edges.csv,repo-data,1916,92ebdd2f6a82ed379ab8499bc32641df3d2c994fa597e5b52986109019d29549,
+experiments/plre_reexperiment/data/authority_graph_nodes.csv,repo-data,9014,fc0e1acfd699e7acb1631a9641b3eb2202404bb42c2c27bbef14bb7632c77a12,
+experiments/plre_reexperiment/data/authority_query_states.csv,repo-data,60684,be5a4e8404e8a50f42a47937de0a2af39ca23998a05abe1e9972612a485b6139,
+experiments/plre_reexperiment/data/authority_validity_intervals.csv,repo-data,5935,4575bcce1baa2103e905ae90bcef33efd62b60abe5cff5e663fee07a972cfbf9,
+experiments/plre_reexperiment/data/dispute_clusters.csv,repo-data,5458,c7386ed9670a6a4fb63bd1068fe50e6319178dc806296a76d92c9a33c9978060,
 experiments/plre_reexperiment/data/dispute_map.template.csv,repo-data,429,96b525e40b3a20b93b29efe58920254e1e241a58857ac08a7aa98283439ae39d,
 experiments/plre_reexperiment/data/label_review_meta.json,repo-data,200,2a1b8f38853613914282023ae513ff629f4a1be50be2c016a93f34b605d08c49,
 experiments/plre_reexperiment/data/label_review_sheet.csv,repo-data,46073,cc6e5eba3c7269f5d0f140b92aa2af7cf2e1f67b235aa050fa0f26f5797eec1f,
@@ -30,6 +37,7 @@ experiments/plre_reexperiment/data/plre_train.template.jsonl,repo-data,1249,7a16
 experiments/plre_reexperiment/data/plre_val.template.jsonl,repo-data,616,266dadb88056faf59e41d2a7c1de3094771840cb64063c98018643f0380a246f,
 experiments/plre_reexperiment/data/triage_test.template.jsonl,repo-data,669,e8fad8e3d0ebaf12fdbe906915623aa51ea6b5992370ef29e981b5536ef504cc,
 experiments/plre_reexperiment/notebooks/plre_openweight_5seed_kaggle.ipynb,repo-notebook,8037,2ef62d2abffd10408a3a945c37b668db9035c1b2ce607ab061a7c39592f04a95,
+experiments/plre_reexperiment/reproduce_vigil.py,repo-code,45269,a3b58f080bae761a7fc35b51c3d3588257e46142669322c3e5e1cf70f0e0c481,
 experiments/plre_reexperiment/requirements-lock.txt,repo,587,6313adc74cbea4c73311068f511a4f71c616b93cf16268979d1ee5f83f279b1f,
 experiments/plre_reexperiment/requirements-openweight.txt,repo,390,116f43042f108eb7c366b6013ffc094df24b9ae38ac74bdd1fba069831fd02d6,
 experiments/plre_reexperiment/requirements.txt,repo,41,55e87e4cd5f5681d83d1d67bf369c45605a186b7cb34b5c98637faf293b72eee,
@@ -51,13 +59,14 @@ experiments/plre_reexperiment/scripts/analyze_temporal_controls.py,repo-code,951
 experiments/plre_reexperiment/scripts/analyze_validity_algebra.py,repo-code,34850,eb2f638ff139e832d5fea528b7ca77dccf1dbb648e173612bf0c2a6b821a54d2,
 experiments/plre_reexperiment/scripts/analyze_weighting_paths.py,repo-code,24990,c3a6150dc63cb8e01b243f9ac84e9fa95f2c371972aaf24bc93125a449a8f8ee,
 experiments/plre_reexperiment/scripts/apply_label_review.py,repo-code,3052,df047eb20455581bdf4e3c274a74b16e621069c2cd4a277d923a8a283d7818f7,
-experiments/plre_reexperiment/scripts/audit_artifact_availability.py,repo-code,15464,d2ba4c4169e1e34e5fd0942a211b1d0b02961db2bbe82b2d5d5ca1698fd8ce52,
+experiments/plre_reexperiment/scripts/audit_artifact_availability.py,repo-code,25433,facbcb837b1809be7efdc2e602d6d343039be9598146a3e5e66c87b98524111f,
 experiments/plre_reexperiment/scripts/audit_courtlistener.py,repo-code,19940,f63323d5712249040627bed60d0d9561db15e8a77e6a4a93f28979ab1a8966d9,
 experiments/plre_reexperiment/scripts/blind_annotation_kit.py,repo-code,28447,e20eede98a6b9c45101c6d114c1c2be7f6937e16c87a1266eca1bea1e76d11f3,
 experiments/plre_reexperiment/scripts/build_plre_100.py,repo-code,90852,35b79e80adba12388d05fb3d7ca66d4da0a8354eaa8fe9792a41bd2a05be25aa,
 experiments/plre_reexperiment/scripts/compute_metrics.py,repo-code,7156,829adfe0ce95b2a63d7a30204f38e3692ecdf032cfdf98658270b00f3ccf83af,
 experiments/plre_reexperiment/scripts/config.py,repo-code,1133,ad31758aba4988848d1e1c4946167d43c07b5c4e67cc8879c7e75dd8dc71e1a5,
 experiments/plre_reexperiment/scripts/error_analysis.py,repo-code,7248,e69961769cba4808696c29fe8f3e02a0f73fa5d26681016ff6ff5de63f3d270e,
+experiments/plre_reexperiment/scripts/export_authority_graph.py,repo-code,43095,639d01689172811dbfcee42404db2bbd1f95ecadb5e14a49d95e8bdba2972ad2,
 experiments/plre_reexperiment/scripts/export_label_review.py,repo-code,7342,229078f79be99c7d7a3ad74348ed8030daabc5c54c61f45b070b969dd2a9957f,
 experiments/plre_reexperiment/scripts/llm_client.py,repo-code,2893,5616861dbd10766926d5626f288b834d5b81024d70c1a96d90bb22adb9cbae1d,
 experiments/plre_reexperiment/scripts/multi_seed_summary.py,repo-code,6783,4acfe450ee12ea4d4a0d1d2d1b00750a72ecbc342ebe994cf7d70b5d5d8ccbd8,
@@ -70,6 +79,7 @@ experiments/plre_reexperiment/scripts/run_openweight_eval.py,repo-code,10639,b51
 experiments/plre_reexperiment/scripts/run_plre_infer.py,repo-code,6128,b5ff6a0eaba85a63ae4d8e77337e871d02bd77dc35e52a9744cb6c1fceb2e6e6,
 experiments/plre_reexperiment/scripts/validate_plre_100.py,repo-code,9365,7bf1ab39cc6405321bcf4730a0af68255a4c9ef86520d3168259fd549f7fe392,
 experiments/plre_reexperiment/scripts/verify_courtlistener_primary.py,repo-code,9077,58e9aa49d66bd8cd624183c55796f58ada8f2152fd02daee3171b5b5fc950054,
+experiments/plre_reexperiment/tests/test_authority_graph.py,repo-tests,5317,a9681ce7c1c7f212e16825a292eb81300d59d116c780c189cbf3d4c6389a45d4,
 experiments/plre_reexperiment/tests/test_blind_annotation_kit.py,repo-tests,12217,7f741bf5cfcf1153e32588bdb0e06777ed7bf942a52b46c6e16193f76c809025,
 experiments/plre_reexperiment/tests/test_channel_decomposition.py,repo-tests,7286,e00eb143b6c553675eecab80b2fa5a7d4c893d32686f2c773eb8d80ba45b7204,
 experiments/plre_reexperiment/tests/test_courtlistener.py,repo-tests,4573,973ff63989dae26edd4659a6eddcd75948455d4c534b9936285f546c221b906c,
@@ -87,9 +97,10 @@ experiments/plre_reexperiment/tests/test_loao_instability.py,repo-tests,4862,7d0
 experiments/plre_reexperiment/tests/test_matched_gate.py,repo-tests,2991,3f2a99dc0ebc6b652749ad3891d1ad7932dbce0a90421284c22e4a95bddc7fa2,
 experiments/plre_reexperiment/tests/test_mechanism.py,repo-tests,5614,d4426e7bbd9eb08fc02317348cdf7784e38cc1a9e53c55bf3070e5da78cfcb71,
 experiments/plre_reexperiment/tests/test_multi_seed_summary.py,repo-tests,4628,f6c6ec5fec33204973894382f1f2a3c6a4b218dc65a66ad908a7b6d792cdf8b7,
-experiments/plre_reexperiment/tests/test_openweight_multiseed.py,repo-tests,5788,9034a5e8b3439be9c0d865f02109fe68fdf6b0322b33bcca2f2c216d846d156e,
+experiments/plre_reexperiment/tests/test_openweight_multiseed.py,repo-tests,5929,61f3c2ab673912522780e7d46c218fadd55341d354802a2369b06a4c9ffa0210,
 experiments/plre_reexperiment/tests/test_openweight_results.py,repo-tests,4540,fb1077dbfb24654938cb16582701058d61e77fb74f7401ed30f25a49584ae1b9,
 experiments/plre_reexperiment/tests/test_plre_100.py,repo-tests,5426,de95c1f5e71b8c852ebd887c4374a1765cca0d2bae77f2cfc8dec8ddd727416c,
+experiments/plre_reexperiment/tests/test_reproduce_vigil.py,repo-tests,3131,cee68d571a8422d5802a009d7a813e7ae62929678fd6f6db9fb4527176473fad,
 experiments/plre_reexperiment/tests/test_support_gate.py,repo-tests,5649,c33f27d0e19b1000656f3bf4fcff7593a06c851fab4807658e7222b06efec139,
 experiments/plre_reexperiment/tests/test_support_gate_cv.py,repo-tests,5180,bdb0e09a2fc7bec189fa1165e7145cef2628ae663f579199ba1335ae147b9bbc,
 experiments/plre_reexperiment/tests/test_validity_algebra.py,repo-tests,4561,eee69533a866613c44dcd9b2c3894a57888b30b661de2707634ec8cef6aa75bf,
@@ -100,14 +111,14 @@ paper/010-introduction.tex,repo-paper,5687,86eb6df1abe3ae82c51da482417335c7cd75e
 paper/015-figure1.tex,repo-paper,4333,e4e23f2d7691cc1279d8aa26177180ec8c76c1958d9286a87d2c371b1c2c0298,
 paper/020-problem.tex,repo-paper,5323,55074c1e4b63a37a3ee896eec5297676ed89a7fdc052a6d5bace9d043ce8f2e1,
 paper/030-method.tex,repo-paper,7098,806155909b5cfb367aa42815127d432062844d690431c30388915bbf09cf431f,
-paper/040-dataset.tex,repo-paper,3035,4c3edee2c6710a93a7b42c35d523bcf05c9d66853e42702f92df4ce64369706d,
+paper/040-dataset.tex,repo-paper,3245,be571bd67c3706752c6fc93cc8914c405ee5172161e9e8e815ab8af8d1600ac9,
 paper/050-experiments.tex,repo-paper,9357,c6367b2ee57c188e3363732e9d781c3238a87daaa78e2f332ba2a86f8e3cd990,
 paper/060-related.tex,repo-paper,3560,e3f43fdf1f03dedd2b10612f49fd9de29d0b32b9316459934a629e46e12d3d34,
 paper/070-discussion.tex,repo-paper,1395,ad4c48323b151b3a9de981fec0d7d8289f86495fa2b11972dd32042076cf96a6,
 paper/085-ethics.tex,repo-paper,5485,520ab02ba16e2dfb1b7fb26ad5c01e65faacef10434d61d735a2d592ba23b098,
 paper/090-limitations.tex,repo-paper,10354,32cf59b988c1b9c2089bd4687ea1b9a896b7a2724ee9f2e2b922c6ba204ed64c,
 paper/100-conclusion.tex,repo-paper,1066,e22403f5487ca61c8387770d3e2bc697e1871717423ef32ca6f4038a36abf170,
-paper/110-appendix.tex,repo-paper,186829,aea0ad2af31cbc21b10554f354d99a3502b0244a60338142f52d1006696a738a,
+paper/110-appendix.tex,repo-paper,188486,341c2b5a0f6893e5eab32cd4c009b6b10904f81b09d6395be185d8539d22c8c3,
 paper/ARR_CHECKLIST.md,repo-paper,52111,3e85b25441636bc80e36c1b48750849a7fcc868a95733cb578e440b77f555a60,
 paper/BESTPAPER_ANALYSIS.md,repo-paper,5090,9903414c6f139b872d70d9ccc9f7b704bacaecf373b03e686f7cc07e016b7ea2,
 paper/REVIEWER_ACCEPT_TODO.md,repo-paper,22518,12f5b86393fa0fc4a29963cc08a3a88a7a80893909e78eeca93cd6beda613619,
@@ -116,14 +127,16 @@ paper/SUPPLEMENTARY_CHECKLIST.md,repo-paper,11156,f183be232dba032bbedf39a5adc0b3
 paper/acl.sty,repo-paper,11615,19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de,
 paper/acl_natbib.bst,repo-paper,45442,6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e,
 paper/main.bbl,repo-paper,28597,8b2dde22da9a2d2957dfb729298a64a7f4b9e2f4f88f99496d2594e27277e055,
-paper/main.blg,repo-paper,1296,d725ececeb40cea64258af632343fdf5c3141bb31d60a7e3685463b84bdb0a44,
-paper/main.pdf,repo-paper,634661,d138e13e49da2c62445a5f501a930828b4a81fc81d64685c5e92d8e2479d7c44,
+paper/main.blg,repo-paper,1296,3dc82ae0597c7a3930736f11e7805ba1adbfe9625b3e1039f23d9c6496f61caf,
+paper/main.pdf,repo-paper,635777,8d00b0ec8b97fb6f28368fa58bc336524560e529071c9d845b03786e115f2cee,
 paper/main.tex,repo-paper,2335,02cc11adb30f1049b4f6f49503ac97ed2d68050dffbf5e3ccae6574a6e7f8093,
 paper/references.bib,repo-paper,33917,5694a2eb0ef1090b655bab20b2b895d39d93471ae30e333e6e32ae440704fb30,
 paper/run.sh,repo-paper,188,b6b57b1734d4661e48f795399e14d1420193357ade199192d2db40fcbfd6200f,
 tool/plre_reexperiment.zip,repo-legacy-harness-backup,25904,0502d4aa956791cf7aacb49da6f6664e43185ad3d305cc1a412056e3017b3de2,
 tool/plre_test_shells_372.zip,repo-372-empty-shells,1868,f2ff4eec83489753ce0d32e7cf3a8a250a25e192faee5549610b4f1769188470,
 tool/plre_test_synthetic.zip,repo-synthetic-not-for-results,5470,8370d0b904d21ba3c3de0595db6842d0628de56b92bf0490819252aee0b636e9,
+experiments/plre_reexperiment/outputs/authority_evidence_summary.csv,"supplement-only (outputs/, not in git)",5128,0d195f36e64b824f79f256826bce58b6b9bcaf3309fe71e54f05eae90198374c,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/authority_evidence_summary.md,"supplement-only (outputs/, not in git)",2017,942af826906c48fb742ea9b421e133363b0e78576baff097fec319ed62a9cf1c,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/channel_decomposition_summary.csv,"supplement-only (outputs/, not in git)",5693,0e64c320138c42e8343fb3c12a03a4977ef909ff6cf2325e1f385609b3b0e678,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/channel_decomposition_summary.md,"supplement-only (outputs/, not in git)",9104,93de78d8f49ffdc2dfb8cc68a6d87485a4268bab034d6c5d9072835b468b2785,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/courtlistener_audit.csv,"supplement-only (outputs/, not in git)",16048,4873183404f4a5b04203f4aec4aa51050a4b859c35b977ae4e332d3b979d749b,staged into the anonymous supplement by experiments/make_supplementary.sh
@@ -244,11 +257,11 @@ experiments/plre_reexperiment/outputs/validity_algebra_summary.csv,"supplement-o
 experiments/plre_reexperiment/outputs/validity_algebra_summary.md,"supplement-only (outputs/, not in git)",8345,714bb9a8f25fa7924560c16ce74bbac6a1c0794f24e78863946f4ebf2e03fc58,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/weighting_paths_summary.csv,"supplement-only (outputs/, not in git)",3032,6797c39fd13bc2768a6d258afc447497664dd7036ffdd2beac54474000ba5009,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/weighting_paths_summary.md,"supplement-only (outputs/, not in git)",8759,c638ee5181b03280bf1c337fb6892b557bca48d44ab698c5754273415aa977e3,staged into the anonymous supplement by experiments/make_supplementary.sh
-372-pair held-out PLRE test file (data/plre_test.jsonl),lost,,,"Lost on a failed disk; no copy exists in git, the tool zips, or the supplement. The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text)."
-per-instance predictions of the 372-pair run,lost,,,Same disk loss; Tables 4--5 and the ablation table report pre-loss point estimates only and cannot be recomputed.
-"VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists",withheld-publication,,,Stated in the paper as released at publication; not in the anonymous supplement.
-annotation guidelines and defendant-frequency table,withheld-publication,,,Stated in the paper as released at publication.
-"P2 citator cross-walk, seeds, agreement statistics, and raw P2 agreement records",withheld-licence,,,The commercial citator product name is omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription.
-"P1 supersession testbed (queries, judgments, scorer)",withheld-publication,,,Stated in the paper as released at publication.
-"treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",withheld-publication,,,Not in this release (Appendix M); not recomputable from the 49-authority registry alone.
-Shepard's / KeyCite citator content,withheld-licence,,,Never redistributed.
+372-pair held-out PLRE test file (data/plre_test.jsonl),lost,,,"Lost on a failed disk; no copy exists in git, the tool zips, or the supplement (372 rows; same schema as data/plre_test.template.jsonl; SHA-256 unavailable). The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text); they are not the lost set."
+per-instance predictions of the 372-pair run,lost,,,"Same disk loss; schema = preds_*.jsonl (pair_id, gold, pred, supporting_doc_ids, shown_doc_ids, seed); SHA-256 unavailable; Tables 4--5 report pre-loss point estimates only and cannot be recomputed."
+"VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists",withheld-publication,,,"Stated in the paper as released at publication; not in the anonymous supplement (1,247 dockets, 8,934 documents, 43 defendants, 312 product-mapping cases; schema: docket_id, case_name, court, filing_year, status, risk_label, defendant, document ids; no SHA-256 published)."
+annotation guidelines and defendant-frequency table,withheld-publication,,,Stated in the paper as released at publication; no SHA-256 published.
+"P2 citator cross-walk, seeds, agreement statistics, and raw P2 agreement records",withheld-licence,,,The commercial citator product name is omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription; no SHA-256 published.
+"P1 supersession testbed (queries, judgments, scorer)",withheld-publication,,,Stated in the paper as released at publication; no SHA-256 published.
+"treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",withheld-publication,,,"Global graph not in this release (Appendix M) and not recomputable from the 49-authority registry alone; the released 49-authority subgraph (49 nodes, 9 closing + 3 weakening edges) is in data/authority_graph_*.csv; the global graph has no SHA-256 published."
+Shepard's / KeyCite citator content,withheld-licence,,,Never redistributed; no SHA-256 published.

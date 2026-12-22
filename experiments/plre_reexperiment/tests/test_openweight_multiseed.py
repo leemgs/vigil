@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
@@ -129,6 +131,8 @@ def test_cli_mock_smoke(tmp_path, capsys):
 
 def test_notebook_is_valid_and_wired():
     nb_path = HERE / "notebooks" / "plre_openweight_5seed_kaggle.ipynb"
+    if not nb_path.exists():
+        pytest.skip("notebook is repository-only and not staged into the anonymized supplement")
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     text = "\n".join("".join(c["source"]) for c in nb["cells"])

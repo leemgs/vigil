@@ -30,33 +30,87 @@ OUT_MD = EXP / "ARTIFACT_AVAILABILITY.md"
 GENERATED = {OUT_CSV.relative_to(ROOT).as_posix(), OUT_MD.relative_to(ROOT).as_posix()}
 
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv"}
-# Artifacts that are not in this repository and why.
+# Artifacts that are not in this repository and why.  No SHA-256 is invented for
+# an artifact that is absent; the counts/schema and reproduction boundary are
+# stated in WITHHELD_DETAILS below and rendered in section 5 of the audit.
 ABSENT = [
     ("372-pair held-out PLRE test file (data/plre_test.jsonl)",
      "lost",
-     "Lost on a failed disk; no copy exists in git, the tool zips, or the supplement. "
-     "The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text)."),
+     "Lost on a failed disk; no copy exists in git, the tool zips, or the supplement (372 rows; same schema as data/plre_test.template.jsonl; SHA-256 unavailable). "
+     "The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text); they are not the lost set."),
     ("per-instance predictions of the 372-pair run",
      "lost",
-     "Same disk loss; Tables 4--5 and the ablation table report pre-loss point estimates only and cannot be recomputed."),
+     "Same disk loss; schema = preds_*.jsonl (pair_id, gold, pred, supporting_doc_ids, shown_doc_ids, seed); SHA-256 unavailable; Tables 4--5 report pre-loss point estimates only and cannot be recomputed."),
     ("VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists",
      "withheld-publication",
-     "Stated in the paper as released at publication; not in the anonymous supplement."),
+     "Stated in the paper as released at publication; not in the anonymous supplement (1,247 dockets, 8,934 documents, 43 defendants, 312 product-mapping cases; schema: docket_id, case_name, court, filing_year, status, risk_label, defendant, document ids; no SHA-256 published)."),
     ("annotation guidelines and defendant-frequency table",
      "withheld-publication",
-     "Stated in the paper as released at publication."),
+     "Stated in the paper as released at publication; no SHA-256 published."),
     ("P2 citator cross-walk, seeds, agreement statistics, and raw P2 agreement records",
      "withheld-licence",
-     "The commercial citator product name is omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription."),
+     "The commercial citator product name is omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription; no SHA-256 published."),
     ("P1 supersession testbed (queries, judgments, scorer)",
      "withheld-publication",
-     "Stated in the paper as released at publication."),
+     "Stated in the paper as released at publication; no SHA-256 published."),
     ("treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",
      "withheld-publication",
-     "Not in this release (Appendix M); not recomputable from the 49-authority registry alone."),
+     "Global graph not in this release (Appendix M) and not recomputable from the 49-authority registry alone; the released 49-authority subgraph (49 nodes, 9 closing + 3 weakening edges) is in data/authority_graph_*.csv; the global graph has no SHA-256 published."),
     ("Shepard's / KeyCite citator content",
      "withheld-licence",
-     "Never redistributed."),
+     "Never redistributed; no SHA-256 published."),
+]
+
+WITHHELD_DETAILS = [
+    {
+        "artifact": "372-pair held-out PLRE test file (data/plre_test.jsonl)",
+        "status": "lost",
+        "counts_schema": "372 rows x the confirmed-pair JSONL schema (pair_id, dispute_id, split, gold, product_attribute, risk_theory, query_date, product_archetype, is_stale_distractor, year, passages[doc_id, decision_date, text, validity_status, rank, score]); 372 blank shells exist in tool/plre_test_shells_372.zip (empty gold, empty attribute, empty text).",
+        "sha256": "unavailable (file lost; the blank-shell archive itself is hashed in MANIFEST_SHA256.csv)",
+        "boundary": "Tables 4--5 and the ablation table are pre-loss point estimates only; no archive can reproduce them.",
+    },
+    {
+        "artifact": "per-instance predictions of the 372-pair run",
+        "status": "lost",
+        "counts_schema": "preds_*.jsonl (pair_id, gold, pred, confidence, supporting_doc_ids, shown_doc_ids, seed) for the 372 pairs.",
+        "sha256": "unavailable (lost with the same disk)",
+        "boundary": "Cannot be recomputed; not part of the 100-pair primary benchmark.",
+    },
+    {
+        "artifact": "VIGIL-Dataset (1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists)",
+        "status": "withheld-publication",
+        "counts_schema": "1,247 dockets; 8,934 documents; 43 defendants; 312 product-mapping GT cases; status counts Initial 298 / Active 695 / Settled 148 / Dismissed 106; fields include docket_id, case_name, court, filing_year, status, risk_label, defendant, document ids, split, seed; 400 human-reviewed + 847 pre-labels.",
+        "sha256": "not published (absent from the anonymous supplement; no checksum invented)",
+        "boundary": "Released with VIGIL-Dataset at publication; not used for the primary 100-pair controlled benchmark of this supplement.",
+    },
+    {
+        "artifact": "Global treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",
+        "status": "withheld-publication",
+        "counts_schema": "1,812 nodes / 4,760 edges; node fields (doc_id, case_name, court, decision_date, validity_status); edge fields (source_doc_id, target_doc_id, relation, edge_date, confidence, evidence span, extraction record). The released subgraph in data/authority_graph_edges.csv has 49 nodes and 12 edges (9 closing + 3 weakening) transcribed only where the registry treatment_note names the source decision.",
+        "sha256": "not published (global graph absent; not reconstructible from the 49-authority registry alone)",
+        "boundary": "No vertex or edge of the global graph is fabricated here. Only the 49-authority primary-benchmark subgraph, its intervals, 26 query-date closure states and 27 dispute clusters are released.",
+    },
+    {
+        "artifact": "Annotation guidelines and defendant-frequency table",
+        "status": "withheld-publication",
+        "counts_schema": "Study guidelines for the 400-case review and the defendant-frequency table over the 1,247-docket dataset.",
+        "sha256": "not published (no checksum invented)",
+        "boundary": "Released with the dataset at publication.",
+    },
+    {
+        "artifact": "P2 citator cross-walk, seeds, agreement statistics, raw P2 records; Shepard's / KeyCite content",
+        "status": "withheld-licence",
+        "counts_schema": "Protocol P2: cross-walk, sampling seeds, agreement statistics and raw agreement records; commercial citator content is never redistributed.",
+        "sha256": "not published (no checksum invented)",
+        "boundary": "Citator product name omitted for licensing; exact reproduction of P2 requires an equivalent institutional subscription; only aggregate agreement statistics are reported in the paper.",
+    },
+    {
+        "artifact": "P1 supersession testbed (queries, judgments, scorer)",
+        "status": "withheld-publication",
+        "counts_schema": "P1 pilot queries, judgments and scorer; sources are Caselaw Access Project (CC0) and the Constitution Annotated table (CC0); the corpus/table are not redistributed.",
+        "sha256": "not published (no checksum invented)",
+        "boundary": "Released at publication; not needed for any primary 100-pair number.",
+    },
 ]
 
 
@@ -87,6 +141,10 @@ def category(rel: str) -> str:
         return "repo-tests"
     if rel.startswith("experiments/plre_reexperiment/notebooks/"):
         return "repo-notebook"
+    if rel == "experiments/plre_reexperiment/reproduce_vigil.py":
+        return "repo-code"
+    if rel == "experiments/plre_reexperiment/DATA_AND_GRAPH_CARD.md":
+        return "repo-data"
     if rel.startswith("paper/"):
         return "repo-paper"
     return "repo"
@@ -129,9 +187,10 @@ def verify_data() -> dict:
     facts["archetypes"] = dict(Counter(r["product_archetype"] for r in data))
     facts["passage_status"] = dict(Counter(p["validity_status"] for r in data for p in r["passages"]))
     with (EXP / "data" / "authorities_2020_2025.csv").open() as f:
-        reg = list(csv.DictReader(f))
-    facts["authorities"] = len(reg)
-    facts["authority_status"] = dict(Counter(r["validity_status"] for r in reg))
+        reg_rows = list(csv.DictReader(f))
+    reg = {r["doc_id"]: r for r in reg_rows}
+    facts["authorities"] = len(reg_rows)
+    facts["authority_status"] = dict(Counter(r["validity_status"] for r in reg_rows))
     # 372 shells: empty records only
     z = zipfile.ZipFile(ROOT / "tool" / "plre_test_shells_372.zip")
     shells = [json.loads(l) for l in z.read("plre_test_shells_372.jsonl").decode().splitlines()]
@@ -149,6 +208,24 @@ def verify_data() -> dict:
     facts["output_files"] = len(outs)
     facts["prediction_files"] = sum(1 for p in outs if p.suffix == ".jsonl")
     facts["outputs_present"] = (EXP / "outputs").exists()
+    # Released authority-graph exports, data card and reproduction script.
+    try:
+        import export_authority_graph as eag
+        ex = eag.compute_exports(data, reg)
+        facts["graph_nodes"] = len(ex["nodes"])
+        facts["graph_edges"] = len(ex["edges"])
+        facts["graph_closing_edges"] = sum(1 for e in ex["edges"] if e["kind"] == "closing")
+        facts["graph_weakening_edges"] = sum(1 for e in ex["edges"] if e["kind"] == "weakening")
+        facts["graph_query_states"] = len(ex["query_states"])
+        facts["graph_disputes"] = len(ex["disputes"])
+        facts["graph_archetypes"] = len(ex["archetypes"])
+        facts["graph_exports_current"] = not [m for m in eag.check_current(EXP, preds_dir=None)
+                                               if not m.startswith("outputs/")]
+    except Exception as exc:  # pragma: no cover - audit must report, not crash
+        facts["graph_error"] = str(exc)
+    facts["card_present"] = (EXP / "DATA_AND_GRAPH_CARD.md").exists()
+    facts["reproduce_present"] = (EXP / "reproduce_vigil.py").exists()
+    facts["evidence_present"] = (EXP / "outputs" / "authority_evidence_summary.csv").exists()
     return facts
 
 
@@ -219,6 +296,22 @@ def main() -> None:
     a(f"- `tool/plre_test_synthetic.zip`: {facts['synthetic_rows']} fabricated records, "
       f"{facts['synthetic_marked']} marked `synthetic: true`, with a `SYNTHETIC_NOTICE.txt` "
       f"(notice present: {facts['synthetic_notice']}). For pipeline testing only; never for results.")
+    if "graph_nodes" in facts:
+        a(f"- Released authority subgraph: {facts['graph_nodes']} nodes, {facts['graph_edges']} edges "
+          f"({facts['graph_closing_edges']} closing + {facts['graph_weakening_edges']} weakening), "
+          f"{facts['graph_query_states']} query-date closure states (49 x 26), "
+          f"{facts['graph_disputes']} dispute clusters, {facts['graph_archetypes']} archetypes; "
+          f"exports and DATA_AND_GRAPH_CARD.md current: {facts['graph_exports_current']}.")
+        a("- New committed data files: `data/authority_graph_nodes.csv`, `data/authority_graph_edges.csv`, "
+          "`data/authority_validity_intervals.csv`, `data/authority_query_states.csv`, "
+          "`data/dispute_clusters.csv`, `data/archetype_summary.csv`; generated deterministically from the "
+          "two committed source files by `scripts/export_authority_graph.py` (quotes verified against the registry notes). "
+          "`DATA_AND_GRAPH_CARD.md` is the anonymous data/graph card; `reproduce_vigil.py` is the one-command reproduction script.")
+    else:
+        a(f"- Authority graph export audit failed: {facts.get('graph_error')}")
+    if facts.get("evidence_present"):
+        a("- `outputs/authority_evidence_summary.{csv,md}`: derived per-authority citation evidence over the 66 stored runs "
+          "(supplement-only; not committed).")
     a("")
     a("## 3. What is in the repository and what is only in the supplement")
     a("")
@@ -241,17 +334,26 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-22:")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 61 passed, 118 skipped, 0 failed.")
+    a("- Measured test status on 2026-12-22 (updated after adding the authority-graph and reproduction tests):")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 70 passed, 121 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 178 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 190 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
+    a("- One-command verification: `python reproduce_vigil.py --mode full` (with `outputs/`; verifies all manifest "
+      "hashes, recomputes every headline number -- Table 3, label-induced FPs, matched control, support-gate CV and "
+      "gold-YES risk, LOAO/LODO ranges, open-weight 5-seed means, MDE/power, CourtListener checks -- and asserts each "
+      "against the paper claim); `python reproduce_vigil.py --mode bare` (bare clone: verifies committed manifest rows "
+      "and data/graph/unit checks, and lists the output-backed tables that need the supplement archive).")
+    a("- Committed authority-graph exports and data card: `python scripts/export_authority_graph.py --check` "
+      "recomputes `data/authority_graph_{nodes,edges}.csv`, `data/authority_validity_intervals.csv`, "
+      "`data/authority_query_states.csv`, `data/dispute_clusters.csv`, `data/archetype_summary.csv` and "
+      "`DATA_AND_GRAPH_CARD.md` and verifies they are current.")
     a("- From committed files alone (no predictions needed): the 100-pair data/registry audit, the "
       "validity-algebra and registry audit (`analyze_validity_algebra.py`; its prediction consequence "
-      "section needs `outputs/`), CourtListener primary verification checks, the blind annotation score, "
-      "the schemas, and all offline validation tests that do not read `outputs/`.")
+      "section needs `outputs/`), the released 49-authority subgraph and card, CourtListener primary verification "
+      "checks, the blind annotation score, the schemas, and all offline validation tests that do not read `outputs/`.")
     a("- From the stored predictions in the supplement (all offline, no API call): every table and "
       "number of the primary controlled benchmark and its appendices -- `analyze_inference.py`, "
       "`analyze_generalization.py`, `analyze_error_anatomy.py`, `analyze_label_effect.py`, "
@@ -263,20 +365,33 @@ def main() -> None:
       "`analyze_support_gate_cv.py` (retrospective LOAO/LODO cross-validation of the frozen support gate "
       "and gold-YES weakened-authority risk).")
     a("- Example commands from `experiments/plre_reexperiment/`:")
+    a("  - `python reproduce_vigil.py --mode full` -> 233/233 checks (with `outputs/`); `--mode bare` -> 45/45 checks")
+    a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate.py` -> `outputs/support_gate_summary.{md,csv}`")
     a("  - `python scripts/analyze_generalization.py` -> `outputs/generalization_summary.{md,csv}`")
     a("- Rebuilding the anonymous supplement archive: `experiments/make_supplementary.sh -o <out.zip>` "
-      "stages scripts, tests, data, the English supplement README and `outputs/`; it scans for identifying "
-      "strings before writing the zip.")
+      "stages scripts, tests, data, the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md` "
+      "and `outputs/`; it scans text files and xlsx XML parts for identifying strings before writing the zip.")
     a("")
     a("## 5. Not in this repository, not in the supplement")
+    a("")
+    a("Only the 49-authority subgraph of the primary 100-pair benchmark is released (49 nodes, 9 closing + 3 weakening "
+      "edges, intervals, query-date states). The global 1,812-node/4,760-edge treatment graph is withheld for publication "
+      "and is not reconstructed or invented here. The 372 blank shells in `tool/plre_test_shells_372.zip` are not data.")
     a("")
     a("| artifact | status | note |")
     a("|---|---|---|")
     for name, status, note in ABSENT:
         a(f"| {name} | {status} | {note} |")
+    a("")
+    a("### Withheld artifacts: schema, counts, checksum status and reproduction boundary")
+    a("")
+    a("| artifact | status | counts / schema | SHA-256 | reproduction boundary |")
+    a("|---|---|---|---|---|")
+    for d in WITHHELD_DETAILS:
+        a(f"| {d['artifact']} | {d['status']} | {d['counts_schema']} | {d['sha256']} | {d['boundary']} |")
     a("")
     a("The paper's artifact-availability table (Appendix `app:availability`) uses the same "
       "partition: supplement / released at publication / lost / never redistributed. Nothing in the "

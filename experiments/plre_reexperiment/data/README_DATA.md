@@ -3,6 +3,25 @@
 Two things live here: the empty templates for the original experiment, and the
 **100-pair small PLRE evaluation set** built for the controlled ARR re-run.
 
+## Released authority-graph exports and data card
+
+The primary set's authority subgraph and benchmark metadata are exported
+deterministically by `../scripts/export_authority_graph.py` (offline, no model
+call) and summarized in `../DATA_AND_GRAPH_CARD.md`:
+
+- `authority_graph_nodes.csv` — 49 authority nodes (decision date, status, interval end, closing source, degree, pair/passage/rank-1 counts).
+- `authority_graph_edges.csv` — 12 edges (9 closing + 3 weakening) transcribed only where the registry `treatment_note` names the source decision; the quote travels with each edge and is verified.
+- `authority_validity_intervals.csv` — per-authority `[s_v, e_v)` interval, closing edge, query-date closure counts and premature-closure counts.
+- `authority_query_states.csv` — 49 authorities x 26 query dates (1,274 rows): `decided`, `closed_at_tq`, `grounded_closed_at_tq` and instance counts.
+- `dispute_clusters.csv` — 27 dispute groupings (pairs, labels, distractors, archetypes, authorities, query-date ranges, caption-derived defendant proxy).
+- `archetype_summary.csv` — 5 archetypes with pair/passage/status composition.
+
+These files describe only the primary 100-pair benchmark; the global treatment
+graph (1,812 nodes, 4,760 edges) is withheld for publication and is not
+reconstructed here. Run `python scripts/export_authority_graph.py --check` to
+verify the committed exports and card are current.
+
+
 ## The 100-pair set (`plre_test_100.jsonl`, `plre_test_100.confirmed.jsonl`)
 
 The original 372-pair held-out PLRE test set was lost when a disk failed, and the

@@ -18,17 +18,24 @@ in that section can therefore be re-derived from this archive alone, either from
 files under `outputs/` or by re-running the harness on
 `data/plre_test_100.confirmed.jsonl`. The archive also carries
 `MANIFEST_SHA256.csv` (SHA-256 of every repository and output file, plus the
-withheld/lost items with an empty checksum) and `ARTIFACT_AVAILABILITY.md`
-(the availability audit in prose).
+withheld/lost items with an empty checksum), `ARTIFACT_AVAILABILITY.md`
+(the availability audit in prose), and `DATA_AND_GRAPH_CARD.md` (the anonymous
+data and authority-graph card). The released 49-authority subgraph, validity
+intervals, query-date closure states, dispute clusters and archetype summary
+are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
+`data/authority_query_states.csv`, `data/dispute_clusters.csv` and
+`data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
+full`, verifies every manifest checksum, recomputes the headline numbers from
+the stored files and asserts them against the paper (`--mode bare` works
+without `outputs/`).
 
 ## Integrity artifacts: `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md`
 
-The archive root carries two integrity files, identical to the ones committed at
-`experiments/plre_reexperiment/MANIFEST_SHA256.csv` and
-`experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md`:
+The archive root carries integrity files, identical to the ones committed at
+`experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 253 rows, of
-  which 245 are hashed files (125 committed in the git repository and 120 under
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 266 rows, of
+  which 258 are hashed files (136 committed in the git repository and 122 under
   `outputs/`, this archive only) and 8 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -36,15 +43,83 @@ The archive root carries two integrity files, identical to the ones committed at
   in this archive.
 - **`ARTIFACT_AVAILABILITY.md`** — the same partition in prose: committed in the
   repository / supplement-only (`outputs/`) / released at publication /
-  withheld for licensing / lost, plus the content audit of the data files and
-  the measured test status with and without `outputs/` (bare clone: 61 passed,
-  118 skipped; with `outputs/`: 178 passed, 1 skipped).
+  withheld for licensing / lost, plus the content audit of the data files, the
+  withheld-artifact schema/counts/reproduction boundary and the measured test
+  status with and without `outputs/` (bare clone: 70 passed, 121 skipped; with
+  `outputs/`: 190 passed, 1 skipped).
+- **`reproduce_vigil.py`** — the one-command reproduction entry point:
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 233 checks) or
+  `python reproduce_vigil.py --mode bare` (no `outputs/`, 45 checks). In full
+  mode it verifies every SHA-256 in the manifest, checks the committed graph
+  exports and data card, recomputes directly from the stored predictions: seed
+  0/1 P/R/F1 and false positives (VIGIL Full vs gate-only: 13 vs 7 at seed 0,
+  15 vs 6 at seed 1; label-induced 7 of 13 and 9 of 15), the prompt-matched
+  control, the support-gate mean ΔF1 (+0.0377), the `d_garcia_2025`
+  reclassification (−0.004), break-even median 3 vs single-open exposure median
+  18, LOAO/LODO ranges, the open-weight five-seed means vs seed 0, and the
+  MDE/power summary, and asserts each against the value stated in the paper.
+  Bare mode verifies the committed manifest rows and data/graph/unit checks and
+  lists explicitly which output-backed tables need this archive (and that the
+  lost 372-pair tables cannot be reproduced from any archive).
 
 The paper reports the same partition in Appendix O (Table 72). To regenerate
 both files with `outputs/` restored, run
 `python experiments/plre_reexperiment/scripts/audit_artifact_availability.py`
 from the repository root; the script hashes the working tree and makes no
 network call.
+
+## Data and authority-graph card + released 49-authority subgraph
+
+`DATA_AND_GRAPH_CARD.md` is an anonymous, deterministic card computed from
+`data/plre_test_100.confirmed.jsonl` and `data/authorities_2020_2025.csv` by
+`scripts/export_authority_graph.py`. It reports: 100 pairs (30 YES / 70 NO),
+5 archetypes x 20 pairs, 20 stale-authority distractors, 243 passage instances
+(open 179 / narrowed 36 / closed 21 / cautionary 7), 27 dispute clusters,
+26 query dates (2020-06-01 to 2025-09-01), and the released 49-authority
+subgraph: 49 nodes, 9 closing edges from 5 sources and 3 weakening edges,
+maximum closing depth 1, 0 reinstatement chains, grounded closure = interval
+closure at all 26 query dates, 1/21 premature closure (`t_rawstory_2024b` in
+`plre_00020`) and 11 post-query passages.
+
+The committed exports it describes are:
+
+| File | Rows | Content |
+|---|---:|---|
+| `data/authority_graph_nodes.csv` | 49 | authority nodes with decision date, status, interval end, closing source, degree, pair/passage/rank-1 counts |
+| `data/authority_graph_edges.csv` | 12 | 9 closing + 3 weakening edges (source, target, relation, edge date, quote from the registry `treatment_note`; every quote is verified) |
+| `data/authority_validity_intervals.csv` | 49 | `[s_v, e_v)` intervals, closing edge, query-date closure counts and premature-closure counts |
+| `data/authority_query_states.csv` | 1,274 | 49 authorities x 26 query dates: decided / closed_at_tq / grounded_closed_at_tq and instance counts |
+| `data/dispute_clusters.csv` | 27 | dispute groupings: defendant proxy, pairs, YES/NO, distractors, archetypes, authorities, query-date ranges |
+| `data/archetype_summary.csv` | 5 | per-archetype pairs, labels, disputes, authorities, passages and status counts |
+
+`outputs/authority_evidence_summary.csv` / `.md` add derived citation-level
+evidence over the 66 stored runs (per-authority citations, runs citing, stale
+citations, sole-open support of gold-YES YES answers). Nothing in these files
+is a new annotation, a model judgement, or a reconstructed lost datum.
+
+### What is withheld, and why (exact boundary)
+
+- **Lost on a failed disk (not reconstructible):** the 372-pair held-out PLRE
+  file (`data/plre_test.jsonl`; same schema as the template; 372 rows) and its
+  per-instance predictions. No SHA-256 exists for a lost file; the 372 blank
+  record shells in `tool/plre_test_shells_372.zip` have empty gold/attribute/
+  text and are not data. Tables 4–5 are pre-loss point estimates only.
+- **Released at publication (not in this anonymous supplement):**
+  VIGIL-Dataset (1,247 dockets, 8,934 documents, case-level annotations,
+  splits, seeds; 400 human-reviewed + 847 pre-labels); the global treatment
+  graph (1,812 nodes, 4,760 edges) and per-edge extraction records; annotation
+  guidelines and defendant-frequency table; the P1 supersession testbed.
+  These are not reconstructible from the 49-authority registry alone; only the
+  primary-benchmark 49-authority subgraph (49 nodes, 12 edges) is released,
+  with no fabricated vertices or edges.
+- **Withheld for licensing:** P2 citator cross-walk/seeds/raw agreement records
+  and Shepard's/KeyCite content (product name omitted; aggregate statistics
+  only in the paper); exact P2 reproduction needs an equivalent institutional
+  subscription.
+
+The underlying docket text stays under CourtListener/RECAP terms; our passage
+texts are short author-written summaries, not verbatim quotations; annotations
+and metadata are released under CC-BY-4.0 (paper Ethical Considerations).
 
 ## What the harness does
 
@@ -176,8 +251,12 @@ does not cover label, harness, or subset variation.
 ```
 MANIFEST_SHA256.csv       SHA-256 of every committed file and every outputs/ file,
                           plus the 8 withheld/lost items (empty checksum)
-ARTIFACT_AVAILABILITY.md  availability audit in prose (same partition, test
-                          status, what is reproducible now)
+ARTIFACT_AVAILABILITY.md  availability audit in prose (same partition, withheld
+                          schema/counts, test status, what is reproducible now)
+DATA_AND_GRAPH_CARD.md    anonymous data and authority-graph card (all released
+                          stats computed from the committed files)
+reproduce_vigil.py        one-command reproduction: --mode full (with outputs/)
+                          or --mode bare (bare clone, no outputs/)
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py
@@ -188,7 +267,7 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_channel_decomposition.py  analyze_support_gate.py
            analyze_dispute_clustered.py  analyze_support_gate_cv.py
            analyze_temporal_controls.py  audit_artifact_availability.py
-           run_crossmodel.py  audit_courtlistener.py
+           export_authority_graph.py  run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
 tests/     offline tests with a mock LLM (no API calls)
@@ -196,9 +275,13 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            plre_test_100.jsonl (pre-review proposals, kept for audit),
            label_review_sheet.{csv,xlsx,md}, label_review_meta.json,
            authorities_2020_2025.csv (the 49 cited authorities),
+           authority_graph_nodes.csv, authority_graph_edges.csv,
+           authority_validity_intervals.csv, authority_query_states.csv,
+           dispute_clusters.csv, archetype_summary.csv,
            SCHEMA.md, FIELD_DICTIONARY.csv, file templates, and a three-pair
            example with fictional case names
-outputs/   the published run of §5.4 (see "Published results" below)
+outputs/   the published run of §5.4 (see "Published results" below), plus
+           authority_evidence_summary.{csv,md}
 blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
            annotation CSV, score JSON/Markdown, and instructions (private key
            excluded)
@@ -209,6 +292,8 @@ blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
 ```bash
 pip install -r requirements.txt
 python -m pytest -q tests            # offline checks, no API access needed
+python reproduce_vigil.py --mode full   # verify manifest + all headline numbers
+python reproduce_vigil.py --mode bare   # bare clone: manifest committed rows + data checks
 
 export OPENAI_API_KEY=...            # or the Azure variables read by scripts/llm_client.py
 cd scripts
@@ -261,6 +346,7 @@ seed, so the numbers can be checked without spending API budget:
 | `support_gate_cv_summary.md` / `.csv` | `analyze_support_gate_cv.py`: retrospective leave-one-archetype-out and leave-one-dispute-out cross-validation of the frozen support gate, the corrected dispute-cluster bootstrap and 2-fold checks, and the gold-YES weakened-authority risk (single-open-support exposure, counterfactual, break-even) |
 | `dispute_clustered_summary.md` / `.csv` | `analyze_dispute_clustered.py`: dispute-clustered inference for the open-weight five-seed contrasts and stale citations, and the conditional McNemar power / MDE analysis for 100 pairs / 30 positives / 27 disputes |
 | `temporal_controls_summary.md` / `.csv` | `analyze_temporal_controls.py`: the document-date filter and the recency-decay reranker audited on the released candidate passages |
+| `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
 
@@ -277,6 +363,13 @@ confirmed labels (`label_status: "confirmed"` on all 100 rows; 30 YES / 70 NO,
 The passage texts are short author-written summaries of the holdings; case
 names, courts, dockets, and decision dates are those of the real public
 authorities listed in `data/authorities_2020_2025.csv`.
+The released authority-graph exports (`data/authority_graph_nodes.csv`,
+`authority_graph_edges.csv`, `authority_validity_intervals.csv`,
+`authority_query_states.csv`, `dispute_clusters.csv`, `archetype_summary.csv`)
+and `DATA_AND_GRAPH_CARD.md` are deterministic exports of these two files;
+regenerate and verify them with `python scripts/export_authority_graph.py` /
+`--check`. The full dataset, splits, seeds and the global 1,812-node graph are
+released at publication, not in this archive; see the withheld boundary above.
 
 `data/plre_test.example.jsonl` shows the format with three fictional pairs. It
 is not evaluation data. The original 372-pair held-out set is not part of this

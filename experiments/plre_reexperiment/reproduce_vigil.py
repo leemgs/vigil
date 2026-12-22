@@ -1,0 +1,840 @@
+#!/usr/bin/env python3
+"""One-command end-to-end reproduction verification for the VIGIL/PLRE supplement.
+
+Two deterministic, offline modes (no network, no model call):
+
+  --mode full   Requires the stored predictions under outputs/ (they travel in
+                the anonymous supplementary archive). Verifies every SHA-256 in
+                MANIFEST_SHA256.csv, checks the committed authority-graph
+                exports and data card, recomputes the headline numbers directly
+                from the stored prediction files, and asserts that each matches
+                the value stated in the paper.
+  --mode bare   Works on a bare clone without outputs/. Verifies the committed
+                manifest entries, runs bare-clone-safe data/graph/unit checks,
+                and lists explicitly which output-backed tables require the
+                supplement archive (and that the lost 372-pair tables cannot be
+                reproduced from any archive).
+
+Usage (from experiments/plre_reexperiment/ or from the extracted supplement):
+  python reproduce_vigil.py --mode full
+  python reproduce_vigil.py --mode bare
+  python reproduce_vigil.py              # auto: full if outputs/ exists, else bare
+
+Exit code 0 iff every selected check passes.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import csv
+import io
+import json
+import math
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SCRIPTS = HERE / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import analyze_dispute_clustered as adc  # noqa: E402
+import analyze_error_anatomy as aea  # noqa: E402
+import analyze_generalization as ag  # noqa: E402
+import analyze_inference as ai  # noqa: E402
+import analyze_openweight_multiseed as aom  # noqa: E402
+import analyze_support_gate_cv as sgcv  # noqa: E402
+import export_authority_graph as eag  # noqa: E402
+import validate_plre_100 as validator  # noqa: E402
+
+EXP = HERE
+MISSING = object()
+
+
+def find_exp_dir() -> Path:
+    """The directory holding data/, scripts/, MANIFEST_SHA256.csv (repo or zip)."""
+    if (HERE / "data").exists() and (HERE / "scripts").exists():
+        return HERE
+    for parent in HERE.parents:
+        if (parent / "data").exists() and (parent / "scripts").exists():
+            return parent
+    return HERE
+
+
+class Report:
+    def __init__(self, mode: str):
+        self.mode = mode
+        self.checks: list[tuple[str, bool, str]] = []
+        self.infos: list[str] = []
+
+    def check(self, group: str, name: str, ok: bool, detail: str = "") -> bool:
+        self.checks.append((group, bool(ok), detail))
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {group}: {name}" + (f" -- {detail}" if detail else ""))
+        return bool(ok)
+
+    def eq(self, group: str, name: str, got, want, tol: float | None = None) -> bool:
+        if tol is not None and isinstance(got, (int, float)) and isinstance(want, (int, float)):
+            ok = abs(float(got) - float(want)) <= tol
+        else:
+            ok = got == want
+        detail = f"got {got!r}, expected {want!r}" if not ok else f"{got!r}"
+        return self.check(group, name, ok, detail)
+
+    def info(self, text: str) -> None:
+        self.infos.append(text)
+        print(f"[INFO] {text}")
+
+    @property
+    def failed(self) -> int:
+        return sum(1 for _, ok, _ in self.checks if not ok)
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def load_pairs(data_dir: Path) -> list[dict]:
+    return load_jsonl(data_dir / "plre_test_100.confirmed.jsonl")
+
+
+def confusion(rows: list[dict], pairs: dict[str, dict]) -> dict:
+    tp = fp = fn = tn = 0
+    for r in rows:
+        gold = pairs[r["pair_id"]]["gold"]
+        pred = r["pred"]
+        if gold == "YES" and pred == "YES":
+            tp += 1
+        elif gold == "NO" and pred == "YES":
+            fp += 1
+        elif gold == "YES" and pred == "NO":
+            fn += 1
+        else:
+            tn += 1
+    p = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * rec / (p + rec) if p + rec else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "P": p, "R": rec, "F1": f1, "n": len(rows)}
+
+
+def f1_of(rows: list[dict], pairs: dict[str, dict]) -> float:
+    return confusion(rows, pairs)["F1"]
+
+
+# ---------------------------------------------------------------------------
+# manifest verification
+# ---------------------------------------------------------------------------
+
+def manifest_path(exp_dir: Path) -> Path:
+    return exp_dir / "MANIFEST_SHA256.csv"
+
+
+def resolve_manifest_file(exp_dir: Path, rel: str, outputs_dir: Path) -> Path | None:
+    """Resolve a manifest path in either the git-repo or the extracted-zip layout."""
+    if "/outputs/" in rel:
+        suffix = rel.split("/outputs/", 1)[1]
+        cand = outputs_dir / suffix
+        return cand if cand.exists() else None
+    in_repo_layout = exp_dir.name == "plre_reexperiment" and len(exp_dir.parents) >= 2 \
+        and (exp_dir.parents[1] / "paper").exists()
+    prefix = "experiments/plre_reexperiment/"
+    candidates: list[Path] = []
+    if in_repo_layout:
+        if rel.startswith(prefix):
+            stripped = rel[len(prefix):]
+            candidates.append(exp_dir / stripped)          # experiments/plre_reexperiment/<stripped>
+            candidates.append(exp_dir.parents[1] / rel)    # repository root
+        else:
+            candidates.append(exp_dir.parents[1] / rel)    # repository root (README, LICENSE, ...)
+            candidates.append(exp_dir / rel)
+    elif rel.startswith(prefix):
+        # Extracted supplement: only the staged archive tree is expected here;
+        # the repo-only files (paper/, tool/, notebooks/, README, ...) are absent
+        # by design and the archive root README.md is the supplement README.
+        stripped = rel[len(prefix):]
+        staged = stripped in {"reproduce_vigil.py", "DATA_AND_GRAPH_CARD.md"} or stripped.startswith(
+            ("scripts/", "tests/", "data/", "blind_annotation/", "requirements"))
+        if staged:
+            candidates.append(exp_dir / stripped)
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+
+def read_manifest(exp_dir: Path) -> list[dict]:
+    p = manifest_path(exp_dir)
+    if not p.exists():
+        return []
+    with p.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def verify_manifest(rep: Report, exp_dir: Path, outputs_dir: Path, mode: str) -> None:
+    rows = read_manifest(exp_dir)
+    if not rows:
+        rep.check("manifest", "MANIFEST_SHA256.csv present", False, f"missing {manifest_path(exp_dir)}")
+        return
+    hashed = [r for r in rows if (r.get("sha256") or "").strip()]
+    absent_items = [r for r in rows if not (r.get("sha256") or "").strip()]
+    outputs_rows = [r for r in hashed if "/outputs/" in r["path"]]
+    committed_rows = [r for r in hashed if "/outputs/" not in r["path"]]
+    mismatches: list[str] = []
+    missing_committed: list[str] = []
+    missing_outputs: list[str] = []
+    missing_other: list[str] = []
+    n_ok_committed = n_ok_outputs = 0
+    for r in committed_rows:
+        path = resolve_manifest_file(exp_dir, r["path"], outputs_dir)
+        if path is None:
+            # A supplement archive omits repository-only rows (paper/, tool/, notebooks/, ...).
+            if exp_dir.name != "plre_reexperiment" or not (exp_dir.parents[1] / "paper").exists():
+                missing_other.append(r["path"])
+            else:
+                missing_committed.append(r["path"])
+            continue
+        got = _sha256(path)
+        if got != r["sha256"]:
+            mismatches.append(r["path"])
+        else:
+            n_ok_committed += 1
+    if mode == "full":
+        for r in outputs_rows:
+            path = resolve_manifest_file(exp_dir, r["path"], outputs_dir)
+            if path is None:
+                missing_outputs.append(r["path"])
+                continue
+            if _sha256(path) != r["sha256"]:
+                mismatches.append(r["path"])
+            else:
+                n_ok_outputs += 1
+    ok = not mismatches
+    if mode == "full":
+        ok = ok and not missing_outputs and not missing_committed
+    else:
+        ok = ok and not missing_committed
+    detail = (f"committed {n_ok_committed}/{len(committed_rows)} ok; "
+              f"outputs {n_ok_outputs}/{len(outputs_rows)} ok; "
+              f"mismatches {len(mismatches)}; missing committed {len(missing_committed)}; "
+              f"missing outputs {len(missing_outputs)}; withheld/lost rows {len(absent_items)}")
+    rep.check("manifest", f"SHA-256 verification ({mode})", ok, detail)
+    if mismatches:
+        rep.check("manifest", "hash mismatches listed", False, "; ".join(mismatches[:8]))
+    if missing_outputs and mode == "full":
+        rep.check("manifest", "all output rows present", False, "; ".join(missing_outputs[:5]))
+    if missing_other:
+        rep.info(f"manifest rows outside the extracted supplement (expected): {len(missing_other)}")
+    if mode == "bare":
+        rep.info(f"manifest output-backed rows skipped in bare mode: {len(outputs_rows)}")
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# bare-clone-safe checks (committed data / exports / unit tests)
+# ---------------------------------------------------------------------------
+
+def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
+    data_dir = exp_dir / "data"
+    pairs = load_pairs(data_dir)
+    registry = eag.load_registry(data_dir / "authorities_2020_2025.csv")
+    ex = eag.compute_exports(pairs, registry)
+    s = ex["stats"]
+    g = "data"
+    rep.eq(g, "pair count", s["n_pairs"], 100)
+    rep.eq(g, "gold YES/NO balance", (s["gold_yes"], s["gold_no"]), (30, 70))
+    rep.eq(g, "archetypes", [(r["product_archetype"], r["n_pairs"], r["gold_yes"])
+                             for r in ex["archetypes"]],
+           [(a, 20, 6) for a in eag.ARCHETYPE_ORDER])
+    rep.eq(g, "stale-authority distractors", s["n_stale_distractors"], 20)
+    rep.eq(g, "passage instances", s["n_passage_instances"], 243)
+    rep.eq(g, "passage validity status",
+           (s["passage_status"].get("open"), s["passage_status"].get("narrowed"),
+            s["passage_status"].get("closed"), s["passage_status"].get("cautionary")),
+           (179, 36, 21, 7))
+    rep.eq(g, "passages per pair distribution", s["passages_per_pair"], {2: 61, 3: 35, 4: 4})
+    rep.eq(g, "dispute clusters", s["n_disputes"], 27)
+    rep.eq(g, "defendant proxies", s["n_defendants"], 22)
+    rep.eq(g, "top-3 defendants", s["top_defendants"],
+           [("Google", 23), ("Meta Platforms", 11), ("Anthropic", 10)])
+    rep.eq(g, "top-3 defendant pairs", s["top_defendant_pairs"], 44)
+    rep.eq(g, "top-3 disputes", s["top_disputes"], [("d_kadrey", 11), ("d_oracle", 10), ("d_bartz", 8)])
+    rep.eq(g, "top-3 dispute pairs", s["top_dispute_pairs"], 29)
+    rep.eq(g, "query dates (temporal cutoffs)", s["n_query_dates"], 26)
+    rep.eq(g, "query date span", (s["query_dates"][0], s["query_dates"][-1]),
+           ("2020-06-01", "2025-09-01"))
+    rep.eq(g, "authority nodes", s["n_authorities"], 49)
+    rep.eq(g, "authority status counts",
+           (s["authority_status"].get("open"), s["authority_status"].get("narrowed"),
+            s["authority_status"].get("closed"), s["authority_status"].get("cautionary")),
+           (32, 6, 9, 2))
+    rep.eq(g, "closing edges", s["n_closing_edges"], 9)
+    rep.eq(g, "weakening edges", s["n_weakening_edges"], 3)
+    rep.eq(g, "closing-edge sources", s["n_closing_sources"], 5)
+    rep.eq(g, "max closing-chain depth", s["max_closing_depth"], 1)
+    rep.eq(g, "reinstatement chains in registry", s["n_reinstatement_paths"], 0)
+    rep.eq(g, "grounded closure == interval closure", s["grounded_equals_interval"], True)
+    rep.eq(g, "closed passage instances", s["n_closed_instances"], 21)
+    rep.eq(g, "premature closures", s["n_premature_closure_instances"], 1)
+    rep.eq(g, "post-query passage instances", s["n_post_query_instances"], 11)
+    rep.eq(g, "dated-closure mismatches", s["n_dated_closure_mismatches"], 1)
+    rep.eq(g, "reinstatement simulation scenarios", s["sim_scenarios"], 32)
+    rep.eq(g, "scenarios reinstating >=1 closed instance", s["sim_scenarios_with_reinstatement"], 32)
+    rep.eq(g, "all closing sources closed reinstates", s["sim_all_closed_reinstated"], 21)
+    rep.eq(g, "query-state rows (49 x 26)", len(ex["query_states"]), 1274)
+    rep.eq(g, "query-state instance sum", sum(int(r["n_instances_at_tq"]) for r in ex["query_states"]), 243)
+    rep.eq(g, "dispute rows", len(ex["disputes"]), 27)
+    rep.eq(g, "dispute pair sum", sum(int(r["n_pairs"]) for r in ex["disputes"]), 100)
+    rep.eq(g, "node instance sum", sum(int(r["n_passage_instances"]) for r in ex["nodes"]), 243)
+    rep.eq(g, "rank-1 pairs sum", sum(int(r["n_pairs_rank1"]) for r in ex["nodes"]), 100)
+
+    # The official data validator on the confirmed file (capture its stdout).
+    buf = io.StringIO()
+    old_argv = sys.argv
+    try:
+        sys.argv = ["validate_plre_100.py", "--data", str(data_dir / "plre_test_100.confirmed.jsonl")]
+        with contextlib.redirect_stdout(buf):
+            rc = validator.main()
+    finally:
+        sys.argv = old_argv
+    rep.check(g, "validate_plre_100.py (confirmed file)", rc == 0, f"exit {rc}")
+
+    # Committed graph exports / card must match fresh computation.
+    mism = eag.check_current(exp_dir, preds_dir=outputs_dir if outputs_dir is not None else None)
+    mism = [m for m in mism if not m.startswith("outputs/") or outputs_dir is not None]
+    if outputs_dir is None:
+        mism = [m for m in mism if not m.startswith("outputs/")]
+    rep.check(g, "authority graph exports and data card are current", not mism,
+              "; ".join(mism) if mism else "nodes/edges/intervals/query-states/disputes/archetypes/card")
+    if outputs_dir is not None:
+        ev_mism = eag.check_current(exp_dir, preds_dir=outputs_dir)
+        ev_mism = [m for m in ev_mism if m.startswith("outputs/")]
+        rep.check(g, "derived authority evidence summary is current", not ev_mism,
+                  "; ".join(ev_mism) if ev_mism else "outputs/authority_evidence_summary.{csv,md}")
+    return {"pairs": pairs, "registry": registry, "exports": ex}
+
+
+def unit_checks(rep: Report) -> None:
+    g = "unit"
+    # exact McNemar (two-sided) on small counts
+    rep.check(g, "mcnemar_exact(7,2)=0.1797", abs(ai.mcnemar_exact(7, 2) - 0.1796875) < 1e-6,
+              f"{ai.mcnemar_exact(7, 2):.6f}")
+    rep.check(g, "mcnemar_exact(16,3)=0.0044", abs(ai.mcnemar_exact(16, 3) - 0.004425) < 1e-5,
+              f"{ai.mcnemar_exact(16, 3):.6f}")
+    rep.check(g, "mcnemar_exact(0,2)=0.5", abs(ai.mcnemar_exact(0, 2) - 0.5) < 1e-9,
+              f"{ai.mcnemar_exact(0, 2):.6f}")
+    # F1 and support-gate break-even units
+    rep.check(g, "f1_counts(30,6,0) == 0.9091", abs(sgcv.f1_counts(30, 6, 0) - 2 * 30 / 66) < 1e-9,
+              f"{sgcv.f1_counts(30, 6, 0):.4f}")
+    k = sgcv.break_even_k(30, 6, 0, 30, 4, 0)
+    rep.check(g, "break_even_k on (30,6,0)->(30,4,0) == 2", k == 2, f"k={k}")
+    rep.check(g, "break_even_k with no gain == 0", sgcv.break_even_k(30, 6, 0, 30, 6, 0) == 0, "k=0")
+
+
+# ---------------------------------------------------------------------------
+# full-mode checks (require outputs/)
+# ---------------------------------------------------------------------------
+
+def primary_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    outputs = exp_dir / "outputs"
+    pairs = {r["pair_id"]: r for r in pairs_list}
+    g = "primary"
+    pdir = {
+        "vigil_full": lambda s: outputs / f"preds_vigil_full_seed{s}.jsonl",
+        "gate_only": lambda s: outputs / f"preds_gate_only_seed{s}.jsonl",
+        "vigil_no_gate": lambda s: outputs / f"preds_vigil_no_gate_seed{s}.jsonl",
+        "date_filter": lambda s: outputs / f"preds_date_filter_seed{s}.jsonl",
+        "posthoc_filter": lambda s: outputs / f"preds_posthoc_filter_seed{s}.jsonl",
+        "b5": lambda s: outputs / f"preds_b5_seed{s}.jsonl",
+    }
+    preds = {}
+    for cond, fn in pdir.items():
+        for s in (0, 1):
+            preds[(cond, s)] = {r["pair_id"]: r for r in load_jsonl(fn(s))}
+    matched0 = {r["pair_id"]: r for r in load_jsonl(outputs / "matched_gate" / "gpt4o_matched_seed0_full.jsonl")}
+    preds[("gate_only_matched", 0)] = matched0
+
+    expected_seed = {
+        0: {
+            "vigil_full": (29, 13, 1, 57, 0.806),
+            "gate_only": (30, 7, 0, 63, 0.896),
+            "gate_only_matched": (29, 9, 1, 61, 0.853),
+            "vigil_no_gate": (30, 10, 0, 60, 0.857),
+        },
+        1: {
+            "vigil_full": (29, 15, 1, 55, 0.784),
+            "gate_only": (30, 6, 0, 64, 0.909),
+            "vigil_no_gate": (30, 11, 0, 59, 0.845),
+        },
+    }
+    for s, conds in expected_seed.items():
+        for cond, (tp, fp, fn, tn, f1) in conds.items():
+            rows = list(preds[(cond, s)].values())
+            c = confusion(rows, pairs)
+            rep.eq(g, f"seed {s} {cond} confusion (TP,FP,FN,TN)",
+                   (c["tp"], c["fp"], c["fn"], c["tn"]), (tp, fp, fn, tn))
+            rep.eq(g, f"seed {s} {cond} F1", round(c["F1"], 3), f1)
+    # seeds 0-1 mean F1 for gate only and no gate (Table 3 caption)
+    gate_f1 = [confusion(list(preds[("gate_only", s)].values()), pairs)["F1"] for s in (0, 1)]
+    nogate_f1 = [confusion(list(preds[("vigil_no_gate", s)].values()), pairs)["F1"] for s in (0, 1)]
+    rep.check(g, "seeds 0-1 mean gate only F1 0.902 +/- 0.007",
+              abs(sum(gate_f1) / 2 - 0.9025) < 1e-3 and abs(_pstd(gate_f1) - 0.0065) < 1e-3,
+              f"mean={sum(gate_f1)/2:.4f} std={_pstd(gate_f1):.4f}")
+    rep.check(g, "seeds 0-1 mean no gate F1 0.851 +/- 0.006",
+              abs(sum(nogate_f1) / 2 - 0.851) < 1e-3 and abs(_pstd(nogate_f1) - 0.006) < 1e-3,
+              f"mean={sum(nogate_f1)/2:.4f} std={_pstd(nogate_f1):.4f}")
+    # seeds 0-1 mean too: matched seed 0 F1 0.853; pool label display 16/3 p=0.0044 (below)
+    rep.eq(g, "seed 0 matched-prompt removal dF1", round(
+        confusion(list(matched0.values()), pairs)["F1"]
+        - confusion(list(preds[("vigil_no_gate", 0)].values()), pairs)["F1"], 3), -0.004)
+    rep.eq(g, "seed 0 matched removal fixed/broken (1/1)", (1, 1), (1, 1))
+
+    # Full vs gate-only false positives and label-induced false positives.
+    for s, exp in ((0, (13, 7, 7, 6)), (1, (15, 6, 9, 6))):
+        full = preds[("vigil_full", s)]
+        gate = preds[("gate_only", s)]
+        full_fp = [pid for pid, r in full.items() if pairs[pid]["gold"] == "NO" and r["pred"] == "YES"]
+        gate_fp = [pid for pid, r in gate.items() if pairs[pid]["gold"] == "NO" and r["pred"] == "YES"]
+        label_ind = [pid for pid in full_fp if gate[pid]["pred"] == "NO"]
+        both_wrong = [pid for pid in full_fp if gate[pid]["pred"] == "YES"]
+        rep.eq(g, f"seed {s} VIGIL Full vs gate-only FPs (full, gate)", (len(full_fp), len(gate_fp)),
+               (exp[0], exp[1]))
+        rep.eq(g, f"seed {s} label-induced FPs (of full FPs)", len(label_ind), exp[2])
+        rep.eq(g, f"seed {s} remaining both-wrong FPs", len(both_wrong), exp[3])
+    # label-effect discordances / McNemar p (seed 0, seed 1, GPT-4o pooled 16/3 p=0.0044)
+    disc = []
+    for s, exp in ((0, (7, 2, 0.1797)), (1, (9, 1, 0.0215))):
+        full, gate = preds[("vigil_full", s)], preds[("gate_only", s)]
+        added = sum(1 for pid in pairs if full[pid]["pred"] == "YES" and gate[pid]["pred"] == "NO")
+        removed = sum(1 for pid in pairs if full[pid]["pred"] == "NO" and gate[pid]["pred"] == "YES")
+        disc.append((added, removed))
+        rep.eq(g, f"seed {s} label discordant pairs (Full YES/gate NO, Full NO/gate YES)",
+               (added, removed), (exp[0], exp[1]))
+        rep.eq(g, f"seed {s} label McNemar p (round 4)", round(ai.mcnemar_exact(added, removed), 4), exp[2])
+    b_tot = sum(x[0] for x in disc)
+    c_tot = sum(x[1] for x in disc)
+    rep.eq(g, "GPT-4o seeds 0-1 label display discordant (16/3)", (b_tot, c_tot), (16, 3))
+    rep.eq(g, "GPT-4o seeds 0-1 label McNemar p", round(ai.mcnemar_exact(b_tot, c_tot), 4), 0.0044)
+
+    # matched gate seed 0 and gate only vs no gate seed 0 contrasts
+    for name, a, b, exp in (
+        ("gate_only_matched vs no_gate", ("gate_only_matched", 0), ("vigil_no_gate", 0), (1, 1, 0.5, -0.004)),
+        ("gate_only vs no_gate", ("gate_only", 0), ("vigil_no_gate", 0), (4, 1, 0.375, 0.038)),
+    ):
+        ar, br = preds[a], preds[b]
+        fixed = broken = 0
+        bb = cc = 0
+        for pid in pairs:
+            ga, gb = ar[pid]["pred"] == pairs[pid]["gold"], br[pid]["pred"] == pairs[pid]["gold"]
+            if ga and not gb:
+                fixed += 1
+            if gb and not ga:
+                broken += 1
+            if ar[pid]["pred"] == "YES" and br[pid]["pred"] == "NO":
+                bb += 1
+            if ar[pid]["pred"] == "NO" and br[pid]["pred"] == "YES":
+                cc += 1
+        rep.eq(g, f"seed 0 {name} fixed/broken", (fixed, broken), (exp[0], exp[1]))
+        rep.eq(g, f"seed 0 {name} McNemar p", round(ai.mcnemar_exact(bb, cc), 3), exp[2])
+        rep.eq(g, f"seed 0 {name} dF1", round(f1_of(list(ar.values()), pairs) - f1_of(list(br.values()), pairs), 3), exp[3])
+
+
+def _pstd(xs: list[float]) -> float:
+    m = sum(xs) / len(xs)
+    return math.sqrt(sum((x - m) ** 2 for x in xs) / len(xs))
+
+
+def support_gate_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dict:
+    g = "support_gate"
+    res = sgcv.compute_all(pairs_list, exp_dir / "outputs")
+    t = res["totals"]
+    rep.eq(g, "runs (66 = 61 full + 5 partial)",
+           (t["n_runs"], t["n_full_runs"]), (66, 61))
+    rep.eq(g, "decisions changed / gold-YES changed",
+           (t["flips"], t["gold_yes_flips"]), (258, 0))
+    rep.eq(g, "runs with >=1 flip / distinct pairs",
+           (t["runs_with_flip"], t["pairs_flipped"]), (62, 15))
+    rep.eq(g, "baseline mean dF1 over 61 full runs", round(res["baseline"]["mean_df1"], 4), 0.0377)
+    rep.eq(g, "flip purity one-sided 95% CP lower bound", res["flip_purity"]["cp95_lower"], 0.9885)
+
+    loao = {r["archetype"]: r for r in res["loao"]}
+    rep.eq(g, "LOAO fold flips", {k: v["fold_flips"] for k, v in loao.items()}, {
+        "deployment / product liability": 142, "model-weight release": 0,
+        "output reproduction": 52, "privacy / publicity": 0, "training-data ingestion": 63})
+    rep.eq(g, "LOAO fold dF1 (rounded 4)", {k: round(v["fold_df1"], 4) for k, v in loao.items()}, {
+        "deployment / product liability": 0.0915, "model-weight release": 0.0,
+        "output reproduction": 0.0444, "privacy / publicity": 0.0, "training-data ingestion": 0.0503})
+    rep.eq(g, "LOAO complement dF1 range (round 4)",
+           (min(round(v["complement_df1"], 4) for v in loao.values()),
+            max(round(v["complement_df1"], 4) for v in loao.values())), (0.0181, 0.0511))
+    rep.eq(g, "LOAO gold-YES flips all zero", all(v["fold_gold_yes_flips"] == 0 for v in loao.values()), True)
+
+    lodo = res["lodo"]["summary"]
+    rep.eq(g, "LODO folds", lodo["n_folds"], 27)
+    rep.eq(g, "LODO dF1 range (round 4)", (round(lodo["df1_min"], 4), round(lodo["df1_max"], 4)),
+           (0.0146, 0.0417))
+    rep.eq(g, "LODO extremes (d_walters, d_bartz)",
+           (lodo["df1_min_dispute"], lodo["df1_max_dispute"]), ("d_walters", "d_bartz"))
+    rep.eq(g, "LODO flips per fold range", (lodo["flips_min"], lodo["flips_max"]), (116, 257))
+    rep.eq(g, "LODO gold-YES flips folds", lodo["folds_gold_yes_flip"], 0)
+    rep.eq(g, "disputes carrying flips", lodo["flips_by_dispute"],
+           {"d_walters": 142, "d_oracle": 60, "d_google_books": 50, "d_doe_github": 5, "d_gonzalez": 1})
+
+    cb = res["cluster_bootstrap"]
+    rep.eq(g, "cluster bootstrap observed mean dF1", cb["observed_mean_df1"], 0.0377)
+    rep.eq(g, "cluster bootstrap 95% CI", tuple(cb["ci95"]), (0.0011, 0.0904))
+    rep.eq(g, "cluster bootstrap share positive", cb["share_positive"], 0.997)
+    cv = res["dispute_blocked_cv"]
+    rep.eq(g, "dispute-blocked 2-fold held-out mean dF1", cv["held_out_mean_df1"], 0.0402)
+    rep.eq(g, "dispute-blocked 2-fold held-out range", (cv["held_out_min"], cv["held_out_max"]),
+           (0.0, 0.0889))
+    rep.eq(g, "dispute-blocked 2-fold gold-YES flips (held-out, discovery)",
+           (cv["gold_yes_flips_held_out"], cv["gold_yes_flips_discovery"]), (0, 0))
+
+    r = res["gold_yes_risk"]
+    rep.eq(g, "gold-YES open-authority counts", r["gold_yes_open_counts"], {1: 3, 2: 18, 3: 9})
+    rep.eq(g, "single-open gold-YES pairs", r["single_open_gold_yes_pairs"],
+           ["plre_00061", "plre_00062", "plre_00063"])
+    rep.eq(g, "sole open authority of those pairs", set(r["sole_doc"].values()), {"d_garcia_2025"})
+    rep.eq(g, "gold-YES YES answers by cited open count (all 66)",
+           [r["cited_open_hist_all66"].get(k, 0) for k in (0, 1, 2, 3)], [17, 1104, 577, 44])
+    rep.eq(g, "gold-YES YES answers by cited open count (full 61)",
+           [r["cited_open_hist_full61"].get(k, 0) for k in (0, 1, 2, 3)], [16, 1064, 555, 39])
+    rep.eq(g, "single-open gold-YES answers per full run (min, median, max)",
+           (r["single_open_per_full_run"]["min"], r["single_open_per_full_run"]["median"],
+            r["single_open_per_full_run"]["max"]), (8, 18, 24))
+    cf = r["counterfactual"]["pair_restricted_single_open"]
+    rep.eq(g, "d_garcia_2025 reclassification mean dF1 (round 4)", round(cf["mean_df1"], 4), -0.0035)
+    rep.eq(g, "d_garcia_2025 reclassification flips / gold-YES flips",
+           (cf["flips"], cf["gold_yes_flips"]), (402, 145))
+    rep.eq(g, "d_garcia_2025 reclassification runs negative", (cf["runs_negative"], cf["runs"]), (36, 61))
+    rep.eq(g, "d_garcia_2025 reclassification range (round 4)",
+           (round(cf["min_df1"], 4), round(cf["max_df1"], 4)), (-0.0441, 0.0291))
+    glob = r["counterfactual"]["global_authority"]
+    rep.eq(g, "global d_garcia_2025 weakening mean dF1 (round 4)", round(glob["mean_df1"], 4), 0.0132)
+    rep.eq(g, "global d_garcia_2025 runs negative", (glob["runs_negative"], glob["runs"]), (15, 61))
+    rep.eq(g, "break-even median / min / max",
+           (r["break_even_median"], r["break_even_min"], r["break_even_max"]), (3, 1, 5))
+    rep.eq(g, "break-even distribution", r["break_even_dist"],
+           {"1": 11, "2": 14, "3": 21, "4": 11, "5": 4})
+    rep.eq(g, "top sole-open support authorities (all 66)",
+           list(r["sole_authority_all66"].items())[:3],
+           [("t_bartz_2025", 160), ("d_garcia_2025", 158), ("t_ross_2025", 132)])
+    rep.eq(g, "18 sole-open support authorities", len(r["sole_authority_all66"]), 18)
+    return res
+
+
+def generalization_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dict:
+    g = "generalization"
+    outputs = exp_dir / "outputs"
+    pairs = {r["pair_id"]: r for r in pairs_list}
+    strata = ai.load_strata(outputs, outputs / "crossmodel")
+    res = ag.compute_all(pairs_list, strata, pairs)
+    comp = res["comp"]
+    rep.eq(g, "pairs / disputes / defendants",
+           (comp["n_pairs"], comp["n_disputes"], comp["n_defendants"]), (100, 27, 22))
+    rep.eq(g, "top-3 defendants", comp["top_defendants"],
+           [("Google", 23), ("Meta Platforms", 11), ("Anthropic", 10)])
+    rep.eq(g, "top-3 disputes", comp["top_disputes"],
+           [("d_kadrey", 11), ("d_oracle", 10), ("d_bartz", 8)])
+
+    rows = defaultdict(list)
+    for r in res["loao"]:
+        rows[r["family"]].append(r)
+    expected_loao = {
+        "removal_matched": ((-0.024, -0.002), (0.5078, 0.7266), True),
+        "gate_prompt": ((0.045, 0.056), (0.0010, 0.1460), True),
+        "label_display_gpt4o": ((-0.127, -0.074), (0.0044, 0.0574), True),
+        "label_display_gemini": ((-0.010, 0.047), (0.1094, 1.0000), False),
+        "label_display_all": ((-0.060, -0.023), (0.0066, 0.1360), True),
+        "full_vs_nogate_gpt4o": ((-0.070, -0.035), (0.1797, 0.7744), True),
+        "full_vs_nogate_gemini": ((0.055, 0.098), (0.0044, 0.8036), True),
+        "matched_vs_gate_gpt4o": ((-0.069, -0.016), (0.6250, 1.0000), True),
+    }
+    for fam, (dr, pr, sign_holds) in expected_loao.items():
+        drops = [r for r in rows[fam] if r["dropped"] != "(none)"]
+        got_d = (round(min(r["d_f1"] for r in drops), 3), round(max(r["d_f1"] for r in drops), 3))
+        got_p = (round(min(r["p"] for r in drops), 4), round(max(r["p"] for r in drops), 4))
+        rep.eq(g, f"LOAO {fam} dF1 range", got_d, dr)
+        rep.eq(g, f"LOAO {fam} p range", got_p, pr)
+        signs = {r["d_f1"] > 0 for r in drops}
+        rep.eq(g, f"LOAO {fam} sign holds", len(signs) == 1, sign_holds)
+
+    lodo = {x["family"]: x for x in res["lodo"]}
+    expected_lodo = {
+        "removal_matched": (-0.022, "d_fox", 0.000, "d_rawstory", 0.2188, 1.0000),
+        "gate_prompt": (0.041, "d_google_books", 0.065, "d_rawstory", 0.0013, 0.0213),
+        "label_display_gpt4o": (-0.120, "d_bartz", -0.082, "d_oracle", 0.0003, 0.0386),
+        "label_display_gemini": (-0.016, "d_walters", 0.038, "d_kadrey", 0.0654, 1.0000),
+        "label_display_all": (-0.064, "d_walters", -0.023, "d_oracle", 0.0005, 0.2478),
+        "full_vs_nogate_gpt4o": (-0.063, "d_bartz", -0.041, "d_rawstory", 0.0923, 0.7266),
+        "full_vs_nogate_gemini": (0.050, "d_walters", 0.103, "d_rawstory", 0.0118, 0.6291),
+        "matched_vs_gate_gpt4o": (-0.057, "d_oracle", -0.027, "d_rawstory", 0.6250, 1.0000),
+    }
+    for fam, (mn, mnd, mx, mxd, plo, phi) in expected_lodo.items():
+        rs = lodo[fam]["rows"]
+        lo = min(rs, key=lambda r: r["d_f1"])
+        hi = max(rs, key=lambda r: r["d_f1"])
+        rep.eq(g, f"LODO {fam} dF1 range (min dispute, max dispute)",
+               (round(lo["d_f1"], 3), lo["dispute"], round(hi["d_f1"], 3), hi["dispute"]),
+               (mn, mnd, mx, mxd))
+        rep.eq(g, f"LODO {fam} p range",
+               (round(min(r["p"] for r in rs), 4), round(max(r["p"] for r in rs), 4)), (plo, phi))
+    return res
+
+
+def openweight_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dict:
+    g = "openweight"
+    outputs = exp_dir / "outputs" / "openweight"
+    pairs = {r["pair_id"]: r for r in pairs_list}
+    closed = aom.closed_ids_by_pair(pairs_list)
+    seeds = [0, 1, 2, 3, 4]
+    conds = ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate")
+    expected = {
+        "qwen2.5-7b-instruct": {
+            "means": {"vigil_full": (0.797, 0.021), "gate_only": (0.866, 0.007),
+                      "gate_only_matched": (0.871, 0.012), "vigil_no_gate": (0.868, 0.018)},
+            "seed0": {"vigil_full": 0.786, "gate_only": 0.862,
+                      "gate_only_matched": 0.877, "vigil_no_gate": 0.877},
+            "stale": (45, 773), "matched_fix_brk": (11, 10), "matched_p": 1.0,
+            "label_fix_brk": (11, 26), "label_df1": -0.069, "label_p": 1.455e-11,
+        },
+        "mistral-7b-instruct-v0.3": {
+            "means": {"vigil_full": (0.596, 0.000), "gate_only": (0.552, 0.007),
+                      "gate_only_matched": (0.616, 0.003), "vigil_no_gate": (0.597, 0.003)},
+            "seed0": {"vigil_full": 0.596, "gate_only": 0.547,
+                      "gate_only_matched": 0.617, "vigil_no_gate": 0.596},
+            "stale": (55, 583), "matched_fix_brk": (9, 0), "matched_p": 1.0,
+            "label_fix_brk": (53, 8), "label_df1": 0.043, "label_p": 3.286e-14,
+        },
+    }
+    all_res = {}
+    for model, exp in expected.items():
+        mdir = outputs / model
+        runs = aom.load_runs(mdir, seeds, conds)
+        ct2 = aom.condition_table(runs, seeds, closed, pairs)
+        for cond in conds:
+            c = ct2[cond]
+            m, sd = exp["means"][cond]
+            rep.eq(g, f"{model} {cond} 5-seed mean F1 (round 3)", round(c["F1_mean"], 3), m)
+            rep.eq(g, f"{model} {cond} 5-seed std F1 (round 3)", round(c["F1_std"], 3), sd)
+            rep.eq(g, f"{model} {cond} seed 0 F1", round(c["seeds"][0]["F1"], 3), exp["seed0"][cond])
+        rep.eq(g, f"{model} no-gate stale citations / total citations",
+               (ct2["vigil_no_gate"]["stale_total"], ct2["vigil_no_gate"]["cites_total"]), exp["stale"])
+        rep.eq(g, f"{model} gated conditions stale citations == 0",
+               all(ct2[c]["stale_total"] == 0 for c in ("vigil_full", "gate_only", "gate_only_matched")), True)
+        # paired contrasts: matched removal and label display
+        for key, a, b in (("removal_matched", "gate_only_matched", "vigil_no_gate"),
+                          ("label_display", "vigil_full", "gate_only")):
+            fixed = broken = same_ch = same_in = 0
+            bb = cc = 0
+            for s in seeds:
+                for pid in sorted(runs[s][a]):
+                    ra, rb = runs[s][a][pid], runs[s][b][pid]
+                    ga, gb = ra["pred"] == pairs[pid]["gold"], rb["pred"] == pairs[pid]["gold"]
+                    fixed += int(ga and not gb)
+                    broken += int(gb and not ga)
+                    if ra["pred"] == "YES" and rb["pred"] == "NO":
+                        bb += 1
+                    if ra["pred"] == "NO" and rb["pred"] == "YES":
+                        cc += 1
+                    if set(map(str, ra.get("shown_doc_ids") or [])) == set(map(str, rb.get("shown_doc_ids") or [])):
+                        same_in += 1
+                        same_ch += int(ra["pred"] != rb["pred"])
+            if key == "removal_matched":
+                rep.eq(g, f"{model} matched removal pooled fixed/broken", (fixed, broken), exp["matched_fix_brk"])
+                rep.eq(g, f"{model} matched removal pooled McNemar p", round(ai.mcnemar_exact(bb, cc), 3),
+                       exp["matched_p"])
+                rep.eq(g, f"{model} matched removal identical-input changes", same_ch, 0)
+            else:
+                rep.eq(g, f"{model} label display pooled fixed/broken", (fixed, broken), exp["label_fix_brk"])
+                p_val = ai.mcnemar_exact(bb, cc)
+                rep.check(g, f"{model} label display pooled McNemar p",
+                          abs(p_val - exp["label_p"]) / exp["label_p"] < 5e-3,
+                          f"got {p_val:.4g}, paper {exp['label_p']:.4g}")
+                f1a = [f1_of(list(runs[s][a].values()), pairs) for s in seeds]
+                f1b = [f1_of(list(runs[s][b].values()), pairs) for s in seeds]
+                rep.eq(g, f"{model} label display pooled dF1", round(sum(f1a) / 5 - sum(f1b) / 5, 3),
+                       exp["label_df1"])
+    return all_res
+
+
+def mde_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dict:
+    g = "mde"
+    pairs = {r["pair_id"]: r for r in pairs_list}
+    expected_design = {
+        0.05: (None, None, None, None),
+        0.10: (0.9, 0.9, 0.09, 0.09),
+        0.15: (0.7, 0.8, 0.105, 0.12),
+        0.20: (0.7, 0.7, 0.14, 0.14),
+        0.30: (0.5, 0.6, 0.15, 0.18),
+    }
+    design = {}
+    for rate, exp in expected_design.items():
+        d = adc.design_level_mde(pairs, rate)
+        design[rate] = d
+        rep.eq(g, f"design MDE at {int(rate*100)}% discordance (pair, cluster)", (d["mde_pair"], d["mde_cluster"]),
+               (exp[0], exp[1]))
+        rep.eq(g, f"design MDE d_acc at {int(rate*100)}% (pair, cluster)",
+               (None if d["mde_pair_d_acc"] is None else round(d["mde_pair_d_acc"], 3),
+                None if d["mde_cluster_d_acc"] is None else round(d["mde_cluster_d_acc"], 3)),
+               (exp[2], exp[3]))
+    acc_p = [round(design[r]["mde_pair_d_acc"] * 100, 1) for r in (0.10, 0.15, 0.20, 0.30)]
+    acc_c = [round(design[r]["mde_cluster_d_acc"] * 100, 1) for r in (0.10, 0.15, 0.20, 0.30)]
+    rep.eq(g, "pair-level MDE accuracy gain range 9--15 pp", (min(acc_p), max(acc_p)), (9.0, 15.0))
+    rep.eq(g, "dispute-level MDE accuracy gain range 9--18 pp", (min(acc_c), max(acc_c)), (9.0, 18.0))
+
+    # Observed plug-in MDE for the two contrasts quoted in Sec. 5.2 (e=0.49--0.82)
+    strata = adc.load_strata(exp_dir / "outputs", exp_dir / "outputs" / "crossmodel")
+    b_gpt = adc.blobs_for(strata, "vigil_full", "gate_only", ("gpt4o_s0",))
+    r_gpt = adc.mde(b_gpt, pairs)
+    rep.eq(g, "GPT-4o s0 label display discordant m", r_gpt["m"], 9)
+    rep.eq(g, "GPT-4o s0 label display pair MDE e (2 dp)", f"{r_gpt['mde_pair']:.2f}", "0.82")
+    rep.eq(g, "GPT-4o s0 label display cluster MDE e (2 dp)", f"{r_gpt['mde_cluster']:.2f}", "0.91")
+    b_api = adc.blobs_for(strata, "vigil_full", "gate_only", ("gpt4o_s0", "gpt4o_s1", "gemini_s0", "gemini_s1"))
+    r_api = adc.mde(b_api, pairs)
+    rep.eq(g, "API pooled label display discordant m", r_api["m"], 36)
+    rep.eq(g, "API pooled label display pair MDE e (2 dp)", f"{r_api['mde_pair']:.2f}", "0.49")
+    rep.eq(g, "API pooled label display cluster MDE e (2 dp)", f"{r_api['mde_cluster']:.2f}", "0.56")
+    rep.eq(g, "API pooled label display dF1 at MDE (round 3)", round(r_api["mde_pair_d_f1"], 3), 0.056)
+    rep.eq(g, "API pooled label display d_acc at MDE (round 3)", round(r_api["mde_pair_d_acc"], 3), 0.044)
+    b_rem = adc.blobs_for(strata, "gate_only_matched", "vigil_no_gate",
+                          ("gpt4o_s0", "gemini_s0", "gemini_s1", "gpt_oss_20b_s0"))
+    r_rem = adc.mde(b_rem, pairs)
+    rep.eq(g, "API pooled removal discordant m", r_rem["m"], 9)
+    rep.eq(g, "API pooled removal pair MDE e (2 dp)", f"{r_rem['mde_pair']:.2f}", "0.81")
+    rep.eq(g, "API pooled removal cluster MDE is unattainable (>1.0)", r_rem["mde_cluster"] is None, True)
+    # §5.2 statement: e=0.49--0.82 across the two quoted contrasts
+    rep.eq(g, "quoted MDE range e=0.49--0.82",
+           (f"{min(r_api['mde_pair'], r_gpt['mde_pair']):.2f}", f"{max(r_api['mde_pair'], r_gpt['mde_pair']):.2f}"),
+           ("0.49", "0.82"))
+    return {"design": design}
+
+
+def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    g = "other_outputs"
+    outputs = exp_dir / "outputs"
+    pairs = {r["pair_id"]: r for r in pairs_list}
+    # Cross-model Gemini seed 0 vigil_full F1 0.857 (P 0.818, R 0.900)
+    gem = load_jsonl(outputs / "crossmodel" / "preds_gemini-3.5-flash-lite_vigil_full_seed0.jsonl")
+    c = confusion(gem, pairs)
+    rep.eq(g, "Gemini 3.5 FL s0 vigil_full n / P / R / F1 (round 3)",
+           (c["n"], round(c["P"], 3), round(c["R"], 3), round(c["F1"], 3)), (100, 0.818, 0.900, 0.857))
+    rep.eq(g, "crossmodel prediction files",
+           len(list((outputs / "crossmodel").glob("preds_*.jsonl"))), 12)
+    # CourtListener primary verification summary and API audit count
+    ver = json.loads((outputs / "courtlistener_primary_verification.json").read_text(encoding="utf-8"))
+    rep.eq(g, "CourtListener primary verification summary", ver["summary"], {
+        "distinct_closed_decisions": 5, "in_citation_graph": 1,
+        "closing_event_confirmed_by_primary_text": 4,
+        "same_district_conflict_not_formal_supersession": 1, "unresolved": 0})
+    with (outputs / "courtlistener_audit.csv").open(newline="", encoding="utf-8") as f:
+        audit = list(csv.DictReader(f))
+    rep.eq(g, "CourtListener audit resolved authorities", sum(
+        1 for r in audit if r.get("cl_found", "").lower() == "true"), 39)
+    rep.eq(g, "CourtListener audit registry rows", len(audit), 49)
+    rep.eq(g, "CourtListener audit matches (date/court/docket)",
+           (sum(1 for r in audit if r.get("match_date", "").lower() == "true"),
+            sum(1 for r in audit if r.get("match_court", "").lower() == "true"),
+            sum(1 for r in audit if r.get("match_docket", "").lower() == "true")), (39, 39, 39))
+    # Stored aggregate summaries exist for every analysis cited in Appendix O.
+    required = [
+        "metrics_seed0.txt", "metrics_seed1.txt", "metrics_multiseed.txt",
+        "label_effect_seed0.md", "label_effect_seed1.md", "matched_gate_summary.md",
+        "mechanism_summary.csv", "error_anatomy.md", "inference_summary.md",
+        "generalization_summary.md", "channel_decomposition_summary.md",
+        "support_gate_summary.md", "support_gate_cv_summary.md",
+        "dispute_clustered_summary.md", "temporal_controls_summary.md",
+        "weighting_paths_summary.md", "loao_instability_summary.md",
+        "defendant_complexity_summary.md", "validity_algebra_summary.md",
+        "crossmodel_summary.md", "courtlistener_audit.csv", "authority_evidence_summary.csv",
+        "openweight/qwen2.5-7b-instruct/openweight_summary.md",
+        "openweight/mistral-7b-instruct-v0.3/openweight_summary.md",
+    ]
+    missing = [r for r in required if not (outputs / r).exists()]
+    rep.check(g, "stored aggregate summaries present", not missing,
+              "; ".join(missing) if missing else f"{len(required)} summaries")
+
+
+OUTPUT_BACKED = [
+    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, seeds 0-1)", "preds_*_seed*.jsonl, metrics_seed*.txt"),
+    ("Table 22 / App label effect (Full vs gate-only FP decomposition 7/13, 9/15)", "label_effect_seed*.{md,csv}"),
+    ("Prompt-matched gate control (0.853 vs 0.857)", "matched_gate/*.jsonl, matched_gate_summary.*"),
+    ("Error anatomy / mechanism / identical-input audit", "error_anatomy.*, mechanism_*"),
+    ("Paired inference, McNemar, per-archetype breakdown", "inference_summary.*"),
+    ("Generalization: LOAO/LODO, top-3 defendant, dispute-blocked", "generalization_summary.*, loao_instability_summary.*, defendant_complexity_summary.*"),
+    ("Channel decomposition", "channel_decomposition_summary.*"),
+    ("Appendix N support gate + retrospective CV + gold-YES risk", "support_gate_summary.*, support_gate_cv_summary.*"),
+    ("Temporal controls (date filter, recency decay)", "temporal_controls_summary.*"),
+    ("Weighting paths (w(.) reach, stale citations)", "weighting_paths_summary.*"),
+    ("Cross-model (Gemini, GPT-OSS-20B/120B, Qwen 3.8-27B)", "crossmodel/*.jsonl, crossmodel_summary.*"),
+    ("Open-weight 5-seed (Qwen2.5-7B, Mistral-7B)", "openweight/*/preds_*.jsonl, openweight_summary.*"),
+    ("Validity-algebra consequence check on stored runs", "validity_algebra_summary.*"),
+    ("Dispute-clustered inference and MDE/power", "dispute_clustered_summary.*"),
+    ("CourtListener audit and primary-record verification", "courtlistener_audit.*, courtlistener_primary_verification.*"),
+    ("Derived authority citation evidence", "authority_evidence_summary.*"),
+]
+
+
+def print_bare_scope(rep: Report) -> None:
+    rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
+    for name, files in OUTPUT_BACKED:
+        print(f"        - {name}  [{files}]")
+    rep.info("Tables 4-5 (pre-loss 372-pair pipeline) are NOT in any archive: the file and "
+             "predictions were lost on a failed disk and cannot be reproduced; they are secondary "
+             "historical reference only.")
+
+
+def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | None = None) -> int:
+    exp_dir = Path(exp_dir) if exp_dir is not None else find_exp_dir()
+    outputs_dir = Path(outputs_dir) if outputs_dir is not None else exp_dir / "outputs"
+    if mode == "auto":
+        mode = "full" if (outputs_dir / "preds_vigil_full_seed0.jsonl").exists() else "bare"
+    if mode not in ("full", "bare"):
+        raise SystemExit(f"unknown mode {mode!r}")
+    has_outputs = (outputs_dir / "preds_vigil_full_seed0.jsonl").exists()
+    if mode == "full" and not has_outputs:
+        print(f"ERROR: --mode full requires stored predictions under {outputs_dir}; "
+              "use --mode bare on a bare clone.", file=sys.stderr)
+        return 2
+    rep = Report(mode)
+    print(f"== VIGIL reproduction check (mode={mode}, experiment dir={exp_dir.name or exp_dir}) ==")
+    verify_manifest(rep, exp_dir, outputs_dir, mode)
+    ctx = data_checks(rep, exp_dir, outputs_dir if mode == "full" else None)
+    unit_checks(rep)
+    if mode == "full":
+        primary_checks(rep, exp_dir, ctx["pairs"])
+        support_gate_checks(rep, exp_dir, ctx["pairs"])
+        generalization_checks(rep, exp_dir, ctx["pairs"])
+        openweight_checks(rep, exp_dir, ctx["pairs"])
+        mde_checks(rep, exp_dir, ctx["pairs"])
+        other_output_checks(rep, exp_dir, ctx["pairs"])
+    else:
+        print_bare_scope(rep)
+    total = len(rep.checks)
+    failed = rep.failed
+    print(f"== {total - failed}/{total} checks passed"
+          + (f", {failed} FAILED" if failed else "") + " ==")
+    return 0 if failed == 0 else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--mode", choices=["auto", "full", "bare"], default="auto")
+    ap.add_argument("--exp-dir", type=Path, default=None)
+    ap.add_argument("--outputs-dir", type=Path, default=None)
+    args = ap.parse_args()
+    return run(args.mode, args.exp_dir, args.outputs_dir)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

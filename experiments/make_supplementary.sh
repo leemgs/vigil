@@ -59,6 +59,8 @@ fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
 # Checksum manifest and availability audit of the repository and outputs.
 cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
+# Anonymous data/graph card and the one-command reproduction script.
+cp "$SRC/DATA_AND_GRAPH_CARD.md" "$SRC/reproduce_vigil.py" "$ROOT/" 2>/dev/null || true
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
   mkdir -p "$ROOT/extra"
   cp -r "$d" "$ROOT/extra/$(basename "$d")"
@@ -83,7 +85,8 @@ if [[ -d "$ROUNDIR" ]]; then
              'dispute_clustered_summary.*' 'support_gate_cv_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
-             'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md'; do
+             'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md' \
+             'authority_evidence_summary.csv' 'authority_evidence_summary.md'; do
     for f in "$ROUNDIR"/$pat; do
       [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/"
     done
@@ -130,9 +133,37 @@ PATTERNS+='|/home/[a-z]|/Users/[A-Za-z]|Signed-off-by|Co-Authored-By'
 [[ -n "${ANON_PATTERNS:-}" ]] && PATTERNS+="|${ANON_PATTERNS}"
 
 status=0
-echo "== scanning text files for identifying strings"
-if hits="$(grep -rInE --binary-files=without-match -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
+echo "== scanning text files for identifying strings (case-insensitive)"
+if hits="$(grep -rIniE --binary-files=without-match -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
   printf '%s\n' "$hits" | sed "s|$ROOT/||" | cut -c1-200
+  status=1
+fi
+
+echo "== scanning Office (xlsx/docx/pptx) XML parts for identifying strings (case-insensitive)"
+if ! python3 - "$ROOT" "$PATTERNS" <<'PY'
+import re, sys, zipfile
+from pathlib import Path
+root, patterns = Path(sys.argv[1]), sys.argv[2]
+rx = re.compile(patterns, re.IGNORECASE)
+clean = True
+for p in sorted(root.rglob("*")):
+    if p.suffix.lower() not in {".xlsx", ".docx", ".pptx"}:
+        continue
+    try:
+        with zipfile.ZipFile(p) as z:
+            for name in z.namelist():
+                if not name.endswith(".xml"):
+                    continue
+                text = z.read(name).decode("utf-8", errors="ignore")
+                for m in rx.finditer(text):
+                    clean = False
+                    print(f"{p.relative_to(root)} :: {name} :: {m.group(0)}")
+    except zipfile.BadZipFile:
+        clean = False
+        print(f"bad zip: {p.relative_to(root)}")
+sys.exit(0 if clean else 1)
+PY
+then
   status=1
 fi
 
