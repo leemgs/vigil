@@ -83,6 +83,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'weighting_paths_summary.*' 'loao_instability_summary.*' 'defendant_complexity_summary.*' \
              'validity_algebra_summary.*' 'channel_decomposition_summary.*' 'support_gate_summary.*' 'temporal_controls_summary.*' \
              'dispute_clustered_summary.*' 'support_gate_cv_summary.*' \
+             'baselines_primary_summary.*' 'support_gate_sensitivity_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md' \

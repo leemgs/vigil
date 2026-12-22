@@ -45,11 +45,11 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 76 passed, 121 skipped; with
-  `outputs/`: 196 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 80 passed, 127 skipped; with
+  `outputs/`: 206 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 233 checks) or
-  `python reproduce_vigil.py --mode bare` (no `outputs/`, 45 checks). In full
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 291 checks) or
+  `python reproduce_vigil.py --mode bare` (no `outputs/`, 48 checks). In full
   mode it verifies every SHA-256 in the manifest, checks the committed graph
   exports and data card, recomputes directly from the stored predictions: seed
   0/1 P/R/F1 and false positives (VIGIL Full vs gate-only: 13 vs 7 at seed 0,
@@ -231,6 +231,19 @@ folds of the stored runs (leave-one-archetype-out, leave-one-dispute-out,
 corrected dispute-cluster bootstrap and 2-fold checks) and quantifies gold-YES
 weakened-authority risk (single-open-support exposure, a counterfactual and the
 break-even number of gold-YES losses) -- `support_gate_cv_summary.{md,csv}`.
+`analyze_support_gate_sensitivity.py` runs a support-gate policy/threshold
+sweep, the abstention-risk (calibration) curve by number of cited open
+authorities, leave-one-dispute-out / leave-one-authority-out stability and a
+single-authority weakening sweep (32 open authorities), and verifies the frozen
+rule/protocol SHA-256 hashes and illustrative prospective-design power --
+`support_gate_sensitivity_summary.{md,csv}`, `data/support_gate_frozen_rule.json`.
+`analyze_baselines_primary.py` audits deterministic retrieval-stage comparators
+on the 100-pair set (exact-date filter, BM25 top-k, recency-decay lambda and
+threshold sweeps, citation-only via the public CourtListener citation graph,
+oracle validity interval): stale-authority elimination, open-authority false
+drops and LLM calls/pair, with the stored-prediction accuracy/cost table kept
+separate (no accuracy claim for selectors not run through the harness) --
+`baselines_primary_summary.{md,csv}`.
 `audit_artifact_availability.py` writes `MANIFEST_SHA256.csv` and
 `ARTIFACT_AVAILABILITY.md`, the checksum list and availability audit of every
 repository and supplement artifact.
@@ -267,6 +280,7 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_channel_decomposition.py  analyze_support_gate.py
            analyze_dispute_clustered.py  analyze_support_gate_cv.py
            analyze_temporal_controls.py  audit_artifact_availability.py
+           analyze_baselines_primary.py  analyze_support_gate_sensitivity.py
            export_authority_graph.py  run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -278,8 +292,9 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            authority_graph_nodes.csv, authority_graph_edges.csv,
            authority_validity_intervals.csv, authority_query_states.csv,
            dispute_clusters.csv, archetype_summary.csv,
-           SCHEMA.md, FIELD_DICTIONARY.csv, file templates, and a three-pair
-           example with fictional case names
+           support_gate_frozen_rule.json (frozen Eq. 5 rule and prospective
+           protocol with SHA-256 hashes), SCHEMA.md, FIELD_DICTIONARY.csv,
+           file templates, and a three-pair example with fictional case names
 outputs/   the published run of §5.4 (see "Published results" below), plus
            authority_evidence_summary.{csv,md}
 blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
@@ -346,6 +361,8 @@ seed, so the numbers can be checked without spending API budget:
 | `support_gate_cv_summary.md` / `.csv` | `analyze_support_gate_cv.py`: retrospective leave-one-archetype-out and leave-one-dispute-out cross-validation of the frozen support gate, the corrected dispute-cluster bootstrap and 2-fold checks, and the gold-YES weakened-authority risk (single-open-support exposure, counterfactual, break-even) |
 | `dispute_clustered_summary.md` / `.csv` | `analyze_dispute_clustered.py`: dispute-clustered inference for the open-weight five-seed contrasts and stale citations, and the conditional McNemar power / MDE analysis for 100 pairs / 30 positives / 27 disputes |
 | `temporal_controls_summary.md` / `.csv` | `analyze_temporal_controls.py`: the document-date filter and the recency-decay reranker audited on the released candidate passages |
+| `baselines_primary_summary.md` / `.csv` | `analyze_baselines_primary.py`: retrieval-stage comparator audit on the 100-pair set (exact-date filter, BM25 top-k, recency-decay lambda/threshold sweeps, citation-only, oracle validity interval) with stale-elimination, open false-drop and calls/pair, plus the stored accuracy/cost table |
+| `support_gate_sensitivity_summary.md` / `.csv` | `analyze_support_gate_sensitivity.py`: support-gate threshold sweep, abstention-risk calibration curve, LODO/LOAO stability, single-authority weakening sweep, frozen rule/protocol hashes and prospective-design power |
 | `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |

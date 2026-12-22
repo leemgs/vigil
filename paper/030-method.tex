@@ -4,15 +4,12 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with its retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}).
-Our claims rest on the graph and \plre{} (agentic loop and stopping rule: Appendix~\ref{app:agent}).
+\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with its retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); our claims rest on the graph and \plre{} (agentic loop and stopping rule: Appendix~\ref{app:agent}).
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
 
-\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings).
-\textbf{Embedding:} a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker had the highest Recall@10 on a 200-pair development set (0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}).
-\textbf{Precedent chaining} appends a referenced prior opinion as secondary context and queries the graph for later treatment.
+\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings); \textbf{embedding} uses a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker (highest Recall@10 on a 200-pair development set: 0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}); \textbf{precedent chaining} appends a referenced prior opinion as secondary context and queries the graph for later treatment.
 
 \subsection{Temporal Precedent Graph}
 \label{sec:temporal}
@@ -29,7 +26,6 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \end{aligned}
 \end{equation}
 The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator. In the primary 100-pair experiment (\S\ref{sec:controlled}), the numeric $w(\cdot)$ of Eq.~\eqref{eq:gate} is replaced by prompt-level status labels.
-The indicator is interval membership, not a point comparison $d_v \le t_q$ (Proposition~\ref{prop:gate}).
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
@@ -54,7 +50,7 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 \\
 \end{table}
 
 \paragraph{Graph construction.}
-Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source, with gold evaluation spans held out of prompts.
+Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source (gold spans held out of prompts).
 A confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$; material \textsc{Narrows} sets $w=0.50$.
 The graph has 1{,}812 nodes and 4{,}760 edges; low-confidence negative edges go to human review rather than auto-closing intervals.
 
@@ -70,7 +66,7 @@ Validity enters at two points: a retrieval-time gate removes every $v$ with $t_q
 \begin{observation}[Status-label non-identifiability]
 \label{obs:labels}
 Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
-Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: when every $v \in S(t_q)$ is open, $\ell$ is constant and any decision change it causes is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
+Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: when every $v \in S(t_q)$ is open, $\ell$ is constant and any decision change is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
 This motivates holding the prompt fixed when measuring removal.
 \end{observation}
 

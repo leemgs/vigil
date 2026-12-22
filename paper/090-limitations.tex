@@ -4,11 +4,13 @@
 \paragraph{Scope of the claims.}
 Our primary claim is mechanistic: an extracted treatment layer, validated against gold spans and a commercial citator (negative-treatment micro-F1 0.80 / 0.81), can act as a hard validity gate at retrieval time.
 On the primary reproducible 100-pair benchmark a prompt-matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; pooled removal 3 corrected vs.\ 6 broken, $p=0.51$), while the announced prompt and the GPT-4o label shift each move 16 decisions against 3 ($p=0.004$; \S\ref{sec:controlled}).
-The pre-loss (computed before the disk loss) 372-pair pipeline is secondary historical reference only (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale citations $12.7\% \to 4.1\%$): point estimates from an unrecovered file, making no primary claim.
+The pre-loss (computed before the disk loss) 372-pair pipeline is pre-loss historical reference only, excluded from primary claims (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale citations $12.7\% \to 4.1\%$): point estimates from an unrecovered file, making no primary claim.
 
 \paragraph{Statistical uncertainty and power.}
-The controlled benchmark has 100 pairs and two GPT-4o seeds; its four replications share the 27 disputes, and the dispute-level sign-flip test gives $p=0.055$ for the announced prompt and $p=0.094$ for the GPT-4o label display against pair-level $p=0.004$ (Appendix~\ref{app:generalization}, \ref{app:dispute_clustered}).
-Thirty positives across seven conditions leave paired intervals roughly 0.1 wide: the set can reject a large removal gain, not a small one (80\% power needs a 9--15 point accuracy gain; Appendix~\ref{app:dispute_clustered}).
+Inference uses the dispute (27 clusters) as the primary unit: dispute-cluster bootstrap CIs, dispute-level sign-flip $p$ ($D=5$--10 informative disputes per contrast), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendices~\ref{app:generalization}, \ref{app:dispute_clustered}).
+With this unit the announced prompt (sign-flip $p=0.055$, $D=8$) and the GPT-4o label display ($p=0.094$, $D=7$) are not significant; pair-level exact McNemar $p$ is descriptive only.
+The controlled benchmark has 100 pairs and two GPT-4o seeds; its four replications share the 27 disputes.
+Thirty positives across seven conditions leave paired intervals roughly 0.1 wide: the set can reject a large removal gain, not a small one (80\% power needs a 9--15 point accuracy gain at the pair level and 9--18 at the dispute level; Appendix~\ref{app:dispute_clustered}).
 Cross-model runs add a second Gemini seed, partial coverage for three API open-weight models and two local five-seed 4-bit 7B replications (Appendices~\ref{app:crossmodel}, \ref{app:openweight}): multi-model cross-validation, not independent human adjudication, with contrast directions that differ across models.
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
@@ -19,13 +21,15 @@ The harness makes single calls over two to four passages with no chaining, triag
 
 \paragraph{Recoverability.}
 The 372 held-out \plre{} pairs and their predictions were lost on a failed disk.
-The \plre{} and stale-citation figures in Tables~\ref{tab:plre} and~\ref{tab:ablation} were computed before that loss; they are secondary historical reference only, cannot be recomputed from this release, and are not merged with the primary benchmark.
+The \plre{} and stale-citation figures in Table~\ref{tab:plre} were computed before that loss; they are pre-loss historical reference only, excluded from primary claims, cannot be recomputed from this release, and are not merged with the primary benchmark.
 
 \paragraph{Support gate, channel decomposition, and temporal controls.}
-The support gate (Eq.~\eqref{eq:support}) is a post hoc decision-layer rule applied to 66 stored runs (61 full, 5 partial), in-sample, one-directional (YES$\to$NO), and formulated after viewing the label-effect records; it has no prospective test (Appendix~\ref{app:channels}).
-No gold-YES answer is abstained here (all 30 gold-YES pairs contain an open authority), but the gain is fragile: reclassifying \texttt{d\_garcia\_2025} as narrowed in the three single-open gold-YES pairs turns mean $\Delta$F1 from $+0.038$ to $-0.004$, and median 3 wrong gold-YES abstentions erase it against median 18 single-open answers per run (Appendix~\ref{app:channels}).
-Applied to no gate, the rule supplies registry statuses externally: ``no gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
-Temporal controls are retrieval-stage audits only: a date filter removes no closed passage, and a recency-decay reranker leaves 4/20 closed passages and drops an open authority in 13/100 pairs (Appendix~\ref{app:channels}).
+The support gate (Eq.~\eqref{eq:support}) is a post hoc, in-sample, one-directional decision-layer rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records; it has no prospective test (Appendix~\ref{app:channels}).
+It flips 258 YES answers, all gold-NO, but a threshold sweep (Appendix~\ref{app:gate_sensitivity}) shows the gain lives entirely on zero-open cited support: requiring two or more open authorities turns mean $\Delta$F1 to $-0.293$ (61/61 runs negative), and abstention precision falls from 1.000 at $o=0$ to 0.385 at $o=1$.
+Single-authority weakening of \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.005$); reclassifying \texttt{d\_garcia\_2025} in the three single-open gold-YES pairs gives $-0.004$; a median of 3 wrong gold-YES abstentions erases the gain against a median of 18 single-open gold-YES answers per run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
+A frozen rule specification (SHA-256 \texttt{4953d204\ldots}) and a pre-registered prospective protocol, with zero prospective runs collected, are in Appendix~\ref{app:prospective}.
+``No gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
+The deterministic temporal controls (date filter, recency-decay reranker) are retrieval-stage audits without model calls: the date filter removes no closed passage and the recency-decay reranker leaves closed passages and drops open authorities (Appendix~\ref{app:baselines}).
 Llama-3.3-70B-Instruct was not executed (about $40$\,GB GPU memory for 4-bit weights, gated repository; only two $15.6$\,GB T4 GPUs were available).
 
 \paragraph{Registry time consistency and non-monotonic validity.}
@@ -33,17 +37,19 @@ No actual reinstatement chain exists at the 26 query dates (grounded validity eq
 The released statuses are ex-post closures with one premature closure (1/21: \texttt{t\_rawstory\_2024b}); dated closure matches 242/243 and changes no stored decision.
 
 \paragraph{Baselines not evaluated.}
-B5, a document-date filter and post-hoc citation filtering were run on the primary 100-pair benchmark: gate only and B5 reach the same F1 at seed 0 (0.896), so the gate's advantage there is efficiency (100 calls against 300) and removal of stale citations rather than higher accuracy.
-B5, token-matched refinement, pure date filters and learned temporal re-rankers were not run on the pre-loss 372-pair task; token-matched refinement and learned re-rankers remain unrun on the primary set, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}).
+A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) shows the oracle validity interval is exact (21/21 closed instances cleared, 0 open false drops); the exact-date filter clears 0/21 and drops 11 post-query open passages, BM25 top-$k$ clears 10/21 but drops 29 open passages, a recency-decay reranker at $\lambda=1$ clears 17/21 but drops open authorities in 13 pairs, and citation-only (the public CourtListener citation graph holds 1 of 5 closing decisions) clears 10/21 with no false drop.
+These selectors were not run through the LLM harness, so no accuracy is claimed for them.
+Gate only and B5 reach the same seed-0 F1 (0.896), so the gate's advantage over B5 is efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy.
+Token-matched refinement and learned temporal re-rankers remain unrun on the primary set, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}).
 B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
 
 \paragraph{Mechanism caveats.}
-In the single-call harness gate only reaches F1 0.896 against 0.857 ungated at seed 0, but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs; the stale-citation contrast is one citation in 107 at seed 0 and none at seed 1, so the gate keeps a closed authority out of the retrieved set rather than measurably reducing stale citations (Appendix~\ref{app:label}, \ref{app:mechanism}).
-The label tokens and their prompt change together, so the label contrast is prompt-bound; on Gemini 3.5 Flash-Lite it reverses or disappears, and the GPT-4o label direction is consistent with the record rather than model-independent (7 against 2 at seed 0, $p=0.18$; 9 against 1 at seed 1, $p=0.021$).
+In the single-call harness gate only reaches F1 0.896 against 0.857 ungated at seed 0, but the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs; the gate keeps a closed authority out of the retrieved set (Appendix~\ref{app:label}, \ref{app:mechanism}).
+The label tokens and their prompt change together, so the label contrast is prompt-bound; on Gemini 3.5 Flash-Lite it reverses or disappears, and the GPT-4o label direction is consistent with the record rather than model-independent (Appendix~\ref{app:crossmodel}).
 On the 80 identical-passage pairs, matched removal changes no decision (Appendix~\ref{app:matched}).
 
 \paragraph{Weighting operator and stale-citation paths.}
-In the secondary pre-loss 372-pair reference, removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:ablation}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$; the logs are lost, so the change cannot be recomputed.
+In the pre-loss 372-pair reference (excluded from primary claims), removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:plre}), although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$; the logs are lost, so the change cannot be recomputed.
 On the released candidate lists the indicator removes 21 closed passages in 20 pairs, while $w(\cdot)$ changes the top-ranked surviving authority in 14 pairs and the order in 15, never ranking a weakened precedent above an open one (Appendix~\ref{app:weighting}).
 The 1{,}812-node graph needed to measure chaining exposure is not part of this release.
 

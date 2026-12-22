@@ -19,7 +19,7 @@ The endpoint is relational: it is fixed by a later document, not by $v$'s own te
 \begin{observation}[Supersession is not a date]
 \label{obs:notadate}
 For $v$ with $t_q \ge e_v(t_q)$, the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$, whereas the validity gate $\mathbf{1}[s_v \le t_q < e_v(t_q)]$ excludes it.
-Because $e_v$ is fixed by a document decided after $d_v$, two corpora that agree on every document's content and date but differ in a closing edge require different validity decisions at $t_q$ and are indistinguishable to any document-local filter or recency reranker.
+Because $e_v$ is fixed by a document decided after $d_v$, two corpora identical in every document's content and date but differing in a closing edge require different decisions at $t_q$, indistinguishable to any document-local filter or recency reranker.
 \end{observation}
 
 \begin{proposition}[Local filters cannot see closure]

@@ -2,11 +2,9 @@
 \label{sec:discussion}
 
 \emph{Supersession is not a date.}
-Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge---another, often lexically distant opinion---not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can itself be closed (Observation~\ref{obs:nonmonotone}).
-No document-local filter can decide it (Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21); closing-edge recall dominates gate error and the P2 rates sit inside the bound (Proposition~\ref{prop:gate}).
+Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge---often lexically distant---not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can itself be closed (Observation~\ref{obs:nonmonotone}).
+No document-local filter can decide it (Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21); closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
 
 \emph{A gate is not a prompt.}
-A retrieval-time gate removes closed passages before scoring (stale citations appear only through an independent leak of 8 in 2{,}597, all ungated), and the support gate extends validity to the cited authority (Eq.~\ref{eq:support}).
-A prompt label describes the passages: on identical evidence it shifts GPT-4o toward YES additively even with all-open status, while Gemini does not share the penalty (Observation~\ref{obs:labels}).
-Pooled exact tests separate the channels (Appendix~\ref{app:channels}): matched removal is balanced (3 against 6, $p=0.51$), whereas the announced prompt and the GPT-4o label shift each move 16 decisions against 3 ($p=0.004$).
+A retrieval-time gate removes closed passages before scoring and the support gate extends validity to cited support (Eq.~\ref{eq:support}); matched removal is balanced (3 against 6, $p=0.51$), whereas the announced prompt and the GPT-4o label shift each move 16 decisions against 3 ($p=0.004$; Appendix~\ref{app:channels}); no document-local or lexical comparator removes closed authority without dropping open passages (Appendix~\ref{app:baselines}).
 Validity belongs in the retrieval operator rather than the prompt text (Corollary~\ref{cor:asymmetry}).

@@ -740,7 +740,7 @@ Gate only, by contrast, changes five decisions against no gate at seed 0, and th
 A partial seed-1 rerun of the 20 distractor pairs (20 calls) corrects \texttt{plre\_00017} and \texttt{plre\_00027} and breaks \texttt{plre\_00023}; gate only at seed 1 changes two decisions on the same pairs (both corrected).
 Pooled over the two seeds on those 20 pairs, the matched condition corrects three and breaks two, gate only corrects three and breaks one.
 The extra gate-only corrections are again on identical-input pairs (three at each seed), so the gate-only advantage in Table~\ref{tab:controlled} is prompt wording, not removal.
-Adding a sentence to the no-gate prompt is not a retrieval-time gate; the only direct measurement of removal remains the pre-loss pipeline of Table~\ref{tab:ablation}.
+Adding a sentence to the no-gate prompt is not a retrieval-time gate; removal is measured directly by the prompt-matched control on the 100-pair set (Table~\ref{tab:matched}; 3 corrected vs.\ 6 broken over four replications, pair $p=0.51$), while the pre-loss 372-pair pipeline of Table~\ref{tab:plre} is historical reference only and excluded from primary claims.
 
 \begin{table}[h]
 \centering
@@ -980,7 +980,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \subsection{Scope of the two evaluation sets}
 \label{app:scope}
 
-Table~\ref{tab:scope} states what separates the secondary historical 372-pair pipeline results from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
+Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
 
 \begin{table}[h]
 \centering
@@ -989,7 +989,7 @@ Table~\ref{tab:scope} states what separates the secondary historical 372-pair pi
 \begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}p{1.65cm}p{2.7cm}p{2.7cm}@{}}
 \toprule
-& 372-pair secondary historical reference (Tabs.~\ref{tab:plre}--\ref{tab:ablation}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
+& 372-pair pre-loss historical reference (excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
 Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; blind 50-pair single-rater check $\kappa=0.953$; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
@@ -999,7 +999,7 @@ Role & Historical context only & Primary controlled evidence for removal versus 
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{What the secondary historical 372-pair pipeline results and the primary 100-pair controlled benchmark each establish. No pair is shared between the two sets and no result is transferred between them.}
+\caption{What the pre-loss historical 372-pair reference (excluded from primary claims) and the primary 100-pair controlled benchmark each establish. No pair is shared between the two sets and no result is transferred between them.}
 \label{tab:scope}
 \end{table}
 
@@ -1109,7 +1109,7 @@ The 25 full runs of the primary 100-pair controlled benchmark (13 GPT-4o, 8 Gemi
 
 \texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the published predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
 The single-call harness fits no parameters on the pairs, so no held-out archetype carries a trained classifier's error: the LOAO checks ask whether a pooled contrast survives leaving out any one archetype, and whether the only archetype-dependent choice the harness makes---which condition to deploy---transfers from four archetypes to the fifth.
-Everything here is measured on the primary 100-pair controlled benchmark only; the secondary historical 372-pair pipeline of Tables~\ref{tab:plre}--\ref{tab:ablation} cannot be re-split.
+Everything here is measured on the primary 100-pair controlled benchmark only; the pre-loss 372-pair pipeline of Table~\ref{tab:plre} (excluded from primary claims) cannot be re-split.
 
 \paragraph{Per-archetype performance.}
 Table~\ref{tab:arch_perf} gives P/R/F1 of the four core conditions in each archetype at GPT-4o seed 0 (macro-F1 0.819 \sysname{} Full, 0.906 gate only, 0.864 matched, 0.869 no gate, 0.884 date filter and post-hoc, 0.910 B5; seed 1: 0.801, 0.919 and 0.855 for Full, gate only and no gate); Table~\ref{tab:arch_perf_grid} gives F1 per archetype at GPT-4o seed 1 and Gemini 3.5 Flash-Lite seeds 0--1.
@@ -1295,6 +1295,27 @@ Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.115, +0.013]
 \end{adjustbox}
 \caption{Dispute-blocked inference: pair-bootstrap vs.\ dispute-cluster bootstrap 95\% CI for $\Delta$F1; the exact McNemar $p$ of Table~\ref{tab:inference}; a dispute-level sign-flip test ($D$ = informative disputes with a non-zero net discordant count); and the range over the 27 leave-one-dispute-out folds.}
 \label{tab:dispute}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Contrast & Cluster $\Delta$F1 [95\% CI] & Sign-flip $p$ ($D$) & DEFF & Excl./only top-3 & Pair $p$ \\
+\midrule
+Removal, matched (4) & $-0.015$ $[-0.044,+0.009]$ & 0.688 (5) & 0.98 & $-0.010$/$-0.028$ & 0.508 \\
+Gate-only prompt (3) & $+0.052$ $[+0.017,+0.093]$ & 0.055 (8) & 0.99 & $+0.020$/$+0.135$ & 0.004 \\
+Label GPT-4o (2) & $-0.108$ $[-0.168,-0.054]$ & 0.094 (7) & 1.15 & $-0.082$/$-0.170$ & 0.004 \\
+Label all 4 repl. (4) & $-0.043$ $[-0.089,+0.001]$ & 0.277 (10) & 1.56 & $-0.013$/$-0.121$ & 0.029 \\
+Full vs.\ no gate, GPT-4o (2) & $-0.057$ $[-0.096,-0.022]$ & 0.375 (5) & 0.66 & $-0.047$/$-0.076$ & 0.302 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Primary statistical inference with the dispute (27 clusters) as the unit: cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$), DEFF, and $\Delta$F1 with the top-3 defendant pairs (44) excluded / alone (counts in App.~\ref{app:dispute_clustered}); pair-level McNemar $p$ last for reference only.}
+\label{tab:dc_main}
 \end{table*}
 
 \subsection{Dispute-clustered inference for the open-weight runs, stale citations, and power}
@@ -2207,9 +2228,16 @@ Nothing in the supplement depends on the withheld or lost data: the primary cont
 For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the query-state table at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
 The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
-The numbers of Tables~\ref{tab:plre} and~\ref{tab:ablation} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
+The numbers of Table~\ref{tab:plre} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
 The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, and one blind annotator completed the 50-pair kit (\S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}).
 The three archives in \path{tool/} are kept for audit only: \path{plre_reexperiment.zip} is the pre-fix harness backup, \path{plre_test_shells_372.zip} holds 372 blank record shells (no gold label, product attribute or passage text), and \path{plre_test_synthetic.zip} holds fabricated records marked as synthetic; none is the lost 372-pair test set and none is used for any number in this paper.
+
+\paragraph{Publication plan and licensing of the withheld artifacts.}
+VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents, 43 defendants, 312 product-mapping cases), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, annotation guidelines, splits and seed lists are withheld from this anonymous review only for double-blind anonymity; they are released with the paper at publication (camera-ready) as a public research archive with a data statement, the annotation guidelines and per-record provenance.
+Annotations and metadata are released under CC-BY-4.0; underlying docket text remains under the original CourtListener/RECAP terms of use, and we do not redistribute attorney-authored complaint text beyond the public record.
+The global graph cannot be reconstructed from the 49-authority subgraph released here; its publication includes the node and edge tables and per-edge extraction provenance, and no vertex or edge is fabricated in this supplement.
+The P2 citator study used a commercial citator under the authors' institutional research subscription; its vendor contract and terms forbid redistribution of citator content (and the product name is omitted for licensing), so no raw citator text, per-edge cross-walk or proprietary label can be released, and P2 cannot be reproduced from this supplement by a non-subscriber; only aggregate agreement statistics and the mapping rules that let any institutional subscriber re-run the agreement calculation are released.
+The first-party 100-pair benchmark predictions, registry and scripts remain fully reproducible from this supplement as described above.
 
 \begin{table}[t]
 \centering
@@ -2352,3 +2380,227 @@ File & SHA-256 \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\section{Retrieval-Stage Comparator Audit (Primary 100-Pair Benchmark, Offline)}
+\label{app:baselines}
+
+\path{scripts/analyze_baselines_primary.py} computes, offline, from the confirmed 100-pair file, the released 49-authority registry and query-state table (1{,}274 rows) and the public CourtListener primary verification (\path{outputs/baselines_primary_summary.md}, \path{.csv}) how deterministic selectors behave on the released candidate passages (243 passage instances: 179 open, 36 narrowed, 21 closed, 7 cautionary; 20 pairs carry at least one closed passage).
+No model call and no new annotation are made.
+The selectors are: no filter; exact-date filter (\texttt{decision\_date} $\le$ \texttt{query\_date}); BM25 top-$k$ ($k_1{=}1.5$, $b{=}0.75$, corpus $=$ the 243 released passages, query $=$ product attribute $+$ risk theory, $k=$ the number of open passages of the pair, the gate's output size); the recency-decay reranker $\mathrm{score}\cdot e^{-\lambda\,\mathrm{age}}$ with top-$k$ over a $\lambda$ grid and a threshold sweep at $\lambda{=}1$ (keep a passage iff its decayed score is $\ge \tau\cdot$ the pair maximum); citation-only without validity (drop a passage only when CourtListener's public citation graph holds the closing record: 1 of 5 closed decisions, \texttt{t\_oracle\_fedcir\_2018} and \texttt{t\_oracle\_fedcir\_2018b}); and the oracle validity interval (registry \texttt{validity\_status} at $t_q$).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Selector & Closed inst.\ cleared /21 & Closed pairs cleared /20 & Open inst.\ dropped /179 & Open pairs dropped /100 & Top-1 closed /100 & Stale-elim.\ (inst.) & Open false drop (inst.) \\
+\midrule
+No filter (all candidates) & 0 & 0 & 0 & 0 & 20 & 0.0\% & 0.0\% \\
+Exact-date filter & 0 & 0 & 11 & 11 & 20 & 0.0\% & 6.1\% \\
+BM25 top-$k$ & 10 & 9 & 29 & 29 & 6 & 47.6\% & 16.2\% \\
+Recency-decay ($\lambda{=}1$, top-$k$) & 17 & 16 & 13 & 13 & 1 & 81.0\% & 7.3\% \\
+Citation-only (no validity) & 10 & 10 & 0 & 0 & 10 & 47.6\% & 0.0\% \\
+Oracle validity interval (= gate only) & 21 & 20 & 0 & 0 & 0 & 100.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Retrieval-stage comparators on the 100-pair set (\texttt{outputs/baselines\_primary\_summary.csv}). Stale-elimination is the share of the 21 closed passage instances the selector removes; open false drop is the share of 179 open instances it wrongly removes; top-1 closed counts pairs whose top-ranked kept passage is closed. All selectors are deterministic; no accuracy claim is made here except for the stored conditions of Table~\ref{tab:baselines_stored}.}
+\label{tab:baselines_full}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Recency-decay $\lambda$ sweep, top-$k=$ \#open passages}} \\
+\midrule
+$\lambda$ & 0.0 & 0.1 & 0.25 & 0.5 & 1.0 & 5.0 \\
+closed inst.\ cleared /21 & 2 & 16 & 16 & 17 & 17 & 18 \\
+closed pairs cleared /20 & 1 & 15 & 15 & 16 & 16 & 17 \\
+open inst.\ dropped /179 & 28 & 13 & 13 & 13 & 13 & 12 \\
+open pairs dropped /100 & 28 & 13 & 13 & 13 & 13 & 12 \\
+top-1 closed /100 & 19 & 2 & 1 & 1 & 1 & 1 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Recency-decay threshold sweep at $\lambda{=}1$: keep score $\ge \tau\cdot$ pair max}} \\
+\midrule
+$\tau$ & 0.50 & 0.60 & 0.70 & 0.80 & 0.90 & 0.95 \\
+closed inst.\ cleared /21 & 19 & 19 & 19 & 20 & 20 & 20 \\
+closed pairs cleared /20 & 18 & 18 & 18 & 19 & 19 & 19 \\
+open inst.\ dropped /179 & 67 & 72 & 76 & 77 & 79 & 88 \\
+open pairs dropped /100 & 60 & 65 & 67 & 68 & 70 & 77 \\
+top-1 closed /100 & 1 & 1 & 1 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Recency-decay reranker sweeps (\texttt{outputs/baselines\_primary\_summary.csv}). Raising $\tau$ trades open-authority false drops for closed-passage removal and never clears all 20 closed-carrying pairs without dropping many open authorities; no $\lambda$ or $\tau$ makes a document-local filter exact.}
+\label{tab:baselines_sweep}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{} }
+\toprule
+Stored condition & seed-0 F1 & mean F1 & stale & calls/pair \\
+\midrule
+No gate & 0.857 & 0.851 & 0.93\% & 1 (1.0$\times$) \\
+Exact-date filter & 0.870 & 0.870 & 0.85\% & 1 (1.0$\times$) \\
+Post-hoc filter & 0.870 & 0.863 & 0.00\% & 2 (2.0$\times$) \\
+Gate only (= oracle interval) & 0.896 & 0.902 & 0.00\% & 1 (1.0$\times$) \\
+Gate only, matched prompt & 0.853 & 0.853 & 0.00\% & 1 (1.0$\times$) \\
+\sysname{} Full & 0.806 & 0.795 & 0.00\% & 1 (1.0$\times$) \\
+B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stored-prediction accuracy and cost (accuracy claims live only here; seeds 0--1 where both exist, seed 0 only for the matched control). Stale is the seed-0 stale-citation rate. BM25 and recency-decay/citation-only selectors were not run through the LLM harness and have no accuracy row.}
+\label{tab:baselines_stored}
+\end{table}
+
+\paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the validity interval is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.0\% vs.\ 1.4\%), not better F1; the post-hoc filter costs 2 calls/pair at F1 0.870.
+
+\section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
+\label{app:gate_sensitivity}
+
+\path{scripts/analyze_support_gate_sensitivity.py} re-evaluates the frozen support gate offline on the 66 stored runs (61 full 100-pair runs and 5 partial; \path{outputs/support_gate_sensitivity_summary.md}, \path{.csv}).
+No model call, no new annotation; all numbers are retrospective and in-sample.
+
+\paragraph{Threshold / policy sweep.}
+Table~\ref{tab:gate_policy} varies the rule from the frozen version (abstain iff in-pair cited support has no open authority, $o=0$) to stricter thresholds: requiring two or more open cited authorities ($o<2$), requiring an open share $o/n\ge 2/3$ or $o=n$, or abstaining when a single open authority is accompanied by a closed or weakened one.
+The gain lives entirely on the zero-open region: the frozen rule flips 257 full-run YES answers, all gold-NO, mean $\Delta$F1 $+0.0377$, 0/61 runs negative; requiring $o\ge 2$ flips 2{,}009 answers with 1{,}064 gold-YES false abstentions (mean $\Delta$F1 $-0.293$, 61/61 runs negative).
+A conservative extension that also abstains single-open-plus-closed support stays pure on this set (262 flips, 0 gold-YES, $+0.0388$) but its extra five flips are in-sample only.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy & flips & gold-NO & gold-YES & purity & mean $\Delta$F1 & runs $<0$ \\
+\midrule
+No gate & 0 & 0 & 0 & --- & 0.0000 & 0 \\
+Frozen rule ($o=0$) & 257 & 257 & 0 & 1.000 & $+0.0377$ & 0 \\
+$+$ single-open and closed & 262 & 262 & 0 & 1.000 & $+0.0388$ & 0 \\
+$+$ single-open and weakened & 329 & 275 & 54 & 0.836 & $+0.0238$ & 16 \\
+open share $o/n<2/3$ & 334 & 280 & 54 & 0.838 & $+0.0249$ & 14 \\
+any cited not open ($o<n$) & 335 & 280 & 55 & 0.836 & $+0.0246$ & 14 \\
+require $o\ge 2$ & 2{,}009 & 945 & 1{,}064 & 0.470 & $-0.2927$ & 61 \\
+require $o\ge 3$ & 2{,}676 & 1{,}057 & 1{,}619 & 0.395 & $-0.7020$ & 61 \\
+empty citation abstained & 280 & 264 & 16 & 0.943 & $+0.0347$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Support-gate policy/threshold sweep over the 61 full runs (flips and gold counts); purity $=$ gold-NO share of flips. Frozen rule is Eq.~\eqref{eq:support}. ``$+$ single-open and closed'': abstain if $o=0$ or ($o=1$ and a closed authority is also cited).}
+\label{tab:gate_policy}
+\end{table}
+
+\paragraph{Abstention-risk (calibration) curve.}
+Among YES answers with non-empty in-pair citations across the 66 runs, abstention precision (share that are gold NO) is 1.000 at $o=0$ (258/258), 0.385 at $o=1$ (692 gold NO vs.\ 1{,}104 gold YES), 0.166 at $o=2$ (115 vs.\ 577) and 0.022 at $o=3$ (1 vs.\ 44); for $o=1$ with a weakened or closed authority also cited it is 0.308 (24 vs.\ 54; Table~\ref{tab:gate_calibration}).
+The single-open region ($o=1$) is therefore the risk zone: it contains 1{,}104 of the 1{,}725 gold-YES answers, and tightening the threshold into it loses far more true positives than it removes false positives.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stratum & $n$ & gold YES & gold NO & $P(\mathrm{gold\ NO})$ \\
+\midrule
+$o=0$ & 258 & 0 & 258 & 1.000 \\
+$o=1$ & 1{,}796 & 1{,}104 & 692 & 0.385 \\
+$o=2$ & 692 & 577 & 115 & 0.166 \\
+$o=3$ & 45 & 44 & 1 & 0.022 \\
+$o=1$ + weak./closed & 78 & 54 & 24 & 0.308 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Abstention-risk (calibration) curve: YES answers with non-empty in-pair citations across the 66 stored runs, by the number $o$ of cited open authorities. $P(\mathrm{gold\ NO})$ is the abstention precision if the rule abstained at that stratum.}
+\label{tab:gate_calibration}
+\end{table}
+
+\paragraph{Stability: leave-one-dispute-out, leave-one-authority-out, and single-authority weakening.}
+Leave-one-dispute-out (27 folds) gives mean $\Delta$F1 $+0.0146$ (\texttt{d\_walters}) to $+0.0417$ (\texttt{d\_bartz}) with zero gold-YES flips over all folds.
+Leave-one-authority-out by pair exclusion (49 authorities) spans $+0.0140$ (excluding \texttt{d\_moffatt\_2024}, 4 pairs) to $+0.0444$ (excluding \texttt{p\_maloney\_2017}, 11 pairs); no fold turns negative.
+Reclassifying one of the 32 open authorities as narrowed everywhere (single-authority weakening sweep) is the sharper stress: \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.0054$, 155 gold-YES flips), followed by \texttt{t\_ross\_2025} ($+0.0025$, 125), \texttt{p\_lehrman\_2025} ($+0.0109$, 98), \texttt{d\_garcia\_2025} ($+0.0132$, 145) and \texttt{p\_young\_2024} ($+0.0168$, 117); 1 of 32 authorities is negative (Table~\ref{tab:gate_weakening}).
+The gain therefore depends on the registry being free of a single false weakening of the most-cited open authorities.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Authority (open$\to$narrowed) & mean $\Delta$F1 & flips & gold-YES & gold-NO \\
+\midrule
+\texttt{t\_bartz\_2025} & $-0.0054$ & 424 & 155 & 269 \\
+\texttt{t\_ross\_2025} & $+0.0025$ & 382 & 125 & 257 \\
+\texttt{p\_lehrman\_2025} & $+0.0109$ & 372 & 98 & 274 \\
+\texttt{d\_garcia\_2025} & $+0.0132$ & 511 & 145 & 366 \\
+\texttt{p\_young\_2024} & $+0.0168$ & 467 & 117 & 350 \\
+\texttt{t\_andersen\_2024} & $+0.0185$ & 321 & 64 & 257 \\
+\texttt{t\_harper\_row\_1985} & $+0.0195$ & 322 & 64 & 258 \\
+\texttt{d\_itutor\_2023} & $+0.0252$ & 329 & 52 & 277 \\
+\texttt{t\_hachette\_2023} & $+0.0253$ & 329 & 52 & 277 \\
+\texttt{t\_fox\_2018} & $+0.0259$ & 299 & 42 & 257 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Single-authority weakening sweep (open $\to$ narrowed in every pair showing the authority; 10 of 32 authorities with the lowest mean $\Delta$F1 shown; full list in the released summary CSV). All other 22 authorities keep mean $\Delta$F1 $\ge +0.026$; 1 of 32 is negative.}
+\label{tab:gate_weakening}
+\end{table}
+
+\section{Prospective Evaluation Protocol for the Support Gate (Pre-Registered, Zero Data)}
+\label{app:prospective}
+
+\paragraph{Status and separation from the retrospective results.}
+Everything reported in this paper about the support gate (Eq.~\eqref{eq:support}; Tables~\ref{tab:support}, \ref{tab:gate_policy}) is a retrospective, in-sample analysis of 66 stored runs and was formulated after viewing the label-effect records.
+The protocol below is pre-registered and frozen; \textbf{zero prospective runs, pairs or responses have been collected} for it, and no prospective estimate is reported anywhere in this paper.
+A prospective result would be the only confirmatory test of the gate.
+
+\paragraph{Frozen rule and hashes.}
+The rule is frozen as \texttt{VIGIL-SUPPORT-GATE-v1} in \path{data/support_gate_frozen_rule.json}: one-directional (YES$\to$NO only), applied when the prediction is YES and the citation set is non-empty and all cited ids are released passages of the pair, abstaining iff no cited passage has \texttt{validity\_status} $=$ open at $t_q$; empty citation sets and out-of-pair cited ids are unchanged.
+Its SHA-256 over the canonical JSON (sorted keys, compact separators) is \texttt{4953d2040070d777}\allowbreak\texttt{6dd4a1d0a4796ae1}\allowbreak\texttt{6e2c83317f6397da}\allowbreak\texttt{dde10dfe35efe582}.
+The prospective protocol (\texttt{VIGIL-SUPPORT-GATE-}\allowbreak\texttt{PROSPECTIVE-v1}) has canonical SHA-256 \texttt{d19641de9e8f88b2}\allowbreak\texttt{b82e96baf783d3ad}\allowbreak\texttt{043e321a04c635af}\allowbreak\texttt{ba96f6bd578e4130}.
+\path{scripts/analyze_support_gate_sensitivity.py} recomputes both hashes from the committed JSON and fails if they differ.
+
+\paragraph{Protocol.}
+\emph{Hypothesis:} the frozen gate raises F1 on held-out model runs without gold-YES loss.
+\emph{Unit:} dispute cluster (all pairs of a dispute enter together).
+\emph{Primary endpoint:} dispute-cluster bootstrap 95\% CI of mean $\Delta$F1 (gated $-$ ungated) over held-out runs and the dispute-level sign-flip $p$.
+\emph{Acceptance criteria:} cluster CI lower bound $>0$; sign-flip $p<0.05$ with $D\ge 8$ informative disputes; gold-YES false-abstention rate $\le 2\%$ (and zero on a pre-registered calibration split); registry statuses frozen before scoring.
+\emph{Stopping rule:} a single pre-registered look after all runs complete; no interim peeking and no rule modification after outcomes.
+\emph{Reporting:} every pre-registered run is reported regardless of outcome, and a failed criterion is reported as a failed replication.
+
+\paragraph{Prospective-design power (zero data).}
+Table~\ref{tab:prospective_power} gives fixed-seed conditional-McNemar / dispute-sign-flip design power (600 simulated replicates per $e$) for three illustrative prospective sizes: 100 pairs/27 disputes, 200/54 and 400/108.
+At 20\% discordance the pair/dispute minimum detectable accuracy differences are 12/14 points for 100 pairs/27 disputes, 10/10 for 200/54 and 8/8 for 400/108; the full grid (10--30\% discordance) is in \path{outputs/support_gate_sensitivity_summary.csv}.
+These are design calculations only, not prospective observations.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Pairs / disputes & discordant & $m$ & pair $\Delta$acc & dispute $\Delta$acc \\
+\midrule
+100 / 27 & 10\% / 20\% / 30\% & 10 / 20 / 30 & 9.0 / 12.0 / 15.0 & 9.0 / 14.0 / 18.0 \\
+200 / 54 & 10\% / 20\% / 30\% & 20 / 40 / 60 & 6.0 / 10.0 / 12.0 & 7.0 / 10.0 / 12.0 \\
+400 / 108 & 10\% / 20\% / 30\% & 40 / 80 / 120 & 5.0 / 8.0 / 9.0 & 5.0 / 8.0 / 9.0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Illustrative prospective-design power (zero data; 80\% power, two-sided $\alpha=0.05$, equal cluster sizes, conditional McNemar and dispute sign-flip tests). Minimum detectable accuracy difference in percentage points.}
+\label{tab:prospective_power}
+\end{table}

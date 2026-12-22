@@ -39,12 +39,14 @@ SCRIPTS = HERE / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import analyze_baselines_primary as abp  # noqa: E402
 import analyze_dispute_clustered as adc  # noqa: E402
 import analyze_error_anatomy as aea  # noqa: E402
 import analyze_generalization as ag  # noqa: E402
 import analyze_inference as ai  # noqa: E402
 import analyze_openweight_multiseed as aom  # noqa: E402
 import analyze_support_gate_cv as sgcv  # noqa: E402
+import analyze_support_gate_sensitivity as sgs  # noqa: E402
 import export_authority_graph as eag  # noqa: E402
 import validate_plre_100 as validator  # noqa: E402
 
@@ -307,6 +309,15 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
     finally:
         sys.argv = old_argv
     rep.check(g, "validate_plre_100.py (confirmed file)", rc == 0, f"exit {rc}")
+
+    # Frozen support-gate rule / prospective protocol hashes (committed JSON).
+    rule_doc = sgs.load_frozen_rule(data_dir / "support_gate_frozen_rule.json")
+    rep.check(g, "frozen support-gate rule + protocol hashes match canonical JSON",
+              rule_doc["_verified"], rule_doc["frozen_rule_sha256"][:16])
+    rep.eq(g, "frozen support-gate rule SHA-256", rule_doc["frozen_rule_sha256"],
+           "4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582")
+    rep.eq(g, "prospective protocol SHA-256", rule_doc["prospective_protocol_sha256"],
+           "d19641de9e8f88b2b82e96baf783d3ad043e321a04c635afba96f6bd578e4130")
 
     # Committed graph exports / card must match fresh computation.
     mism = eag.check_current(exp_dir, preds_dir=outputs_dir if outputs_dir is not None else None)
@@ -759,14 +770,124 @@ def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
         "crossmodel_summary.md", "courtlistener_audit.csv", "authority_evidence_summary.csv",
         "openweight/qwen2.5-7b-instruct/openweight_summary.md",
         "openweight/mistral-7b-instruct-v0.3/openweight_summary.md",
+        "baselines_primary_summary.md", "support_gate_sensitivity_summary.md",
     ]
     missing = [r for r in required if not (outputs / r).exists()]
     rep.check(g, "stored aggregate summaries present", not missing,
               "; ".join(missing) if missing else f"{len(required)} summaries")
 
 
-OUTPUT_BACKED = [
-    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, seeds 0-1)", "preds_*_seed*.jsonl, metrics_seed*.txt"),
+def baselines_primary_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    g = "baselines"
+    outputs = exp_dir / "outputs"
+    res = abp.compute_all(pairs_list, outputs,
+                          outputs / "courtlistener_primary_verification.json")
+    rows = {r["method"]: r for r in res["rows"]}
+    exp_rows = {
+        "Exact-date filter": (0, 0, 11, 11, 20),
+        "BM25 top-k": (10, 9, 29, 29, 6),
+        "Recency-decay (lambda=1, top-k)": (17, 16, 13, 13, 1),
+        "Citation-only (no validity)": (10, 10, 0, 0, 10),
+        "Oracle validity interval (= gate only)": (21, 20, 0, 0, 0),
+        "No filter (all candidates)": (0, 0, 0, 0, 20),
+    }
+    for name, (ci, cp, oi, op, t1) in exp_rows.items():
+        r = rows[name]
+        rep.eq(g, f"{name}: closed inst/pairs cleared, open inst/pairs dropped, top-1 closed",
+               (r["closed_inst_cleared"], r["closed_pairs_cleared"],
+                r["open_inst_dropped"], r["open_pairs_dropped"], r["top1_closed_pairs"]),
+               (ci, cp, oi, op, t1))
+    rep.eq(g, "citation-only closure set (CourtListener graph, 1 of 5 decisions)",
+           res["graph_closed_docs"], ["t_oracle_fedcir_2018", "t_oracle_fedcir_2018b"])
+    lam = {round(r["lambda"], 2): r for r in res["lambda_sweep"]}
+    rep.eq(g, "lambda=0 cleared pairs / open dropped pairs",
+           (lam[0.0]["closed_pairs_cleared"], lam[0.0]["open_pairs_dropped"]), (1, 28))
+    rep.eq(g, "lambda=5 cleared pairs / open dropped pairs",
+           (lam[5.0]["closed_pairs_cleared"], lam[5.0]["open_pairs_dropped"]), (17, 12))
+    tau = {round(r["tau"], 2): r for r in res["threshold_sweep"]}
+    rep.eq(g, "tau=0.8 cleared pairs / open dropped pairs",
+           (tau[0.8]["closed_pairs_cleared"], tau[0.8]["open_pairs_dropped"]), (19, 68))
+    rep.eq(g, "tau=0.95 cleared pairs / open dropped pairs",
+           (tau[0.95]["closed_pairs_cleared"], tau[0.95]["open_pairs_dropped"]), (19, 77))
+    stored = {s["condition"]: s for s in res["stored"]}
+    for cond, f1, stale, calls in (
+        ("vigil_full", 0.806, 0.00, 1), ("gate_only", 0.896, 0.00, 1),
+        ("gate_only_matched", 0.853, 0.00, 1), ("vigil_no_gate", 0.857, 0.93, 1),
+        ("date_filter", 0.870, 0.85, 1), ("posthoc_filter", 0.870, 0.00, 2),
+        ("b5", 0.896, 1.41, 3),
+    ):
+        s = stored[cond]
+        rep.eq(g, f"stored {cond}: seed-0 F1, stale rate, calls/pair",
+               (round(s["seed0_F1"], 3), round(s["seed0_stale_rate"], 2), s["calls_per_pair"]),
+               (f1, stale, calls))
+
+
+def gate_sensitivity_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    g = "gate_sensitivity"
+    outputs = exp_dir / "outputs"
+    res = sgs.compute_all(pairs_list, outputs,
+                          exp_dir / "data" / "support_gate_frozen_rule.json")
+    rep.eq(g, "frozen rule + protocol hash verified", res["rule"]["_verified"], True)
+    pol = {p["policy"]: p for p in res["policies"]}
+    exp_pol = {
+        "none": (0, 0, 0, 0.0),
+        "current": (257, 257, 0, 0.0377),
+        "current_plus_single_open_closed": (262, 262, 0, 0.0388),
+        "current_plus_single_open_weakened": (329, 275, 54, 0.0238),
+        "share_2_3": (334, 280, 54, 0.0249),
+        "share_1": (335, 280, 55, 0.0246),
+        "theta2": (2009, 945, 1064, -0.2927),
+        "theta3": (2676, 1057, 1619, -0.7020),
+        "current_plus_empty": (280, 264, 16, 0.0347),
+    }
+    for key, (fl, gn, gy, m) in exp_pol.items():
+        p = pol[key]
+        rep.eq(g, f"policy {key}: flips / gold-NO / gold-YES",
+               (p["flips_full61"], p["gold_no_flips_full61"], p["gold_yes_flips_full61"]), (fl, gn, gy))
+        rep.eq(g, f"policy {key}: mean dF1", round(p["mean_df1"], 4), m)
+    rep.eq(g, "current policy: runs negative (61 full)", pol["current"]["runs_negative"], 0)
+    rep.eq(g, "theta2 policy: runs negative (61 full)", pol["theta2"]["runs_negative"], 61)
+    cal = {c["stratum"]: c for c in res["calibration"]}
+    for stratum, n, gy, gn, pno in (
+        ("o=0", 258, 0, 258, 1.0), ("o=1", 1796, 1104, 692, 0.385),
+        ("o=2", 692, 577, 115, 0.166), ("o=3", 45, 44, 1, 0.022),
+        ("o=1 and (weakened or closed also cited)", 78, 54, 24, 0.308),
+    ):
+        c = cal[stratum]
+        rep.eq(g, f"calibration {stratum}",
+               (c["n"], c["gold_yes"], c["gold_no"], round(c["p_gold_no"], 3)),
+               (n, gy, gn, pno))
+    ld = res["lodo"]
+    rep.eq(g, "LODO range (min dispute, max dispute, gold-YES flips)",
+           (ld["min"]["mean_df1"], ld["min"]["dispute"], ld["max"]["mean_df1"], ld["max"]["dispute"],
+            ld["gold_yes_flips_total"]),
+           (0.0146, "d_walters", 0.0417, "d_bartz", 0))
+    pe = res["pair_exclusion"]
+    rep.eq(g, "pair-exclusion stability range",
+           (pe["min"]["mean_df1"], pe["min"]["authority"], pe["min"]["pairs_excluded"],
+            pe["max"]["mean_df1"], pe["max"]["authority"], pe["max"]["pairs_excluded"], pe["n_negative"]),
+           (0.0140, "d_moffatt_2024", 4, 0.0444, "p_maloney_2017", 11, 0))
+    wk = {w["authority"]: w for w in res["weakening"]}
+    rep.eq(g, "authorities whose single weakening turns mean dF1 negative",
+           [w["authority"] for w in res["weakening"] if w["mean_df1"] < 0], ["t_bartz_2025"])
+    for a, m, gy in (("t_bartz_2025", -0.0054, 155), ("t_ross_2025", 0.0025, 125),
+                     ("p_lehrman_2025", 0.0109, 98), ("d_garcia_2025", 0.0132, 145),
+                     ("p_young_2024", 0.0168, 117)):
+        rep.eq(g, f"weakening {a}: mean dF1, gold-YES flips",
+               (round(wk[a]["mean_df1"], 4), wk[a]["gold_yes_flips"]), (m, gy))
+    pw = {(p["n_pairs"], p["n_disputes"], int(p["rate"] * 100)): p for p in res["power"]}
+    for key, (ep, ec, ap, ac) in (
+        ((100, 27, 20), (0.6, 0.7, 12.0, 14.0)),
+        ((200, 54, 20), (0.5, 0.5, 10.0, 10.0)),
+        ((400, 108, 20), (0.4, 0.4, 8.0, 8.0)),
+    ):
+        p = pw[key]
+        rep.eq(g, f"prospective power design {key}",
+               (p["mde_pair_e"], p["mde_cluster_e"], p["acc_pair_pp"], p["acc_cluster_pp"]),
+               (ep, ec, ap, ac))
+
+
+OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, seeds 0-1)", "preds_*_seed*.jsonl, metrics_seed*.txt"),
     ("Table 22 / App label effect (Full vs gate-only FP decomposition 7/13, 9/15)", "label_effect_seed*.{md,csv}"),
     ("Prompt-matched gate control (0.853 vs 0.857)", "matched_gate/*.jsonl, matched_gate_summary.*"),
     ("Error anatomy / mechanism / identical-input audit", "error_anatomy.*, mechanism_*"),
@@ -774,6 +895,8 @@ OUTPUT_BACKED = [
     ("Generalization: LOAO/LODO, top-3 defendant, dispute-blocked", "generalization_summary.*, loao_instability_summary.*, defendant_complexity_summary.*"),
     ("Channel decomposition", "channel_decomposition_summary.*"),
     ("Appendix N support gate + retrospective CV + gold-YES risk", "support_gate_summary.*, support_gate_cv_summary.*"),
+    ("Appendix N support-gate sensitivity, calibration curve and stability", "support_gate_sensitivity_summary.*"),
+    ("Retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle interval)", "baselines_primary_summary.*"),
     ("Temporal controls (date filter, recency decay)", "temporal_controls_summary.*"),
     ("Weighting paths (w(.) reach, stale citations)", "weighting_paths_summary.*"),
     ("Cross-model (Gemini, GPT-OSS-20B/120B, Qwen 3.8-27B)", "crossmodel/*.jsonl, crossmodel_summary.*"),
@@ -818,6 +941,8 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         openweight_checks(rep, exp_dir, ctx["pairs"])
         mde_checks(rep, exp_dir, ctx["pairs"])
         other_output_checks(rep, exp_dir, ctx["pairs"])
+        baselines_primary_checks(rep, exp_dir, ctx["pairs"])
+        gate_sensitivity_checks(rep, exp_dir, ctx["pairs"])
     else:
         print_bare_scope(rep)
     total = len(rep.checks)

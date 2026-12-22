@@ -591,7 +591,7 @@ def render_card(exports: dict) -> str:
     a("")
     a("| Artifact | Status | Reason and reproduction boundary |")
     a("|---|---|---|")
-    a("| 372-pair held-out PLRE test file (`data/plre_test.jsonl`) | lost | Lost on a failed disk; no copy exists in git, the tool archives, or the supplement. The 372 records in `tool/plre_test_shells_372.zip` are blank shells (no gold label, no product attribute, no passage text); they are not the lost set and are never used as data. Tables 4--5 report pre-loss point estimates only. |")
+    a("| 372-pair held-out PLRE test file (`data/plre_test.jsonl`) | lost | Lost on a failed disk; no copy exists in git, the tool archives, or the supplement. The 372 records in `tool/plre_test_shells_372.zip` are blank shells (no gold label, no product attribute, no passage text); they are not the lost set and are never used as data. Table 4 reports pre-loss point estimates only, excluded from primary claims. |")
     a("| Per-instance predictions of the 372-pair run | lost | Same disk loss; cannot be recomputed. |")
     a("| VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists | at publication | Released with VIGIL-Dataset at publication; not in the anonymous supplement. Full dataset/splits would identify the authors and contain third-party docket-derived material beyond the released 100-pair benchmark. |")
     a("| Global treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records | at publication | Not reconstructible from the 49-authority registry alone; this card and `data/authority_graph_*.csv` release only the 49-authority subgraph of the primary benchmark (49 nodes, 12 edges) with no fabricated vertices or edges. |")
@@ -603,6 +603,13 @@ def render_card(exports: dict) -> str:
       "`python scripts/export_authority_graph.py --check` from `experiments/plre_reexperiment/`. "
       "The one-command reproduction entry point is `reproduce_vigil.py` (`--mode full` with "
       "`outputs/`, `--mode bare` without).")
+    a("")
+    a("### 6.1 Publication plan and licensing reasons (full dataset and global graph)")
+    a("")
+    a("- **VIGIL-Dataset (1,247 dockets, 8,934 documents, 43 defendants, 312 product-mapping cases), splits, seed lists**: released at publication (camera-ready) as a public research archive with a data statement, the annotation guidelines and per-record provenance. It is withheld from this anonymous review only for double-blind anonymity. Annotations and metadata are licensed **CC-BY-4.0**; underlying docket text stays under the original CourtListener/RECAP terms of use (public court filings; no attorney-authored complaint text is redistributed beyond the public record).")
+    a("- **Global treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records**: released at publication with node/edge tables and extraction provenance. It cannot be reconstructed from the 49-authority subgraph released here; no vertex or edge is fabricated in this supplement.")
+    a("- **P2 citator study (Shepard's / KeyCite)**: used under the authors' institutional research subscription. The vendor contract and terms of use forbid redistribution of citator content, and the product name is omitted for licensing; therefore no raw citator text, per-edge cross-walk or proprietary label is released, and P2 is not reproducible from this supplement by a non-subscriber. Only aggregate agreement statistics and the mapping rules that let an institutional subscriber re-run the agreement calculation are released.")
+    a("- **Licensing summary**: CC-BY-4.0 for first-party annotations/metadata; CourtListener/RECAP terms for the underlying public docket text; commercial citator content is never redistributed. The first-party 100-pair benchmark, predictions, registry and scripts remain fully reproducible from this supplement.")
     a("")
     return "\n".join(L)
 

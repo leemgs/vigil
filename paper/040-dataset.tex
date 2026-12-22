@@ -13,18 +13,15 @@ Table~\ref{tab:dataset} summarizes the 1{,}247 dockets; the top three defendants
 \centering
 \small
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{lc}
+\begin{tabular}{@{}lclc@{}}
 \toprule
-Attribute & Value \\
+Statistic & Value & Statistic & Value \\
 \midrule
-Total cases & 1{,}247 \\
-Total documents & 8{,}934 \\
-Coverage period & 2020--2025 \\
-Unique defendants & 43 \\
-Risk labels & 3 (High/Med/Low) \\
-Status: Initial / Active & 298 / 695 \\
-Status: Settled / Dismissed & 148 / 106 \\
-Product-mapping GT cases & 312 \\
+Total cases & 1{,}247 & Total documents & 8{,}934 \\
+Coverage period & 2020--2025 & Unique defendants & 43 \\
+Risk labels & 3 (High/Med/Low) & Product-mapping GT cases & 312 \\
+Status: Initial & 298 & Status: Active & 695 \\
+Status: Settled & 148 & Status: Dismissed & 106 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -37,16 +34,15 @@ Status counts sum to 1{,}247. ``Unique defendants'' $=$ distinct defendant-side 
 \label{sec:annotation}
 
 An automated pre-labeler assigns a triage score from an additive keyword matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
-Three legal research specialists review a stratified sample of 400 cases under a fixed guideline, seeing docket text, product attributes, theory cards and query dates but not system identity or pre-labeler scores; the remaining 847 cases retain pre-labels (5\% spot-check: 91\% agreement).
-Inter-annotator agreement on the 400-case sample is mean pairwise $\kappa=0.74$ (Fleiss' $\kappa=0.72$); we record per-record provenance and restrict dataset-level claims to the 400 human-adjudicated cases: human-only evaluation, not independent of the authors' institution.
-Appendix~\ref{app:availability} lists the anonymized supplementary material; VIGIL-Dataset, guidelines, splits, and seeds are released at publication.
+Three legal research specialists review a stratified sample of 400 cases under a fixed guideline (docket text, product attributes, theory cards, query dates; not system identity or pre-labeler scores); the other 847 retain pre-labels (5\% spot-check: 91\% agreement).
+Agreement is pairwise $\kappa=0.74$ (Fleiss' $\kappa=0.72$); dataset-level claims use the 400 human-adjudicated cases only (human-only, not independent of the authors' institution).
+Appendix~\ref{app:availability} lists the supplementary material; VIGIL-Dataset, guidelines, splits and seeds are released at publication.
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
 
-Our primary controlled benchmark is the reproducible 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 100 pairs $=$ 20 pairs $\times$ five archetypes, 30 positives (30\%), 20 stale-authority distractors, and two to four passages per pair with a validity status at its query date.
-The 49 cited public U.S.\ orders carry court, docket, decision date, and any later closing or narrowing reference.
-The released 49-authority subgraph (nodes, closing/weakening edges, validity intervals, query-state rows at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), 27 dispute clusters) and its data/graph card are listed in Appendix~\ref{app:availability}.
-Authors proposed labels from the public record and confirmed 100/100 (human-only, author-reviewed, not independent adjudication); a single blind annotator labeled the released 50-pair kit (accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind}).
+Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 100 pairs $=$ 20 pairs $\times$ five archetypes, 30 positives, 20 stale-authority distractors, and two to four passages per pair with a validity status at its query date.
+The released 49-authority subgraph (nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters) with its data card is listed in Appendix~\ref{app:availability}.
+Authors confirmed 100/100 (author-reviewed, not independent adjudication); one blind annotator labeled the 50-pair kit (accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind}).
 
-The original 372-pair \plre{} file and predictions were lost on a failed disk; Tables~\ref{tab:plre} and~\ref{tab:ablation} are therefore secondary historical reference: pre-loss point estimates that cannot be re-derived.
+The original 372-pair \plre{} file and predictions were lost on a failed disk; Table~\ref{tab:plre} is therefore a pre-loss historical reference excluded from primary claims: point estimates that cannot be re-derived.

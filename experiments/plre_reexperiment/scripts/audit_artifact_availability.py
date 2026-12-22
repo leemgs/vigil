@@ -335,9 +335,9 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     a("- Measured test status on 2026-12-23 (updated after adding the human-evaluation protocol tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 76 passed, 121 skipped, 0 failed.")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 80 passed, 127 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 196 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 206 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
@@ -365,7 +365,7 @@ def main() -> None:
       "`analyze_support_gate_cv.py` (retrospective LOAO/LODO cross-validation of the frozen support gate "
       "and gold-YES weakened-authority risk).")
     a("- Example commands from `experiments/plre_reexperiment/`:")
-    a("  - `python reproduce_vigil.py --mode full` -> 233/233 checks (with `outputs/`); `--mode bare` -> 45/45 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> 291/291 checks (with `outputs/`); `--mode bare` -> 48/48 checks")
     a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")

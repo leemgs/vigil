@@ -56,10 +56,41 @@ support, not legal advice.
   lower 0.989). The gain is fragile to gold-YES losses (a median of 3 wrong
   gold-YES abstentions erases it; weakening the sole open authority of the
   three single-open gold-YES pairs gives mean ΔF1 −0.004).
+- **Dispute-clustered primary inference (Table 5 in Appendix K.9; §5.2).**
+  Inference uses the 27 dispute clusters as the primary unit (cluster bootstrap
+  95% CI, dispute sign-flip p, DEFF, top-3 defendant exclusion/inclusion);
+  pair-level exact McNemar p is descriptive only. The announced prompt
+  (cluster [+0.017, +0.093], sign-flip p = 0.055, D = 8, DEFF 0.99) and the
+  GPT-4o label display (cluster [−0.168, −0.054], p = 0.094, D = 7, DEFF 1.15)
+  are not significant at the dispute level; removal is balanced (cluster
+  [−0.044, +0.009], p = 0.688; excluding the top-3 defendant pairs keeps every
+  direction).
+- **Retrieval-stage comparator audit (Appendix Q; §5.2).** A deterministic,
+  model-free audit on the 100-pair candidate passages: the oracle validity
+  interval clears 21/21 closed instances with 0 open false drops; the
+  exact-date filter clears 0/21 and drops 11 open post-query passages; BM25
+  top-k clears 10/21 but drops 29 open passages; recency-decay (λ=1) clears
+  17/21 but drops open authorities in 13 pairs; citation-only (public
+  CourtListener citation graph, 1 of 5 closing decisions) clears 10/21 with no
+  false drop. Accuracy is claimed only for stored conditions: gate only and B5
+  tie at seed-0 F1 0.896, gate only at 1 vs. 3 calls/pair (1× vs. 3×) with
+  0.0% vs. 1.4% stale citations.
+- **Support-gate sensitivity and calibration (Appendix R).** A policy/threshold
+  sweep over the 66 stored runs: the +0.038 gain lives entirely on zero-open
+  cited support; requiring two or more open cited authorities gives mean ΔF1
+  −0.293 (61/61 runs negative), and abstention precision falls from 1.000 at
+  o=0 to 0.385 at o=1 (the single-open risk zone). Leave-one-dispute-out +0.015
+  to +0.042; leave-one-authority-out (pair exclusion) +0.014 to +0.044; single
+  authority weakening of t_bartz_2025 alone turns mean ΔF1 negative (−0.005).
+  The frozen rule (VIGIL-SUPPORT-GATE-v1, canonical JSON SHA-256
+  `4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582`) and a
+  pre-registered prospective protocol (`d19641de…578e4130`) are frozen in
+  `data/support_gate_frozen_rule.json`; zero prospective runs/pairs have been
+  collected.
 - **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
   none) + (gate only − matched) + (Full − gate only)` separates the removal,
-  announcement and label-display channels. Pooled over 8 four-condition strata
-  (1,300 pair-replications): removal ΔF1 +0.006 [−0.008, +0.020] (p = 0.50),
+  announcement and label-display channels. Pooled over 13 full four-condition
+  replications (1,300 pair-replications): removal ΔF1 +0.006 [−0.008, +0.020] (p = 0.50),
   announcement −0.021 [−0.038, −0.003], label display +0.001 [−0.019, +0.020];
   the four-family equal-weight mean is removal −0.002, announcement +0.014,
   label display −0.023, total −0.010; both channels reverse sign by family
@@ -107,10 +138,18 @@ support, not legal advice.
   leak-free schema/return validators and the analytical precision/power numbers
   quoted in Appendix P (Table 73) are in `scripts/human_eval_protocol.py`, with
   tests in `tests/test_human_eval_protocol.py`.
-- **Secondary reference.** The pre-loss 372-pair run (F1 0.72 → 0.78; stale
-  citations 12.7% → 4.1%) and predictions were lost to a disk failure and are
-  reported only as historical point estimates; the reproducible 100-pair
-  prompt-matched set is the primary benchmark.
+- **Pre-loss historical reference (excluded from primary claims).** The
+  pre-loss 372-pair run (F1 0.72 → 0.78; stale citations 12.7% → 4.1%) and
+  predictions were lost to a disk failure and cannot be re-derived; Table 4
+  reports the point estimates only for context and they support no claim. The
+  reproducible 100-pair prompt-matched set is the primary benchmark.
+- **Frozen blind kit (local only).** The 100-pair blind adjudication packet
+  (4 files: `vigil_100_blind_cases.csv`, `vigil_100_blind_cases.xlsx`,
+  `vigil_100_response_template.csv`, `annotator_GUIDELINES.md`) and its
+  `SHA256SUMS.txt` manifest are frozen and stored locally by the authors,
+  outside this anonymous repository; the digests are listed in Appendix P
+  (their files cannot be re-hashed from this repository). The deterministic
+  export is checked by `human_eval_protocol.py --verify-export`.
 
 ## Repository layout
 
@@ -147,7 +186,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 178 passed, 1 skipped with outputs/ restored; 61 passed, 118 skipped on a bare clone
+python -m pytest -q tests          # 206 passed, 1 skipped with outputs/ restored; 80 passed, 127 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -159,6 +198,8 @@ python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic vali
 python scripts/human_eval_protocol.py           # Appendix P: frozen human protocol design/precision (zero data)
 python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
 python scripts/analyze_support_gate_cv.py       # Appendix N: retrospective CV of the frozen support gate and gold-YES risk
+python scripts/analyze_support_gate_sensitivity.py # Appendix R/S: threshold sweep, calibration curve, stability, frozen rule hash, prospective power
+python scripts/analyze_baselines_primary.py     # Appendix Q: retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle)
 python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power
 python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
 python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
@@ -191,17 +232,17 @@ only the expected line-number margin errors appear. The anonymous
 supplementary archive is built and scanned by:
 
 ```bash
-bash experiments/make_supplementary.sh    # expected: OK: 209 files -> experiments/dist/supplementary_anonymous.zip
+bash experiments/make_supplementary.sh    # expected: OK: 233 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification:** `pytest -q tests` 160 passed; `pdflatex` 3-pass
-44 pages, Conclusion ends on page 8, 0 overfull, 0 undefined references;
-`aclpubcheck --paper_type long` (final mode) All Clear; `make_supplementary.sh`
-171 files, 0 scan hits.
+**Latest verification:** `pytest -q tests` 206 passed, 1 skipped; `pdflatex` 3-pass
+54 pages, Conclusion ends on page 8, Limitations starts on page 9, 0 overfull,
+0 undefined references; `aclpubcheck -p long` (final mode) All Clear;
+`make_supplementary.sh` 233 files, 0 scan hits.
 
 ## Data notes
 
