@@ -13,7 +13,7 @@ Cross-model runs add a second Gemini seed, partial coverage for three API open-w
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
 All labels were proposed and confirmed by the authors (100/100; release includes proposal file and review sheet): human-only but author-reviewed, not independent adjudication, so a reading that follows the authors' expectations cannot be excluded.
-One blind annotator labeled the released 50-pair kit from the blinded case text alone (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding.
+One blind annotator labeled the released 50-pair kit from the blinded case text alone (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding. A full $100$-pair, two-to-three-annotator blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}; $30$~YES/$70$~NO, $20$ per archetype, $27$ disputes) is prepared and frozen with SHA-256 checksums (Appendix~\ref{app:humanprotocol}); $0$ independent human responses for it have been collected to date.
 The 372-pair labels have annotator provenance but no recoverable per-pair record (the $\kappa=0.71$ in \S\ref{sec:rq1} has undocumented sample and raters).
 The harness makes single calls over two to four passages with no chaining, triage or loop, and Eq.~\eqref{eq:gate}'s weighting was tuned inside the loop, so the label condition is a stand-in for it.
 

@@ -97,6 +97,16 @@ support, not legal advice.
   set, not independent adjudication. CourtListener resolves 39/49 authorities;
   its citation graph holds 1 of 5 closing edges while the primary opinions
   confirm 4 of 5.
+- **Frozen independent 100-pair human-adjudication protocol (Appendix P).** A
+  full 100-pair, two-to-three-annotator blind packet (`VGL-001`–`VGL-100`;
+  30 YES / 70 NO, 20 per archetype, 27 disputes, 20 stale distractors; seed
+  20261222, empty response columns, SHA-256 checksums in Table 74) is prepared
+  and frozen; 0 independent human responses have been collected to date, and
+  the author-confirmed labels and single 50-pair blind check are not counted
+  as independent multi-annotator adjudication. The deterministic export check,
+  leak-free schema/return validators and the analytical precision/power numbers
+  quoted in Appendix P (Table 73) are in `scripts/human_eval_protocol.py`, with
+  tests in `tests/test_human_eval_protocol.py`.
 - **Secondary reference.** The pre-loss 372-pair run (F1 0.72 → 0.78; stale
   citations 12.7% → 4.1%) and predictions were lost to a disk failure and are
   reported only as historical point estimates; the reproducible 100-pair
@@ -146,6 +156,7 @@ predictions and confirmed pairs under `outputs/` (no API key, no network):
 
 ```bash
 python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
+python scripts/human_eval_protocol.py           # Appendix P: frozen human protocol design/precision (zero data)
 python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
 python scripts/analyze_support_gate_cv.py       # Appendix N: retrospective CV of the frozen support gate and gold-YES risk
 python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power

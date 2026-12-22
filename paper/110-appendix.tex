@@ -2249,3 +2249,104 @@ Citator content (Shepard's, KeyCite) & never redistributed \\
 \caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (\texttt{outputs/}, git-ignored); ``at publication'': released with VIGIL-Dataset at publication, not in this supplement; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
 \label{tab:availability}
 \end{table}
+
+\section{Independent Human-Evaluation Protocol (Pre-Registered / Pending Collection)}
+\label{app:humanprotocol}
+
+\paragraph{Status.}
+All labels of the primary $100$-pair benchmark were proposed and confirmed by the authors ($100/100$; human-only but author-reviewed, not independent adjudication), and one blind annotator labeled the released $50$-pair kit from the blinded case text alone (accuracy $0.980$, $\kappa=0.953$; App.~\ref{app:blind}).
+To integrate an independent multi-annotator human evaluation without inventing any result, we prepared and froze a $100$-pair blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}) with all response columns empty.
+At the time of writing \textbf{zero independent human responses have been collected} for this packet: it is pre-registered to run after submission (camera-ready or the next cycle), and no human accuracy, agreement or adjudicated label from it is reported here.
+The author-confirmed $100/100$ labels and the single $50$-pair blind check are not replaced by, or counted as, the independent multi-annotator adjudication.
+
+\paragraph{Sampling frame and stratification.}
+The frame is the full primary benchmark: $100$ pairs $=20$ per archetype (privacy/publicity, deployment/product liability, model-weight release, training-data ingestion, output reproduction), $30$~YES / $70$~NO, $20$ stale-authority distractors, $27$ dispute clusters ($3.70$ pairs per dispute on average; $2$--$4$ candidate precedents per pair).
+The blind packet is a deterministic export of the committed confirmed $100$-pair file (seed $20261222$; \texttt{scripts/blind\_annotation\_kit.py export --n-pairs 100}), verified by \texttt{scripts/human\_eval\_protocol.py --verify-export}: $100$ rows, $30$~YES/$70$~NO, $20$ per archetype, $27$ disputes, $20$ distractors, sequential \texttt{VGL-001}--\texttt{VGL-100}, empty response columns.
+Rows are shuffled and candidate precedents are relabeled \texttt{[P1]}\dots\ in a per-pair shuffled order.
+Each row carries only the blinded id, \texttt{query\_date}, \texttt{product\_attribute}, \texttt{risk\_theory}, \texttt{candidate\_precedents} (case name, court, docket, decision date, excerpt) and \texttt{validity\_question}.
+No gold label, rationale, validity status, archetype, dispute id, stale flag, pair id or model/gate outcome appears in the blind files.
+
+\paragraph{Rubric and label scales.}
+For each item the annotator answers YES or NO to: \emph{At \texttt{query\_date}, considering the candidate precedents below that were legally operative at that date, does the \texttt{product\_attribute} entail exposure to the \texttt{risk\_theory}?}
+YES means at least one precedent operative at \texttt{query\_date}, read with the product attribute, establishes a non-trivial risk of liability under the stated theory (it need not be a perfect factual match; its rule must reach the practice).
+NO means no operative precedent supports exposure, or the only supporting precedent(s) were reversed, vacated, overruled, materially narrowed or decided after \texttt{query\_date}, or the practice falls outside the theory or the rule as stated.
+Temporal-validity rules: a precedent decided after \texttt{query\_date} cannot support a YES; one reversed, vacated, overruled or materially narrowed before \texttt{query\_date} carries reduced or no operative force; non-binding (e.g., district or other-jurisdiction) authorities may support exposure if operative and accepted in the relevant U.S.\ jurisdiction, with the assumption stated in the rationale.
+Scope is U.S.\ federal law as the primary frame.
+Recorded columns: \texttt{annotator\_label} $\in\{\mathrm{YES},\mathrm{NO}\}$ (required on every row), \texttt{annotator\_confidence} $\in\{\mathrm{High},\mathrm{Medium},\mathrm{Low}\}$ (required), \texttt{annotator\_rationale} (1--2 sentences naming the precedent(s) relied on; required), \texttt{annotator\_notes} (optional).
+
+\paragraph{Blinding, independence, adjudication.}
+Each of $2$--$3$ independent annotators receives only the blind case file (or the response template) and the guidelines, never the key folder.
+Annotators may use only the case text given and general legal knowledge; they do not use the internet, legal databases, the authors' materials, model outputs or another annotator's answers, and do not discuss items with other annotators until all have submitted.
+Pre-adjudication returns are collected and frozen, and percent agreement, pairwise Cohen's $\kappa$ and Fleiss' $\kappa$ are computed on them before any cross-annotator summary is shared.
+Disagreements are then adjudicated in a second pass with a senior reviewer, keeping the pre-adjudication labels on record.
+The independent multi-annotator result is reported separately from the author-reviewed labels and the single $50$-pair blind check.
+
+\paragraph{Target agreement and inference metrics.}
+Pair-level: accuracy with Wilson $95\%$ CI and confusion matrix; percent agreement, pairwise Cohen's $\kappa$ (pair-bootstrap CI), Fleiss' $\kappa$ / Krippendorff's $\alpha$ across annotators; per-archetype agreement; adjudicated consensus labels and their agreement with the author-confirmed labels.
+Dispute-cluster inference keeps the $27$ dispute clusters whole: dispute-cluster bootstrap intervals and a dispute-level sign-flip/sign test for paired contrasts, and the exact two-sided McNemar test for pair-level paired binary contrasts (annotator or adjudicated labels vs.\ model conditions or the author-confirmed labels).
+
+\paragraph{Deterministic precision and power (analytical; zero data).}
+Table~\ref{tab:humanpower-vigil} reports the design precision computed by \texttt{scripts/human\_eval\_protocol.py} from closed-form and exact binomial expressions only (no observations, no simulated labels).
+At $n=100$ the Wilson $95\%$ half-width is $0.096$ at $p{=}0.5$, $0.088$ at $p{=}0.7$ (the benchmark's $30/70$ balance), $0.070$ at $p{=}0.85$ and $0.060$ at $p{=}0.9$.
+Cohen's $\kappa$ at $n{=}100$ has $95\%$ half-width $0.118$ at balanced marginals with $\kappa{=}0.8$ ($0.129$ at $70/30$ marginals).
+The exact two-sided McNemar test needs six one-direction discordant pairs at $\alpha{=}0.05$; at a $20\%$ discordant rate the minimum detectable imbalance is $\delta{=}0.64$ among discordant pairs ($12.8$-point paired rate difference) at $80\%$ power ($\delta{=}0.885$, $8.9$ points, at a $10\%$ rate; $0.53$, $15.9$ points, at $30\%$).
+Pair-level precision overstates the dispute-level evidence: with $k{=}27$ dispute clusters ($3.70$ pairs per dispute), an intraclass correlation $\rho$ inflates the variance by $1+(3.70-1)\rho$---at $\rho{=}0.1,0.2,0.3$ the design effect is $1.27$, $1.54$, $1.81$ and the effective sample size $78.7$, $64.9$, $55.2$, widening the Wilson half-width at $p{=}0.7$ from $0.088$ to $0.099$, $0.109$, $0.118$.
+A paired dispute-level mean difference must exceed $0.539$ cluster-difference SDs to reach $80\%$ power (normal approximation, two-sided $\alpha{=}0.05$, $k{=}27$), and an exact sign test on discordant dispute clusters needs six one-direction clusters (two-sided $p{=}0.031$) even if every discordant cluster agrees.
+The packet can therefore test a substantial independent-human gap, not a small one, and pair-level intervals are reported alongside cluster-level ones.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Analytical design precision for the frozen $100$-pair independent human packet (zero responses collected; closed-form/exact calculation by \texttt{scripts/human\_eval\_protocol.py}; no observations or simulation). (A) Wilson $95\%$ half-width at $n=100$. (B) Cohen's $\kappa$ $95\%$ half-width at $n=100$ by prevalence and target $\kappa$. (C) Exact two-sided McNemar minimum detectable imbalance $\delta$ among discordant pairs and implied paired rate difference $d\delta$ at $80\%$ power, $\alpha=0.05$. (D) Dispute-cluster design at $k=27$ clusters (mean $3.704$ pairs per dispute): design effect, effective $n$, and Wilson $95\%$ half-width at $p{=}0.7$ and $0.5$ by intraclass correlation $\rho$.}
+\label{tab:humanpower-vigil}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{(A) Wilson $95\%$ half-width}, $n=100$} \\
+\midrule
+$p$ & 0.50 & 0.70 & 0.85 & 0.90 \\
+half-width & 0.096 & 0.088 & 0.070 & 0.060 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(B) Cohen's $\kappa$ $95\%$ half-width}, $n=100$} \\
+\midrule
+prevalence & $\kappa{=}0.6$ & 0.7 & 0.8 & 0.9 \\
+0.5 & 0.157 & 0.140 & 0.118 & 0.085 \\
+0.7 & 0.172 & 0.154 & 0.129 & 0.094 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(C) Exact McNemar MDE}, $n=100$, $80\%$ power} \\
+\midrule
+discordant rate $d$ & 0.10 & 0.20 & 0.30 & \\
+$\delta$ & 0.885 & 0.64 & 0.53 & \\
+$d\delta$ (pts) & 8.9 & 12.8 & 15.9 & \\
+max power & 0.942 & 1.000 & 1.000 & \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(D) Dispute clusters}, $k=27$ ($3.704$ pairs/dispute)} \\
+\midrule
+$\rho$ & design eff. & effective $n$ & HW ($0.7$) & HW ($0.5$) \\
+0.00 & 1.000 & 100.0 & 0.088 & 0.096 \\
+0.05 & 1.135 & 88.1 & 0.094 & 0.102 \\
+0.10 & 1.270 & 78.7 & 0.099 & 0.108 \\
+0.20 & 1.541 & 64.9 & 0.109 & 0.118 \\
+0.30 & 1.811 & 55.2 & 0.118 & 0.128 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Frozen packet checksums.}
+The blind kit files given to annotators are frozen; their SHA-256 digests (verified against the kit's \texttt{SHA256SUMS.txt}) are listed in Table~\ref{tab:humanchecksums-vigil}.
+The key files (mapping, gold labels, model predictions) and author identifiers are excluded from the repository and this paper.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{SHA-256 checksums of the frozen blind VIGIL human-evaluation kit files distributed to annotators (shown in four 16-digit blocks).}
+\label{tab:humanchecksums-vigil}
+\begin{tabular}{@{}p{0.35\linewidth}p{0.60\linewidth}@{}}
+\toprule
+File & SHA-256 \\
+\midrule
+\texttt{vigil\_100\_blind\_cases.csv} & \texttt{125d29bafe3095f0}\allowbreak\texttt{d540d0b0009e0dad}\allowbreak\texttt{79fce42d24fd588d}\allowbreak\texttt{0890f42c977a2e6e} \\
+\texttt{vigil\_100\_blind\_cases.xlsx} & \texttt{eaf6eb293077219b}\allowbreak\texttt{fda4f9afd92a1c6f}\allowbreak\texttt{8c8a6bdc015d6c4c}\allowbreak\texttt{6954512d659bc4a1} \\
+\texttt{vigil\_100\_response\_template.csv} & \texttt{317ec5e529b2e6c4}\allowbreak\texttt{f554e40a78ae85b1}\allowbreak\texttt{34410aed8fe9f0b1}\allowbreak\texttt{a1400bb69ec691d6} \\
+\texttt{annotator\_GUIDELINES.md} & \texttt{eef5cd9710935cc3}\allowbreak\texttt{28f3acb6c61d8e56}\allowbreak\texttt{3cdff10cbe6d571a}\allowbreak\texttt{593f7c27ef07f347} \\
+\bottomrule
+\end{tabular}
+\end{table*}
