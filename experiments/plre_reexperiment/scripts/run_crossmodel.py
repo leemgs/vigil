@@ -18,8 +18,7 @@ scripts (which glob outputs/preds_*.jsonl) never mix them with GPT-4o runs.
 Providers
   groq    OPENAI-compatible endpoint, key in GROQ_API_KEY
   gemini  Generative Language API, keys in GEMINI_API_KEYS (comma separated) or
-          GEMINI_API_KEY_GEUNSIKLIM / GEMINI_API_KEY_AIGOVSENSING /
-          GEMINI_API_KEY_AITSEC2025
+          GEMINI_API_KEY_1 / GEMINI_API_KEY_2 / GEMINI_API_KEY_3
 
 Usage
   python scripts/run_crossmodel.py --provider groq --model openai/gpt-oss-120b \
@@ -49,9 +48,9 @@ from prompts import (
 
 SYSTEMS = ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate")
 DEFAULT_GEMINI_KEYS = (
-    "GEMINI_API_KEY_GEUNSIKLIM",
-    "GEMINI_API_KEY_AIGOVSENSING",
-    "GEMINI_API_KEY_AITSEC2025",
+    "GEMINI_API_KEY_1",
+    "GEMINI_API_KEY_2",
+    "GEMINI_API_KEY_3",
 )
 
 
