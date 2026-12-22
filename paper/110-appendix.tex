@@ -607,7 +607,7 @@ total & 13 & 4 & 7 & 6 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{False positives of \sysname{} Full, decomposed. ``Label-induced'': gate only answers NO on the same passages. ``Dist.'': stale-authority distractor pairs. ``Weak'': at least one shown passage is narrowed or cautionary. ``Open'': only open passages shown.}
+\caption{False positives of \sysname{} Full, decomposed (GPT-4o seed 0: 7 label-induced of 13; at seed 1, 9 of 15 are label-induced). ``Label-induced'': gate only answers NO on the same passages. ``Dist.'': stale-authority distractor pairs. ``Weak'': at least one shown passage is narrowed or cautionary. ``Open'': only open passages shown.}
 \label{tab:label_buckets}
 \end{table}
 
@@ -2133,7 +2133,7 @@ Mistral-7B & $+0.018$ & $-0.063$ & $+0.043$ & $-0.002$ & \\
 
 \paragraph{The support gate is a post hoc, one-directional decision rule.} Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 66 stored runs (61 full 100-pair runs and 5 partial): it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 258 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 258 flips occur in 15 pairs whose cited support holds no open authority: narrowed authorities (e.g.\ \texttt{plre\_00012}, \texttt{plre\_00027}, \texttt{plre\_00036}, \texttt{plre\_00016}, \texttt{plre\_00018}, \texttt{plre\_00040}), the cautionary \texttt{d\_moffatt\_2024} (\texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078}) and closed distractors cited where they are shown; every flip is gold NO (258/258, one-sided 95\% Clopper--Pearson lower bound 0.989).
 
-\paragraph{What applying the support gate to ``no gate'' means.} In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The F1 gain in that condition is $+0.018$ (Qwen2.5-7B), $+0.025$ at GPT-4o seed 0 ($+0.031$ over its two seeds), $+0.046$ (Gemini) and $+0.055$ (Mistral-7B; Table~\ref{tab:support}); in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
+\paragraph{What applying the support gate to ``no gate'' means.} In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input (marked $^\dagger$ in Table~\ref{tab:support})---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The F1 gain in that condition is $+0.018$ (Qwen2.5-7B), $+0.025$ at GPT-4o seed 0 ($+0.031$ over its two seeds), $+0.046$ (Gemini) and $+0.055$ (Mistral-7B; Table~\ref{tab:support}); in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
 
 \paragraph{Support gate.} Eq.~\eqref{eq:support} is evaluated post hoc on the 66 stored prediction runs (61 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs). The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made. It changes 258 YES answers in 62 of the 66 runs, all of them gold-NO pairs, and changes no gold-YES answer. The 15 changed pairs cite a single non-open authority or a mixture with none open: narrowed-only support \texttt{plre\_00012} (3), \texttt{plre\_00014} (10), \texttt{plre\_00027} (7), \texttt{plre\_00034} (4), \texttt{plre\_00036} (11), \texttt{plre\_00038} (5), \texttt{plre\_00040} (20), \texttt{plre\_00035} (5); narrowed with closed \texttt{plre\_00015} (10), \texttt{plre\_00016} (20), \texttt{plre\_00018} (20); the cautionary \texttt{d\_moffatt\_2024} \texttt{plre\_00071} (52), \texttt{plre\_00072} (46), \texttt{plre\_00078} (44); and one cautionary-supported \texttt{plre\_00069} (1). An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES. Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
 
@@ -2149,7 +2149,7 @@ GPT-4o seed 0 condition & F1 & F1 $+$ support gate & $\Delta$F1 & flips \\
 \sysname{} Full & 0.806 & 0.841 & $+0.035$ & 3 \\
 gate only & 0.896 & 0.938 & $+0.042$ & 3 \\
 gate only, matched & 0.853 & 0.879 & $+0.026$ & 2 \\
-no gate & 0.857 & 0.882 & $+0.025$ & 2 \\
+no gate$^\dagger$ & 0.857 & 0.882 & $+0.025$ & 2 \\
 date filter & 0.870 & 0.909 & $+0.040$ & 3 \\
 post-hoc filter & 0.870 & 0.896 & $+0.026$ & 2 \\
 B5 & 0.896 & 0.923 & $+0.028$ & 2 \\
@@ -2166,11 +2166,11 @@ Qwen2.5-7B, gate only, matched & 5 & 0.871 & 0.887 & 5 \\
 Mistral-7B, gate only & 5 & 0.552 & 0.617 & 55 \\
 Mistral-7B, \sysname{} Full & 5 & 0.596 & 0.644 & 35 \\
 Mistral-7B, gate only, matched & 5 & 0.616 & 0.665 & 35 \\
-Mistral-7B, no gate & 5 & 0.597 & 0.653 & 40 \\
+Mistral-7B, no gate$^\dagger$ & 5 & 0.597 & 0.653 & 40 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Support gate (validity-consistent abstention, Eq.~\eqref{eq:support}) on the stored runs: F1 and number of flips for GPT-4o seed 0 by condition (top) and seed-averaged by model family (bottom). All flips are gold NO; no gold-YES answer is changed.}
+\caption{Support gate (validity-consistent abstention, Eq.~\eqref{eq:support}) on the stored runs: F1 and number of flips for GPT-4o seed 0 by condition (top) and seed-averaged by model family (bottom). All flips are gold NO; no gold-YES answer is changed. $^\dagger$Oracle-status input: the rule supplies the published registry statuses externally to the no-gate condition, which never shows them; separated from the prompt-matched comparison of Table~\ref{tab:controlled} and \S\ref{sec:controlled}.}
 \label{tab:support}
 \end{table}
 

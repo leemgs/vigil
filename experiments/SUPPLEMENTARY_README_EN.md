@@ -21,6 +21,31 @@ files under `outputs/` or by re-running the harness on
 withheld/lost items with an empty checksum) and `ARTIFACT_AVAILABILITY.md`
 (the availability audit in prose).
 
+## Integrity artifacts: `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md`
+
+The archive root carries two integrity files, identical to the ones committed at
+`experiments/plre_reexperiment/MANIFEST_SHA256.csv` and
+`experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md`:
+
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 253 rows, of
+  which 245 are hashed files (125 committed in the git repository and 120 under
+  `outputs/`, this archive only) and 8 are withheld/lost items listed with an
+  empty checksum and a reason (no checksum is invented for a missing file).
+  Paths are relative to the repository root, so a submission file is
+  `experiments/plre_reexperiment/scripts/...` in the manifest and `scripts/...`
+  in this archive.
+- **`ARTIFACT_AVAILABILITY.md`** — the same partition in prose: committed in the
+  repository / supplement-only (`outputs/`) / released at publication /
+  withheld for licensing / lost, plus the content audit of the data files and
+  the measured test status with and without `outputs/` (bare clone: 61 passed,
+  118 skipped; with `outputs/`: 178 passed, 1 skipped).
+
+The paper reports the same partition in Appendix O (Table 72). To regenerate
+both files with `outputs/` restored, run
+`python experiments/plre_reexperiment/scripts/audit_artifact_availability.py`
+from the repository root; the script hashes the working tree and makes no
+network call.
+
 ## What the harness does
 
 For each PLRE pair (product attribute, legal-risk theory, query date,
@@ -149,6 +174,10 @@ does not cover label, harness, or subset variation.
 ## Layout
 
 ```
+MANIFEST_SHA256.csv       SHA-256 of every committed file and every outputs/ file,
+                          plus the 8 withheld/lost items (empty checksum)
+ARTIFACT_AVAILABILITY.md  availability audit in prose (same partition, test
+                          status, what is reproducible now)
 scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            multi_seed_summary.py  error_analysis.py  analyze_label_effect.py
            analyze_mechanism.py  analyze_matched_gate.py  analyze_crossmodel.py

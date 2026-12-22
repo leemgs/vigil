@@ -2,6 +2,6 @@
 \label{sec:conclusion}
 
 We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened when the closer is itself closed (Observation~\ref{obs:nonmonotone}).
-A treatment layer turns supersession edges into validity intervals that gate retrieval (negative-treatment micro-F1 0.80 / 0.81), and the support gate extends validity to the cited support (Eq.~\ref{eq:support}).
+A treatment layer turns supersession edges into validity intervals that gate retrieval (negative-treatment micro-F1 0.80 / 0.81), and the post hoc support gate extends validity to the cited support (Eq.~\ref{eq:support}); its gain ($+0.038$, 258 stored answers, all gold-NO) is fragile: reclassifying \texttt{d\_garcia\_2025} as narrowed gives $-0.004$, and median 3 wrong gold-YES abstentions erase it vs.\ median 18 single-open answers/run (its no-gate row is an oracle-status check outside the prompt-matched comparison).
 On the primary 100-pair benchmark, a prompt-matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857); removal is balanced ($p=0.51$), while the announced prompt and the GPT-4o label shift each move 16 decisions against 3 ($p=0.004$).
 Validity belongs on the evidence, not the prompt.

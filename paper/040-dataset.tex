@@ -7,7 +7,6 @@ VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
 \label{sec:construction}
 
 The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025, manually screened for AI development, training, or deployment; it spans privacy, publicity, product-liability, and contract theories.
-One case is one docket.
 Table~\ref{tab:dataset} summarizes the 1{,}247 dockets; the top three defendants account for 41.3\%.
 
 \begin{table}[t]
@@ -47,7 +46,6 @@ Appendix~\ref{app:availability} lists the anonymized supplementary material; VIG
 
 Our primary controlled benchmark is the reproducible 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 100 pairs $=$ 20 pairs $\times$ five archetypes, 30 positives (30\%), 20 stale-authority distractors, and two to four passages per pair with a validity status at its query date.
 The 49 cited public U.S.\ orders carry court, docket, decision date, and any later closing or narrowing reference.
-Authors proposed labels from the public record (one-sentence rationale; review sheet, 29 notes) and confirmed 100/100 in December 2026---human-only, but author-reviewed and not independent adjudication.
-A single blind annotator labeled the released 50-pair kit from the blinded case text (accuracy 0.980, 49/50; $\kappa=0.953$; Appendix~\ref{app:blind}); a single-rater check on half the set, not independent adjudication, so the 100-pair labels remain author-reviewed.
+Authors proposed labels from the public record and confirmed 100/100 (human-only, author-reviewed, not independent adjudication); a single blind annotator labeled the released 50-pair kit (accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind}).
 
 The original 372-pair \plre{} file and predictions were lost on a failed disk; Tables~\ref{tab:plre} and~\ref{tab:ablation} are therefore secondary historical reference: pre-loss point estimates that cannot be re-derived.

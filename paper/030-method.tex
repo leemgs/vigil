@@ -32,9 +32,9 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (we
 The indicator is interval membership, not a point comparison $d_v \le t_q$ (Proposition~\ref{prop:gate}).
 
 \paragraph{Why not a date filter?}
-Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the difficulty is upstream, because the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
+Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
 Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 gold spans and 0.81 against a citator on 400 edges (Protocol~P2; 3.8\% of 372 \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
-Its errors are asymmetric: missed negative actions (20.4\%) dominate action-changing false actions (4.5\%), and material \textsc{Narrows} is weakest (F1 0.75); closing-edge recall therefore dominates interval quality.
+Its errors are asymmetric: missed negative actions (20.4\%) dominate false actions (4.5\%), and material \textsc{Narrows} is weakest (F1 0.75); closing-edge recall therefore dominates interval quality.
 
 \begin{table}[t]
 \centering
