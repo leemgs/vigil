@@ -20,7 +20,7 @@ We report \plre{} P/R/F1, edge-error propagation, and stale-citation rate: the s
 
 One harness runs every condition on the 100 pairs: one \texttt{gpt-4o-2024-08-06} call (temperature 0.2, seeds 0 and 1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc regenerates once, and the matched control uses the no-gate prompt with closed passages dropped.
-Weighting is prompt-level status labels, not numeric $w(\cdot)$; there is no chaining, triage, or loop; CIs are paired bootstrap (Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
+Weighting is prompt-level status labels, not the numeric $w(\cdot)$ of Eq.~\eqref{eq:gate}; there is no chaining, triage, or loop; CIs are paired bootstrap (Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
 
 \begin{table*}[t]
 \centering
@@ -41,37 +41,37 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark: reproducible 100-pair prompt-matched set (author-reviewed; seed 0; seed 1 in Appendix~\ref{app:controlled}): P, R, \plre{} F1, and stale-citation rate (\%).
+\caption{Primary controlled benchmark: reproducible 100-pair prompt-matched set (author-proposed and author-confirmed labels; seed 0 shown, seed 1 in Appendix~\ref{app:controlled}; seeds 0--1 mean F1: gate only $0.902 \pm 0.007$, no gate $0.851 \pm 0.006$): P, R, \plre{} F1, and stale-citation rate (\%).
 ``Matched prompt'': no-gate prompt with closed passages dropped. $\Delta$F1: paired bootstrap 95\% CI vs.\ \sysname{} Full.}
 \label{tab:controlled}
 \end{table*}
 
 \paragraph{Removal versus prompt wording.}
-Gate only raises F1 from 0.857 to 0.896 without stale citations but announces the removal.
+At seed 0 (the values in Table~\ref{tab:controlled}; seeds 0--1 means: gate only 0.902, no gate 0.851; Appendix~\ref{app:controlled}), gate only raises F1 from 0.857 to 0.896 without stale citations but announces the removal.
 Matched (no-gate prompt, same passages dropped): F1 0.853 (1 corrected, 1 broken), 0 of 80 identical-input pairs change; pooled over four replications, removal corrects 3 and breaks 6 ($p=0.51$), against 16 and 3 for the announced prompt ($p=0.004$).
 The gain is the prompt sentence; removal keeps closed authorities out of context (0 vs.\ 1/107 stale).
 
 \paragraph{Why a date filter cannot reach closure.}
-All 21 closed passages pre-date their query, so the date filter removes none; it removes 11 post-query passages without changing a decision; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
+All 21 closed passages pre-date their query, so the date filter removes none and changes no decision; its difference from no gate (0.870 vs.\ 0.857) arises on identical passages (Appendix~\ref{app:mechanism}).
 
 \paragraph{Prompt-label interference.}
 \sysname{} Full and gate only see the same passages and differ only in the \texttt{validity=} field and its sentence.
 Labels add GPT-4o false positives on identical evidence (13 vs.\ 7 at seed 0; 15 vs.\ 6 at seed 1) with no added true positive.
 Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$), while Gemini 3.5 Flash-Lite shows none (9 against 8, $p=1.0$): labels are an unreliable framing cue (Observation~\ref{obs:labels}; Corollary~\ref{cor:asymmetry}).
+Across API models from four families (GPT-4o, Gemini 3.5 Flash-Lite, GPT-OSS, Qwen 3.8-27B; seed-0, shared pairs and conditions; Appendix~\ref{app:crossmodel}) agreement is 81--94\% ($\kappa$ 0.61--0.86); the 4-bit 7B open-weight families agree with GPT-4o and Gemini on 78--88\% (Qwen2.5-7B-Instruct) and 57--70\% (Mistral-7B-Instruct-v0.3).
 
 \paragraph{Error anatomy.}
 Errors are precision errors; stale citations occur only where closed passages can enter (8 of 2{,}597, none gated).
 On the 64 pairs shared by the four seed-0 \sysname{} Full families, 50 are unanimous and correct; all 14 disagreements contain an error (Appendix~\ref{app:anatomy}).
-LOAO, top-3 defendant and stratified checks keep every contrast's sign except the null Gemini label (Appendix~\ref{app:generalization}).
 
 \paragraph{Support gate and channel decomposition.}
-Post hoc on the 66 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs (YES$\to$NO only; empty or out-of-pair citations unchanged): at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate). Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.040$ $[+0.001,+0.093]$, held-out $+0.043$; Appendix~\ref{app:channels}).
-The channels telescope exactly: pooled over 13 four-condition replications (four model families), removal is $+0.006$ $[-0.008,+0.020]$, announcement $-0.021$ $[-0.038,-0.003]$, label display $+0.001$ $[-0.019,+0.020]$; the family-equal mean is removal $-0.002$, announcement $+0.014$, label $-0.023$, total $-0.010$; both channels reverse sign across families (Appendix~\ref{app:channels}).
+Post hoc on the 66 stored runs, the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate; the no-gate $+$ support-gate case supplies the registry statuses externally, an oracle-status post-hoc check, not a prompt-matched condition). Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.040$ $[+0.001,+0.093]$, held-out $+0.043$; Appendix~\ref{app:channels}).
+The channels telescope exactly: pooled over 13 four-condition replications, removal is $+0.006$ $[-0.008,+0.020]$, announcement $-0.021$ $[-0.038,-0.003]$, label display $+0.001$ $[-0.019,+0.020]$; both channels reverse sign across families (Appendix~\ref{app:channels}).
 
 \subsection{Secondary Reference: Pre-Loss 372-Pair \plre{} Results}
 \label{sec:rq1}
 
-\plre{} pairs product-attribute cards (five archetypes) with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ is reported with its sample and raters undocumented in this release).
+\plre{} pairs five archetypes of product-attribute cards with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ has undocumented sample and raters in this release).
 Table~\ref{tab:plre} reports the pre-loss 372-pair run for historical context: VIGIL Full at 0.78 F1 against 0.72 without gating (RAG-only 0.73).
 
 \begin{table}[t]
