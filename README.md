@@ -56,7 +56,7 @@ support, not legal advice.
   lower 0.989). The gain is fragile to gold-YES losses (a median of 3 wrong
   gold-YES abstentions erases it; weakening the sole open authority of the
   three single-open gold-YES pairs gives mean ΔF1 −0.004).
-- **Dispute-clustered primary inference (Table 5 in Appendix K.9; §5.2).**
+- **Dispute-clustered primary inference (Table 44 in Appendix K.9; §5.2).**
   Inference uses the 27 dispute clusters as the primary unit (cluster bootstrap
   95% CI, dispute sign-flip p, DEFF, top-3 defendant exclusion/inclusion);
   pair-level exact McNemar p is descriptive only. The announced prompt
