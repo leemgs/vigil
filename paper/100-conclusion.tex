@@ -2,7 +2,7 @@
 \label{sec:conclusion}
 
 We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened when the closer is itself closed (Observation~\ref{obs:nonmonotone}).
-A treatment layer turns supersession edges into validity intervals that gate retrieval (negative-treatment micro-F1 0.80 / 0.81); a post hoc support gate extends validity to cited support (Eq.~\ref{eq:support}), its $+0.038$ gain (258 answers, all gold-NO) fragile (Appendix~\ref{app:gate_sensitivity}).
-On the reproducible 100-pair benchmark, a matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857); with the dispute as the unit the announced prompt (sign-flip $p=0.055$) and the GPT-4o label shift (cluster $[-0.168,-0.054]$, $p=0.094$) stay suggestive only.
-Only the validity interval removes all 21 closed instances with no open false drop, and gate only matches B5's F1 at one third of the calls; the pre-loss 372-pair figures are excluded from primary claims.
+A treatment layer turns supersession edges into validity intervals that gate retrieval (negative-treatment micro-F1 0.80 / 0.81); a post hoc, in-sample support gate (prospective test pending, 0 runs) changes 258 answers (all gold-NO) for a fragile $+0.038$ gain (Appendix~\ref{app:gate_sensitivity}).
+On the reproducible 100-pair benchmark, a matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857); at the dispute level the announced prompt (sign-flip $p=0.055$) and the GPT-4o label shift (cluster $[-0.168,-0.054]$, $p=0.094$) are not significant.
+Only the oracle validity interval clears all 21 closed instances with no open false drop, and gate only ties B5's seed-0 F1 at one third of the calls; the pre-loss 372-pair figures are excluded from primary claims.
 Validity belongs on the evidence, not the prompt.

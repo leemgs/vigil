@@ -40,7 +40,7 @@ ABSENT = [
      "The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text); they are not the lost set."),
     ("per-instance predictions of the 372-pair run",
      "lost",
-     "Same disk loss; schema = preds_*.jsonl (pair_id, gold, pred, supporting_doc_ids, shown_doc_ids, seed); SHA-256 unavailable; Tables 4--5 report pre-loss point estimates only and cannot be recomputed."),
+     "Same disk loss; schema = preds_*.jsonl (pair_id, gold, pred, supporting_doc_ids, shown_doc_ids, seed); SHA-256 unavailable; Table 4 reports pre-loss point estimates only and cannot be recomputed."),
     ("VIGIL-Dataset: 1,247 dockets, 8,934 documents, case-level annotations, splits, seed lists",
      "withheld-publication",
      "Stated in the paper as released at publication; not in the anonymous supplement (1,247 dockets, 8,934 documents, 43 defendants, 312 product-mapping cases; schema: docket_id, case_name, court, filing_year, status, risk_label, defendant, document ids; no SHA-256 published)."),
@@ -56,7 +56,7 @@ ABSENT = [
     ("treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",
      "withheld-publication",
      "Global graph not in this release (Appendix M) and not recomputable from the 49-authority registry alone; the released 49-authority subgraph (49 nodes, 9 closing + 3 weakening edges) is in data/authority_graph_*.csv; the global graph has no SHA-256 published."),
-    ("Shepard's / KeyCite citator content",
+    ("Commercial citator content (product name omitted for licensing)",
      "withheld-licence",
      "Never redistributed; no SHA-256 published."),
 ]
@@ -67,7 +67,7 @@ WITHHELD_DETAILS = [
         "status": "lost",
         "counts_schema": "372 rows x the confirmed-pair JSONL schema (pair_id, dispute_id, split, gold, product_attribute, risk_theory, query_date, product_archetype, is_stale_distractor, year, passages[doc_id, decision_date, text, validity_status, rank, score]); 372 blank shells exist in tool/plre_test_shells_372.zip (empty gold, empty attribute, empty text).",
         "sha256": "unavailable (file lost; the blank-shell archive itself is hashed in MANIFEST_SHA256.csv)",
-        "boundary": "Tables 4--5 and the ablation table are pre-loss point estimates only; no archive can reproduce them.",
+        "boundary": "Table 4 and the ablation table are pre-loss point estimates only; no archive can reproduce them.",
     },
     {
         "artifact": "per-instance predictions of the 372-pair run",
@@ -98,7 +98,7 @@ WITHHELD_DETAILS = [
         "boundary": "Released with the dataset at publication.",
     },
     {
-        "artifact": "P2 citator cross-walk, seeds, agreement statistics, raw P2 records; Shepard's / KeyCite content",
+        "artifact": "P2 citator cross-walk, seeds, agreement statistics, raw P2 records; commercial citator content",
         "status": "withheld-licence",
         "counts_schema": "Protocol P2: cross-walk, sampling seeds, agreement statistics and raw agreement records; commercial citator content is never redistributed.",
         "sha256": "not published (no checksum invented)",

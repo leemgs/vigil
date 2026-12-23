@@ -51,7 +51,7 @@ For details, see "The 100-pair small evaluation set" below and `data/README_DATA
 
 ## Interpretation caution: how to put results into the paper
 
-- **This harness calls the LLM once per pair.** It is not the same system as "VIGIL Full" in Tables 4·5 of the paper (agent loop, including precedent chaining).
+- **This harness calls the LLM once per pair.** It is not the same system as "VIGIL Full" in Table 4 of the paper (pre-loss reference; agent loop, including precedent chaining).
   - Therefore, **do not change values in the existing tables** with numbers from here. Report it as a **separate controlled experiment** in which all conditions were re-run on the same harness (e.g. "single-call controlled re-run", one new table).
   - It is normal for numbers to differ from the existing tables.
 - In this harness, `vigil_full` does not show closed precedents at all. So a stale citation arises only when the model invents a doc_id that was not shown. This case is counted separately as `unknown_cited`.

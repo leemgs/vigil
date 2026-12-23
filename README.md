@@ -36,17 +36,23 @@ support, not legal advice.
   closure; 11 post-query passages.
 - **A gate is not a prompt (Observation 3; Corollary 1).** On the primary
   100-pair prompt-matched benchmark (author-reviewed, 30 YES / 70 NO, 20
-  stale-authority distractors, five archetypes, seeds 0 and 1), the apparent
-  gate-only gain (0.902 vs. 0.851) is prompt wording: with the same no-gate
-  prompt and the same passages dropped, F1 is 0.853 vs. 0.857 (1 corrected,
-  1 broken; pooled over four replications 3 vs. 6, p = 0.51, against 16 vs. 3
-  for the announced prompt, p = 0.004). Validity labels on identical passages
-  act as an affirmation cue (GPT-4o 16 YES-shifts against 3, p = 0.004; no
-  consistent penalty on Gemini 3.5 Flash-Lite); a gate acts on the evidence
-  set before scoring, a label describes it.
+  stale-authority distractors, five archetypes, seeds 0 and 1; hosted
+  `gpt-4o-2024-08-06` snapshot), the apparent gate-only gain (0.902 vs. 0.851)
+  is prompt wording: with the same no-gate prompt and the same passages
+  dropped, F1 is 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four
+  replications 3 vs. 6, pair p = 0.51, dispute sign-flip p = 0.688, against
+  16 vs. 3 for the announced prompt, pair p = 0.004, dispute p = 0.055 — not
+  significant at the dispute level). Gate conditions remove passages marked
+  closed in the released 49-authority registry (an oracle validity interval;
+  extraction error is separate, Table 1). Validity labels on identical passages
+  act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
+  cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite);
+  a gate acts on the evidence set before scoring, a label describes it.
 - **Support gate (Eq. 5, Appendix N).** A YES whose non-empty cited support
-  contains no open authority is abstained to NO. Applied post hoc to the 66
-  stored runs, it changes 258 answers, all on gold-NO pairs (0 gold-YES):
+  contains no open authority is abstained to NO. Applied post hoc,
+  retrospectively and in-sample to the 66 stored runs (no prospective test;
+  zero prospective runs, Appendix S), it changes 258 answers, all on gold-NO
+  pairs (0 gold-YES):
   GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
   (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
   Retrospective dispute-level checks: cluster-bootstrap mean ΔF1 +0.038
@@ -240,7 +246,7 @@ a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
 **Latest verification:** `pytest -q tests` 206 passed, 1 skipped; `pdflatex` 3-pass
-54 pages, Conclusion ends on page 8, Limitations starts on page 9, 0 overfull,
+55 pages, Conclusion ends on page 8, Limitations starts on page 9, 0 overfull,
 0 undefined references; `aclpubcheck -p long` (final mode) All Clear;
 `make_supplementary.sh` 233 files, 0 scan hits.
 

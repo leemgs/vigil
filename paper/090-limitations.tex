@@ -3,8 +3,8 @@
 
 \paragraph{Scope of the claims.}
 Our primary claim is mechanistic: an extracted treatment layer, validated against gold spans and a commercial citator (negative-treatment micro-F1 0.80 / 0.81), can act as a hard validity gate at retrieval time.
-On the primary reproducible 100-pair benchmark a prompt-matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; pooled removal 3 corrected vs.\ 6 broken, $p=0.51$), while the announced prompt and the GPT-4o label shift each move 16 decisions against 3 ($p=0.004$; \S\ref{sec:controlled}).
-The pre-loss (computed before the disk loss) 372-pair pipeline is pre-loss historical reference only, excluded from primary claims (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale citations $12.7\% \to 4.1\%$): point estimates from an unrecovered file, making no primary claim.
+On the primary reproducible 100-pair benchmark a prompt-matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; pooled removal 3 corrected vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), while the announced prompt and the GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, $p=0.055$/$0.094$; \S\ref{sec:controlled}).
+The pre-loss (computed before the disk loss) 372-pair pipeline is historical reference only, excluded from primary claims (Table~\ref{tab:ablation}: F1 $0.72 \to 0.78$; stale citations $12.7\% \to 4.1\%$): point estimates from an unrecovered file, making no primary claim.
 
 \paragraph{Statistical uncertainty and power.}
 Inference uses the dispute (27 clusters) as the primary unit: dispute-cluster bootstrap CIs, dispute-level sign-flip $p$ ($D=5$--10 informative disputes per contrast), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendices~\ref{app:generalization}, \ref{app:dispute_clustered}).
@@ -22,6 +22,7 @@ The harness makes single calls over two to four passages with no chaining, triag
 \paragraph{Recoverability.}
 The 372 held-out \plre{} pairs and their predictions were lost on a failed disk.
 The \plre{} and stale-citation figures in Table~\ref{tab:plre} were computed before that loss; they are pre-loss historical reference only, excluded from primary claims, cannot be recomputed from this release, and are not merged with the primary benchmark.
+The anonymous release contains the 100-pair set, its predictions, the 49-authority subgraph and scripts; VIGIL-Dataset (1{,}247 dockets), its splits and guidelines, and the global 1{,}812-node graph are withheld until publication, and the P2 citator product name is withheld for licensing.
 
 \paragraph{Support gate, channel decomposition, and temporal controls.}
 The support gate (Eq.~\eqref{eq:support}) is a post hoc, in-sample, one-directional decision-layer rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records; it has no prospective test (Appendix~\ref{app:channels}).

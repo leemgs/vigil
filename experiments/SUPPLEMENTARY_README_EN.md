@@ -34,8 +34,8 @@ without `outputs/`).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 268 rows, of
-  which 260 are hashed files (138 committed in the git repository and 122 under
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 277 rows, of
+  which 269 are hashed files (143 committed in the git repository and 126 under
   `outputs/`, this archive only) and 8 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -103,7 +103,7 @@ is a new annotation, a model judgement, or a reconstructed lost datum.
   file (`data/plre_test.jsonl`; same schema as the template; 372 rows) and its
   per-instance predictions. No SHA-256 exists for a lost file; the 372 blank
   record shells in `tool/plre_test_shells_372.zip` have empty gold/attribute/
-  text and are not data. Tables 4–5 are pre-loss point estimates only.
+  text and are not data. Table 4 is a pre-loss point estimate only.
 - **Released at publication (not in this anonymous supplement):**
   VIGIL-Dataset (1,247 dockets, 8,934 documents, case-level annotations,
   splits, seeds; 400 human-reviewed + 847 pre-labels); the global treatment
@@ -113,9 +113,9 @@ is a new annotation, a model judgement, or a reconstructed lost datum.
   primary-benchmark 49-authority subgraph (49 nodes, 12 edges) is released,
   with no fabricated vertices or edges.
 - **Withheld for licensing:** P2 citator cross-walk/seeds/raw agreement records
-  and Shepard's/KeyCite content (product name omitted; aggregate statistics
-  only in the paper); exact P2 reproduction needs an equivalent institutional
-  subscription.
+  and commercial citator content (product name omitted for licensing; aggregate
+  statistics only in the paper); exact P2 reproduction needs an equivalent
+  institutional subscription.
 
 The underlying docket text stays under CourtListener/RECAP terms; our passage
 texts are short author-written summaries, not verbatim quotations; annotations
@@ -218,8 +218,9 @@ post-query passages) -- `validity_algebra_summary.{md,csv}`.
 paired-bootstrap CIs and exact McNemar tests --
 `channel_decomposition_summary.{md,csv}`.
 `analyze_support_gate.py` applies the support gate (Eq. 5: a YES whose
-non-empty cited support contains no open authority is abstained to NO) post hoc
-to the 66 stored runs: 258 changes in 15 pairs, all on gold-NO pairs, 0 gold-YES;
+non-empty cited support contains no open authority is abstained to NO) post hoc,
+retrospectively and in-sample on the 66 stored runs (no prospective test; zero
+prospective runs): 258 changes in 15 pairs, all on gold-NO pairs, 0 gold-YES;
 F1 rises wherever it fires -- `support_gate_summary.{md,csv}`.
 `analyze_dispute_clustered.py` computes dispute-clustered inference (pair
 bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design

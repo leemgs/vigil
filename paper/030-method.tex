@@ -29,7 +29,7 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (we
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 gold spans and 0.81 against a citator on 400 edges (Protocol~P2; 3.8\% of 372 \plre{} pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 gold spans and 0.81 against a citator on 400 edges (Protocol~P2; in the pre-loss 372-pair set, 3.8\% of pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
 Its errors are asymmetric: missed negative actions (20.4\%) dominate false actions (4.5\%), and material \textsc{Narrows} is weakest (F1 0.75); closing-edge recall therefore dominates interval quality.
 
 \begin{table}[t]
@@ -90,4 +90,4 @@ y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
 \end{equation}
 A YES whose non-empty cited support contains no open authority is abstained to NO as insufficient evidence; an empty citation set is unchanged.
 Statuses follow grounded validity (\S\ref{sec:problem}); the 49-authority registry has no actual reinstatement chain (so the interval is exact there), and 1 of the 21 released closures dates after its query (Appendix~\ref{app:algebra}).
-The rule is one-directional (YES$\to$NO only) and post hoc (Appendix~\ref{app:channels}).
+The rule is one-directional (YES$\to$NO only), post hoc, retrospective and in-sample, with no prospective test (Appendices~\ref{app:channels}, \ref{app:prospective}).

@@ -2270,7 +2270,7 @@ Annotation guidelines, defendant-frequency table & at publication \\
 P2 cross-walk, seeds, agreement statistics and raw agreement records & at publication; citator product name omitted (licence) \\
 P1 supersession testbed (queries, judgments, scorer) & at publication \\
 372-pair test file and its predictions & lost on a failed disk \\
-Citator content (Shepard's, KeyCite) & never redistributed \\
+Commercial citator content (product name omitted for licensing) & never redistributed \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -2361,13 +2361,13 @@ $\rho$ & design eff. & effective $n$ & HW ($0.7$) & HW ($0.5$) \\
 
 \paragraph{Frozen packet checksums.}
 The blind kit files given to annotators, and the kit's \texttt{SHA256SUMS.txt} manifest, are frozen and stored locally by the authors; they are not bundled in this anonymous repository, so the digests cannot be recomputed from files released here.
-Their SHA-256 digests, verified against the local \texttt{SHA256SUMS.txt}, are listed in Table~\ref{tab:humanchecksums-vigil}.
+Their SHA-256 digests, verified against the local \texttt{SHA256SUMS.txt}, are listed in Table~\ref{tab:humanchecksums-vigil}; the table is an archival record, not verifiable from released files.
 What is checkable from the repository is the deterministic export: \texttt{scripts/human\_eval\_protocol.py --verify-export} re-checks the packet structure from the committed 100-pair file ($100$ rows, $30$~YES/$70$~NO, $20$ per archetype, $27$ disputes, $20$ distractors, empty response columns).
 The key files (mapping, gold labels, model predictions) and author identifiers are excluded from the repository and this paper.
 
 \begin{table*}[t]
 \centering\scriptsize
-\caption{SHA-256 checksums of the frozen blind VIGIL human-evaluation kit files distributed to annotators (shown in four 16-digit blocks).}
+\caption{SHA-256 checksums of the frozen blind VIGIL human-evaluation kit files distributed to annotators (stored locally by the authors, not bundled in this anonymous repository, so not re-hashable from the release; shown in four 16-digit blocks).}
 \label{tab:humanchecksums-vigil}
 \begin{tabular}{@{}p{0.35\linewidth}p{0.60\linewidth}@{}}
 \toprule
@@ -2464,7 +2464,7 @@ B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
 \label{tab:baselines_stored}
 \end{table}
 
-\paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the validity interval is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.0\% vs.\ 1.4\%), not better F1; the post-hoc filter costs 2 calls/pair at F1 0.870.
+\paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the oracle validity interval (released registry statuses; identical to gate only) is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.0\% vs.\ 1.4\%), not better F1; the post-hoc filter costs 2 calls/pair at F1 0.870.
 
 \section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
 \label{app:gate_sensitivity}

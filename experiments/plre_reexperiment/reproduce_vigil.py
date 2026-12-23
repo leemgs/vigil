@@ -912,7 +912,7 @@ def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
         print(f"        - {name}  [{files}]")
-    rep.info("Tables 4-5 (pre-loss 372-pair pipeline) are NOT in any archive: the file and "
+    rep.info("Table 4 (pre-loss 372-pair pipeline) is NOT in any archive: the file and "
              "predictions were lost on a failed disk and cannot be reproduced; they are secondary "
              "historical reference only.")
 

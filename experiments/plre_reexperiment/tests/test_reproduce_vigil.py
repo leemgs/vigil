@@ -47,7 +47,7 @@ def test_bare_mode_passes_without_touching_outputs(capsys):
     out = capsys.readouterr().out
     assert rc == 0, out
     assert "checks passed" in out
-    assert "Tables 4-5" in out
+    assert "Table 4" in out
 
 
 def test_full_mode_without_outputs_fails_clearly(tmp_path, capsys):
