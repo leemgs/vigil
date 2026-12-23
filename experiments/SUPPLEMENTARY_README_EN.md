@@ -38,18 +38,20 @@ result for accuracy: VIGIL Full 0.806 vs. no gate 0.857; matched removal 0.853
 vs. 0.857 (dispute p = 0.688); the gate-only gain (0.896) is prompt wording.
 **Reproducibility boundary:** this archive reproduces the full primary 100-pair
 benchmark (pairs, labels, predictions, metrics and 49-authority subgraph
-checks) but cannot reproduce VIGIL-Dataset-level claims (1,247 dockets), the
-global 1,812-node graph, or P2 citator-content agreement (withheld; see the
-withheld boundary below).
+checks) and the prospective single-look analysis (Appendix S: frozen 100-pair /
+28-dispute / 30-authority set with its seed-0 predictions), but cannot
+reproduce VIGIL-Dataset-level claims (1,247 dockets), the global 1,812-node
+graph, the 600 gold citation spans, or P2 citator-content agreement (withheld;
+see the withheld boundary below).
 
 ## Integrity artifacts: `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md`
 
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 277 rows, of
-  which 269 are hashed files (143 committed in the git repository and 126 under
-  `outputs/`, this archive only) and 8 are withheld/lost items listed with an
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 301 rows, of
+  which 292 are hashed files (157 committed in the git repository and 135 under
+  `outputs/`, this archive only) and 9 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
   `experiments/plre_reexperiment/scripts/...` in the manifest and `scripts/...`
@@ -122,11 +124,15 @@ is a new annotation, a model judgement, or a reconstructed lost datum.
 - **Released at publication (not in this anonymous supplement):**
   VIGIL-Dataset (1,247 dockets, 8,934 documents, case-level annotations,
   splits, seeds; 400 human-reviewed + 847 pre-labels); the global treatment
-  graph (1,812 nodes, 4,760 edges) and per-edge extraction records; annotation
-  guidelines and defendant-frequency table; the P1 supersession testbed.
-  These are not reconstructible from the 49-authority registry alone; only the
-  primary-benchmark 49-authority subgraph (49 nodes, 12 edges) is released,
-  with no fabricated vertices or edges.
+  graph (1,812 nodes, 4,760 edges) and per-edge extraction records; the 600
+  hand-labeled gold citation spans (treatment-edge reference; the retained
+  record states annotation-team hand-labeling with disagreement adjudication,
+  but no annotator count, guideline file or IAA statistic is recorded);
+  annotation guidelines and defendant-frequency table; the P1 supersession
+  testbed. These are not reconstructible from the 49-authority registry alone;
+  only the primary-benchmark 49-authority subgraph (49 nodes, 12 edges) and
+  the prospective 30-authority set are released, with no fabricated vertices or
+  edges.
 - **Withheld for licensing:** P2 citator cross-walk/seeds/raw agreement records
   and commercial citator content (product name omitted for licensing; aggregate
   statistics only in the paper); exact P2 reproduction needs an equivalent
@@ -290,7 +296,7 @@ does not cover label, harness, or subset variation.
 
 ```
 MANIFEST_SHA256.csv       SHA-256 of every committed file and every outputs/ file,
-                          plus the 8 withheld/lost items (empty checksum)
+                          plus the 9 withheld/lost items (empty checksum)
 ARTIFACT_AVAILABILITY.md  availability audit in prose (same partition, withheld
                           schema/counts, test status, what is reproducible now)
 DATA_AND_GRAPH_CARD.md    anonymous data and authority-graph card (all released

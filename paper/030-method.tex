@@ -16,7 +16,7 @@
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
 Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$.
-The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges dated at or before $t$, so validity rests on a relational edge from another document; material narrowing lowers treatment weight.
+The endpoint $e_v(t)$ is not stored on $v$: Eq.~\eqref{eq:end} computes it from closing edges, so validity rests on another document's edge; material narrowing lowers treatment weight.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}
 \label{eq:gate}
@@ -29,8 +29,8 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (we
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 gold spans and 0.81 against a citator on 400 edges (Protocol~P2; in the pre-loss 372-pair set, which is not evidence here, 3.8\% of pairs flip after citator correction; Appendix~\ref{app:edge}--\ref{app:p2}).
-Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%; material \textsc{Narrows} weakest, F1 0.75), so closing-edge recall dominates interval quality.
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded, and the spans are not in this release; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; in the pre-loss 372-pair set, which is not evidence here, 3.8\% of pairs flip after citator correction; Appendix~\ref{app:p2}).
+Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%; F1 0.85 \textsc{Overrules}, 0.81 \textsc{Supersedes}, 0.75 material \textsc{Narrows}), so closing-edge recall dominates interval quality.
 
 \begin{table}[t]
 \centering
@@ -89,5 +89,4 @@ y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
 \end{aligned}
 \end{equation}
 A YES whose non-empty cited support contains no open authority is abstained to NO as insufficient evidence; an empty citation set is unchanged.
-Statuses follow grounded validity (\S\ref{sec:problem}); the 49-authority registry has no reinstatement chain, and 1 of 21 released closures dates after its query (Appendix~\ref{app:algebra}).
 The rule is a one-directional (YES$\to$NO only) exploratory post hoc safeguard---retrospective and in-sample; its pre-registered single-look prospective test failed replication (Appendices~\ref{app:channels}, \ref{app:prospective}).

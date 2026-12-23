@@ -15,10 +15,11 @@ Our claims are a relational formalization and a strict counterfactual audit; we 
 Inference uses the dispute (27 clusters) as the primary unit: cluster bootstrap CIs, sign-flip $p$ ($D=5$--10), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendix~\ref{app:generalization}).
 The announced prompt ($p=0.055$, $D=8$) and GPT-4o label display ($p=0.094$, $D=7$) are not significant; pair-level exact McNemar $p$ is descriptive only.
 With 100 pairs, 30 positives, two seeds, four replications sharing 27 disputes and $D=5$--10, paired intervals are $\approx 0.1$ wide: only a large removal gain is detectable (80\% power: 9--15 points pair-level, 9--18 dispute-level; Appendix~\ref{app:dispute_clustered}).
+No equivalence (TOST) margin was pre-specified and none is claimed: with $D=8$/$7$ at a 9--18-point MDE the design cannot support an equivalence conclusion, so the finding is ``no detected gain'', not equivalence.
 Cross-model runs (a second Gemini seed; partial coverage for three API open-weight models; two local five-seed 4-bit 7B replications; Appendices~\ref{app:crossmodel}, \ref{app:openweight}) are cross-validation, not independent human adjudication.
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
-All labels were proposed and confirmed by the authors (100/100; proposal file and review sheet released): human-only but author-reviewed, not independent adjudication, so a reading that follows the authors' expectations cannot be excluded.
+All labels were proposed and confirmed by the authors (one author, 2026-12-15: 100/100 confirmed, 0 proposals changed, 29 notes; proposal file and review sheet released): human-only but single-reviewer author confirmation, not independent adjudication, so a reading that follows the authors' expectations cannot be excluded.
 One blind annotator labeled the released 50-pair kit (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding.
 A frozen 100-pair, 2--3-annotator blind packet with SHA-256 checksums (Appendix~\ref{app:humanprotocol}) has 0 independent human responses to date.
 The 372-pair labels have annotator provenance but no recoverable per-pair record (\S\ref{sec:rq1}'s $\kappa=0.71$ has undocumented sample and raters).
@@ -26,13 +27,14 @@ The harness makes single calls over two to four passages with no chaining, triag
 
 \paragraph{Recoverability.}
 The 372 held-out \plre{} pairs and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence pre-loss record, not recomputable here and not merged with the primary benchmark.
-The release reproduces the primary benchmark (100-pair set, predictions, 49-authority subgraph, scripts) but not VIGIL-Dataset-level results or the global 1{,}812-node graph; VIGIL-Dataset (1{,}247 dockets), splits, guidelines and the global graph are withheld until publication, and P2 citator content (product name omitted) for licensing.
+The release reproduces the primary benchmark (100-pair set, predictions, 49-authority subgraph, scripts) and the prospective 100-pair/28-dispute set (30 new authorities, freeze manifest, predictions), but not VIGIL-Dataset-level results, the global 1{,}812-node graph or the 600 gold spans; VIGIL-Dataset (1{,}247 dockets), splits, guidelines, the global graph and the spans are withheld until publication, and P2 citator content (product name omitted) for licensing.
 
 \paragraph{Support gate and temporal controls.}
 The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard: a one-directional, in-sample rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records (Appendix~\ref{app:channels}).
 Its 258 flips are all gold-NO, but the gain lives entirely on zero-open cited support: requiring $\ge 2$ open authorities gives mean $\Delta$F1 $-0.293$ (61/61 runs negative) and abstention precision falls from 1.000 ($o=0$) to 0.385 ($o=1$; Appendix~\ref{app:gate_sensitivity}).
 Single-authority weakening of \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.005$); reclassifying \texttt{d\_garcia\_2025} in the three single-open gold-YES pairs gives $-0.004$; and a median of 3 wrong gold-YES abstentions erases the gain against a median of 18 single-open gold-YES answers per run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
 In the pre-registered single look (100 new pairs, 28 disputes; Qwen2.5-7B-Instruct 4-bit, seed 0; proposed labels; no closed distractor), the gate meets none of its four acceptance criteria: mean $\Delta$F1 $-0.0943$ (dispute-cluster CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$), gold-YES false abstention 43/168 $=25.60\%$ (ceiling $2\%$), and F1 falls in all systems; all 81 flips cite only narrowed authority(ies); the 9 calibration-split gold-YES flips cite only \texttt{t\_google\_genai\_2025} (Appendix~\ref{app:prospective}). A single seed and 4-bit model limit generality.
+The prospective labels remain \texttt{proposed} (42 YES/58 NO; no author confirmation recorded at submission), so the $25.60\%$ and $-0.0943$ figures are conditional on the proposed labels; re-scoring after confirmation is future work and is not extrapolated here.
 The frozen rule (SHA-256 \texttt{4953d204\ldots}) and protocol are in Appendix~\ref{app:prospective}.
 ``No gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
@@ -45,6 +47,7 @@ A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) 
 They were not run through the LLM harness, so no accuracy is claimed.
 Gate only ties B5 at seed-0 F1 0.896: efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy.
 Token-matched refinement and learned temporal re-rankers remain unrun, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}); B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
+Gate conditions use the oracle validity interval through the whole primary benchmark: those numbers are an upper bound for a deployable gate, not its end-to-end accuracy; an extracted-status run on the 100 pairs is not reported (the per-edge extraction records belong to the withheld global graph; \S\ref{sec:controlled}, Appendix~\ref{app:propagation}).
 
 \paragraph{Mechanism caveats.}
 In the single-call harness, gate only reaches F1 0.896 vs.\ 0.857 at seed 0 while the label-carrying condition reaches 0.806 with 13 false positives among the 70 negative pairs; the gate removes a closed authority from the retrieved set (Appendices~\ref{app:label}, \ref{app:mechanism}).
@@ -64,6 +67,7 @@ Leave-one-archetype-out and dispute-blocked checks keep the direction of every n
 
 \paragraph{Extractor quality, transfer, raters, and jurisdiction.}
 Negative-treatment recall is 0.77 on gold spans (citator missed-action rate 20.4\%), and a closing-edge miss reads a closed authority as open, invisible to $w(\cdot)$.
+The 600 gold spans were hand-labeled by the annotation team and adjudicated on disagreement, but the retained label record has no annotator count, guideline file or IAA statistic, and the spans are not in the anonymous release (Appendix~\ref{app:edge}); the 0.80 extraction F1 therefore rests on an undocumented-agreement, unreleased reference.
 Protocol~P1 (external-stack transfer) is a pilot only and misses its acceptance criterion (Appendix~\ref{app:p1}).
 Annotators and report raters were institutional staff; conformal coverage weakens under temporal shift; the dataset is U.S.-federal and skewed toward large defendants (top three 41.3\%), and transfer to other jurisdictions or regulatory corpora is untested.
 

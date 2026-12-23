@@ -56,6 +56,9 @@ ABSENT = [
     ("treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records",
      "withheld-publication",
      "Global graph not in this release (Appendix M) and not recomputable from the 49-authority registry alone; the released 49-authority subgraph (49 nodes, 9 closing + 3 weakening edges) is in data/authority_graph_*.csv; the global graph has no SHA-256 published."),
+    ("600 hand-labeled gold citation spans (treatment-edge extraction reference)",
+     "withheld-publication",
+     "Not in the git repository or the anonymous supplement (no span table). The retained record states annotation-team hand-labeling (relation type and polarity) with disagreements adjudicated; annotator count, guideline file and IAA statistic are not recorded; released with the dataset at publication."),
     ("Commercial citator content (product name omitted for licensing)",
      "withheld-licence",
      "Never redistributed; no SHA-256 published."),
@@ -110,6 +113,13 @@ WITHHELD_DETAILS = [
         "counts_schema": "P1 pilot queries, judgments and scorer; sources are Caselaw Access Project (CC0) and the Constitution Annotated table (CC0); the corpus/table are not redistributed.",
         "sha256": "not published (no checksum invented)",
         "boundary": "Released at publication; not needed for any primary 100-pair number.",
+    },
+    {
+        "artifact": "600 hand-labeled gold citation spans (treatment-edge extraction reference)",
+        "status": "withheld-publication",
+        "counts_schema": "600 citation spans with per-relation gold labels (Cites, Distinguishes, Narrows, Supersedes, Overrules); retained record: hand-labeled by the annotation team (relation type and polarity), disagreements adjudicated; no annotator count, guideline file or IAA statistic recorded.",
+        "sha256": "not published (no span table in the repository or the supplement)",
+        "boundary": "Table 7 (treatment-edge extraction accuracy) reports aggregate results only and cannot be independently recomputed from this release; spans, per-span labels and label procedure released with the dataset at publication.",
     },
 ]
 
@@ -312,6 +322,10 @@ def main() -> None:
     if facts.get("evidence_present"):
         a("- `outputs/authority_evidence_summary.{csv,md}`: derived per-authority citation evidence over the 66 stored runs "
           "(supplement-only; not committed).")
+    a("- Frozen prospective set (`data/prospective/`): 100 candidate pairs with proposed labels (42 YES / 58 NO), "
+      "28 dispute clusters, 30 CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), "
+      "protocol and freeze manifest; the four prospective prediction files, summary and analysis script are in "
+      "`outputs/prospective/qwen2.5-7b-instruct-prospective/` (supplement-only).")
     a("")
     a("## 3. What is in the repository and what is only in the supplement")
     a("")
@@ -335,9 +349,9 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     a("- Measured test status on 2026-12-23 (updated after adding the human-evaluation protocol tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 81 passed, 128 skipped, 0 failed.")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 86 passed, 130 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 208 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 215 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
@@ -376,7 +390,7 @@ def main() -> None:
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> 291/291 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 48/48 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> 303/303 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 48/48 checks")
     a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")
@@ -388,9 +402,11 @@ def main() -> None:
     a("")
     a("## 5. Not in this repository, not in the supplement")
     a("")
-    a("Only the 49-authority subgraph of the primary 100-pair benchmark is released (49 nodes, 9 closing + 3 weakening "
-      "edges, intervals, query-date states). The global 1,812-node/4,760-edge treatment graph is withheld for publication "
-      "and is not reconstructed or invented here. The 372 blank shells in `tool/plre_test_shells_372.zip` are not data.")
+    a("Two released subgraphs are reproducible: the 49-authority subgraph of the primary 100-pair benchmark "
+      "(49 nodes, 9 closing + 3 weakening edges, intervals, query-date states) and the prospective 30-authority "
+      "set (100 pairs, 28 disputes, protocol, freeze manifest; predictions in the supplement). The global "
+      "1,812-node/4,760-edge treatment graph is withheld for publication and is not reconstructed or invented here. "
+      "The 372 blank shells in `tool/plre_test_shells_372.zip` are not data.")
     a("")
     a("| artifact | status | note |")
     a("|---|---|---|")

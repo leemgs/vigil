@@ -305,9 +305,16 @@ pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined r
 - VIGIL-Dataset (1,247 dockets, 8,934 documents, 2020–2025), the annotation
   guidelines, splits and seeds are described in the paper and released at
   publication. The original 372-pair held-out set is not part of this
-  repository. **Reproducibility boundary:** the released 100-pair set,
-  predictions and 49-authority subgraph reproduce the full primary benchmark
-  tables and checks, but not VIGIL-Dataset-level claims, the global
-  1,812-node/4,760-edge graph, or P2 citator-content agreement (dataset and
-  global graph withheld until publication; commercial citator content and
-  product name withheld for licensing).
+  repository. The 600 hand-labeled gold citation spans (treatment-edge
+  reference, Table 7) are not in this repository or the supplement either; the
+  retained record states annotation-team hand-labeling (relation type and
+  polarity) with disagreement adjudication, and no annotator count, guideline
+  file or IAA statistic is recorded (released with the dataset at publication).
+  **Reproducibility boundary:** the released 100-pair set, predictions and
+  49-authority subgraph reproduce the full primary benchmark tables and checks,
+  and the committed prospective 100-pair / 28-dispute / 30-authority set with
+  its supplement predictions reproduces Appendix S, but not VIGIL-Dataset-level
+  claims, the global 1,812-node/4,760-edge graph, the 600 gold spans, or P2
+  citator-content agreement (dataset, global graph and spans withheld until
+  publication; commercial citator content and product name withheld for
+  licensing).

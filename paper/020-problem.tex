@@ -19,7 +19,7 @@ The endpoint is relational: it is fixed by a later document, not by $v$'s own te
 \begin{observation}[Supersession is not a date]
 \label{obs:notadate}
 For $v$ with $t_q \ge e_v(t_q)$, the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$, whereas the validity gate $\mathbf{1}[s_v \le t_q < e_v(t_q)]$ excludes it.
-Because $e_v$ is fixed by a document decided after $d_v$, two corpora identical in every document's content and date but differing in a closing edge require different decisions at $t_q$, indistinguishable to any document-local filter or recency reranker.
+Because $e_v$ is fixed by a document decided after $d_v$, corpora identical in content and dates but differing in one closing edge require different decisions at $t_q$, indistinguishable to any document-local filter or recency reranker.
 \end{observation}
 
 \begin{proposition}[Local filters cannot see closure]
@@ -51,8 +51,7 @@ Then
 If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
 \end{proposition}
 
-The proof is elementary (Appendix~\ref{app:prop}).
-Document-local filters inherit this bound; Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
+The proof is elementary (Appendix~\ref{app:prop}); Proposition~\ref{prop:gate} decomposes gate error into missed closing edges (stale admission) and false closing edges (false exclusion).
 These bounds concern evidence validity, not accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$); the P2 rates give $\mu+\varphi=24.9\%$ against the observed 12\% point-in-time validity error (accuracy 0.88; Appendix~\ref{app:p2}).
 
 \paragraph{Non-monotonic closure.}
