@@ -33,6 +33,14 @@ without `outputs/`). Four deterministic derived summaries
 in git: if they are missing from `outputs/`, run the two offline generator
 commands first (`python scripts/analyze_baselines_primary.py` and
 `python scripts/analyze_support_gate_sensitivity.py`, or add `--generate-derived`).
+The paper's primary result on the reproducible 100-pair benchmark is a negative
+result for accuracy: VIGIL Full 0.806 vs. no gate 0.857; matched removal 0.853
+vs. 0.857 (dispute p = 0.688); the gate-only gain (0.896) is prompt wording.
+**Reproducibility boundary:** this archive reproduces the full primary 100-pair
+benchmark (pairs, labels, predictions, metrics and 49-authority subgraph
+checks) but cannot reproduce VIGIL-Dataset-level claims (1,247 dockets), the
+global 1,812-node graph, or P2 citator-content agreement (withheld; see the
+withheld boundary below).
 
 ## Integrity artifacts: `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md`
 
@@ -110,7 +118,7 @@ is a new annotation, a model judgement, or a reconstructed lost datum.
   file (`data/plre_test.jsonl`; same schema as the template; 372 rows) and its
   per-instance predictions. No SHA-256 exists for a lost file; the 372 blank
   record shells in `tool/plre_test_shells_372.zip` have empty gold/attribute/
-  text and are not data. Table 4 is a pre-loss point estimate only.
+  text and are not data. Table 4 is a non-evidence pre-loss point estimate only.
 - **Released at publication (not in this anonymous supplement):**
   VIGIL-Dataset (1,247 dockets, 8,934 documents, case-level annotations,
   splits, seeds; 400 human-reviewed + 847 pre-labels); the global treatment
@@ -224,11 +232,11 @@ post-query passages) -- `validity_algebra_summary.{md,csv}`.
 (evidence, instruction and cue channels) per four-condition replication with
 paired-bootstrap CIs and exact McNemar tests --
 `channel_decomposition_summary.{md,csv}`.
-`analyze_support_gate.py` applies the support gate (Eq. 5: a YES whose
-non-empty cited support contains no open authority is abstained to NO) post hoc,
-retrospectively and in-sample on the 66 stored runs (no prospective test; zero
-prospective runs): 258 changes in 15 pairs, all on gold-NO pairs, 0 gold-YES;
-F1 rises wherever it fires -- `support_gate_summary.{md,csv}`.
+`analyze_support_gate.py` applies the exploratory post hoc safeguard (Eq. 5: a YES whose
+non-empty cited support contains no open authority is abstained to NO)
+retrospectively and in-sample on the 66 stored runs (frozen prospective
+protocol ready; zero prospective runs): 258 changes in 15 pairs, all on gold-NO
+pairs, 0 gold-YES; F1 rises wherever it fires -- `support_gate_summary.{md,csv}`.
 `analyze_dispute_clustered.py` computes dispute-clustered inference (pair
 bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design
 effects) for the open-weight five-seed contrasts and for stale citations, and a

@@ -183,7 +183,7 @@ A surface heuristic on the same 600 spans reaches negative-treatment F1 0.52 (P 
 \section{Edge-Error Propagation}
 \label{app:propagation}
 
-Table~\ref{tab:edge_sensitivity} measures how negative-treatment errors propagate to \plre{}.
+Table~\ref{tab:edge_sensitivity} is a pre-loss historical record (not evidence; computed before the 372-pair file and predictions were lost, \S\ref{sec:plre_recovery}); it shows how negative-treatment errors were measured to propagate to \plre{}.
 The gold row substitutes gold labels on the 600 annotated spans only; the other extracted edges are unchanged.
 Mask rows additionally remove a random fraction of the extracted negative-treatment edges before retrieval.
 
@@ -204,7 +204,7 @@ Extractor output & $\approx$23\% & 0.78 & --- & 4.1 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Edge-error propagation (\plre{} F1, held-out pairs; Stale is the stale-citation rate of \S\ref{sec:setup}). Effective miss rate $\approx 1 - 0.77(1 - x)$ for mask fraction $x$; $\Delta$F1 is relative to the extractor row. $^{\dagger}$Gold labels replace extractor output on the 600 spans only, so the graph-wide miss rate is not zero and is not estimated.}
+\caption{Pre-loss historical record (not evidence; 372-pair run lost): edge-error propagation (\plre{} F1, held-out pairs; Stale is the stale-citation rate of \S\ref{sec:setup}). Effective miss rate $\approx 1 - 0.77(1 - x)$ for mask fraction $x$; $\Delta$F1 is relative to the extractor row. $^{\dagger}$Gold labels replace extractor output on the 600 spans only, so the graph-wide miss rate is not zero and is not estimated.}
 \label{tab:edge_sensitivity}
 \end{table}
 
@@ -740,7 +740,7 @@ Gate only, by contrast, changes five decisions against no gate at seed 0, and th
 A partial seed-1 rerun of the 20 distractor pairs (20 calls) corrects \texttt{plre\_00017} and \texttt{plre\_00027} and breaks \texttt{plre\_00023}; gate only at seed 1 changes two decisions on the same pairs (both corrected).
 Pooled over the two seeds on those 20 pairs, the matched condition corrects three and breaks two, gate only corrects three and breaks one.
 The extra gate-only corrections are again on identical-input pairs (three at each seed), so the gate-only advantage in Table~\ref{tab:controlled} is prompt wording, not removal.
-Adding a sentence to the no-gate prompt is not a retrieval-time gate; removal is measured directly by the prompt-matched control on the 100-pair set (Table~\ref{tab:matched}; 3 corrected vs.\ 6 broken over four replications, pair $p=0.51$), while the pre-loss 372-pair pipeline of Table~\ref{tab:plre} is historical reference only and excluded from primary claims.
+Adding a sentence to the no-gate prompt is not a retrieval-time gate; removal is measured directly by the prompt-matched control on the 100-pair set (Table~\ref{tab:matched}; 3 corrected vs.\ 6 broken over four replications, pair $p=0.51$), while the pre-loss 372-pair pipeline of Table~\ref{tab:plre} is non-evidence historical reference only and excluded from primary claims.
 
 \begin{table}[h]
 \centering
@@ -980,7 +980,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \subsection{Scope of the two evaluation sets}
 \label{app:scope}
 
-Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
+Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (not evidence; excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
 
 \begin{table}[h]
 \centering
@@ -989,13 +989,13 @@ Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair ref
 \begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}p{1.65cm}p{2.7cm}p{2.7cm}@{}}
 \toprule
-& 372-pair pre-loss historical reference (excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
+& 372-pair pre-loss historical reference (not evidence; excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
 Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; blind 50-pair single-rater check $\kappa=0.953$; proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replications (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
-Role & Historical context only & Primary controlled evidence for removal versus label display; not those magnitudes \\
+Role & Non-evidence: historical context only & Primary controlled evidence for removal versus label display; not those magnitudes \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1109,7 +1109,7 @@ The 25 full runs of the primary 100-pair controlled benchmark (13 GPT-4o, 8 Gemi
 
 \texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the published predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
 The single-call harness fits no parameters on the pairs, so no held-out archetype carries a trained classifier's error: the LOAO checks ask whether a pooled contrast survives leaving out any one archetype, and whether the only archetype-dependent choice the harness makes---which condition to deploy---transfers from four archetypes to the fifth.
-Everything here is measured on the primary 100-pair controlled benchmark only; the pre-loss 372-pair pipeline of Table~\ref{tab:plre} (excluded from primary claims) cannot be re-split.
+Everything here is measured on the primary 100-pair controlled benchmark only; the pre-loss 372-pair pipeline of Table~\ref{tab:plre} (not evidence; excluded from primary claims) cannot be re-split.
 
 \paragraph{Per-archetype performance.}
 Table~\ref{tab:arch_perf} gives P/R/F1 of the four core conditions in each archetype at GPT-4o seed 0 (macro-F1 0.819 \sysname{} Full, 0.906 gate only, 0.864 matched, 0.869 no gate, 0.884 date filter and post-hoc, 0.910 B5; seed 1: 0.801, 0.919 and 0.855 for Full, gate only and no gate); Table~\ref{tab:arch_perf_grid} gives F1 per archetype at GPT-4o seed 1 and Gemini 3.5 Flash-Lite seeds 0--1.
@@ -1438,7 +1438,7 @@ Mistral-7B (5 seeds) & Label display & 61 & 0.74 & 0.36 ($+0.029$, $+4.4$ pp) & 
 \label{app:weighting}
 
 \texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the re-run enter.
-The 372-pair run behind Table~\ref{tab:ablation} has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
+The pre-loss 372-pair run behind Table~\ref{tab:ablation} (not evidence) has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
 
 \paragraph{Reach of the two mechanisms on the released candidate lists.}
 The released scores fall on a fixed ladder by rank (0.955, 0.900, 0.845, 0.790; all 143 adjacent gaps are 0.055), over 179 open, 36 narrowed, 7 cautionary and 21 closed passages.
@@ -2153,11 +2153,11 @@ Mistral-7B & $+0.018$ & $-0.063$ & $+0.043$ & $-0.002$ & \\
 
 \paragraph{Family-equal weighting.} The pooled row weights each pair-replication equally, so the two 7B families supply ten of the 13 replications (Qwen2.5-7B and Mistral-7B 5 each; GPT-4o 1, Gemini 3.5 Flash-Lite 2). Giving each of the four model families equal weight leaves the channel ordering: removal $-0.002$, announcement $+0.014$, label display $-0.023$ and total $-0.010$ $\Delta$F1. Within-family discordant counts ($b/c$: first-condition YES with second NO / first NO with second YES): removal $0/2$ (GPT-4o), $1/2$ (Gemini), $10/11$ (Qwen), $4/5$ (Mistral); announcement $2/3$, $2/11$, $41/0$, $59/5$; label display $7/2$, $9/8$, $0/37$, $3/58$. Both channels are family-specific: the announcement channel is positive on GPT-4o ($+0.043$) and Gemini ($+0.082$) but negative on Qwen ($-0.005$) and Mistral ($-0.063$); the label-display channel moves decisions toward YES on GPT-4o (7 toward YES, 2 toward NO), is null on Gemini ($9/8$), and moves decisions toward NO on Qwen ($0/37$) and Mistral ($3/58$). The pooled rows are therefore not model-independent constants: they sum family-specific shifts of opposite sign.
 
-\paragraph{The support gate is a post hoc, one-directional decision rule.} Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 66 stored runs (61 full 100-pair runs and 5 partial): it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 258 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 258 flips occur in 15 pairs whose cited support holds no open authority: narrowed authorities (e.g.\ \texttt{plre\_00012}, \texttt{plre\_00027}, \texttt{plre\_00036}, \texttt{plre\_00016}, \texttt{plre\_00018}, \texttt{plre\_00040}), the cautionary \texttt{d\_moffatt\_2024} (\texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078}) and closed distractors cited where they are shown; every flip is gold NO (258/258, one-sided 95\% Clopper--Pearson lower bound 0.989).
+\paragraph{The support gate is an exploratory post hoc, one-directional safeguard.} Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 66 stored runs (61 full 100-pair runs and 5 partial): it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 258 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 258 flips occur in 15 pairs whose cited support holds no open authority: narrowed authorities (e.g.\ \texttt{plre\_00012}, \texttt{plre\_00027}, \texttt{plre\_00036}, \texttt{plre\_00016}, \texttt{plre\_00018}, \texttt{plre\_00040}), the cautionary \texttt{d\_moffatt\_2024} (\texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078}) and closed distractors cited where they are shown; every flip is gold NO (258/258, one-sided 95\% Clopper--Pearson lower bound 0.989).
 
 \paragraph{What applying the support gate to ``no gate'' means.} In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input (marked $^\dagger$ in Table~\ref{tab:support})---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The F1 gain in that condition is $+0.018$ (Qwen2.5-7B), $+0.025$ at GPT-4o seed 0 ($+0.031$ over its two seeds), $+0.046$ (Gemini) and $+0.055$ (Mistral-7B; Table~\ref{tab:support}); in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
 
-\paragraph{Support gate.} Eq.~\eqref{eq:support} is evaluated post hoc on the 66 stored prediction runs (61 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs). The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made. It changes 258 YES answers in 62 of the 66 runs, all of them gold-NO pairs, and changes no gold-YES answer. The 15 changed pairs cite a single non-open authority or a mixture with none open: narrowed-only support \texttt{plre\_00012} (3), \texttt{plre\_00014} (10), \texttt{plre\_00027} (7), \texttt{plre\_00034} (4), \texttt{plre\_00036} (11), \texttt{plre\_00038} (5), \texttt{plre\_00040} (20), \texttt{plre\_00035} (5); narrowed with closed \texttt{plre\_00015} (10), \texttt{plre\_00016} (20), \texttt{plre\_00018} (20); the cautionary \texttt{d\_moffatt\_2024} \texttt{plre\_00071} (52), \texttt{plre\_00072} (46), \texttt{plre\_00078} (44); and one cautionary-supported \texttt{plre\_00069} (1). An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES. Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
+\paragraph{Support gate.} Eq.~\eqref{eq:support} is evaluated as an exploratory post hoc safeguard on the 66 stored prediction runs (61 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs). The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made. It changes 258 YES answers in 62 of the 66 runs, all of them gold-NO pairs, and changes no gold-YES answer. The 15 changed pairs cite a single non-open authority or a mixture with none open: narrowed-only support \texttt{plre\_00012} (3), \texttt{plre\_00014} (10), \texttt{plre\_00027} (7), \texttt{plre\_00034} (4), \texttt{plre\_00036} (11), \texttt{plre\_00038} (5), \texttt{plre\_00040} (20), \texttt{plre\_00035} (5); narrowed with closed \texttt{plre\_00015} (10), \texttt{plre\_00016} (20), \texttt{plre\_00018} (20); the cautionary \texttt{d\_moffatt\_2024} \texttt{plre\_00071} (52), \texttt{plre\_00072} (46), \texttt{plre\_00078} (44); and one cautionary-supported \texttt{plre\_00069} (1). An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES. Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
 
 \begin{table}[h]
 \centering
@@ -2226,6 +2226,7 @@ The supplementary archive is staged by \path{experiments/make_supplementary.sh}:
 \path{experiments/plre_reexperiment/MANIFEST_SHA256.csv} lists the SHA-256 of every committed file and every file under \path{outputs/} (and, with an empty checksum, each withheld or lost artifact); \path{ARTIFACT_AVAILABILITY.md} gives the same partition in prose.
 Nothing in the supplement depends on the withheld or lost data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
 For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the query-state table at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
+The release therefore reproduces the full primary 100-pair benchmark (pairs, labels, predictions, metrics and 49-authority subgraph checks) but cannot reproduce VIGIL-Dataset-level claims (1{,}247 dockets), the global graph, or P2 citator-content agreement (withheld; Table~\ref{tab:availability}).
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
 The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
 The numbers of Table~\ref{tab:plre} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
@@ -2470,7 +2471,7 @@ B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
 \label{app:gate_sensitivity}
 
 \path{scripts/analyze_support_gate_sensitivity.py} re-evaluates the frozen support gate offline on the 66 stored runs (61 full 100-pair runs and 5 partial; \path{outputs/support_gate_sensitivity_summary.md}, \path{.csv}).
-No model call, no new annotation; all numbers are retrospective and in-sample.
+No model call, no new annotation; all numbers are exploratory post hoc, retrospective and in-sample.
 
 \paragraph{Threshold / policy sweep.}
 Table~\ref{tab:gate_policy} varies the rule from the frozen version (abstain iff in-pair cited support has no open authority, $o=0$) to stricter thresholds: requiring two or more open cited authorities ($o<2$), requiring an open share $o/n\ge 2/3$ or $o=n$, or abstaining when a single open authority is accompanied by a closed or weakened one.
@@ -2563,7 +2564,7 @@ Authority (open$\to$narrowed) & mean $\Delta$F1 & flips & gold-YES & gold-NO \\
 \label{app:prospective}
 
 \paragraph{Status and separation from the retrospective results.}
-Everything reported in this paper about the support gate (Eq.~\eqref{eq:support}; Tables~\ref{tab:support}, \ref{tab:gate_policy}) is a retrospective, in-sample analysis of 66 stored runs and was formulated after viewing the label-effect records.
+Everything reported in this paper about the support gate (Eq.~\eqref{eq:support}; Tables~\ref{tab:support}, \ref{tab:gate_policy}) is an exploratory post hoc, retrospective, in-sample analysis of 66 stored runs and was formulated after viewing the label-effect records.
 The protocol below is pre-registered and frozen; \textbf{zero prospective runs, pairs or responses have been collected} for it, and no prospective estimate is reported anywhere in this paper.
 A prospective result would be the only confirmatory test of the gate.
 

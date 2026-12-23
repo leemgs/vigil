@@ -2,9 +2,10 @@
 \label{sec:discussion}
 
 \emph{Supersession is not a date.}
-Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge---often lexically distant---not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can itself be closed (Observation~\ref{obs:nonmonotone}).
+Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge---not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can be closed (Observation~\ref{obs:nonmonotone}).
 No document-local filter can decide it (Proposition~\ref{prop:local}), and a date filter admits every closed authority (all 21); closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
 
 \emph{A gate is not a prompt.}
-A retrieval-time gate removes closed passages before scoring, and a post hoc, in-sample support gate abstains YES answers without open cited support (Eq.~\ref{eq:support}; no prospective test); matched removal is balanced (3 against 6: pair $p=0.51$, dispute $p=0.688$), whereas the announced prompt and the GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, $p=0.055$/$0.094$; Appendix~\ref{app:channels}); no document-local or lexical comparator clears all 21 closed passages without dropping open ones (Appendix~\ref{app:baselines}).
-Validity belongs in the retrieval operator rather than the prompt text (Corollary~\ref{cor:asymmetry}).
+A retrieval-time gate removes closed passages before scoring, and an exploratory post hoc, in-sample support gate (frozen prospective protocol ready; 0 prospective runs) abstains YES answers without open cited support (Eq.~\ref{eq:support}); matched removal is balanced (3 against 6: pair $p=0.51$, dispute $p=0.688$), whereas the announced prompt and the GPT-4o label shift each move 16 against 3 (pair $p=0.004$; not significant at the dispute level, $p=0.055$/$0.094$; Appendix~\ref{app:channels}); no document-local or lexical comparator clears all 21 closed passages without dropping open ones (Appendix~\ref{app:baselines}).
+With 100 pairs, 30 positives, 27 disputes, two seeds, author-confirmed labels, $D=8$/$7$ with 9--18-point MDE, this is a controlled feasibility audit reporting no accuracy gain---not a population estimate or a general performance claim.
+Validity belongs in the retrieval operator, not the prompt text (Corollary~\ref{cor:asymmetry}).

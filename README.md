@@ -19,6 +19,7 @@ support, not legal advice.
 
 ## What the paper shows
 
+- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (unannounced-prompt) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; 0 non-author adjudication responses; one blind annotator on a 50-pair kit) the result is **null for accuracy**: VIGIL Full 0.806 falls below no gate 0.857; matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording. Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
 - **Supersession is not a date (Observation 1; Proposition 1).** An authority's
   interval ends at a later document that vacates, overrules or supersedes it, so
   the closing event is not a property of the authority; no document-local filter
@@ -48,10 +49,10 @@ support, not legal advice.
   act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
   cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite);
   a gate acts on the evidence set before scoring, a label describes it.
-- **Support gate (Eq. 5, Appendix N).** A YES whose non-empty cited support
-  contains no open authority is abstained to NO. Applied post hoc,
-  retrospectively and in-sample to the 66 stored runs (no prospective test;
-  zero prospective runs, Appendix S), it changes 258 answers, all on gold-NO
+- **Exploratory post hoc support gate (Eq. 5, Appendix N; frozen prospective protocol ready, zero prospective runs).** A YES whose non-empty cited support
+  contains no open authority is abstained to NO. Applied as an exploratory post hoc
+  safeguard, retrospectively and in-sample to the 66 stored runs (frozen prospective
+  protocol ready; zero prospective runs, Appendix S), it changes 258 answers, all on gold-NO
   pairs (0 gold-YES):
   GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
   (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
@@ -144,11 +145,11 @@ support, not legal advice.
   leak-free schema/return validators and the analytical precision/power numbers
   quoted in Appendix P (Table 73) are in `scripts/human_eval_protocol.py`, with
   tests in `tests/test_human_eval_protocol.py`.
-- **Pre-loss historical reference (excluded from primary claims).** The
+- **Non-evidence: pre-loss historical reference (excluded from primary claims).** The
   pre-loss 372-pair run (F1 0.72 → 0.78; stale citations 12.7% → 4.1%) and
   predictions were lost to a disk failure and cannot be re-derived; Table 4
-  reports the point estimates only for context and they support no claim. The
-  reproducible 100-pair prompt-matched set is the primary benchmark.
+  reports the point estimates only as a non-evidence historical record and
+  no claim rests on them. The reproducible 100-pair prompt-matched set is the primary benchmark.
 - **Frozen blind kit (local only).** The 100-pair blind adjudication packet
   (4 files: `vigil_100_blind_cases.csv`, `vigil_100_blind_cases.xlsx`,
   `vigil_100_response_template.csv`, `annotator_GUIDELINES.md`) and its
@@ -277,4 +278,9 @@ pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined r
 - VIGIL-Dataset (1,247 dockets, 8,934 documents, 2020–2025), the annotation
   guidelines, splits and seeds are described in the paper and released at
   publication. The original 372-pair held-out set is not part of this
-  repository.
+  repository. **Reproducibility boundary:** the released 100-pair set,
+  predictions and 49-authority subgraph reproduce the full primary benchmark
+  tables and checks, but not VIGIL-Dataset-level claims, the global
+  1,812-node/4,760-edge graph, or P2 citator-content agreement (dataset and
+  global graph withheld until publication; commercial citator content and
+  product name withheld for licensing).

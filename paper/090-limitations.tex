@@ -9,13 +9,12 @@
 \makeatother
 
 \paragraph{Scope of the claims.}
-Our primary claim is mechanistic: an extracted treatment layer, validated against gold spans and a commercial citator, can act as a hard validity gate at retrieval time.
-On the primary 100-pair benchmark a prompt-matched control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 corrected vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
+Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 corrected vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
 
 \paragraph{Statistical uncertainty and power.}
 Inference uses the dispute (27 clusters) as the primary unit: cluster bootstrap CIs, sign-flip $p$ ($D=5$--10), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendix~\ref{app:generalization}).
 The announced prompt ($p=0.055$, $D=8$) and GPT-4o label display ($p=0.094$, $D=7$) are not significant; pair-level exact McNemar $p$ is descriptive only.
-With 100 pairs, two GPT-4o seeds and four replications sharing 27 disputes, 30 positives over seven conditions leave paired intervals $\approx 0.1$ wide: only a large removal gain is detectable (80\% power: 9--15 points pair-level, 9--18 dispute-level; Appendix~\ref{app:dispute_clustered}).
+With 100 pairs, 30 positives, two seeds, four replications sharing 27 disputes and $D=5$--10, paired intervals are $\approx 0.1$ wide: only a large removal gain is detectable (80\% power: 9--15 points pair-level, 9--18 dispute-level; Appendix~\ref{app:dispute_clustered}).
 Cross-model runs (a second Gemini seed; partial coverage for three API open-weight models; two local five-seed 4-bit 7B replications; Appendices~\ref{app:crossmodel}, \ref{app:openweight}) are cross-validation, not independent human adjudication, with directions that differ across models.
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
@@ -26,14 +25,14 @@ The 372-pair labels have annotator provenance but no recoverable per-pair record
 The harness makes single calls over two to four passages with no chaining, triage or loop, and Eq.~\eqref{eq:gate}'s weighting was tuned inside the loop; the label condition is a stand-in for it.
 
 \paragraph{Recoverability.}
-The 372 held-out \plre{} pairs and their predictions were lost on a failed disk; Table~\ref{tab:plre} figures were computed before that loss and are pre-loss historical reference only (excluded from primary claims), not recomputable here, not merged with the primary benchmark.
-The release contains the 100-pair set, predictions, 49-authority subgraph and scripts; VIGIL-Dataset (1{,}247 dockets), splits and guidelines, and the global 1{,}812-node graph are withheld until publication; the P2 citator name is withheld for licensing.
+The 372 held-out \plre{} pairs and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence pre-loss record (excluded from primary claims), not recomputable here and not merged with the primary benchmark.
+The release reproduces the primary benchmark from the 100-pair set, predictions, 49-authority subgraph and scripts, but not VIGIL-Dataset-level results or the global 1{,}812-node graph; VIGIL-Dataset (1{,}247 dockets), splits, guidelines and the global graph are withheld until publication, and P2 commercial citator content (product name omitted) is withheld for licensing.
 
 \paragraph{Support gate and temporal controls.}
-The support gate (Eq.~\eqref{eq:support}) is a post hoc, in-sample, one-directional rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records, with no prospective test (Appendix~\ref{app:channels}).
+The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard: a one-directional, in-sample rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records, with a frozen prospective protocol ready and 0 prospective runs (Appendix~\ref{app:channels}).
 Its 258 flips are all gold-NO, but the gain lives entirely on zero-open cited support: requiring $\ge 2$ open authorities gives mean $\Delta$F1 $-0.293$ (61/61 runs negative) and abstention precision falls from 1.000 ($o=0$) to 0.385 ($o=1$; Appendix~\ref{app:gate_sensitivity}).
 Single-authority weakening of \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.005$); reclassifying \texttt{d\_garcia\_2025} in the three single-open gold-YES pairs gives $-0.004$; and a median of 3 wrong gold-YES abstentions erases the gain against a median of 18 single-open gold-YES answers per run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
-A frozen rule (SHA-256 \texttt{4953d204\ldots}) and pre-registered prospective protocol (zero prospective runs collected) are in Appendix~\ref{app:prospective}.
+The frozen rule (SHA-256 \texttt{4953d204\ldots}) and pre-registered prospective protocol are in Appendix~\ref{app:prospective}.
 ``No gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
 Deterministic temporal controls (date filter, recency-decay reranker) are model-free retrieval-stage audits: the date filter removes no closed passage and the reranker leaves closed ones and drops open authorities (Appendix~\ref{app:baselines}).
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
@@ -53,7 +52,7 @@ Label tokens and prompt change together, so the label contrast is prompt-bound; 
 On the 80 identical-passage pairs, matched removal changes no decision (Appendix~\ref{app:matched}).
 
 \paragraph{Weighting operator and stale-citation paths.}
-In the pre-loss 372-pair reference (excluded from primary claims), removing the treatment weight $w(\cdot)$ raises the stale-citation rate from 4.1\% to 7.8\% (Table~\ref{tab:plre}) although Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$; logs are lost, so it cannot be recomputed.
+In the pre-loss 372-pair record (not evidence; excluded from primary claims), the reported stale-citation change under removed weighting (Table~\ref{tab:plre}) cannot be recomputed because the logs are lost; Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
 On the released candidate lists the indicator removes 21 closed passages in 20 pairs, while $w(\cdot)$ changes the top surviving authority in 14 pairs and the order in 15, never ranking a weakened precedent above an open one (Appendix~\ref{app:weighting}).
 The 1{,}812-node graph needed to measure chaining exposure is not part of this release.
 
