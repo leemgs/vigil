@@ -6,8 +6,15 @@ rule SHA-256 4953d204...) offline to held-out model runs on
 ``data/prospective/plre_prospective_candidates.jsonl`` and computes the
 endpoints pre-registered in VIGIL-SUPPORT-GATE-PROSPECTIVE-v1:
 
-  * dispute-cluster bootstrap 95% CI of mean dF1 (gated - ungated) over runs
-  * dispute-level sign-flip p with D informative disputes
+  * dispute-cluster bootstrap 95% CI of mean dF1 (gated - ungated) over runs:
+    the 28 dispute clusters are resampled with replacement (all pairs of a
+    dispute enter together), F1 is recomputed for base and gated in every run
+    of each resample, and dF1 is averaged over runs.  (The bootstrap also
+    reports, as a descriptive statistic only, the mean per-pair change in
+    correctness (dAccuracy); that was the interval an earlier version of this
+    script mislabelled as the CI of mean dF1 -- corrected 2026-12-23.)
+  * dispute-level exact sign-flip p (D informative disputes) on the
+    dispute-aggregated net change in correct predictions over runs
   * gold-YES false-abstention rate (overall <= 2%; zero on the calibration split)
   * registry statuses frozen before scoring (freeze manifest checked)
 
@@ -66,6 +73,13 @@ def prf(pairs: list[tuple[dict, str]]) -> dict:
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "P": prec, "R": rec, "F1": f1}
+
+
+def f1_counts(tp: int, fp: int, fn: int) -> float:
+    """F1 from TP/FP/FN counts (used by the dispute-cluster bootstrap of dF1)."""
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    return 2 * prec * rec / (prec + rec) if prec + rec else 0.0
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -158,9 +172,11 @@ def main() -> int:
 
     run_rows = []
     pair_delta = defaultdict(list)          # pair_id -> list of d (correct change) per run
+    run_outcomes = []                       # per run: pid -> (gold, base_pred, gated_pred)
     pair_flip = []
     for system, seed, path, rows in runs:
         base, gated = [], []
+        outcomes = {}
         gold_yes_total = gold_yes_flip = gold_no_flip = 0
         cal_yes_total = cal_yes_flip = 0
         for pid, pair in pairs.items():
@@ -171,6 +187,7 @@ def main() -> int:
             gated_pred, flipped = apply_gate(pair, row)
             base.append((pair, base_pred))
             gated.append((pair, gated_pred))
+            outcomes[pid] = (pair["gold"], base_pred, gated_pred)
             # change in correctness: +1 if gated is right where base was wrong, -1 reverse
             d = (int(gated_pred == pair["gold"]) - int(base_pred == pair["gold"]))
             pair_delta[pid].append(d)
@@ -188,6 +205,7 @@ def main() -> int:
                     cal_yes_total += 1
                     if flipped:
                         cal_yes_flip += 1
+        run_outcomes.append(outcomes)
         b, g = prf(base), prf(gated)
         run_rows.append({
             "system": system, "seed": seed, "file": str(path), "n": len(base),
@@ -214,27 +232,67 @@ def main() -> int:
     informative = [d for d in disputes if dispute_d[d] != 0]
     p_sign, p_method = signflip_p([dispute_d[d] for d in informative])
 
-    # dispute-cluster bootstrap of mean dF1 (resample disputes with replacement;
-    # all pairs of a dispute enter together and the statistic is pair-weighted)
+    # --- Pre-registered primary endpoint: dispute-cluster bootstrap 95% CI of
+    # mean dF1 (gated - ungated) over the runs.  The 28 dispute clusters are
+    # resampled with replacement (all pairs of a dispute enter together); in
+    # each resample F1 is recomputed for base and gated in every run on the
+    # resampled pair multiset, dF1 = F1(gated) - F1(base) per run, and dF1 is
+    # averaged over runs (same convention as analyze_dispute_clustered.py).
+    # Correction 2026-12-23: an earlier version of this block resampled the
+    # disputes but evaluated the pair-weighted mean per-pair change in
+    # correctness (mean dAccuracy) and reported that interval as the CI of
+    # mean dF1.  It is kept below, clearly separated, as a descriptive check.
+    disp_pids = {d: [pid for pid in pairs if pairs[pid]["dispute_id"] == d] for d in disputes}
+
     rng = random.Random(20261223)
+    boots = []
+    for _ in range(args.n_boot):
+        sel = []
+        for d in (rng.choice(disputes) for _ in disputes):
+            sel.extend(disp_pids[d])
+        dfs = []
+        for outcomes in run_outcomes:
+            tp_b = fp_b = fn_b = tp_g = fp_g = fn_g = 0
+            for pid in sel:
+                gold, base_pred, gated_pred = outcomes[pid]
+                if gold == "YES":
+                    if base_pred == "YES":
+                        tp_b += 1
+                    else:
+                        fn_b += 1
+                    if gated_pred == "YES":
+                        tp_g += 1
+                    else:
+                        fn_g += 1
+                else:
+                    if base_pred == "YES":
+                        fp_b += 1
+                    if gated_pred == "YES":
+                        fp_g += 1
+            dfs.append(f1_counts(tp_g, fp_g, fn_g) - f1_counts(tp_b, fp_b, fn_b))
+        boots.append(sum(dfs) / len(dfs))
+    ci_lo, ci_hi = percentile(boots, 0.025), percentile(boots, 0.975)
+
+    # Descriptive only (not a pre-registered endpoint): dispute-cluster bootstrap
+    # of the mean per-pair change in correctness (mean dAccuracy over runs).
+    # This is the interval the earlier version mislabelled as the CI of mean dF1.
     dispute_sum = {}
     dispute_n = {}
     for d in disputes:
         vals = []
-        for pid, p in pairs.items():
-            if p["dispute_id"] == d:
-                vals.extend(pair_delta[pid])
-        # mean dF1 over runs for each pair in the dispute, summed over pairs
-        n_pairs_d = len([pid for pid in pairs if pairs[pid]["dispute_id"] == d])
+        for pid in disp_pids[d]:
+            vals.extend(pair_delta[pid])
         dispute_sum[d] = sum(vals) / n_runs
-        dispute_n[d] = n_pairs_d
-    boots = []
+        dispute_n[d] = len(disp_pids[d])
+    mean_dacc = sum(sum(pair_delta[pid]) for pid in pairs) / (n_runs * len(pairs))
+    rng_acc = random.Random(20261223)
+    acc_boots = []
     for _ in range(args.n_boot):
-        sample = [rng.choice(disputes) for _ in disputes]
+        sample = [rng_acc.choice(disputes) for _ in disputes]
         num = sum(dispute_sum[d] for d in sample)
         den = sum(dispute_n[d] for d in sample)
-        boots.append(num / den if den else 0.0)
-    ci_lo, ci_hi = percentile(boots, 0.025), percentile(boots, 0.975)
+        acc_boots.append(num / den if den else 0.0)
+    acc_lo, acc_hi = percentile(acc_boots, 0.025), percentile(acc_boots, 0.975)
 
     accepted = (ci_lo > 0 and p_sign < 0.05 and len(informative) >= 8
                 and gy_far <= 0.02 and cal_yes_flips == 0 and freeze_ok)
@@ -249,6 +307,13 @@ def main() -> int:
         "runs": run_rows,
         "mean_dF1": mean_dF1,
         "dispute_cluster_bootstrap_95ci": [ci_lo, ci_hi],
+        "dispute_cluster_bootstrap_statistic": "mean dF1 (gated - ungated) over runs; F1 recomputed in each dispute-cluster resample (disputes resampled with replacement, all pairs of a dispute together)",
+        "dispute_cluster_bootstrap_n_boot": args.n_boot,
+        "dispute_cluster_bootstrap_seed": 20261223,
+        "dispute_cluster_bootstrap_mean": sum(boots) / len(boots),
+        "mean_daccuracy_change": mean_dacc,
+        "accuracy_change_bootstrap_95ci": [acc_lo, acc_hi],
+        "accuracy_change_bootstrap_note": "descriptive only; mean per-pair change in correctness (gated - ungated) over runs, dispute-cluster resampled; not the pre-registered endpoint (an earlier script version mislabelled this interval as the CI of mean dF1)",
         "dispute_signflip_p": p_sign, "signflip_method": p_method,
         "informative_disputes": len(informative),
         "dispute_d": dispute_d,
@@ -274,8 +339,9 @@ def main() -> int:
         "",
         f"- Freeze verified: {freeze_ok} | runs: {n_runs} | pairs: {len(pairs)} | disputes: {len(disputes)}",
         f"- Mean dF1 (gated - ungated): {mean_dF1:+.4f}",
-        f"- Dispute-cluster bootstrap 95% CI: [{ci_lo:+.4f}, {ci_hi:+.4f}] (n_boot={args.n_boot})",
-        f"- Dispute sign-flip p: {p_sign:.4g} ({p_method}); informative disputes D={len(informative)}",
+        f"- Dispute-cluster bootstrap 95% CI of mean dF1: [{ci_lo:+.4f}, {ci_hi:+.4f}] (n_boot={args.n_boot}; {len(disputes)} disputes resampled with replacement, F1 recomputed per run)",
+        f"- Descriptive: mean per-pair change in correctness (dAccuracy): {mean_dacc:+.4f}; cluster bootstrap 95% CI [{acc_lo:+.4f}, {acc_hi:+.4f}]",
+        f"- Dispute sign-flip p (dispute-aggregated net change in correct predictions): {p_sign:.4g} ({p_method}); informative disputes D={len(informative)}",
         f"- Gold-YES false abstention: {total_yes_flip}/{total_yes} = {gy_far:.2%}; calibration gold-YES flips: {cal_yes_flips}",
         f"- Acceptance criteria met: {accepted}",
         "",

@@ -77,6 +77,14 @@ def test_apply_gate_frozen_rule_units():
     assert apg.apply_gate(pair, {"pred": "NO", "supporting_doc_ids": ["b"]}) == ("NO", False)
 
 
+def test_f1_counts_matches_prf_formula():
+    # the dispute-cluster bootstrap recomputes F1 from TP/FP/FN counts after
+    # resampling disputes; check the helper against the vigil_full base numbers
+    # (TP 32, FP 11, FN 10 on 100 pairs -> F1 0.7529)
+    assert round(apg.f1_counts(32, 11, 10), 4) == 0.7529
+    assert apg.f1_counts(0, 0, 0) == 0.0
+
+
 def test_signflip_p_exact_small():
     # |sum|=5 over four informative disputes: 14 of 16 assignments reach |s|>=5
     p, method = apg.signflip_p([7, -6, -9, 3])
@@ -95,7 +103,16 @@ def test_prospective_summary_numbers(summary):
     assert summary["freeze_verified"] is True
     assert summary["n_runs"] == 4 and summary["pairs"] == 100 and summary["disputes"] == 28
     assert round(summary["mean_dF1"], 4) == -0.0943
-    assert [round(x, 4) for x in summary["dispute_cluster_bootstrap_95ci"]] == [-0.0750, 0.0463]
+    # Pre-registered primary endpoint: dispute-cluster bootstrap 95% CI of mean
+    # dF1 (F1 recomputed in each resample; corrected 2026-12-23 -- the earlier
+    # interval [-0.0750, 0.0463] was the CI of mean dAccuracy, kept as a
+    # descriptive statistic below).
+    ci = summary["dispute_cluster_bootstrap_95ci"]
+    assert [round(x, 4) for x in ci] == [-0.2136, -0.0124]
+    assert ci[0] <= summary["mean_dF1"] <= ci[1]
+    assert ci[1] < 0
+    assert round(summary["mean_daccuracy_change"], 4) == -0.0125
+    assert [round(x, 4) for x in summary["accuracy_change_bootstrap_95ci"]] == [-0.0750, 0.0463]
     assert summary["dispute_signflip_p"] == pytest.approx(0.875)
     assert summary["informative_disputes"] == 4
     assert summary["gold_yes_total"] == 168 and summary["gold_yes_flips"] == 43
@@ -134,5 +151,6 @@ def test_prospective_analysis_reproduces_summary(summary, tmp_path):
     got = json.loads(out_json.read_text(encoding="utf-8"))
     for key in ("mean_dF1", "dispute_cluster_bootstrap_95ci", "dispute_signflip_p",
                 "informative_disputes", "gold_yes_flips", "calibration_gold_yes_flips",
-                "acceptance_met", "acceptance_criteria"):
+                "acceptance_met", "acceptance_criteria", "mean_daccuracy_change",
+                "accuracy_change_bootstrap_95ci"):
         assert got[key] == summary[key], key

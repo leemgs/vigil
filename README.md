@@ -66,7 +66,7 @@ support, not legal advice.
   (30 new authorities; 42 YES / 58 NO proposed labels; no closed stale distractor)
   with Qwen2.5-7B-Instruct (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks), the
   frozen gate meets none of its four acceptance criteria — mean ΔF1 −0.0943
-  (dispute-cluster bootstrap 95% CI [−0.0750, +0.0463]; exact sign-flip p = 0.875,
+  (dispute-cluster bootstrap 95% CI of mean ΔF1 [−0.2136, −0.0124]; exact sign-flip p = 0.875,
   D = 4 informative disputes); gold-YES false abstention 43/168 = 25.60% (ceiling
   ≤2%; 9 calibration-split gold-YES flips, all in dp_perplexity_news where the
   model cited only the narrowed t_google_genai_2025); F1 falls in every system
@@ -74,6 +74,11 @@ support, not legal advice.
   vigil_no_gate 0.6667→0.5714); all 81 flips are narrowed-only cited support.
   Single seed, one 7B 4-bit model, proposed labels: a negative prospective result
   (Table 81, Appendix S; `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
+  Correction (2026-12-23): an earlier version of the analysis script reported the
+  cluster-bootstrap CI of the mean per-pair change in correctness (Δaccuracy
+  −0.0125, CI [−0.0750, +0.0463]) as the CI of mean ΔF1; the script now computes
+  the pre-registered endpoint above (F1 recomputed in each dispute-cluster
+  resample). Predictions and all other numbers are unchanged.
 - **Dispute-clustered primary inference (Table 44 in Appendix K.9; §5.2).**
   Inference uses the 27 dispute clusters as the primary unit (cluster bootstrap
   95% CI, dispute sign-flip p, DEFF, top-3 defendant exclusion/inclusion);
@@ -206,7 +211,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 214 passed, 1 skipped with outputs/ restored; 85 passed, 130 skipped on a bare clone
+python -m pytest -q tests          # 215 passed, 1 skipped with outputs/ restored; 86 passed, 130 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -237,12 +242,12 @@ python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record che
 **Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
 aggregate summaries are deterministic derived outputs (not in git). If
 `outputs/` was restored without them, generate them first; the script then
-verifies all 301 checks (every manifest SHA-256 and the headline numbers):
+verifies all 303 checks (every manifest SHA-256 and the headline numbers):
 
 ```bash
 python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
 python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
-python reproduce_vigil.py --mode full               # 301/301 checks
+python reproduce_vigil.py --mode full               # 303/303 checks
 # `--generate-derived` runs the two scripts above first; `--mode bare` is 48/48 checks without outputs/
 ```
 
@@ -272,10 +277,10 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification:** `pytest -q tests` 214 passed, 1 skipped (85 passed, 130 skipped
+**Latest verification:** `pytest -q tests` 215 passed, 1 skipped (86 passed, 130 skipped
 on a bare clone); `pdflatex` 3-pass 55 pages, Conclusion ends on page 8, Limitations on
 pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined references;
-`reproduce_vigil.py --mode full` 301/301 (after the two generator commands above) and
+`reproduce_vigil.py --mode full` 303/303 (after the two generator commands above) and
 `--mode bare` 48/48; `aclpubcheck -p long` (final mode) All Clear;
 `make_supplementary.sh` 255 files, 0 scan hits.
 

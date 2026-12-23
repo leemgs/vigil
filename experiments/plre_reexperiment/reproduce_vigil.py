@@ -991,8 +991,14 @@ def prospective_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> No
            (summ["n_runs"], summ["pairs"], summ["disputes"]), (4, 100, 28))
     rep.eq(g, "prospective freeze verified", summ["freeze_verified"], True)
     rep.eq(g, "prospective mean dF1", round(summ["mean_dF1"], 4), -0.0943)
-    rep.eq(g, "prospective dispute-cluster 95% CI",
-           [round(x, 4) for x in summ["dispute_cluster_bootstrap_95ci"]], [-0.0750, 0.0463])
+    ci = [round(x, 4) for x in summ["dispute_cluster_bootstrap_95ci"]]
+    rep.eq(g, "prospective dispute-cluster 95% CI of mean dF1", ci, [-0.2136, -0.0124])
+    rep.eq(g, "prospective mean dF1 inside its cluster 95% CI (upper bound < 0)",
+           (ci[0] <= round(summ["mean_dF1"], 4) <= ci[1], ci[1] < 0), (True, True))
+    rep.eq(g, "prospective descriptive mean dAccuracy change and cluster 95% CI",
+           (round(summ["mean_daccuracy_change"], 4),
+            [round(x, 4) for x in summ["accuracy_change_bootstrap_95ci"]]),
+           (-0.0125, [-0.0750, 0.0463]))
     rep.eq(g, "prospective sign-flip p and informative disputes",
            (round(summ["dispute_signflip_p"], 3), summ["informative_disputes"]), (0.875, 4))
     rep.eq(g, "prospective gold-YES false abstention (flips / total / rate)",

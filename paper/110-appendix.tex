@@ -2588,10 +2588,11 @@ The frozen rule (\texttt{VIGIL-SUPPORT-GATE-v1}, SHA-256 \texttt{4953d204\ldots}
 One open-weight \texttt{Qwen/Qwen2.5-7B-Instruct} run in 4-bit NF4 (seed 0, four systems: \sysname{} Full, gate only, gate only matched, no gate; 100 pairs; 400 calls; 0 parse fallbacks; Kaggle T4 GPU, no API cost) was executed as the single look and analysed once.
 
 \paragraph{Single look: result (failed replication).}
-Mean $\Delta$F1 (gated $-$ ungated) is $-0.0943$; the dispute-cluster bootstrap 95\% CI is $[-0.0750,+0.0463]$ (10{,}000 resamples over the 28 disputes); the exact dispute sign-flip $p$ is $0.875$ with only $D=4$ informative disputes (\texttt{dp\_google\_genai} $+7$, \texttt{dp\_benavides\_tesla} $+3$, \texttt{dp\_cengage\_google} $-6$, \texttt{dp\_perplexity\_news} $-9$; the other 24 disputes are net zero).
+Mean $\Delta$F1 (gated $-$ ungated) is $-0.0943$; its dispute-cluster bootstrap 95\% CI is $[-0.2136,-0.0124]$ (10{,}000 resamples of the 28 disputes, all pairs together; F1 recomputed per run), lying wholly below zero; the exact dispute-level sign-flip $p$ on the dispute-aggregated net change in correct predictions is $0.875$ with only $D=4$ informative disputes (\texttt{dp\_google\_genai} $+7$, \texttt{dp\_benavides\_tesla} $+3$, \texttt{dp\_cengage\_google} $-6$, \texttt{dp\_perplexity\_news} $-9$; the other 24 disputes are net zero).
 Gold-YES false abstention is 43/168 $=25.60\%$ against the $\le 2\%$ ceiling (9 of 60 calibration-split gold-YES answers, 15.0\%, and 34 of 108 held-out gold-YES answers, 31.5\%), and the calibration split requires zero.
 F1 falls in every system (Table~\ref{tab:prospective_result}): \sysname{} Full $0.7529\to0.6486$, gate only $0.6923\to0.6098$, gate only matched and no gate $0.6667\to0.5714$; across the four runs the gate flips 81 YES answers (43 gold-YES, 38 gold-NO) on 24 distinct pairs.
 Acceptance criteria: cluster CI lower bound $>0$: false; sign-flip $p<0.05$ with $D\ge 8$: false; gold-YES false abstention $\le 2\%$: false; zero calibration-split gold-YES false abstention: false; registry statuses frozen before scoring: true; overall \texttt{acceptance\_met} $=$ false.
+\emph{Correction.} An earlier script version resampled disputes but evaluated the mean per-pair correctness change ($\Delta$accuracy $-0.0125$, CI $[-0.0750,+0.0463]$), previously reported here as the CI of mean $\Delta$F1; the interval above is the pre-registered endpoint. Predictions, flips and all other numbers are unchanged; the failed replication stands.
 
 \begin{table}[t]
 \centering
@@ -2609,7 +2610,7 @@ No gate & 0.6667 & 0.5714 & $-0.0952$ & 24 (12/12) & 12 & 28.57\% \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Pre-registered single-look prospective test of the frozen support gate (\texttt{VIGIL-SUPPORT-GATE-v1}) on the new 100-pair, 28-dispute set with \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks): base $\to$ gated \plre{} F1, $\Delta$F1 (gated $-$ ungated), flips (gold-YES / gold-NO), and gold-YES false-abstention rate (of 42 gold-YES pairs per run). Mean $\Delta$F1 $-0.0943$; dispute-cluster 95\% CI $[-0.0750,+0.0463]$; sign-flip $p=0.875$ ($D=4$); gold-YES false abstention 43/168 $=25.60\%$; all four acceptance criteria fail (\texttt{acceptance\_met} $=$ false).}
+\caption{Pre-registered single-look prospective test of the frozen support gate (\texttt{VIGIL-SUPPORT-GATE-v1}) on the new 100-pair, 28-dispute set with \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks): base $\to$ gated \plre{} F1, $\Delta$F1 (gated $-$ ungated), flips (gold-YES / gold-NO), and gold-YES false-abstention rate (of 42 gold-YES pairs per run). Mean $\Delta$F1 $-0.0943$; dispute-cluster 95\% CI of mean $\Delta$F1 $[-0.2136,-0.0124]$; sign-flip $p=0.875$ ($D=4$); gold-YES false abstention 43/168 $=25.60\%$; all four acceptance criteria fail (\texttt{acceptance\_met} $=$ false).}
 \label{tab:prospective_result}
 \end{table}
 

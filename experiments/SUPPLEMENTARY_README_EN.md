@@ -58,10 +58,10 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 85 passed, 130 skipped; with
-  `outputs/`: 214 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 86 passed, 130 skipped; with
+  `outputs/`: 215 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 301 checks;
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 303 checks;
   if the four derived summaries are absent it prints the exact generator
   commands, and `--generate-derived` runs them before checking) or
   `python reproduce_vigil.py --mode bare` (no `outputs/`, 48 checks). In full
@@ -239,8 +239,10 @@ pairs, 0 gold-YES; F1 rises wherever it fires -- `support_gate_summary.{md,csv}`
 `analyze_prospective_gate.py` applies the frozen rule once to the pre-registered
 single-look prospective run (`outputs/prospective/qwen2.5-7b-instruct-prospective/`,
 new frozen 100-pair/28-dispute set `data/prospective/plre_prospective_candidates.jsonl`,
-Qwen2.5-7B-Instruct 4-bit, seed 0): mean dF1 -0.0943 (dispute-cluster 95% CI
-[-0.0750, +0.0463]; exact sign-flip p = 0.875, D = 4), gold-YES false abstention
+Qwen2.5-7B-Instruct 4-bit, seed 0): mean dF1 -0.0943 (dispute-cluster 95% CI of
+mean dF1 [-0.2136, -0.0124], F1 recomputed per resample; descriptive mean
+dAccuracy -0.0125, cluster 95% CI [-0.0750, +0.0463]; exact sign-flip p = 0.875,
+D = 4), gold-YES false abstention
 43/168 = 25.60%, calibration-split gold-YES flips 9, all four acceptance criteria
 fail (`acceptance_met = false`, a failed replication) -- `prospective_gate_summary.{md,json}`.
 `build_prospective_candidates.py`, `validate_prospective_candidates.py` and

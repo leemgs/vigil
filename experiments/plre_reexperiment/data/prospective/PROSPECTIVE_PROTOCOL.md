@@ -103,12 +103,14 @@ Authority details (URLs, dockets, statuses, status bases) are in `prospective_au
 
 The single look was executed once (Qwen/Qwen2.5-7B-Instruct, NF4 4-bit, seed 0, four systems, 100 pairs, 400 calls, 0 parse fallbacks, Kaggle T4, no API cost) and analysed once with `scripts/analyze_prospective_gate.py`. Frozen hashes matched before scoring. **All four acceptance criteria fail (`acceptance_met = false`) — a failed replication / negative result:**
 
-- Mean ΔF1 (gated − ungated) = **−0.0943**; dispute-cluster bootstrap 95% CI **[−0.0750, +0.0463]**; exact dispute sign-flip **p = 0.875** (D = 4 informative disputes: dp_google_genai +7, dp_benavides_tesla +3, dp_cengage_google −6, dp_perplexity_news −9).
+- Mean ΔF1 (gated − ungated) = **−0.0943**; dispute-cluster bootstrap 95% CI of mean ΔF1 = **[−0.2136, −0.0124]** (10,000 resamples over the 28 disputes: all pairs of a resampled dispute enter together, F1 is recomputed per run); exact dispute-level sign-flip **p = 0.875** on the dispute-aggregated net change in correct predictions (D = 4 informative disputes: dp_google_genai +7, dp_benavides_tesla +3, dp_cengage_google −6, dp_perplexity_news −9).
 - gold-YES false abstention **43/168 = 25.60%** (ceiling ≤ 2%); 9 calibration-split gold-YES flips (pairs plre_p00024, plre_p00055, plre_p00057, all in dp_perplexity_news, where the model cited only the narrowed t_google_genai_2025).
 - System F1 base → gated: vigil_full 0.7529 → 0.6486 (−0.1043, 11 flips: 8/3), gate_only 0.6923 → 0.6098 (−0.0826, 22: 11/11), gate_only_matched 0.6667 → 0.5714 (−0.0952, 24: 12/12), vigil_no_gate 0.6667 → 0.5714 (−0.0952, 24: 12/12).
 - Cause: every one of the 81 flips is YES cited support holding only narrowed authority(ies) (no closed stale distractor exists in this set); the one-directional rule abstains gold-YES answers when the model cites only a narrowed precedent.
 
 Boundaries: proposed labels (author confirmation pending), single seed, one 7B 4-bit open-weight model, 0 closed top-level pairs. No rule, passage, registry or label was modified after the outcome. The result files are under `outputs/prospective/qwen2.5-7b-instruct-prospective/` (supplement only) and the paper reports it in Appendix S.
+
+Correction (2026-12-23): the analysis script originally resampled disputes but evaluated the pair-weighted mean per-pair change in correctness (Δaccuracy −0.0125, cluster 95% CI [−0.0750, +0.0463]), which was first reported as the CI of mean ΔF1. The script now computes the pre-registered endpoint (mean ΔF1, CI [−0.2136, −0.0124], F1 recomputed in each resample); the Δaccuracy interval is kept only as a descriptive statistic. Predictions, flips, sign-flip p and all other numbers are unchanged; the failed replication stands. The frozen files (candidate pairs, authorities registry, dispute clusters, freeze manifest, rule JSON, primary 100-pair file) were not modified.
 
 ## Reproduction
 
