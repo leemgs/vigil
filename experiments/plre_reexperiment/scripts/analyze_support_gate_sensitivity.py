@@ -404,9 +404,10 @@ def render(res: dict) -> str:
         f"(canonical JSON; recomputed match: {r['_verified']}).",
         f"- Prospective protocol id: `{r['prospective_protocol']['protocol_id']}`; SHA-256 "
         f"`{r['prospective_protocol_sha256']}`.",
-        "- Status: pre-registered; **zero prospective runs or pairs collected to date**. "
-        "The frozen rule is the Eq. (5) rule; one-directional (YES->NO); empty citation sets and "
-        "out-of-pair citation ids are unchanged.",
+        "- Status: pre-registered; no prospective observation is used in the design numbers below "
+        "(the single pre-registered look on the new prospective set failed all four acceptance "
+        "criteria; see Appendix S). The frozen rule is the Eq. (5) rule; one-directional (YES->NO); "
+        "empty citation sets and out-of-pair citation ids are unchanged.",
         "",
         "## 1. Policy / threshold sweep (61 full runs; 66 stored runs for the flip column)",
         "",
@@ -479,7 +480,7 @@ def render(res: dict) -> str:
         "Reading: the 100-pair/27-dispute design needs a 9-18 pp accuracy difference at 80% power; "
         "a pre-registered prospective evaluation with 200 pairs/54 disputes would detect 10-12 pp, "
         "and 400 pairs/108 disputes 8-9 pp at 20-30% discordance. These are design calculations only; "
-        "no prospective observation exists.",
+        "they use no prospective observation (the single-look outcome is reported in Appendix S).",
         "",
     ]
     return "\n".join(L)

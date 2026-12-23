@@ -1,0 +1,44 @@
+{
+  "manifest_id": "VIGIL-SUPPORT-GATE-PROSPECTIVE-SET-v1",
+  "protocol_id": "VIGIL-SUPPORT-GATE-PROSPECTIVE-v1",
+  "frozen_rule_id": "VIGIL-SUPPORT-GATE-v1",
+  "frozen_rule_sha256": "4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582",
+  "prospective_protocol_sha256": "d19641de9e8f88b2b82e96baf783d3ad043e321a04c635afba96f6bd578e4130",
+  "support_gate_frozen_rule_file_sha256": "26ed88d31614d17294bc549f45c039f4333d59017cf70c3e41fbd4a3c13274d5",
+  "primary_100_pairs_file_sha256": "f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6",
+  "frozen_on": "2026-12-23",
+  "verified_at": "2026-12-23T07:01:34Z",
+  "status": "candidate set + frozen validity-status registry; gold labels are proposed (label_status=proposed) pending author confirmation, as in the 100-pair build; no model run on these pairs has been executed yet (zero prospective runs).",
+  "counts": {
+    "pairs": 100,
+    "disputes": 28,
+    "authorities": 30,
+    "gold_yes": 42,
+    "gold_no": 58,
+    "calibration_pairs": 20,
+    "heldout_pairs": 80,
+    "archetypes": {
+      "deployment / product liability": 20,
+      "model-weight release": 20,
+      "output reproduction": 20,
+      "privacy / publicity": 20,
+      "training-data ingestion": 20
+    },
+    "statuses": {
+      "cautionary": 2,
+      "closed": 1,
+      "narrowed": 5,
+      "open": 22
+    }
+  },
+  "files": {
+    "plre_prospective_candidates.jsonl": "7a44911547abc4804648cc37c1703d8023f7f88dc318b2366708b60d312f0c80",
+    "prospective_authorities_registry.csv": "3f04a195fd275c467411cf9a3e2cef56bfe58beb996b65e223dfd940321c8c7e",
+    "prospective_dispute_clusters.csv": "32b9ea3ba40e67cbfacc36f9060930ce1723fe5009407d007b21b6ebc8d6f132"
+  },
+  "excluded_from_freeze": [
+    "gold labels (proposed; author confirmation pending)",
+    "no prospective model runs exist at freeze time"
+  ],
+  "boundary": "Authorities are real decisions/orders resolved through the CourtListener REST API v4 (cluster id, URL, case name, court, docket, decision date, verified_at). Holding text is an author-written summary of the public opinion, not a verbatim quotation. No commercial citator content is included. The primary 100-pair set and the frozen rule file are unchanged."
+}

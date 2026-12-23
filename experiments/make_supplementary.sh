@@ -118,6 +118,17 @@ if [[ -d "$ROUNDIR" ]]; then
       done
     done
   fi
+  # Pre-registered prospective single-look evaluation of the support gate
+  # (VIGIL-SUPPORT-GATE-PROSPECTIVE-v1; Qwen2.5-7B-Instruct 4-bit, seed 0).
+  if [[ -d "$ROUNDIR/prospective/qwen2.5-7b-instruct-prospective" ]]; then
+    mkdir -p "$ROOT/outputs/prospective/qwen2.5-7b-instruct-prospective"
+    for pat in 'preds_*.jsonl' 'prospective_gate_summary.md' 'prospective_gate_summary.json' \
+               'run_info.json' 'prospective_freeze_manifest.json' 'analyze_prospective_gate.py'; do
+      for f in "$ROUNDIR/prospective/qwen2.5-7b-instruct-prospective"/$pat; do
+        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/prospective/qwen2.5-7b-instruct-prospective/"
+      done
+    done
+  fi
 fi
 
 if [[ ${#EXTRAS[@]} -gt 0 ]]; then

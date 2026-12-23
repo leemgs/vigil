@@ -29,7 +29,7 @@ OUT_CSV = EXP / "MANIFEST_SHA256.csv"
 OUT_MD = EXP / "ARTIFACT_AVAILABILITY.md"
 GENERATED = {OUT_CSV.relative_to(ROOT).as_posix(), OUT_MD.relative_to(ROOT).as_posix()}
 
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv"}
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "dist"}
 # Artifacts that are not in this repository and why.  No SHA-256 is invented for
 # an artifact that is absent; the counts/schema and reproduction boundary are
 # stated in WITHHELD_DETAILS below and rendered in section 5 of the audit.

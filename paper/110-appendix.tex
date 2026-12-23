@@ -2560,13 +2560,13 @@ Authority (open$\to$narrowed) & mean $\Delta$F1 & flips & gold-YES & gold-NO \\
 \label{tab:gate_weakening}
 \end{table}
 
-\section{Prospective Evaluation Protocol for the Support Gate (Pre-Registered, Zero Data)}
+\section{Prospective Evaluation of the Support Gate (Pre-Registered Single Look: Failed Replication)}
 \label{app:prospective}
 
 \paragraph{Status and separation from the retrospective results.}
 Everything reported in this paper about the support gate (Eq.~\eqref{eq:support}; Tables~\ref{tab:support}, \ref{tab:gate_policy}) is an exploratory post hoc, retrospective, in-sample analysis of 66 stored runs and was formulated after viewing the label-effect records.
-The protocol below is pre-registered and frozen; \textbf{zero prospective runs, pairs or responses have been collected} for it, and no prospective estimate is reported anywhere in this paper.
-A prospective result would be the only confirmatory test of the gate.
+The protocol below was pre-registered and frozen before any new data were touched; one \textbf{pre-registered single look} has since been executed on a new frozen prospective set, one open-weight model and one seed, and it \textbf{failed all four acceptance criteria} (a failed replication / negative result; Table~\ref{tab:prospective_result}).
+This prospective test is the only confirmatory test of the gate, and it does not support the gate; the retrospective, in-sample analyses remain exploratory only.
 
 \paragraph{Frozen rule and hashes.}
 The rule is frozen as \texttt{VIGIL-SUPPORT-GATE-v1} in \path{data/support_gate_frozen_rule.json}: one-directional (YES$\to$NO only), applied when the prediction is YES and the citation set is non-empty and all cited ids are released passages of the pair, abstaining iff no cited passage has \texttt{validity\_status} $=$ open at $t_q$; empty citation sets and out-of-pair cited ids are unchanged.
@@ -2581,6 +2581,48 @@ The prospective protocol (\texttt{VIGIL-SUPPORT-GATE-}\allowbreak\texttt{PROSPEC
 \emph{Acceptance criteria:} cluster CI lower bound $>0$; sign-flip $p<0.05$ with $D\ge 8$ informative disputes; gold-YES false-abstention rate $\le 2\%$ (and zero on a pre-registered calibration split); registry statuses frozen before scoring.
 \emph{Stopping rule:} a single pre-registered look after all runs complete; no interim peeking and no rule modification after outcomes.
 \emph{Reporting:} every pre-registered run is reported regardless of outcome, and a failed criterion is reported as a failed replication.
+
+\paragraph{Single look: execution.}
+The prospective set (\texttt{VIGIL-SUPPORT-GATE-}\allowbreak\texttt{PROSPECTIVE-SET-v1}) is new and disjoint from the primary 100-pair benchmark: 100 pairs, 28 new dispute clusters (0 overlap of disputes, authorities or CourtListener ids), 30 new CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), 42 YES / 58 NO \emph{proposed} labels (\texttt{label\_status} $=$ proposed; author confirmation pending), and 0 closed top-level stale-distractor pairs; a pre-registered 20-pair calibration split (15 YES / 5 NO) and 80 held-out pairs.
+The frozen rule (\texttt{VIGIL-SUPPORT-GATE-v1}, SHA-256 \texttt{4953d204\ldots}) and the frozen validity-status registry were verified against their freeze manifest before scoring; the rule, passages, registry and labels were not modified after the outcome.
+One open-weight \texttt{Qwen/Qwen2.5-7B-Instruct} run in 4-bit NF4 (seed 0, four systems: \sysname{} Full, gate only, gate only matched, no gate; 100 pairs; 400 calls; 0 parse fallbacks; Kaggle T4 GPU, no API cost) was executed as the single look and analysed once.
+
+\paragraph{Single look: result (failed replication).}
+Mean $\Delta$F1 (gated $-$ ungated) is $-0.0943$; the dispute-cluster bootstrap 95\% CI is $[-0.0750,+0.0463]$ (10{,}000 resamples over the 28 disputes); the exact dispute sign-flip $p$ is $0.875$ with only $D=4$ informative disputes (\texttt{dp\_google\_genai} $+7$, \texttt{dp\_benavides\_tesla} $+3$, \texttt{dp\_cengage\_google} $-6$, \texttt{dp\_perplexity\_news} $-9$; the other 24 disputes are net zero).
+Gold-YES false abstention is 43/168 $=25.60\%$ against the $\le 2\%$ ceiling (9 of 60 calibration-split gold-YES answers, 15.0\%, and 34 of 108 held-out gold-YES answers, 31.5\%), and the calibration split requires zero.
+F1 falls in every system (Table~\ref{tab:prospective_result}): \sysname{} Full $0.7529\to0.6486$, gate only $0.6923\to0.6098$, gate only matched and no gate $0.6667\to0.5714$; across the four runs the gate flips 81 YES answers (43 gold-YES, 38 gold-NO) on 24 distinct pairs.
+Acceptance criteria: cluster CI lower bound $>0$: false; sign-flip $p<0.05$ with $D\ge 8$: false; gold-YES false abstention $\le 2\%$: false; zero calibration-split gold-YES false abstention: false; registry statuses frozen before scoring: true; overall \texttt{acceptance\_met} $=$ false.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+System (seed 0) & F1 base & F1 gated & $\Delta$F1 & flips (Y/N) & gold-YES flips & gold-YES FA \\
+\midrule
+\sysname{} Full & 0.7529 & 0.6486 & $-0.1043$ & 11 (8/3) & 8 & 19.05\% \\
+Gate only & 0.6923 & 0.6098 & $-0.0826$ & 22 (11/11) & 11 & 26.19\% \\
+Gate only, matched & 0.6667 & 0.5714 & $-0.0952$ & 24 (12/12) & 12 & 28.57\% \\
+No gate & 0.6667 & 0.5714 & $-0.0952$ & 24 (12/12) & 12 & 28.57\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Pre-registered single-look prospective test of the frozen support gate (\texttt{VIGIL-SUPPORT-GATE-v1}) on the new 100-pair, 28-dispute set with \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks): base $\to$ gated \plre{} F1, $\Delta$F1 (gated $-$ ungated), flips (gold-YES / gold-NO), and gold-YES false-abstention rate (of 42 gold-YES pairs per run). Mean $\Delta$F1 $-0.0943$; dispute-cluster 95\% CI $[-0.0750,+0.0463]$; sign-flip $p=0.875$ ($D=4$); gold-YES false abstention 43/168 $=25.60\%$; all four acceptance criteria fail (\texttt{acceptance\_met} $=$ false).}
+\label{tab:prospective_result}
+\end{table}
+
+\paragraph{Why the gate fails on this set: narrowed-only cited support.}
+Every one of the 81 flips is a YES answer whose non-empty in-pair cited support holds no open authority and only narrowed authority(ies): 80 cite a single narrowed authority (\texttt{t\_google\_genai\_2025} 37, \texttt{t\_cengage\_google\_2025} 26, \texttt{d\_benavides\_tesla\_2025} 9, \texttt{p\_delgado\_meta\_2024} 8) and one cites two narrowed authorities; no flip involves a closed or cautionary authority alone (there are no closed-distractor pairs, and the single closed authority is never cited without an open one).
+The prospective set shows the failure mode that the retrospective sensitivity analysis flagged: a one-directional gate abstains to NO whenever the model chooses to cite only a narrowed precedent, so on gold-YES pairs it deletes true positives. Here that risk materialises at scale: 43 gold-YES answers lost (25.60\%) against 38 gold-NO answers corrected.
+The 9 calibration-split gold-YES flips all fall in \texttt{dp\_perplexity\_news} (\texttt{plre\_p00024}, \texttt{plre\_p00055}, \texttt{plre\_p00057}), where the pair shows the open \texttt{t\_perplexity\_news\_2025} alongside the narrowed \texttt{t\_google\_genai\_2025} and the model's \texttt{supporting\_doc\_ids} name only the narrowed authority; the gate therefore abstains even on a calibration split built to require zero gold-YES abstention, because an open authority was present but not cited.
+Because the frozen rule is applied offline and does not regenerate or re-query, it cannot recover these answers; no post-hoc rule change was made after the outcome.
+
+\paragraph{Boundaries of this prospective result.}
+The result comes from a single seed (seed 0) and one open-weight 7B model in 4-bit NF4, with proposed labels awaiting author confirmation and a set with no closed stale-distractor pairs; per the pre-registered protocol it was a single look with no re-run, no interim peeking and no rule modification after outcomes.
+It is therefore not a population estimate and does not substitute for a powered multi-model prospective replication; it does not alter the retrospective in-sample analysis (66 stored runs) or the hosted GPT-4o 100-pair benchmark, which concerns different pairs, a different model and different labels (author-confirmed).
+What it does establish is negative: under the frozen rule and the pre-registered criteria, the support gate does not replicate as a gain.
 
 \paragraph{Prospective-design power (zero data).}
 Table~\ref{tab:prospective_power} gives fixed-seed conditional-McNemar / dispute-sign-flip design power (600 simulated replicates per $e$) for three illustrative prospective sizes: 100 pairs/27 disputes, 200/54 and 400/108.

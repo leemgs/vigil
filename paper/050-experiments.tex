@@ -1,14 +1,14 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate the primary 100-pair prompt-matched set (RQ1: conditions; RQ2: removal vs.\ prompt wording); the pre-loss 372-pair pipeline is a non-evidence historical record excluded from primary claims (Table~\ref{tab:plre}).
+We evaluate the primary 100-pair prompt-matched set (RQ1: conditions; RQ2: removal vs.\ prompt wording); the pre-loss 372-pair pipeline is excluded from primary claims (Table~\ref{tab:plre}).
 
 \subsection{Experimental Setup}
 \label{sec:setup}
 
 \paragraph{Splits and label provenance.}
 VIGIL-Dataset is split 70/10/20 by year and litigation type (not dispute identity; Limitations); case-level results use human-adjudicated cases only.
-The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372; the lost 372-pair file figures are pre-loss values kept only as historical reference (\S\ref{sec:plre_recovery}).
+The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372; the lost 372-pair figures are pre-loss values only (\S\ref{sec:plre_recovery}).
 The primary benchmark is the 100-pair prompt-matched set (seeds 0 and 1).
 
 \paragraph{Baselines and metrics.}
@@ -46,40 +46,43 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032
 \end{adjustbox}
 \caption{Primary controlled benchmark: reproducible 100-pair prompt-matched set (author-proposed and author-confirmed labels; seed 0 shown, seed 1 in Appendix~\ref{app:controlled}; seeds 0--1 mean F1: gate only $0.902 \pm 0.007$, no gate $0.851 \pm 0.006$): P, R, \plre{} F1, and stale-citation rate (\%).
 ``Matched prompt'': no-gate prompt with closed passages dropped. $\Delta$F1: pair-level paired bootstrap 95\% CI vs.\ \sysname{} Full (descriptive; primary inference is dispute-clustered, Table~\ref{tab:dc_main}).
-Support-gate results are excluded from this prompt-matched comparison: they are post hoc on stored runs (Table~\ref{tab:support}), where the no-gate $+$ support-gate row uses externally supplied registry statuses (oracle-status input).}
+Support-gate results are excluded from this comparison: they are post hoc on stored runs (Table~\ref{tab:support}; the no-gate $+$ support-gate row uses oracle-status input).}
 \label{tab:controlled}
 \end{table*}
 
 \paragraph{Removal versus prompt wording (counterfactual audit).}
 The reproducible primary result is null for accuracy: \sysname{} Full reaches F1 0.806, below no gate at 0.857 (Table~\ref{tab:controlled}).
 At seed 0, gate only raises F1 from 0.857 to 0.896 without stale citations only because it announces the removal; under the matched no-gate prompt (same passages dropped), F1 is 0.853 (1 corrected, 1 broken) and 0 of 80 identical-input pairs change.
-Pooled over four replications, removal corrects 3 and breaks 6 (pair $p=0.51$; Table~\ref{tab:dc_main}: cluster $[-0.044,+0.009]$, sign-flip $p=0.688$), against 16 corrected and 3 broken for the announced prompt (pair $p=0.004$; cluster $[+0.017,+0.093]$, sign-flip $p=0.055$, $D=8$).
-The GPT-4o label display has cluster $[-0.168,-0.054]$ (sign-flip $p=0.094$, $D=7$) against pair $p=0.004$; excluding the top-3 defendant pairs keeps every direction.
+Pooled over four replications, removal corrects 3 and breaks 6 (pair $p=0.51$; dispute sign-flip $p=0.688$), against 16 corrected and 3 broken for the announced prompt (pair $p=0.004$; dispute $p=0.055$, $D=8$).
+The GPT-4o label display has dispute $p=0.094$, $D=7$ against pair $p=0.004$; excluding the top-3 defendant pairs keeps every direction.
 The gain is the prompt sentence; removal keeps closed authorities out of context (0 vs.\ 1/107 stale).
 
 \paragraph{Why a date filter cannot reach closure.}
 All 21 closed passages pre-date the query, so the date filter removes none (0.870 vs.\ 0.857; Appendix~\ref{app:mechanism}).
-A deterministic retrieval-stage audit (Appendix~\ref{app:baselines}) quantifies alternatives: the exact-date filter clears 0/21 and drops 11 open post-query passages; BM25 top-$k$ clears 10/21 but drops 29 open; recency-decay ($\lambda=1$) clears 17/21 but drops open authorities in 13 pairs; citation-only (1 of 5 closing decisions) clears 10/21; only the oracle validity interval clears 21/21 with 0 open false drops.
+A deterministic retrieval-stage audit (Appendix~\ref{app:baselines}) quantifies alternatives: the exact-date filter clears 0/21 (11 open dropped); BM25 top-$k$ 10/21 (29); recency-decay ($\lambda=1$) 17/21 (13 pairs); citation-only (1 of 5 closing decisions) 10/21; only the oracle validity interval clears 21/21 with 0 open false drops.
 No accuracy is claimed for BM25, recency or citation-only; gate only and B5 tie at seed-0 F1 0.896 (1 vs.\ 3 calls/pair, 0.0\% vs.\ 1.4\% stale): efficiency and stale removal, not accuracy.
 
 \paragraph{Prompt-label interference.}
 \sysname{} Full and gate only see the same passages and differ only in the \texttt{validity=} field and sentence.
-On identical evidence \sysname{} Full has 13 vs.\ 7 false positives (gate only) at seed 0 and 15 vs.\ 6 at seed 1; 7 of 13 and 9 of 15 are label-induced (Table~\ref{tab:label_buckets}), with no added true positive.
+On identical evidence \sysname{} Full has 13 vs.\ 7 false positives (gate only) at seed 0 and 15 vs.\ 6 at seed 1 (7 of 13, 9 of 15 label-induced; Table~\ref{tab:label_buckets}), with no added true positive.
 Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$) while Gemini 3.5 Flash-Lite shows none: labels are an unreliable framing cue (Observation~\ref{obs:labels}).
 Across four API families agreement is 81--94\% and for two 4-bit 7B families 78--88\% and 57--70\% (Appendix~\ref{app:crossmodel}).
 
 \paragraph{Exploratory post hoc support gate (not in the prompt-matched comparison).}
-As an exploratory post hoc safeguard, retrospective and in-sample on the 66 stored runs (frozen prospective protocol ready; 0 prospective runs; Appendix~\ref{app:prospective}), the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full), 0.896$\to$0.938 (gate only) and 0.857$\to$0.882 (no gate, oracle-status row in Table~\ref{tab:support}).
-Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.038$ $[+0.001,+0.090]$, held-out $+0.040$), but it sits on zero-open cited support: requiring two or more open authorities turns mean $\Delta$F1 to $-0.293$; single-authority weakening of \texttt{t\_bartz\_2025} gives $-0.005$; reclassifying \texttt{d\_garcia\_2025} as narrowed gives $-0.004$; median 3 wrong gold-YES abstentions erase it against median 18 single-open answers/run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
-The channels telescope exactly: pooled over 13 four-condition replications, removal is $+0.006$, announcement $-0.021$ and label display $+0.001$ (both channels reverse sign across families; Appendix~\ref{app:channels}).
+As an exploratory post hoc safeguard, retrospective and in-sample on the 66 stored runs (Appendix~\ref{app:prospective}), the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all on gold-NO pairs: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 (\sysname{} Full) and 0.896$\to$0.938 (gate only).
+Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.038$ $[+0.001,+0.090]$, held-out $+0.040$), but it sits on zero-open cited support: requiring two or more open authorities turns mean $\Delta$F1 to $-0.293$; single-authority weakening of \texttt{t\_bartz\_2025} gives $-0.005$; median 3 wrong gold-YES abstentions erase it (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
+The channels telescope exactly (13 four-condition replications: removal $+0.006$, announcement $-0.021$, label display $+0.001$; Appendix~\ref{app:channels}).
+
+\paragraph{Pre-registered prospective test: failed replication.}
+A single pre-registered look at open-weight Qwen2.5-7B-Instruct (4-bit, seed 0) on a new frozen 100-pair, 28-dispute set (proposed labels; no closed distractor) misses all four acceptance criteria: mean $\Delta$F1 $-0.0943$ (dispute-cluster 95\% CI $[-0.0750,+0.0463]$; sign-flip $p=0.875$, $D=4$) and gold-YES false abstention 43/168 $=25.60\%$ (ceiling $2\%$); F1 falls in every system and every flip is narrowed-only cited support (Table~\ref{tab:prospective_result}; Appendix~\ref{app:prospective}).
 
 \subsection{Pre-Loss 372-Pair Record (Not Evidence; Excluded From Primary Claims)}
 \label{sec:rq1}
 \label{sec:rq2}
 
 \plre{} pairs five archetypes of product-attribute cards with theory cards across 312 product-mapping cases (1{,}856 pairs; $\kappa=0.71$ has undocumented sample and raters in this release).
-The 372-pair file and predictions were lost on a failed disk; Table~\ref{tab:plre} is a pre-loss record only, its point estimates cannot be re-derived, and no claim here rests on them.
-The primary claims rest on Propositions~\ref{prop:local}--\ref{prop:gate} and the reproducible 100-pair benchmark above.
+The 372-pair file and predictions were lost on a failed disk; Table~\ref{tab:plre} is a pre-loss record only and no claim rests on it.
+Primary claims rest on Propositions~\ref{prop:local}--\ref{prop:gate} and the reproducible 100-pair benchmark above.
 
 \begin{table*}[t]
 \centering

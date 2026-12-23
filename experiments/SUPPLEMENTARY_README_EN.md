@@ -58,10 +58,10 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 81 passed, 128 skipped; with
-  `outputs/`: 208 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 85 passed, 130 skipped; with
+  `outputs/`: 214 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 291 checks;
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 301 checks;
   if the four derived summaries are absent it prints the exact generator
   commands, and `--generate-derived` runs them before checking) or
   `python reproduce_vigil.py --mode bare` (no `outputs/`, 48 checks). In full
@@ -234,9 +234,18 @@ paired-bootstrap CIs and exact McNemar tests --
 `channel_decomposition_summary.{md,csv}`.
 `analyze_support_gate.py` applies the exploratory post hoc safeguard (Eq. 5: a YES whose
 non-empty cited support contains no open authority is abstained to NO)
-retrospectively and in-sample on the 66 stored runs (frozen prospective
-protocol ready; zero prospective runs): 258 changes in 15 pairs, all on gold-NO
+retrospectively and in-sample on the 66 stored runs: 258 changes in 15 pairs, all on gold-NO
 pairs, 0 gold-YES; F1 rises wherever it fires -- `support_gate_summary.{md,csv}`.
+`analyze_prospective_gate.py` applies the frozen rule once to the pre-registered
+single-look prospective run (`outputs/prospective/qwen2.5-7b-instruct-prospective/`,
+new frozen 100-pair/28-dispute set `data/prospective/plre_prospective_candidates.jsonl`,
+Qwen2.5-7B-Instruct 4-bit, seed 0): mean dF1 -0.0943 (dispute-cluster 95% CI
+[-0.0750, +0.0463]; exact sign-flip p = 0.875, D = 4), gold-YES false abstention
+43/168 = 25.60%, calibration-split gold-YES flips 9, all four acceptance criteria
+fail (`acceptance_met = false`, a failed replication) -- `prospective_gate_summary.{md,json}`.
+`build_prospective_candidates.py`, `validate_prospective_candidates.py` and
+`verify_prospective_courtlistener.py` build/validate the frozen prospective set and
+re-verify its 30 authorities against the CourtListener API.
 `analyze_dispute_clustered.py` computes dispute-clustered inference (pair
 bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design
 effects) for the open-weight five-seed contrasts and for stale citations, and a
@@ -297,6 +306,8 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_dispute_clustered.py  analyze_support_gate_cv.py
            analyze_temporal_controls.py  audit_artifact_availability.py
            analyze_baselines_primary.py  analyze_support_gate_sensitivity.py
+           analyze_prospective_gate.py  build_prospective_candidates.py
+           validate_prospective_candidates.py  verify_prospective_courtlistener.py
            export_authority_graph.py  run_crossmodel.py  audit_courtlistener.py
            verify_courtlistener_primary.py  regex_gate_passages.py
            run_all.sh  config.py  llm_client.py  prompts.py
@@ -309,7 +320,10 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            authority_validity_intervals.csv, authority_query_states.csv,
            dispute_clusters.csv, archetype_summary.csv,
            support_gate_frozen_rule.json (frozen Eq. 5 rule and prospective
-           protocol with SHA-256 hashes), SCHEMA.md, FIELD_DICTIONARY.csv,
+           protocol with SHA-256 hashes), prospective/ (the frozen 100-pair
+           prospective set, authority registry, dispute clusters, freeze
+           manifest, CourtListener verification and PROSPECTIVE_PROTOCOL.md),
+           SCHEMA.md, FIELD_DICTIONARY.csv,
            file templates, and a three-pair example with fictional case names
 outputs/   the published run of §5.4 (see "Published results" below), plus
            authority_evidence_summary.{csv,md}
@@ -368,6 +382,9 @@ seed, so the numbers can be checked without spending API budget:
 | `openweight/qwen2.5-7b-instruct/metrics_seed0.txt`, `metrics_multiseed.txt` | `compute_metrics.py` and `multi_seed_summary.py` reports of the open-weight run |
 | `openweight/qwen2.5-7b-instruct/openweight_summary.md` / `.csv` | `analyze_openweight_multiseed.py`: per-seed scores, paired contrasts per seed and pooled over seeds, non-distractor subset, and agreement with GPT-4o / Gemini seed 0 |
 | `openweight/mistral-7b-instruct-v0.3/openweight_summary.md` / `.csv` | the same for Mistral-7B-Instruct-v0.3 |
+| `prospective/qwen2.5-7b-instruct-prospective/preds_{vigil_full,gate_only,gate_only_matched,vigil_no_gate}_seed0.jsonl` | pre-registered single-look prospective run (`run_openweight_eval.py`, Qwen2.5-7B-Instruct 4-bit NF4, seed 0) on the new frozen 100-pair set: four systems, 400 calls, 0 parse fallbacks |
+| `prospective/qwen2.5-7b-instruct-prospective/prospective_gate_summary.md` / `.json` | `analyze_prospective_gate.py`: frozen support-gate single-look analysis (mean dF1, dispute-cluster CI, sign-flip p, gold-YES false abstention, per-system F1, the 81 flips, acceptance criteria) |
+| `prospective/qwen2.5-7b-instruct-prospective/run_info.json`, `prospective_freeze_manifest.json` | run metadata (model, seed, 400 calls, 0 parse fallbacks) and the freeze manifest verified before scoring |
 | `error_anatomy.md` / `.csv` | `analyze_error_anatomy.py`: closed-passage anatomy, per-run TP/FP/FN/TN and stale/unseen citations, label-display false-positive decomposition by stratum, and four-family consensus on the 64 shared pairs |
 | `inference_summary.md` / `.csv` | `analyze_inference.py`: paired contrasts by model and seed, stratified pooled exact McNemar tests with odds-ratio CIs and paired-bootstrap CIs, per-archetype error decomposition, and the 25 full runs |
 | `generalization_summary.md` / `.csv` | `analyze_generalization.py`: per-archetype P/R/F1 for all conditions, leave-one-archetype-out contrasts and condition-selection transfer, dispute composition, top-3 defendant exclusion/inclusion sensitivity, dispute-cluster bootstrap, dispute-level sign-flip p, leave-one-dispute-out ranges, dispute-balanced F1 and dispute-blocked selection |

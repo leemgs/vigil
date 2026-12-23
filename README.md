@@ -49,10 +49,9 @@ support, not legal advice.
   act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
   cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite);
   a gate acts on the evidence set before scoring, a label describes it.
-- **Exploratory post hoc support gate (Eq. 5, Appendix N; frozen prospective protocol ready, zero prospective runs).** A YES whose non-empty cited support
+- **Exploratory post hoc support gate, and its pre-registered prospective test (failed replication) (Eq. 5, Appendices N, R, S).** A YES whose non-empty cited support
   contains no open authority is abstained to NO. Applied as an exploratory post hoc
-  safeguard, retrospectively and in-sample to the 66 stored runs (frozen prospective
-  protocol ready; zero prospective runs, Appendix S), it changes 258 answers, all on gold-NO
+  safeguard, retrospectively and in-sample to the 66 stored runs (Appendix S), it changes 258 answers, all on gold-NO
   pairs (0 gold-YES):
   GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
   (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
@@ -62,7 +61,19 @@ support, not legal advice.
   archetype-out +0.018 to +0.051; flip purity 258/258 (one-sided CP 95%
   lower 0.989). The gain is fragile to gold-YES losses (a median of 3 wrong
   gold-YES abstentions erases it; weakening the sole open authority of the
-  three single-open gold-YES pairs gives mean ΔF1 −0.004).
+  three single-open gold-YES pairs gives mean ΔF1 −0.004). Its **pre-registered single-look
+  open-weight test failed replication**: on a new frozen 100-pair, 28-dispute set
+  (30 new authorities; 42 YES / 58 NO proposed labels; no closed stale distractor)
+  with Qwen2.5-7B-Instruct (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks), the
+  frozen gate meets none of its four acceptance criteria — mean ΔF1 −0.0943
+  (dispute-cluster bootstrap 95% CI [−0.0750, +0.0463]; exact sign-flip p = 0.875,
+  D = 4 informative disputes); gold-YES false abstention 43/168 = 25.60% (ceiling
+  ≤2%; 9 calibration-split gold-YES flips, all in dp_perplexity_news where the
+  model cited only the narrowed t_google_genai_2025); F1 falls in every system
+  (vigil_full 0.7529→0.6486, gate_only 0.6923→0.6098, gate_only_matched and
+  vigil_no_gate 0.6667→0.5714); all 81 flips are narrowed-only cited support.
+  Single seed, one 7B 4-bit model, proposed labels: a negative prospective result
+  (Table 81, Appendix S; `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
 - **Dispute-clustered primary inference (Table 44 in Appendix K.9; §5.2).**
   Inference uses the 27 dispute clusters as the primary unit (cluster bootstrap
   95% CI, dispute sign-flip p, DEFF, top-3 defendant exclusion/inclusion);
@@ -92,8 +103,10 @@ support, not legal advice.
   The frozen rule (VIGIL-SUPPORT-GATE-v1, canonical JSON SHA-256
   `4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582`) and a
   pre-registered prospective protocol (`d19641de…578e4130`) are frozen in
-  `data/support_gate_frozen_rule.json`; zero prospective runs/pairs have been
-  collected.
+  `data/support_gate_frozen_rule.json`; the single pre-registered look
+  (Qwen2.5-7B-Instruct 4-bit, seed 0) was executed on the new frozen 100-pair set
+  and failed all four acceptance criteria (Appendix S; `data/prospective/`,
+  `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
 - **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
   none) + (gate only − matched) + (Full − gate only)` separates the removal,
   announcement and label-display channels. Pooled over 13 full four-condition
@@ -177,7 +190,7 @@ vigil/
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
 | [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
-| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs |
+| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
 | [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
@@ -193,7 +206,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 208 passed, 1 skipped with outputs/ restored; 81 passed, 128 skipped on a bare clone
+python -m pytest -q tests          # 214 passed, 1 skipped with outputs/ restored; 85 passed, 130 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -206,6 +219,7 @@ python scripts/human_eval_protocol.py           # Appendix P: frozen human proto
 python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
 python scripts/analyze_support_gate_cv.py       # Appendix N: retrospective CV of the frozen support gate and gold-YES risk
 python scripts/analyze_support_gate_sensitivity.py # Appendix R/S: threshold sweep, calibration curve, stability, frozen rule hash, prospective power
+python scripts/analyze_prospective_gate.py --data data/prospective/plre_prospective_candidates.jsonl --preds-dir outputs/prospective/qwen2.5-7b-instruct-prospective --seeds 0   # Appendix S: pre-registered single-look test (failed replication)
 python scripts/analyze_baselines_primary.py     # Appendix Q: retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle)
 python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power
 python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
@@ -223,12 +237,12 @@ python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record che
 **Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
 aggregate summaries are deterministic derived outputs (not in git). If
 `outputs/` was restored without them, generate them first; the script then
-verifies all 291 checks (every manifest SHA-256 and the headline numbers):
+verifies all 301 checks (every manifest SHA-256 and the headline numbers):
 
 ```bash
 python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
 python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
-python reproduce_vigil.py --mode full               # 291/291 checks
+python reproduce_vigil.py --mode full               # 301/301 checks
 # `--generate-derived` runs the two scripts above first; `--mode bare` is 48/48 checks without outputs/
 ```
 
@@ -251,25 +265,33 @@ only the expected line-number margin errors appear. The anonymous
 supplementary archive is built and scanned by:
 
 ```bash
-bash experiments/make_supplementary.sh    # expected: OK: 233 files -> experiments/dist/supplementary_anonymous.zip
+bash experiments/make_supplementary.sh    # expected: OK: 255 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification:** `pytest -q tests` 208 passed, 1 skipped (81 passed, 128 skipped
-on a bare clone); `pdflatex` 3-pass 54 pages, Conclusion ends on page 8, Limitations on
+**Latest verification:** `pytest -q tests` 214 passed, 1 skipped (85 passed, 130 skipped
+on a bare clone); `pdflatex` 3-pass 55 pages, Conclusion ends on page 8, Limitations on
 pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined references;
-`reproduce_vigil.py --mode full` 291/291 (after the two generator commands above) and
+`reproduce_vigil.py --mode full` 301/301 (after the two generator commands above) and
 `--mode bare` 48/48; `aclpubcheck -p long` (final mode) All Clear;
-`make_supplementary.sh` 233 files, 0 scan hits.
+`make_supplementary.sh` 255 files, 0 scan hits.
 
 ## Data notes
 
 - `data/plre_test_100.confirmed.jsonl` is the author-reviewed 100-pair set
   (30 YES / 70 NO, 20 stale-authority distractors, five archetypes of 20 pairs);
   `data/plre_test_100.jsonl` keeps the pre-review proposals for audit.
+- `data/prospective/` is the frozen prospective set for the pre-registered single-look test of the
+  support gate (Appendix S): `plre_prospective_candidates.jsonl` (100 new pairs / 28 new dispute
+  clusters / 30 new CourtListener-verified authorities; 42 YES / 58 NO *proposed* labels; no
+  closed stale-distractor pair; 20-pair calibration split), `prospective_authorities_registry.csv`,
+  `prospective_dispute_clusters.csv`, `prospective_freeze_manifest.json` (SHA-256 hashes;
+  unchanged from freeze), `prospective_courtlistener_verification.json` and
+  `PROSPECTIVE_PROTOCOL.md` (protocol + outcome of the single look). The primary
+  `plre_test_100.confirmed.jsonl` and `support_gate_frozen_rule.json` were not modified.
 - Labels are author-reviewed, not independently adjudicated; the 50-pair blind
   annotation is a single-rater check on half the set. Passage texts are short
   author-written summaries of the holdings; case names, courts, dockets and

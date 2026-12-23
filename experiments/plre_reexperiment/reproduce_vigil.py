@@ -841,6 +841,7 @@ def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
         "openweight/qwen2.5-7b-instruct/openweight_summary.md",
         "openweight/mistral-7b-instruct-v0.3/openweight_summary.md",
         "baselines_primary_summary.md", "support_gate_sensitivity_summary.md",
+        "prospective/qwen2.5-7b-instruct-prospective/prospective_gate_summary.json",
     ]
     missing = [r for r in required if not (outputs / r).exists()]
     rep.check(g, "stored aggregate summaries present", not missing,
@@ -978,6 +979,42 @@ OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, se
 ]
 
 
+def prospective_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    g = "prospective"
+    outputs = exp_dir / "outputs" / "prospective" / "qwen2.5-7b-instruct-prospective"
+    summ_path = outputs / "prospective_gate_summary.json"
+    if not summ_path.exists():
+        rep.check(g, "prospective summary present", False, f"missing {summ_path}")
+        return
+    summ = json.loads(summ_path.read_text(encoding="utf-8"))
+    rep.eq(g, "prospective runs / pairs / disputes",
+           (summ["n_runs"], summ["pairs"], summ["disputes"]), (4, 100, 28))
+    rep.eq(g, "prospective freeze verified", summ["freeze_verified"], True)
+    rep.eq(g, "prospective mean dF1", round(summ["mean_dF1"], 4), -0.0943)
+    rep.eq(g, "prospective dispute-cluster 95% CI",
+           [round(x, 4) for x in summ["dispute_cluster_bootstrap_95ci"]], [-0.0750, 0.0463])
+    rep.eq(g, "prospective sign-flip p and informative disputes",
+           (round(summ["dispute_signflip_p"], 3), summ["informative_disputes"]), (0.875, 4))
+    rep.eq(g, "prospective gold-YES false abstention (flips / total / rate)",
+           (summ["gold_yes_flips"], summ["gold_yes_total"],
+            round(summ["gold_yes_false_abstention_rate"], 4)), (43, 168, 0.256))
+    rep.eq(g, "prospective calibration-split gold-YES flips",
+           summ["calibration_gold_yes_flips"], 9)
+    rep.eq(g, "prospective acceptance criteria (all four fail; freeze ok)",
+           summ["acceptance_criteria"],
+           {"cluster_ci_lower_gt_0": False, "signflip_p_lt_0.05_with_D_ge_8": False,
+            "gold_yes_false_abstention_le_2pct": False,
+            "calibration_split_zero_gold_yes_false_abstention": False,
+            "registry_statuses_frozen_before_scoring": True})
+    rep.eq(g, "prospective acceptance_met", summ["acceptance_met"], False)
+    runs = {r["system"]: r for r in summ["runs"]}
+    got = [(name, round(runs[name]["base"]["F1"], 4), round(runs[name]["gated"]["F1"], 4),
+            runs[name]["n_flips"], runs[name]["gold_yes_flips"])
+           for name in ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate")]
+    rep.eq(g, "prospective per-system F1 base->gated, flips, gold-YES flips", got,
+           [("vigil_full", 0.7529, 0.6486, 11, 8), ("gate_only", 0.6923, 0.6098, 22, 11),
+            ("gate_only_matched", 0.6667, 0.5714, 24, 12), ("vigil_no_gate", 0.6667, 0.5714, 24, 12)])
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
@@ -1025,6 +1062,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         other_output_checks(rep, exp_dir, ctx["pairs"])
         baselines_primary_checks(rep, exp_dir, ctx["pairs"])
         gate_sensitivity_checks(rep, exp_dir, ctx["pairs"])
+        prospective_checks(rep, exp_dir, ctx["pairs"])
     else:
         print_bare_scope(rep)
     total = len(rep.checks)

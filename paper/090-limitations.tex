@@ -9,32 +9,32 @@
 \makeatother
 
 \paragraph{Scope of the claims.}
-Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 corrected vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
+Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
 
 \paragraph{Statistical uncertainty and power.}
 Inference uses the dispute (27 clusters) as the primary unit: cluster bootstrap CIs, sign-flip $p$ ($D=5$--10), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendix~\ref{app:generalization}).
 The announced prompt ($p=0.055$, $D=8$) and GPT-4o label display ($p=0.094$, $D=7$) are not significant; pair-level exact McNemar $p$ is descriptive only.
 With 100 pairs, 30 positives, two seeds, four replications sharing 27 disputes and $D=5$--10, paired intervals are $\approx 0.1$ wide: only a large removal gain is detectable (80\% power: 9--15 points pair-level, 9--18 dispute-level; Appendix~\ref{app:dispute_clustered}).
-Cross-model runs (a second Gemini seed; partial coverage for three API open-weight models; two local five-seed 4-bit 7B replications; Appendices~\ref{app:crossmodel}, \ref{app:openweight}) are cross-validation, not independent human adjudication, with directions that differ across models.
+Cross-model runs (a second Gemini seed; partial coverage for three API open-weight models; two local five-seed 4-bit 7B replications; Appendices~\ref{app:crossmodel}, \ref{app:openweight}) are cross-validation, not independent human adjudication.
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
 All labels were proposed and confirmed by the authors (100/100; proposal file and review sheet released): human-only but author-reviewed, not independent adjudication, so a reading that follows the authors' expectations cannot be excluded.
-One blind annotator labeled the released 50-pair kit from the blinded case text alone (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding.
+One blind annotator labeled the released 50-pair kit (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding.
 A frozen 100-pair, 2--3-annotator blind packet with SHA-256 checksums (Appendix~\ref{app:humanprotocol}) has 0 independent human responses to date.
 The 372-pair labels have annotator provenance but no recoverable per-pair record (\S\ref{sec:rq1}'s $\kappa=0.71$ has undocumented sample and raters).
-The harness makes single calls over two to four passages with no chaining, triage or loop, and Eq.~\eqref{eq:gate}'s weighting was tuned inside the loop; the label condition is a stand-in for it.
+The harness makes single calls over two to four passages with no chaining, triage or loop; Eq.~\eqref{eq:gate}'s weighting was tuned in the loop, and the label condition is a stand-in for it.
 
 \paragraph{Recoverability.}
-The 372 held-out \plre{} pairs and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence pre-loss record (excluded from primary claims), not recomputable here and not merged with the primary benchmark.
-The release reproduces the primary benchmark from the 100-pair set, predictions, 49-authority subgraph and scripts, but not VIGIL-Dataset-level results or the global 1{,}812-node graph; VIGIL-Dataset (1{,}247 dockets), splits, guidelines and the global graph are withheld until publication, and P2 commercial citator content (product name omitted) is withheld for licensing.
+The 372 held-out \plre{} pairs and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence pre-loss record, not recomputable here and not merged with the primary benchmark.
+The release reproduces the primary benchmark (100-pair set, predictions, 49-authority subgraph, scripts) but not VIGIL-Dataset-level results or the global 1{,}812-node graph; VIGIL-Dataset (1{,}247 dockets), splits, guidelines and the global graph are withheld until publication, and P2 citator content (product name omitted) for licensing.
 
 \paragraph{Support gate and temporal controls.}
-The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard: a one-directional, in-sample rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records, with a frozen prospective protocol ready and 0 prospective runs (Appendix~\ref{app:channels}).
+The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard: a one-directional, in-sample rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records (Appendix~\ref{app:channels}).
 Its 258 flips are all gold-NO, but the gain lives entirely on zero-open cited support: requiring $\ge 2$ open authorities gives mean $\Delta$F1 $-0.293$ (61/61 runs negative) and abstention precision falls from 1.000 ($o=0$) to 0.385 ($o=1$; Appendix~\ref{app:gate_sensitivity}).
 Single-authority weakening of \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.005$); reclassifying \texttt{d\_garcia\_2025} in the three single-open gold-YES pairs gives $-0.004$; and a median of 3 wrong gold-YES abstentions erases the gain against a median of 18 single-open gold-YES answers per run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
-The frozen rule (SHA-256 \texttt{4953d204\ldots}) and pre-registered prospective protocol are in Appendix~\ref{app:prospective}.
+In the pre-registered single look (100 new pairs, 28 disputes; Qwen2.5-7B-Instruct 4-bit, seed 0; proposed labels; no closed distractor), the gate meets none of its four acceptance criteria: mean $\Delta$F1 $-0.0943$ (dispute-cluster CI $[-0.0750,+0.0463]$; sign-flip $p=0.875$, $D=4$), gold-YES false abstention 43/168 $=25.60\%$ (ceiling $2\%$), and F1 falls in all systems; all 81 flips cite only narrowed authority(ies); the 9 calibration-split gold-YES flips cite only \texttt{t\_google\_genai\_2025} (Appendix~\ref{app:prospective}). A single seed and 4-bit model limit generality.
+The frozen rule (SHA-256 \texttt{4953d204\ldots}) and protocol are in Appendix~\ref{app:prospective}.
 ``No gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
-Deterministic temporal controls (date filter, recency-decay reranker) are model-free retrieval-stage audits: the date filter removes no closed passage and the reranker leaves closed ones and drops open authorities (Appendix~\ref{app:baselines}).
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
 
 \paragraph{Registry time consistency and non-monotonic validity.}
@@ -43,11 +43,11 @@ No actual reinstatement chain exists at the 26 query dates (grounded validity eq
 \paragraph{Baselines not evaluated.}
 A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) shows the oracle validity interval is exact (21/21 closed instances cleared, 0 open drops), while the exact-date filter clears 0/21 (11 open drops), BM25 top-$k$ 10/21 (29), recency-decay ($\lambda=1$) 17/21 (13 pairs), and citation-only (CourtListener: 1 of 5 decisions) 10/21 (0).
 They were not run through the LLM harness, so no accuracy is claimed.
-Gate only and B5 reach the same seed-0 F1 (0.896), so the gate's gain over B5 is efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy.
-Token-matched refinement and learned temporal re-rankers remain unrun on the primary set, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}); B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
+Gate only ties B5 at seed-0 F1 0.896: efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy.
+Token-matched refinement and learned temporal re-rankers remain unrun, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}); B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
 
 \paragraph{Mechanism caveats.}
-In the single-call harness, gate only reaches F1 0.896 vs.\ 0.857 at seed 0 while the label-carrying condition reaches 0.806, below every ungated condition, with 13 false positives among the 70 negative pairs; the gate removes a closed authority from the retrieved set (Appendices~\ref{app:label}, \ref{app:mechanism}).
+In the single-call harness, gate only reaches F1 0.896 vs.\ 0.857 at seed 0 while the label-carrying condition reaches 0.806 with 13 false positives among the 70 negative pairs; the gate removes a closed authority from the retrieved set (Appendices~\ref{app:label}, \ref{app:mechanism}).
 Label tokens and prompt change together, so the label contrast is prompt-bound; it reverses or disappears on Gemini 3.5 Flash-Lite, and the GPT-4o direction is consistent with the record rather than model-independent (Appendix~\ref{app:crossmodel}).
 On the 80 identical-passage pairs, matched removal changes no decision (Appendix~\ref{app:matched}).
 
@@ -57,8 +57,8 @@ On the released candidate lists the indicator removes 21 closed passages in 20 p
 The 1{,}812-node graph needed to measure chaining exposure is not part of this release.
 
 \paragraph{Distractor composition and split structure.}
-Stale-authority distractors are 19.7\% of \plre{} pairs by design; on the 80 non-distractor pairs no passage is closed and the gate-only vs.\ no-gate difference (0.906 vs.\ 0.857) is prompt or decoding variation (Appendix~\ref{app:mechanism}).
-Case and \plre{} splits are stratified by year and litigation type (or product archetype), not by dispute identity, so related dockets of one dispute can cross the train/test boundary; a dispute-blocked re-split remains future work.
+Stale-authority distractors are 19.7\% of \plre{} pairs by design; on the 80 non-distractor pairs no passage is closed and the gate-only vs.\ no-gate difference is prompt or decoding variation (Appendix~\ref{app:mechanism}).
+Splits are stratified by year and litigation type, not dispute identity, so related dockets can cross the train/test boundary; a dispute-blocked re-split remains future work.
 Leave-one-archetype-out and dispute-blocked checks keep the direction of every non-null contrast but show its instability (LOAO transfer is stable on GPT-4o and not on Gemini seed 1; Appendix~\ref{app:generalization}, \ref{app:loao_decomp}).
 27 disputes supply the 100 pairs; the top three defendants (Google, Meta, Anthropic) cover 44 and removing them keeps every direction but halves power (Appendix~\ref{app:defendant}).
 
@@ -74,6 +74,6 @@ The citation graph holds the closing record for 1 of 5 closed decisions while th
 \paragraph{Reproducibility and parametric knowledge.}
 Primary runs followed the December 2025 dataset cutoff on \texttt{gpt-4o-2024-08-06}; bit-identical re-runs require that snapshot.
 Because many underlying opinions pre-date both models' knowledge cutoff, we cannot rule out that either saw parts of the corpus in pre-training; the open-weights run does not remove this confound.
-The 100-pair set cites 49 widely discussed U.S.\ decisions (e.g., \emph{Warhol}, \emph{Google Books}) whose later treatment a model may recall without the shown passages; this was not tested with anonymized or post-cutoff authorities, and the benchmark uses one model, one prompt per condition, and a label-display prompt whose wording tracks the labels, so the replications do not make the removal-versus-display contrast model-independent.
-Future work includes independent adjudication, prospective support-gate evaluation, and broader jurisdictional coverage.
+The 100-pair set cites 49 widely discussed U.S.\ decisions (e.g., \emph{Warhol}, \emph{Google Books}) whose later treatment a model may recall without the shown passages; this was not tested with anonymized or post-cutoff authorities, and the benchmark uses one prompt per condition and a label-display prompt whose wording tracks the labels, so the replications do not make the removal-versus-display contrast model-independent.
+Future work includes independent adjudication and a powered multi-model prospective replication of the support gate.
 \endgroup
