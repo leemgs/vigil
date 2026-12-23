@@ -192,7 +192,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 206 passed, 1 skipped with outputs/ restored; 80 passed, 127 skipped on a bare clone
+python -m pytest -q tests          # 208 passed, 1 skipped with outputs/ restored; 81 passed, 128 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -217,6 +217,18 @@ python scripts/analyze_inference.py             # Appendix K.7: paired inference
 python scripts/analyze_error_anatomy.py --data data/plre_test_100.confirmed.jsonl   # Appendix K.5: error anatomy
 python scripts/audit_courtlistener.py           # Appendix L: CourtListener audit (saved output committed; rerun needs COURTLISTENER_TOKEN)
 python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record check (offline)
+```
+
+**Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
+aggregate summaries are deterministic derived outputs (not in git). If
+`outputs/` was restored without them, generate them first; the script then
+verifies all 291 checks (every manifest SHA-256 and the headline numbers):
+
+```bash
+python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
+python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
+python reproduce_vigil.py --mode full               # 291/291 checks
+# `--generate-derived` runs the two scripts above first; `--mode bare` is 48/48 checks without outputs/
 ```
 
 Re-running the controlled harness needs API access and the same model snapshot;
@@ -245,9 +257,11 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification:** `pytest -q tests` 206 passed, 1 skipped; `pdflatex` 3-pass
-55 pages, Conclusion ends on page 8, Limitations starts on page 9, 0 overfull,
-0 undefined references; `aclpubcheck -p long` (final mode) All Clear;
+**Latest verification:** `pytest -q tests` 208 passed, 1 skipped (81 passed, 128 skipped
+on a bare clone); `pdflatex` 3-pass 54 pages, Conclusion ends on page 8, Limitations on
+pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined references;
+`reproduce_vigil.py --mode full` 291/291 (after the two generator commands above) and
+`--mode bare` 48/48; `aclpubcheck -p long` (final mode) All Clear;
 `make_supplementary.sh` 233 files, 0 scan hits.
 
 ## Data notes

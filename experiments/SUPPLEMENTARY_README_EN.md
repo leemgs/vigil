@@ -27,7 +27,12 @@ are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
 `data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
 full`, verifies every manifest checksum, recomputes the headline numbers from
 the stored files and asserts them against the paper (`--mode bare` works
-without `outputs/`).
+without `outputs/`). Four deterministic derived summaries
+(`outputs/baselines_primary_summary.{csv,md}` and
+`outputs/support_gate_sensitivity_summary.{csv,md}`) are generated, not stored
+in git: if they are missing from `outputs/`, run the two offline generator
+commands first (`python scripts/analyze_baselines_primary.py` and
+`python scripts/analyze_support_gate_sensitivity.py`, or add `--generate-derived`).
 
 ## Integrity artifacts: `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md`
 
@@ -45,10 +50,12 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 80 passed, 127 skipped; with
-  `outputs/`: 206 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 81 passed, 128 skipped; with
+  `outputs/`: 208 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 291 checks) or
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 291 checks;
+  if the four derived summaries are absent it prints the exact generator
+  commands, and `--generate-derived` runs them before checking) or
   `python reproduce_vigil.py --mode bare` (no `outputs/`, 48 checks). In full
   mode it verifies every SHA-256 in the manifest, checks the committed graph
   exports and data card, recomputes directly from the stored predictions: seed
@@ -308,7 +315,10 @@ blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
 ```bash
 pip install -r requirements.txt
 python -m pytest -q tests            # offline checks, no API access needed
-python reproduce_vigil.py --mode full   # verify manifest + all headline numbers
+# derived summaries (deterministic, not in git): run these two first if absent from outputs/
+python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
+python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
+python reproduce_vigil.py --mode full   # verify manifest + all headline numbers (or --generate-derived)
 python reproduce_vigil.py --mode bare   # bare clone: manifest committed rows + data checks
 
 export OPENAI_API_KEY=...            # or the Azure variables read by scripts/llm_client.py

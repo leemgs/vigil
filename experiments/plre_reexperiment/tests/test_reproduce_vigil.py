@@ -70,3 +70,55 @@ def test_report_eq_tolerance():
     rep = rv.Report("bare")
     assert rep.eq("g", "within tol", 0.0377, 0.0377, tol=1e-4) is True
     assert rep.eq("g", "outside tol", 0.0377, 0.0400, tol=1e-4) is False
+
+
+def test_missing_derived_summaries_hint_gives_exact_two_commands(tmp_path, capsys):
+    # An outputs/ without the four derived summaries is the reviewer case: the
+    # full-mode hint must name the two generator commands and the re-run command.
+    missing = rv.missing_derived_outputs(tmp_path)
+    assert missing == [
+        "baselines_primary_summary.csv", "baselines_primary_summary.md",
+        "support_gate_sensitivity_summary.csv", "support_gate_sensitivity_summary.md",
+    ]
+    hint = rv.derived_hint(missing, tmp_path)
+    assert "python scripts/analyze_baselines_primary.py" in hint
+    assert "python scripts/analyze_support_gate_sensitivity.py" in hint
+    assert "python reproduce_vigil.py --mode full" in hint
+    assert "--generate-derived" in hint
+    assert rv.derived_generation_commands(missing) == [
+        "scripts/analyze_baselines_primary.py", "scripts/analyze_support_gate_sensitivity.py"]
+    # --generate-derived is a full-mode option only: bare mode refuses it cleanly.
+    rc = rv.run("bare", HERE, HERE / "outputs", generate_derived=True)
+    assert rc == 2
+    assert "--generate-derived requires --mode full" in capsys.readouterr().err
+
+
+def test_generate_derived_recreates_missing_summaries_byte_identical(tmp_path):
+    real_out = HERE / "outputs"
+    if not (real_out / "preds_vigil_full_seed0.jsonl").exists():
+        pytest.skip("prediction files not present (outputs/ is local)")
+    out = tmp_path / "outputs"
+    out.mkdir()
+    for p in real_out.rglob("*"):
+        if p.is_dir():
+            continue
+        rel = p.relative_to(real_out)
+        if rel.parent == Path(".") and rel.name in rv.DERIVED_OUTPUTS:
+            continue  # leave the four derived summaries out
+        dst = out / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.symlink_to(p)
+    assert rv.missing_derived_outputs(out) == list(rv.DERIVED_OUTPUTS)
+    exp = tmp_path / "exp"
+    exp.mkdir()
+    (exp / "data").symlink_to(HERE / "data")
+    (exp / "scripts").symlink_to(HERE / "scripts")
+    (exp / "outputs").symlink_to(out)
+    rep = rv.Report("full")
+    rv.generate_derived_outputs(rep, exp, out)
+    assert rep.failed == 0
+    assert rv.missing_derived_outputs(out) == []
+    rows = {r["path"].split("/outputs/", 1)[1]: r["sha256"]
+            for r in rv.read_manifest(HERE) if "/outputs/" in r["path"]}
+    for name in rv.DERIVED_OUTPUTS:
+        assert rv._sha256(out / name) == rows[name]

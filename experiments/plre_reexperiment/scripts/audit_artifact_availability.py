@@ -335,12 +335,21 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     a("- Measured test status on 2026-12-23 (updated after adding the human-evaluation protocol tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 80 passed, 127 skipped, 0 failed.")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 81 passed, 128 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 206 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 208 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
+    a("- **Derived summaries (two-command prerequisite for full mode).** Four aggregate summaries "
+      "are deterministic derived outputs that are not stored in git: "
+      "`outputs/baselines_primary_summary.{csv,md}` and "
+      "`outputs/support_gate_sensitivity_summary.{csv,md}`. If `outputs/` was restored without them, "
+      "generate them first from `experiments/plre_reexperiment/` (offline, no API key) and then run "
+      "the full check: `python scripts/analyze_baselines_primary.py`, "
+      "`python scripts/analyze_support_gate_sensitivity.py`, "
+      "`python reproduce_vigil.py --mode full` (or pass `--generate-derived`, which runs the two "
+      "generator scripts first; without them the full check prints this exact hint and fails).")
     a("- One-command verification: `python reproduce_vigil.py --mode full` (with `outputs/`; verifies all manifest "
       "hashes, recomputes every headline number -- Table 3, label-induced FPs, matched control, support-gate CV and "
       "gold-YES risk, LOAO/LODO ranges, open-weight 5-seed means, MDE/power, CourtListener checks -- and asserts each "
@@ -365,7 +374,9 @@ def main() -> None:
       "`analyze_support_gate_cv.py` (retrospective LOAO/LODO cross-validation of the frozen support gate "
       "and gold-YES weakened-authority risk).")
     a("- Example commands from `experiments/plre_reexperiment/`:")
-    a("  - `python reproduce_vigil.py --mode full` -> 291/291 checks (with `outputs/`); `--mode bare` -> 48/48 checks")
+    a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
+    a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
+    a("  - `python reproduce_vigil.py --mode full` -> 291/291 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 48/48 checks")
     a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")

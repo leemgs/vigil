@@ -9,6 +9,12 @@ Two deterministic, offline modes (no network, no model call):
                 exports and data card, recomputes the headline numbers directly
                 from the stored prediction files, and asserts that each matches
                 the value stated in the paper.
+                If the four deterministic derived summaries
+                (outputs/baselines_primary_summary.{csv,md} and
+                outputs/support_gate_sensitivity_summary.{csv,md}) are absent,
+                the check fails and prints the exact two offline generator
+                commands to run first; --generate-derived runs those two
+                scripts automatically before checking.
   --mode bare   Works on a bare clone without outputs/. Verifies the committed
                 manifest entries, runs bare-clone-safe data/graph/unit checks,
                 and lists explicitly which output-backed tables require the
@@ -17,6 +23,7 @@ Two deterministic, offline modes (no network, no model call):
 
 Usage (from experiments/plre_reexperiment/ or from the extracted supplement):
   python reproduce_vigil.py --mode full
+  python reproduce_vigil.py --mode full --generate-derived   # create missing derived summaries first
   python reproduce_vigil.py --mode bare
   python reproduce_vigil.py              # auto: full if outputs/ exists, else bare
 
@@ -52,6 +59,69 @@ import validate_plre_100 as validator  # noqa: E402
 
 EXP = HERE
 MISSING = object()
+
+# Deterministic summaries that are generated (not committed in git) by two offline
+# scripts. A fresh extraction of the anonymous supplement from before these two
+# scripts existed carries the stored predictions but not these four files.
+DERIVED_OUTPUTS = (
+    "baselines_primary_summary.csv",
+    "baselines_primary_summary.md",
+    "support_gate_sensitivity_summary.csv",
+    "support_gate_sensitivity_summary.md",
+)
+# generator script (relative to the experiment dir) -> summaries it writes
+DERIVED_SCRIPTS = (
+    ("scripts/analyze_baselines_primary.py",
+     ("baselines_primary_summary.csv", "baselines_primary_summary.md")),
+    ("scripts/analyze_support_gate_sensitivity.py",
+     ("support_gate_sensitivity_summary.csv", "support_gate_sensitivity_summary.md")),
+)
+
+
+def missing_derived_outputs(outputs_dir: Path) -> list[str]:
+    """Derived summary files absent from outputs_dir, in DERIVED_OUTPUTS order."""
+    return [name for name in DERIVED_OUTPUTS if not (outputs_dir / name).exists()]
+
+
+def derived_generation_commands(missing: list[str]) -> list[str]:
+    """The exact offline generator commands (run from the experiment dir) for `missing`."""
+    wanted = set(missing)
+    return [script for script, produced in DERIVED_SCRIPTS if wanted.intersection(produced)]
+
+
+def derived_hint(missing: list[str], outputs_dir: Path) -> str:
+    """Actionable message shown when --mode full misses the derived summaries."""
+    cmds = derived_generation_commands(missing)
+    lines = [
+        f"HINT: {len(missing)} derived summary output(s) are missing from {outputs_dir}: "
+        + ", ".join(missing),
+        "  These four files are generated deterministically (offline, no API key) and are not in git.",
+        "  From the experiment directory, run the generator command(s) below and re-run --mode full:",
+    ]
+    lines += [f"      python {c}" for c in cmds]
+    lines += [
+        "      python reproduce_vigil.py --mode full",
+        "  (or pass --generate-derived to run the generator script(s) automatically first)",
+    ]
+    return "\n".join(lines)
+
+
+def generate_derived_outputs(rep: Report, exp_dir: Path, outputs_dir: Path) -> None:
+    """Run the deterministic offline generator script(s) for any missing summaries."""
+    import subprocess
+
+    missing = missing_derived_outputs(outputs_dir)
+    for script in derived_generation_commands(missing):
+        cmd = [sys.executable, str(exp_dir / script)]
+        print(f"[INFO] --generate-derived: {' '.join(cmd)} (cwd={exp_dir})")
+        proc = subprocess.run(cmd, cwd=str(exp_dir), capture_output=True, text=True)
+        if proc.returncode == 0:
+            last = (proc.stdout or "").strip().splitlines()[-1:] or [""]
+            rep.check("derived", f"{script} regenerated its summary", True, last[0][:120])
+        else:
+            err = ((proc.stderr or proc.stdout or "").strip()[-400:] or f"exit {proc.returncode}")
+            rep.check("derived", f"{script} regenerated its summary", False, err)
+            return
 
 
 def find_exp_dir() -> Path:
@@ -917,7 +987,8 @@ def print_bare_scope(rep: Report) -> None:
              "historical reference only.")
 
 
-def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | None = None) -> int:
+def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | None = None,
+        generate_derived: bool = False) -> int:
     exp_dir = Path(exp_dir) if exp_dir is not None else find_exp_dir()
     outputs_dir = Path(outputs_dir) if outputs_dir is not None else exp_dir / "outputs"
     if mode == "auto":
@@ -929,8 +1000,19 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         print(f"ERROR: --mode full requires stored predictions under {outputs_dir}; "
               "use --mode bare on a bare clone.", file=sys.stderr)
         return 2
+    if generate_derived and mode != "full":
+        print("ERROR: --generate-derived requires --mode full (with the stored predictions present).",
+              file=sys.stderr)
+        return 2
     rep = Report(mode)
     print(f"== VIGIL reproduction check (mode={mode}, experiment dir={exp_dir.name or exp_dir}) ==")
+    if mode == "full":
+        missing = missing_derived_outputs(outputs_dir)
+        if missing and generate_derived:
+            generate_derived_outputs(rep, exp_dir, outputs_dir)
+            missing = missing_derived_outputs(outputs_dir)
+        if missing and not generate_derived:
+            print(derived_hint(missing, outputs_dir), file=sys.stderr)
     verify_manifest(rep, exp_dir, outputs_dir, mode)
     ctx = data_checks(rep, exp_dir, outputs_dir if mode == "full" else None)
     unit_checks(rep)
@@ -957,8 +1039,12 @@ def main() -> int:
     ap.add_argument("--mode", choices=["auto", "full", "bare"], default="auto")
     ap.add_argument("--exp-dir", type=Path, default=None)
     ap.add_argument("--outputs-dir", type=Path, default=None)
+    ap.add_argument("--generate-derived", action="store_true",
+                    help="full mode: run scripts/analyze_baselines_primary.py and "
+                         "scripts/analyze_support_gate_sensitivity.py first when their "
+                         "derived summaries are missing from outputs/")
     args = ap.parse_args()
-    return run(args.mode, args.exp_dir, args.outputs_dir)
+    return run(args.mode, args.exp_dir, args.outputs_dir, generate_derived=args.generate_derived)
 
 
 if __name__ == "__main__":
