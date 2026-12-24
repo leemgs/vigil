@@ -1,0 +1,8 @@
+source,relation,n_reference,precision,recall,f1,note
+gold_600_spans,Cites,,0.94,0.96,0.95,"per-relation accuracy of the treatment-edge extractor on 600 hand-labeled citation spans (paper Table 1); aggregate only, per-span labels/predictions withheld"
+gold_600_spans,Distinguishes,,0.81,0.76,0.78,"aggregate only"
+gold_600_spans,Narrows (material),,0.79,0.71,0.75,"aggregate only"
+gold_600_spans,Supersedes,,0.85,0.78,0.81,"aggregate only"
+gold_600_spans,Overrules,,0.88,0.82,0.85,"aggregate only"
+gold_600_spans,Negative treatment (micro),,0.84,0.77,0.80,"aggregate only; annotator count, guideline file and IAA not recorded in the retained label record"
+gold_600_spans,Keyword heuristic baseline (negative treatment micro),,0.71,0.41,0.52,"surface-form heuristic; aggregate only"

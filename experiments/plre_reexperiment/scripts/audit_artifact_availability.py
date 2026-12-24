@@ -351,11 +351,12 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     a("- Measured test status on 2026-12-24 (updated after adding the TOST, label-sensitivity, "
-      "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism "
-      "and reinstatement-theory analyses, the committed 100-pair blind packet, and their tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 102 passed, 136 skipped, 0 failed.")
+      "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism, "
+      "reinstatement-theory, full-interval-gate, noisy-status-sensitivity, support-gate-operating-condition "
+      "and release-package-audit analyses, the committed 100-pair blind packet, and their tests):")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 107 passed, 139 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 237 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 245 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
@@ -393,11 +394,18 @@ def main() -> None:
       "`analyze_support_gate_cv.py` (retrospective LOAO/LODO cross-validation of the frozen support gate "
       "and gold-YES weakened-authority risk), plus `analyze_equivalence_tost.py` (post hoc TOST), "
       "`analyze_gate_error_propagation.py` (P2 error propagation and extended comparators) and "
-      "`analyze_prospective_label_sensitivity.py` (label-uncertainty sensitivity).")
+      "`analyze_prospective_label_sensitivity.py` (label-uncertainty sensitivity), `analyze_full_interval_gate.py` "
+      "(exact full Eq. (3) interval gate), `analyze_noisy_status_sensitivity.py` (exact expected-confusion sweep), "
+      "`analyze_support_gate_operating_condition.py` (support-gate operating condition and LODO CV) and "
+      "`audit_release_package.py` (release-package audit).")
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> 360/360 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 54/54 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> 387/387 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 54/54 checks")
+    a("  - `python scripts/analyze_full_interval_gate.py` -> `outputs/full_interval_gate_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_noisy_status_sensitivity.py` -> `outputs/noisy_status_sensitivity_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_support_gate_operating_condition.py` -> `outputs/support_gate_operating_condition_summary.{md,csv,json}`")
+    a("  - `python scripts/audit_release_package.py` -> `outputs/release_package_audit.{md,csv,json}`")
     a("  - `python scripts/analyze_equivalence_tost.py` -> `outputs/equivalence_tost_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_gate_error_propagation.py` -> `outputs/gate_error_propagation_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_prospective_label_sensitivity.py` -> `outputs/prospective_label_sensitivity_summary.{md,csv,json}`")

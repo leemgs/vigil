@@ -294,12 +294,79 @@ Decompose F1 into a removal channel and an announcement channel with $\Delta_{\m
 The maximum removal-channel F1 over all extraction sensitivities is $0.8571<F1_{\mathrm{date}}=0.8696$: a prompt-matched gate ($\alpha=0$) \emph{never} overtakes the date filter at any extraction accuracy.
 The announcement strength needed to overtake the date filter is $\alpha^{*}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}=0.390$ at the oracle, $0.369$ at the P2 point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
 The stored announced prompt supplies $\alpha=1$, and a prompt-only baseline ($\alpha=1$, no removal) reaches F1 $0.8997$, which the removal channel cannot overtake at any sensitivity; the additive announced gate at P2 rates is $0.8964$ (vs.\ oracle announced $0.8955$).
-The announced-gate lead is therefore carried by prompt wording, not by extraction quality.
+The announced-gate lead is therefore carried by prompt wording, not by extraction quality. An exact expected-confusion sweep over the same rates, with the help/hurt thresholds, is in Appendix~\ref{app:noisysens}.
 
 \paragraph{Action-date error channel.}
 A Gaussian date error with median absolute error 18 days has $\sigma=18/0.67449=26.7$ days; a true closure $g=t_q-\tau$ days before the query is mis-timed after the query with probability $\Phi(-g/\sigma)$.
 Only one of the 21 closed instances sits close to its query date (gap 20 days, $p=0.227$); the next gap is 101 days ($p=8\times10^{-5}$), and the premature instance (gap $-81$ days) remains after the query with probability $0.9988$.
 Expected extra missed instances from date error: $0.227$ of 21 ($1.08\%$), an order of magnitude below the 20.4\% missed-action channel: the miss/false rates, not date noise, dominate the deployable gap.
+
+\subsection{Noisy-Status End-to-End Sensitivity Sweep and Help/Hurt Thresholds}
+\label{app:noisysens}
+
+No per-edge extractor outputs are stored in this repository (the withheld global graph holds them; Appendix~\ref{app:phase}), so an extracted-status end-to-end LLM run cannot be replayed here.
+This appendix instead gives a deterministic, calibrated sensitivity experiment (\path{scripts/analyze_noisy_status_sensitivity.py}; \path{outputs/noisy_status_sensitivity_summary.*}; no model call, no new annotation).
+
+\paragraph{Protocol.}
+Each of the 9 closing edges is read open with probability $m=1-s$ (authority-clustered; its closed instances stay in context); a pair whose closed passages are all cleared takes the stored matched-oracle answer and otherwise the stored no-gate answer (context-recovery model).
+Each open passage is dropped with probability $f$ (false closure); a pair losing at least one open passage flips correct$\to$incorrect with damage probability $\delta$ (damage-only model; $\delta=0.238$ is the exact one-sided 95\% upper bound from the date filter, 0/11 open drops changed a decision).
+The expected confusion (TP, FP, FN, TN) is evaluated exactly by averaging over all $2^9=512$ closing-edge patterns; no Monte Carlo noise enters the thresholds.
+The rate anchors are the measured Protocol~P2 extractor performance (recall $129/162=0.796$, precision $129/156=0.827$, action-changing false actions $7/156=0.045$, point-in-time validity accuracy $0.88$) and the 600-gold-span extractor (recall $0.77$, precision $0.84$; Appendix~\ref{app:p2}).
+
+\paragraph{Anchors and grid.}
+At $s=0,f=0,\delta=0$ the evaluator returns the no-gate F1 $0.8571$; at $s=1,f=0,\delta=0$ the matched-oracle $0.8529$; at the P2 point ($s=0.796$, $f=0.0449$) the expected F1 is $0.8538$ ($\delta=0$), $0.8299$ ($\delta=0.238$) and $0.8038$ ($\delta=0.5$), within $0.0001$ of the 10{,}000-draw Monte Carlo of Appendix~\ref{app:phase} ($0.8539$, $0.8300$, $0.8039$).
+Table~\ref{tab:noisysens_grid} sweeps recall $s$ against false-closure rate $f$ at $\delta=0.238$; E[F1] is non-increasing in $s$ everywhere on the grid (the oracle matched removal is itself below no gate, so extra closure recall lowers F1).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$f \backslash s$ & 0.0 & 0.3 & 0.5 & 0.796 (P2) & 0.9 & 1.0 \\
+\midrule
+0.0000 & .8571 & .8559 & .8551 & .8538 & .8534 & .8529 \\
+0.0449 (P2) & .8335 & .8322 & .8312 & .8299 & .8293 & .8289 \\
+0.1000 & .8064 & .8049 & .8039 & .8024 & .8018 & .8013 \\
+0.2000 & .7624 & .7607 & .7595 & .7578 & .7572 & .7566 \\
+0.3000 & .7245 & .7227 & .7214 & .7195 & .7188 & .7182 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Exact expected F1 over closure recall $s$ and false-closure rate $f$ at false-drop damage $\delta=0.238$. References: no gate 0.8571, date filter 0.8696.}
+\label{tab:noisysens_grid}
+\end{table}
+
+\paragraph{Exact help/hurt thresholds.}
+A prompt-matched gate ($\alpha=0$, removal channel only) never reaches no gate or the date filter at any $(s,f,\delta)$ on the grid: its best value is no removal, $s=0$.
+With the measured announcement channel $\Delta_{\mathrm{ann}}=+0.0426$ (additive counterfactual $F1=F1_{\mathrm{removal}}+\Delta_{\mathrm{ann}}$), the announced gate overtakes no gate iff $F1_{\mathrm{removal}}\ge0.8145$ and the date filter iff $F1_{\mathrm{removal}}\ge0.8270$.
+At the measured P2 rates this holds while the damage from falsely dropped open passages stays $\delta\le0.392$ (vs.\ no gate) or $\delta\le0.266$ (vs.\ the date filter); the date-filter upper bound $0.238$ sits just inside both.
+Equivalently, the tolerated false-closure rate at P2 recall is $f_{\max}=0.0504$ against the measured $0.0449$, and the announcement strength needed to beat the date filter is $\alpha^*=0.933$ (at $\delta=0.238$) or $1.545$ (unreachable, at $\delta=0.5$; Table~\ref{tab:noisysens_thr}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Setting & $\delta_{\max}$ vs.\ no gate & $\delta_{\max}$ vs.\ date & $f_{\max}$ vs.\ date & $\alpha^*$ vs.\ no gate & $\alpha^*$ vs.\ date \\
+\midrule
+P2 point ($s{=}.796$, $f{=}.0449$) & 0.392 & 0.266 & 0.0504 & 0.640 & 0.933 \\
+Oracle recall ($s{=}1$) & 0.381 & 0.257 & 0.0485 & --- & --- \\
+Gold-span recall ($s{=}.77$) & 0.393 & 0.268 & 0.0506 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Exact thresholds from the expected-confusion evaluator: maximum false-drop damage $\delta_{\max}$ and false-closure rate $f_{\max}$ an announced gate tolerates before falling below an anchor, and announcement strength $\alpha^*$ needed at the P2 point (measured $\alpha=1$); at $\delta=0.5$, $\alpha^*=1.252$ (no gate) and $1.545$ (date filter); at $\delta=0$, $\alpha^*=0.077$ and $0.370$.}
+\label{tab:noisysens_thr}
+\end{table}
+
+\paragraph{Reading.}
+A prompt-matched validity gate has no extraction-quality threshold at which it starts to help on this benchmark: the removal channel is negative at the oracle and decreases with recall, so better extraction cannot rescue it.
+The positive channel is prompt announcement; at the measured extractor rates that channel's lead survives only while false-closure damage stays below $\approx0.27$ and the false-closure rate below $\approx0.050$, both close to the measured P2 values (0.238 and 0.0449).
+This remains a calibrated propagation model, not a measurement of an extracted-status end-to-end LLM run; the withheld per-edge extraction records are needed for the latter.
 
 \section{Agentic-Loop and Retriever Ablations}
 \label{app:ablations}
@@ -2246,6 +2313,7 @@ Reinstated min--max & 1--1 & 2--11 & 4--15 & 7--18 & 11--20 \\
 Released statuses and dated closure differ on exactly one of the 243 passage instances: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q$ 2024-12-01, closing edge 2025-02-20, 81 days after the query).
 Table~\ref{tab:premature_sens} recomputes every headline metric under both definitions (\path{scripts/analyze_premature_sensitivity.py}; \path{outputs/premature_sensitivity_summary.*}).
 For status-reading conditions the dated replay substitutes the stored ungated answer (same seed) for \texttt{plre\_00020}; that pair is NO under every condition and both seeds, so the replay changes no prediction.
+The exact full Eq.~\eqref{eq:gate} interval gate (32/243 released; 31/243 dated) and its comparison with the closed-only gate are in Appendix~\ref{app:fullint}.
 
 \begin{table}[h]
 \centering
@@ -2269,6 +2337,71 @@ B5 (0 / 1) & .896 / .882 & .896 / .882 & 2 / 2 & 1 / 1 \\
 \caption{Released vs.\ dated-closure sensitivity (F1 and stale-citation counts). Closed instances 21$\to$20; statuses agree 242/243; the ex-ante interval gate excludes 32 vs.\ 31 instances; leave-one-pair-out (excluding \texttt{plre\_00020}) changes no F1. Stale cited pairs: total over these 13 condition-seed rows 6 released vs.\ 4 dated (the only changed citation is to \texttt{t\_rawstory\_2024b}); over the 66 stored runs Appendix~\ref{app:algebra} reports 108 vs.\ 95.}
 \label{tab:premature_sens}
 \end{table}
+
+\subsection{Exact Full Eq.~\eqref{eq:gate} Interval Gate vs.\ Closed-Only Variants}
+\label{app:fullint}
+
+The primary gate conditions remove only passages marked \texttt{closed} in the released registry, i.e.\ the upper bound $e_v\le t_q$.
+Eq.~\eqref{eq:gate} asks for the indicator $1[s_v\le t_q<e_v]$, which also excludes passages decided after the query ($s_v>t_q$).
+On the 100 pairs, 21/243 instances (20 pairs) are released-closed, 20/243 are dated-closed and 11 instances in 11 pairs are post-query open; the sets are pair-disjoint (0 pairs carry both), so the full interval gate excludes 32/243 (31/243 dated) in 31 pairs (\path{scripts/analyze_full_interval_gate.py}; \path{outputs/full_interval_gate_summary.*}).
+Because the removal sets touch disjoint pairs, the full-interval row is composed exactly from stored predictions: the 20 closed pairs use the stored closed-removal answer, the 11 post-query pairs the stored date-filter answer (the only removal there is the post-query passage), and the remaining 69 pairs remove nothing.
+On the 11 post-query pairs the gate-family label is invariant across all 77 stored GPT-4o readings (gate only seeds 0--1, matched, no gate seeds 0--1, date filter seeds 0--1; 11/11 pairs; comparing all stored GPT-4o conditions including label display and B5, 9/11 pairs are invariant, the two deviations being one label-display seed and one B5 seed neither used in the composition).
+The composed full-interval row equals the closed-only row on all 100 pairs in both seeds and in the matched-prompt control (0 disagreements).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variant (seed 0 unless noted) & removed/243 & P & R & F1 & stale \\
+\midrule
+No gate & 0 & .750 & 1.000 & .8571 & 1/107 (.94\%) \\
+Date filter only (post-query) & 11 & .769 & 1.000 & .8696 & 1/118 (.85\%) \\
+Closed-only, released & 21 & .811 & 1.000 & .8955 & 0/112 (0\%) \\
+Closed-only, dated (premature removed) & 20 & .811 & 1.000 & .8955 & 0/112 (0\%) \\
+Full interval, released (Eq.~\ref{eq:gate}) & 32 & .811 & 1.000 & \textbf{.8955} & 0/112 (0\%) \\
+Full interval, dated & 31 & .811 & 1.000 & \textbf{.8955} & 0/112 (0\%) \\
+\midrule
+No gate / closed-only / full, seed 1 & 0/21/32 & .732/.833/.833 & 1.000 & .8451/.9091/.9091 & --- \\
+Matched prompt: closed / full / dated & 21/32/31 & .763 & .967 & .8529/.8529/.8529 & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Side-by-side primary metrics for the exact full Eq.~\eqref{eq:gate} interval gate and its ablations (100 pairs; P, R, \plre{} F1, accuracy; Acc omitted from the header block and equal to 0.900/0.910/0.930 for no gate/date/closed-and-full rows). The full interval gate removes 32/243 instances under released statuses (31/243 dated) in 31 pairs and has the same P/R/F1 and stale rate as the closed-only gate because the extra 11 post-query open passages change no decision.}
+\label{tab:fullint_metrics}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+A vs.\ B & flips & b/c & pair $p$ & $\Delta$F1 & cluster 95\% CI & sign-flip $p$ ($D$) \\
+\midrule
+Full rel.\ vs.\ closed-only s0 & 0 & 0/0 & 1.000 & $+.0000$ & $[+.000,+.000]$ & 1.000 (0) \\
+Full dated vs.\ closed-only s0 & 0 & 0/0 & 1.000 & $+.0000$ & $[+.000,+.000]$ & 1.000 (0) \\
+Closed dated vs.\ closed rel.\ s0 & 0 & 0/0 & 1.000 & $+.0000$ & $[+.000,+.000]$ & 1.000 (0) \\
+Full rel.\ vs.\ date filter s0 & 2 & 0/2 & 0.500 & $+.0260$ & $[+.000,+.067]$ & 0.500 (2) \\
+Full rel.\ vs.\ no gate s0 & 5 & 1/4 & 0.375 & $+.0384$ & $[+.000,+.093]$ & 0.250 (3) \\
+Matched full vs.\ matched closed & 0 & 0/0 & 1.000 & $+.0000$ & $[+.000,+.000]$ & 1.000 (0) \\
+Matched full vs.\ no gate s0 & 2 & 0/2 & 0.500 & $-.0042$ & $[-.050,+.034]$ & 0.500 (2) \\
+Full rel.\ vs.\ closed-only s1 & 0 & 0/0 & 1.000 & $+.0000$ & $[+.000,+.000]$ & 1.000 (0) \\
+Full rel.\ vs.\ no gate s1 & 5 & 0/5 & 0.062 & $+.0640$ & $[+.012,+.137]$ & 0.125 (4) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Paired comparisons for the full interval gate: pair-level exact McNemar $p$, pair and dispute-cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$ informative disputes) and number of flipped pairs. $b$ = A YES/B NO, $c$ = A NO/B YES.}
+\label{tab:fullint_comp}
+\end{table}
+
+\paragraph{Reading.}
+The exact Eq.~\eqref{eq:gate} gate changes no stored answer on this set (full vs.\ closed-only: 0 flips, pair $p=1.000$, dispute sign-flip $p=1.000$): every P/R/F1 and stale-citation number of Table~\ref{tab:controlled} is shared by both operators.
+The label ``oracle interval'' in earlier text therefore refers to the closed-status gate (upper bound only) plus an empirically decision-neutral lower bound; we report the full-interval row explicitly and use ``oracle closed-status gate'' where the distinction matters.
+The date filter differs from the full gate in which passages it drops (11 post-query open vs.\ 21 closed) and in accuracy (0.8696 vs.\ 0.8955; 2 flips at seed 0, pair $p=0.500$, dispute sign-flip $p=0.500$).
 
 \section{Channel Decomposition and the Support Gate: Results}
 \label{app:channels}
@@ -2411,6 +2544,99 @@ The reported $+0.038$ gain therefore assumes a registry free of a single false w
 \paragraph{Two-stage online pipeline.} Deployment has two stages: stage~1 (retrieval) removes or down-weights passages whose validity state is not open at $t_q$ (Eq.~\eqref{eq:gate}); stage~2 (decision) applies Eq.~\eqref{eq:support} to the model's own cited support and abstains a YES whose non-empty citation set holds no open authority (empty or out-of-pair citations unchanged, one-directional YES$\to$NO). On the stored runs both stages are evaluated post hoc: stage~1 is exact on the released candidate lists (20/20 closed pairs cleared, no open passage dropped), and stage~2 adds F1 in every affected family and condition (Table~\ref{tab:support}). A prospective evaluation would re-run a second pass in which the model's citations condition an open-authority-constrained re-evaluation; the oracle-status ablation of ``no gate $+$ support gate'' ($+0.018$ to $+0.055$ F1) bounds what stage~2 can add where stage~1 is absent, and the one-directional rule cannot recover a false negative.
 
 
+\subsection{Support-Gate Operating Condition and Out-of-Sample Verification}
+\label{app:sgopcond}
+
+\path{scripts/analyze_support_gate_operating_condition.py} (\path{outputs/support_gate_operating_condition_summary.*}) derives the exact condition under which the support gate (Eq.~\eqref{eq:support}) helps, and verifies it without a fitted parameter on the 66 stored primary runs and on the 4 held-out prospective runs (proposed labels).
+No model call and no new annotation.
+
+\paragraph{Exact operating condition.}
+Let a base run have TP, FP, FN with $D=2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}$, and let the gate change $k_N$ gold-NO answers from YES to NO (false-positive corrections) and $k_Y$ gold-YES answers from YES to NO (true-positive losses).
+Then $F1_{\mathrm{gated}}=2(\mathrm{TP}-k_Y)/(D-k_Y-k_N)$, so
+\[
+\begin{aligned}
+&\Delta F1>0 \iff k_N/k_Y>1+R\\
+&\iff p>p^*,\quad p^*=(1+R)/(2+R),
+\end{aligned}
+\]
+where $R=(\mathrm{FP}+\mathrm{FN})/\mathrm{TP}$ and $p=k_N/(k_N+k_Y)$; the break-even number of gold-YES losses is $k_Y^*=k_N/(1+R)$.
+This is an identity with no fitted parameter; it holds exactly on all 61 full in-sample runs and on all 4 prospective runs, and predicts the sign of $\Delta$F1 in every run with flips (70/70).
+In sample every run has $p=1.000$ (258/258 gold-NO flips) against $p^*\in[0.545,0.729]$; the smallest integer $k_Y$ erasing the gain is 1--3, while the prospective runs supply 8--12.
+Prospectively $p=0.469$ lies below every $p^*\in[0.624,0.667]$ (Table~\ref{tab:sgopcond_prosp}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Prospective system & F1 base & F1 gated & $\Delta$F1 & $k_N$ & $k_Y$ & $p$ & $p^*$ & $k_Y^*$ \\
+\midrule
+\sysname{} Full & .7529 & .6486 & $-.1043$ & 3 & 8 & .273 & .624 & 1.81 \\
+Gate only & .6923 & .6098 & $-.0826$ & 11 & 11 & .500 & .654 & 5.82 \\
+Gate only matched & .6667 & .5714 & $-.0952$ & 12 & 12 & .500 & .667 & 6.00 \\
+No gate & .6667 & .5714 & $-.0952$ & 12 & 12 & .500 & .667 & 6.00 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Frozen VIGIL-SUPPORT-GATE-v1 on the 4 prospective runs: $k_N$ gold-NO corrections, $k_Y$ gold-YES losses, purity $p$, threshold $p^*=(1+R)/(2+R)$ and continuous break-even $k_Y^*=k_N/(1+R)$. Mean $\Delta$F1 $-0.0943$; the identity is exact on all four runs.}
+\label{tab:sgopcond_prosp}
+\end{table}
+
+\paragraph{Leave-one-dispute-out cross-validation (zero peeking).}
+On each of the 27 primary disputes held out in turn, the sign on the held-out dispute is predicted from the 26 training disputes only (harmful iff $p_{\mathrm{train}}<p^*_{\mathrm{train}}$).
+All 1{,}616 run--dispute folds are classified correctly (accuracy 1.000; 0 folds predicted harmful, 0 observed harmful), and likewise for the two label-free guards below (130 and 208 folds, accuracy 1.000; Table~\ref{tab:sgopcond_cv}).
+Applied to the held-out prospective set, the same in-sample-calibrated rule predicts ``safe'' (purity $1.000>$ every $p^*$) while 4/4 prospective runs are harmful: in-sample calibration cannot anticipate the collapse because the firing stratum has zero purity variance (258/258 gold NO).
+
+\paragraph{Diagnostic rule.}
+Apply the gate only when the firing stratum's abstention precision, estimated with a lower confidence bound on held-out disputes, exceeds $p^*$.
+The in-sample stratum passes (purity 1.000, one-sided Clopper--Pearson lower bound 0.9884 $>$ 0.729); the prospective stratum fails (purity 0.469, Wilson 95\% CI $[0.364,0.577]$, upper bound below every $p^*$).
+
+\paragraph{Pre-specified label-free structural guards.}
+Three rules fixed by status semantics (no label fitting) are scored in sample and out of sample (Table~\ref{tab:sgopcond_guards}).
+The closed-only guard (fire only when every cited in-pair authority is closed) keeps 15 gold-NO flips in sample (mean $\Delta$F1 $+0.0016$, vs.\ $+0.0377$ for the frozen rule) and zero flips prospectively ($\Delta$F1 $0.0000$).
+The pair-level no-open guard keeps 8 in sample ($+0.0011$) and 10 gold-NO flips prospectively ($+0.0169$).
+Both avoid the prospective collapse and neither recovers the in-sample gain; they are exploratory and need a new pre-registered test.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & folds & correct & accuracy & predicted harmful \\
+\midrule
+Frozen (open required) & 1{,}616 & 1{,}616 & 1.000 & 0 \\
+Closed-only guard & 130 & 130 & 1.000 & 0 \\
+Pair no-open guard & 208 & 208 & 1.000 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Leave-one-dispute-out cross-validation (27 primary disputes; 61 full runs): the held-out dispute's sign is predicted from the 26 training disputes only.}
+\label{tab:sgopcond_cv}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Rule & in-sample $\Delta$F1 & in-sample flips (GY) & prospective $\Delta$F1 & prospective flips (GY) \\
+\midrule
+Frozen (open required) & $+.0377$ & 257 (0) & $-.0943$ & 81 (43) \\
+Closed-only guard & $+.0016$ & 15 (0) & $+.0000$ & 0 (0) \\
+Pair no-open guard & $+.0011$ & 8 (0) & $+.0169$ & 10 (0) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label-free structural guards: in-sample means over the 61 full stored runs and the held-out prospective runs (4 runs, seed 0). GY = gold-YES flips.}
+\label{tab:sgopcond_guards}
+\end{table}
+
 \section{Artifact Availability}
 \label{app:availability}
 
@@ -2476,6 +2702,38 @@ Commercial citator content (product name omitted for licensing) & never redistri
 \end{adjustbox}
 \caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (outputs/, git-ignored); ``at publication'': released with VIGIL-Dataset at publication; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
 \label{tab:availability}
+\end{table}
+
+\subsection{Release-Package Audit}
+\label{app:package}
+
+\path{scripts/audit_release_package.py} (\path{outputs/release_package_audit.*}) audits reviewer-requested artifacts in literal terms and verifies two anonymized aggregate summary tables added to the committed data for this revision: \path{data/extractor_span_summary_stats.csv} (7 rows: per-relation P/R/F1 of the extractor on the 600 gold spans and the keyword baseline) and \path{data/p2_citator_summary_stats.csv} (28 rows: per-relation P2 edge agreement, action counts, date error and point-in-time accuracy).
+Both contain only aggregate numbers already reported in Appendices~\ref{app:edge} and~\ref{app:p2}: no citator content, no span text, no per-span label or prediction; all 9 derived checks pass (e.g.\ $129/156=0.827$ precision, $129/162=0.796$ recall, $33/162=0.204$ missed, $7/156=0.045$ false, point-in-time accuracy $0.88$).
+Table~\ref{tab:package} lists what is packaged and what is not.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}p{3.4cm}p{1.5cm}p{3.4cm}@{}}
+\toprule
+Artifact & Status & Reason / category \\
+\midrule
+100-pair benchmark; 49-authority subgraph; prospective set; blind packet; scripts; manifest & packaged (repo) & public court records; code; derived \\
+Per-instance predictions (primary, cross-model, open-weight, prospective) & packaged (supplement) & derived predictions \\
+Extractor aggregate summary stats (600 spans; P2) & packaged (summary only) & aggregate; no citator content \\
+600 gold spans with per-span labels/predictions & absent & withheld for publication (annotator count, guideline, IAA not recorded) \\
+Global graph (1{,}812 nodes) and per-edge extraction records & absent & withheld for publication \\
+P2 citator raw records, crosswalk, seeds & absent & licensing (commercial citator) \\
+VIGIL-Dataset (1{,}247 dockets), splits, guidelines & absent & withheld for publication; not used in primary experiments \\
+372-pair file and predictions & absent & lost (failed disk) \\
+Independent multi-annotator labels & absent & requires human responses (packet has 0) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Release-package audit: literal status of each reviewer-requested artifact; no artifact is labelled packaged unless it exists in this checkout.}
+\label{tab:package}
 \end{table}
 
 \section{Independent Human-Evaluation Protocol (Pre-Registered / Pending Collection)}
@@ -2734,6 +2992,12 @@ Recency-decay $\lambda{=}1$ & temporal & 30 & .233 & .233 & .233 & .540 & [.073,
 Citation-graph PageRank & graph & 30 & .400 & .400 & .400 & .640 & [.208,.582] & [.542,.727] & .540 \\
 Rule stance (sign$>0$) & stance & 26 & .462 & .400 & .429 & .680 & [.204,.632] & [.583,.763] & .689 \\
 Rule stance (top-30) & stance & 30 & .433 & .433 & .433 & .660 & [.233,.612] & [.563,.745] & .689 \\
+BM25 attribute only & retrieval & 30 & .500 & .500 & .500 & .700 & [.305,.657] & [.604,.781] & .659 \\
+BM25 theory only & retrieval & 30 & .400 & .400 & .400 & .640 & [.197,.590] & [.542,.727] & .609 \\
+Date-window BM25 1y & temporal & 30 & .467 & .467 & .467 & .680 & [.259,.650] & [.583,.763] & .648 \\
+Date-window BM25 3y & temporal & 30 & .533 & .533 & .533 & .720 & [.302,.724] & [.625,.799] & .667 \\
+Date-window BM25 5y & temporal & 30 & .533 & .533 & .533 & .720 & [.311,.727] & [.625,.799] & .691 \\
+Citation in-degree (BM25-w.) & graph & 30 & .367 & .367 & .367 & .620 & [.188,.552] & [.522,.709] & .490 \\
 Zero-shot NLI (MiniLM) & neural-NLI & 30 & .400 & .400 & .400 & .640 & [.245,.540] & [.542,.727] & .667 \\
 BM25 $\times$ oracle interval & validity-hybrid & 30 & .500 & .500 & .500 & .700 & [.292,.676] & [.604,.781] & .683 \\
 NLI $\times$ oracle interval & validity-hybrid & 30 & .433 & .433 & .433 & .660 & [.286,.567] & [.563,.745] & .691 \\
@@ -2742,18 +3006,19 @@ LODO stack ($+$validity) & CV-stack & 37 & .595 & .733 & .657 & .770 & [.488,.80
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{External and standard baselines on the reproducible 100-pair benchmark (top-30 prior-matched cut; AUROC threshold-free). Stored GPT-4o seed-0 references on the same pairs: no gate 0.857, date filter 0.870, gate only 0.896, gate only matched 0.853, \sysname{} Full 0.806, B5 0.896. No training-free baseline exceeds F1 0.500; the best external baseline (LODO stack with oracle validity, 0.657) does not differ from \sysname{} Full (paired exact McNemar 12/21, $p=0.16$).}
+\caption{External and standard baselines on the reproducible 100-pair benchmark (top-30 prior-matched cut; AUROC threshold-free). Stored GPT-4o seed-0 references on the same pairs: no gate 0.857, date filter 0.870, gate only 0.896, gate only matched 0.853, \sysname{} Full 0.806, B5 0.896. No training-free baseline exceeds F1 0.533 (date-window BM25 3y/5y); the best external baseline (LODO stack with oracle validity, 0.657) does not differ from \sysname{} Full (paired exact McNemar 12/21, $p=0.16$).}
 \label{tab:ext_baselines}
 \end{table*}
 
 \paragraph{Paired comparisons.}
-Every training-free baseline is significantly below \sysname{} Full, no gate and the oracle gate on paired exact McNemar tests (all $p<0.02$).
+Every training-free baseline is significantly below \sysname{} Full, no gate and the oracle gate on paired exact McNemar tests (all $p<0.03$; the date-window BM25 at 3y/5y reaches $p=0.024$ against \sysname{} Full).
+The added baselines cover BM25 on one query field, date-window BM25 restricting the BM25 maximum to passages decided within 1, 2, 3, 5 or 10 years of the query date (best F1 0.533 at 3y/5y, AUROC 0.667/0.691; stale top-1 0), and citation-graph in-degree (F1 0.367 BM25-weighted, AUROC 0.490; stale 46.7\%), so neither recency windows nor authority degree overcome the task.
 The LODO stack with oracle validity is below no gate (8/21, $p=0.024$), date filter (7/21, $p=0.013$) and gate only (6/22, $p=0.004$), and is not distinguishable from \sysname{} Full (12/21, $p=0.16$).
 The LODO stack without validity is below all stored conditions (e.g.\ no gate 5/27, $p=0.0001$).
 Recency-decay as a classifier peaks at $\lambda=0.1$ with F1 0.367 (AUROC 0.596) and falls to 0.233 at $\lambda=1$ (AUROC 0.561); the NLI template variants span F1 0.333--0.500 and AUROC 0.575--0.691.
 
 \paragraph{Reading.}
-The reproducible baseline now exists: the benchmark is not solvable by surface retrieval, lexical stance or a small zero-shot NLI model alone (best training-free F1 0.500, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
+The reproducible baseline now exists: the benchmark is not solvable by surface retrieval, lexical stance, date windows, authority degree or a small zero-shot NLI model alone (best training-free F1 0.533, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
 This is the external-baseline evidence the primary set previously lacked; because the pre-loss 372-pair baselines remain non-evidence and an LLM RAG-only baseline was not run, no claim that \sysname{} outperforms prior methods is made.
 The citation-graph PageRank baseline also illustrates why authority prominence is not validity: its stale top-1 rate is 30\% (the graph's central targets include closed authorities), whereas the oracle-validity hybrids drop closed passages by construction.
 

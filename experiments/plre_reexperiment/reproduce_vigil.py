@@ -872,6 +872,8 @@ def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
         "external_baselines_summary.json", "extraction_phase_summary.json",
         "premature_sensitivity_summary.json", "prospective_mechanism_summary.json",
         "reinstatement_theory_summary.json",
+        "full_interval_gate_summary.json", "noisy_status_sensitivity_summary.json",
+        "support_gate_operating_condition_summary.json", "release_package_audit.json",
     ]
     missing = [r for r in required if not (outputs / r).exists()]
     rep.check(g, "stored aggregate summaries present", not missing,
@@ -1011,6 +1013,10 @@ OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, se
     ("Premature-closure released-vs-dated sensitivity", "premature_sensitivity_summary.*"),
     ("Prospective support-gate failure mechanism", "prospective_mechanism_summary.*"),
     ("Reinstatement-boundary theorem and 32-scenario invariants", "reinstatement_theory_summary.*"),
+    ("Exact full Eq. (3) interval gate vs closed-only variants (32/243; 31/243 dated)", "full_interval_gate_summary.*"),
+    ("Noisy-status end-to-end sensitivity sweep and help/hurt thresholds", "noisy_status_sensitivity_summary.*"),
+    ("Support-gate operating condition, LODO CV and label-free guards", "support_gate_operating_condition_summary.*"),
+    ("Release-package audit and aggregate extractor summary tables", "release_package_audit.*"),
 ]
 
 
@@ -1270,6 +1276,115 @@ def novelty_checks(rep: Report, exp_dir: Path) -> None:
                obj["proposition_alternating_chain"]["synthetic_expectation_holds"], True)
 
 
+def r3_checks(rep: Report, exp_dir: Path) -> None:
+    """R3 review hardening: full Eq. (3) interval gate, noisy-status sweep,
+    support-gate operating condition, and release-package audit."""
+    outputs = exp_dir / "outputs"
+
+    g = "full_interval_gate"
+    p = outputs / "full_interval_gate_summary.json"
+    if not p.exists():
+        rep.check(g, "full interval gate summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        rs = obj["removal_sets"]
+        rep.eq(g, "removal sets (closed released/dated, post-query, full released/dated) instances",
+               (rs["closed_released"]["instances"], rs["closed_dated"]["instances"],
+                rs["post_query"]["instances"], rs["full_released"]["instances"], rs["full_dated"]["instances"]),
+               (21, 20, 11, 32, 31))
+        inv = obj["invariance_post_query_pairs"]
+        rep.eq(g, "gate-family invariance on 11 post-query pairs (pairs / readings)",
+               (inv["gate_family_invariant_pairs"], inv["gate_family_label_readings_checked"]), (11, 77))
+        m = {r["variant"]: r for r in obj["metrics"]}
+        rep.eq(g, "F1 closed-only / full released / full dated (seed 0)",
+               (m["closed_only_released_s0"]["F1"], m["full_released_s0"]["F1"], m["full_dated_s0"]["F1"]),
+               (0.8955, 0.8955, 0.8955))
+        rep.eq(g, "F1 matched closed / matched full / full released seed 1",
+               (m["matched_closed_s0"]["F1"], m["matched_full_s0"]["F1"], m["full_released_s1"]["F1"]),
+               (0.8529, 0.8529, 0.9091))
+        rep.eq(g, "composed full interval equals closed-only (zero disagreements)",
+               all(v == 0 for v in obj["verification_full_equals_closed_only_disagreements"].values()), True)
+        comp = {(c["A"], c["B"]): c for c in obj["comparisons"]}
+        c0 = comp[("full_released_s0", "closed_only_released_s0")]
+        c1 = comp[("full_released_s0", "date_only_s0")]
+        c2 = comp[("full_released_s0", "no_gate_s0")]
+        rep.eq(g, "full vs closed-only: flips / McNemar p", (c0["flips"], round(c0["p_mcnemar_pair"], 3)), (0, 1.0))
+        rep.eq(g, "full vs date filter: flips / McNemar p", (c1["flips"], round(c1["p_mcnemar_pair"], 3)), (2, 0.5))
+        rep.eq(g, "full vs no gate: b/c / dispute sign-flip p",
+               (c2["b_A_yes_B_no"], c2["c_A_no_B_yes"], round(c2["p_signflip_dispute"], 3)), (1, 4, 0.25))
+
+    g = "noisy_status_sensitivity"
+    p = outputs / "noisy_status_sensitivity_summary.json"
+    if not p.exists():
+        rep.check(g, "noisy status sensitivity summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        d = obj["deterministic_evaluator"]
+        rep.eq(g, "exact E[F1] anchors (no removal / oracle matched)",
+               (d["s0_f0_d0"], d["s1_f0_d0"]), (0.8571, 0.8529))
+        rep.eq(g, "exact E[F1] at P2 point (delta 0 / .238 / .5)",
+               (d["p2_point_d0"], d["p2_point_d238"], d["p2_point_d05"]), (0.8538, 0.8299, 0.8038))
+        mc = obj["monte_carlo_crosscheck"]
+        rep.eq(g, "exact evaluator matches 10k Monte Carlo within 0.002",
+               all(abs(d[k] - mc[k]) < 0.002 for k in ("p2_point_d0", "p2_point_d238", "p2_point_d05")), True)
+        rd = obj["reading"]
+        rep.eq(g, "matched channel never helps vs no gate / date filter",
+               (rd["matched_never_helps_vs_no_gate"], rd["matched_never_helps_vs_date_filter"]), (True, True))
+        rep.eq(g, "announced channel at P2 vs date filter (delta 0 / .238 / .5)",
+               (rd["announced_helps_vs_date_filter_at_p2_d0"], rd["announced_helps_vs_date_filter_at_p2_d238"],
+                rd["announced_helps_vs_date_filter_at_p2_d05"]), (True, True, False))
+        rep.eq(g, "recall monotonicity", obj["recall_monotone_nonincreasing"], True)
+        fmax = [x for x in obj["max_false_closure"] if x["delta"] == 0.238 and x["recall_point"] == "p2_recall"][0]
+        rep.eq(g, "f_max (delta .238, P2 recall) vs date filter",
+               round(fmax["f_max_vs_date_filter_announced"], 4), 0.0504)
+        a = {x["delta"]: x for x in obj["announcement_strength_needed_at_p2"]}
+        rep.eq(g, "alpha* vs date filter at P2 (delta .238)",
+               round(a[0.238]["alpha_star_vs_date_filter"], 3), 0.933)
+
+    g = "support_gate_operating_condition"
+    p = outputs / "support_gate_operating_condition_summary.json"
+    if not p.exists():
+        rep.check(g, "support gate operating condition summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        rep.eq(g, "in-sample full runs / formula exact / sign match",
+               (obj["in_sample_runs_full"], obj["in_sample_formula_exact_all"], obj["in_sample_sign_matches_all"]),
+               (61, True, True))
+        rep.eq(g, "prospective mean dF1 / formula exact / sign match",
+               (obj["prospective_mean_dF1"], obj["prospective_formula_exact_all"], obj["prospective_sign_matches_all"]),
+               (-0.0943, True, True))
+        pr = {m["run"].split("|")[2]: m for m in obj["prospective"]}
+        rep.eq(g, "prospective flips k_N / k_Y (vigil_full, vigil_no_gate)",
+               (pr["vigil_full"]["k_N"], pr["vigil_full"]["k_Y"], pr["vigil_no_gate"]["k_N"], pr["vigil_no_gate"]["k_Y"]),
+               (3, 8, 12, 12))
+        dg = obj["diagnostic"]
+        rep.eq(g, "in-sample purity CP95 lower / prospective purity",
+               (dg["in_sample_purity_cp95_lower"], dg["prospective_purity"]), (0.9884, 0.4691))
+        rep.eq(g, "diagnostic upper bound below all prospective p*",
+               (dg["prospective_purity_upper_below_all_p_star"], dg["in_sample_purity_lower_above_all_p_star"]),
+               (True, True))
+        rep.eq(g, "LODO CV accuracy (frozen)", round(obj["lodo_cv"]["frozen"]["accuracy"], 4), 1.0)
+        gd = {x["rule"]: x for x in obj["guards"]}
+        rep.eq(g, "guards: frozen in-sample mean dF1 / closed_only prospective flips / pair_no_open prospective mean dF1",
+               (round(gd["frozen"]["in_sample_mean_dF1"], 4), gd["closed_only"]["prospective_flips"],
+                round(gd["pair_no_open"]["prospective_mean_dF1"], 4)), (0.0377, 0, 0.0169))
+
+    g = "release_package_audit"
+    p = outputs / "release_package_audit.json"
+    if not p.exists():
+        rep.check(g, "release package audit summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        rep.eq(g, "aggregate summary checks all ok", obj["summary_verification"]["all_ok"], True)
+        rep.eq(g, "summary rows span / P2", (obj["summary_verification"]["span_rows"], obj["summary_verification"]["p2_rows"]), (7, 28))
+        rep.eq(g, "documents present", all(d["present"] for d in obj["documents"]), True)
+        inv = obj["inventory"]
+        rep.eq(g, "inventory has packaged-summary-only / absent / licensing items",
+               (sum(1 for r in inv if r["status"] == "packaged-summary-only"),
+                sum(1 for r in inv if r["status"] == "absent"),
+                any(r["reason_or_category"] == "licensing" for r in inv)), (2, 6, True))
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
@@ -1320,6 +1435,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         prospective_checks(rep, exp_dir, ctx["pairs"])
         new_analysis_checks(rep, exp_dir, ctx["pairs"])
         novelty_checks(rep, exp_dir)
+        r3_checks(rep, exp_dir)
     else:
         print_bare_scope(rep)
     total = len(rep.checks)

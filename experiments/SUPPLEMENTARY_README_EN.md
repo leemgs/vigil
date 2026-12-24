@@ -72,10 +72,10 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 102 passed, 136 skipped; with
-  `outputs/`: 237 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 107 passed, 139 skipped; with
+  `outputs/`: 245 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 360 checks;
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 387 checks;
   if the four derived summaries are absent it prints the exact generator
   commands, and `--generate-derived` runs them before checking) or
   `python reproduce_vigil.py --mode bare` (no `outputs/`, 54 checks). In full

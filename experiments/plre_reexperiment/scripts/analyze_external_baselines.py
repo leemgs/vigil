@@ -173,6 +173,58 @@ def pagerank_scores(exp: Path) -> dict[str, float]:
     return pr
 
 
+def bm25_custom(pairs: list[dict], query_fn) -> dict[str, dict[str, float]]:
+    """BM25 (k1=1.5, b=0.75) over the 243 released passages with a custom query."""
+    docs: list[list[str]] = []
+    df: dict[str, int] = {}
+    for r in pairs:
+        for p in r["passages"]:
+            toks = abp.tokenize(p.get("text", ""))
+            docs.append(toks)
+            for w in set(toks):
+                df[w] = df.get(w, 0) + 1
+    n_docs = len(docs)
+    avgdl = sum(len(d) for d in docs) / n_docs if n_docs else 1.0
+    out: dict[str, dict[str, float]] = {}
+    for r in pairs:
+        q = abp.tokenize(query_fn(r))
+        sc: dict[str, float] = {}
+        for p in r["passages"]:
+            toks = abp.tokenize(p.get("text", ""))
+            tf: dict[str, int] = {}
+            for w in toks:
+                tf[w] = tf.get(w, 0) + 1
+            dl = len(toks)
+            s = 0.0
+            for w in q:
+                if w not in tf:
+                    continue
+                idf = math.log(1.0 + (n_docs - df.get(w, 0) + 0.5) / (df.get(w, 0) + 0.5))
+                f = tf[w]
+                s += idf * (f * (1.5 + 1)) / (f + 1.5 * (1 - 0.75 + 0.75 * dl / avgdl))
+            sc[p["doc_id"]] = s
+        out[r["pair_id"]] = sc
+    return out
+
+
+def graph_degrees(exp: Path) -> tuple[dict[str, float], dict[str, float]]:
+    """In-degree and out-degree per authority in the released 49-authority graph."""
+    nodes_path = exp / "data" / "authority_graph_nodes.csv"
+    edges_path = exp / "data" / "authority_graph_edges.csv"
+    if not (nodes_path.exists() and edges_path.exists()):
+        return {}, {}
+    nodes = [r["doc_id"] for r in csv.DictReader(nodes_path.open(encoding="utf-8"))]
+    indeg = {d: 0.0 for d in nodes}
+    outdeg = {d: 0.0 for d in nodes}
+    for e in csv.DictReader(edges_path.open(encoding="utf-8")):
+        s, t = e["source_doc_id"], e["target_doc_id"]
+        if s in outdeg:
+            outdeg[s] += 1.0
+        if t in indeg:
+            indeg[t] += 1.0
+    return indeg, outdeg
+
+
 # ---------------------------------------------------------------------------
 # Feature table
 # ---------------------------------------------------------------------------
@@ -190,6 +242,10 @@ def load_nli(path: Path) -> dict[tuple[str, str, str], tuple[float, float, float
 def build_features(data: list[dict], exp: Path, nli: dict) -> dict[str, dict[str, float]]:
     bm = abp.bm25_scores(data)
     pr = pagerank_scores(exp)
+    bm_theory = bm25_custom(data, lambda r: r["risk_theory"])
+    bm_attr = bm25_custom(data, lambda r: r["product_attribute"])
+    indeg, outdeg = graph_degrees(exp)
+    WINDOWS = (1, 2, 3, 5, 10)
 
     # corpus = 243 passages + the 100 (attribute, theory) pairs
     corpus = [abp.tokenize(p.get("text", "")) for r in data for p in r["passages"]]
@@ -248,6 +304,17 @@ def build_features(data: list[dict], exp: Path, nli: dict) -> dict[str, dict[str
         f["bm25_rank1"] = sc.get(r1["doc_id"], 0.0)
         for lam in LAMBDA_GRID:
             f[f"recency_max_{lam}"] = max(float(p["score"]) * math.exp(-lam * age(p)) for p in ps)
+        for W in WINDOWS:
+            in_win = [p for p in ps if age(p) <= W]
+            f[f"n_in_window_{W}y"] = len(in_win) / len(ps)
+            f[f"bm25_win{W}_max"] = max((sc.get(p["doc_id"], 0.0) for p in in_win), default=0.0)
+        f["bm25_win3_x_frac"] = f["bm25_win3_max"] * f["n_in_window_3y"]
+        f["bm25_theory_max"] = max(bm_theory[pid].get(p["doc_id"], 0.0) for p in ps)
+        f["bm25_attr_max"] = max(bm_attr[pid].get(p["doc_id"], 0.0) for p in ps)
+        f["indegree_max"] = max(indeg.get(p["doc_id"], 0.0) for p in ps)
+        f["indegree_w_bm25"] = sum(sc.get(p["doc_id"], 0.0) * indeg.get(p["doc_id"], 0.0) for p in ps) / sumb
+        f["indegree_mean"] = sum(indeg.get(p["doc_id"], 0.0) for p in ps) / len(ps)
+        f["outdegree_mean"] = sum(outdeg.get(p["doc_id"], 0.0) for p in ps) / len(ps)
         f["pagerank_mean"] = sum(pr.get(p["doc_id"], 0.0) for p in ps) / len(ps)
         f["pagerank_w_bm25"] = sum(sc.get(p["doc_id"], 0.0) * pr.get(p["doc_id"], 0.0) for p in ps) / sumb
         f["pagerank_top_bm25"] = max(pr.get(p["doc_id"], 0.0) for p in ps)
@@ -473,6 +540,9 @@ def compute(data: list[dict], exp: Path, nli_path: Path | None = None) -> dict:
     feats = build_features(data, exp, nli)
     bm = abp.bm25_scores(data)
     pr = pagerank_scores(exp)
+    bm_theory = bm25_custom(data, lambda r: r["risk_theory"])
+    bm_attr = bm25_custom(data, lambda r: r["product_attribute"])
+    indeg, outdeg = graph_degrees(exp)
 
     def svec(key: str) -> np.ndarray:
         return np.array([feats[pid][key] for pid in ids], dtype=float)
@@ -488,6 +558,25 @@ def compute(data: list[dict], exp: Path, nli_path: Path | None = None) -> dict:
 
     def bm25_doc(r, p):
         return bm[ r["pair_id"]].get(p["doc_id"], 0.0)
+
+    def bm25_win_doc(W):
+        def fn(r, p):
+            q = datetime.date.fromisoformat(r["query_date"])
+            age = (q - datetime.date.fromisoformat(p["decision_date"])).days / 365.25
+            return bm[r["pair_id"]].get(p["doc_id"], 0.0) if age <= W else -1e9
+        return fn
+
+    def bm25_theory_doc(r, p):
+        return bm_theory[r["pair_id"]].get(p["doc_id"], 0.0)
+
+    def bm25_attr_doc(r, p):
+        return bm_attr[r["pair_id"]].get(p["doc_id"], 0.0)
+
+    def indeg_doc(r, p):
+        return bm[r["pair_id"]].get(p["doc_id"], 0.0) * indeg.get(p["doc_id"], 0.0)
+
+    def indeg_max_doc(r, p):
+        return indeg.get(p["doc_id"], 0.0)
 
     def recency_doc(r, p):
         q = datetime.date.fromisoformat(r["query_date"])
@@ -540,6 +629,26 @@ def compute(data: list[dict], exp: Path, nli_path: Path | None = None) -> dict:
          "lexical outcome-stance sum (prior-matched top-30 cut)"),
         ("nli_zero_shot", "neural-NLI", "nli_P1H2_maxdiff", nli_doc,
          "pretrained NLI (MiniLM cross-encoder, P1H2), max over passages"),
+        ("bm25_theory_only", "retrieval", "bm25_theory_max", bm25_theory_doc,
+         "BM25 with query = risk_theory only, max over passages"),
+        ("bm25_attr_only", "retrieval", "bm25_attr_max", bm25_attr_doc,
+         "BM25 with query = product_attribute only, max over passages"),
+        ("date_window_bm25_1y", "temporal", "bm25_win1_max", bm25_win_doc(1),
+         "BM25 max restricted to passages decided within 1 year of query_date"),
+        ("date_window_bm25_2y", "temporal", "bm25_win2_max", bm25_win_doc(2),
+         "BM25 max restricted to passages decided within 2 years of query_date"),
+        ("date_window_bm25_3y", "temporal", "bm25_win3_max", bm25_win_doc(3),
+         "BM25 max restricted to passages decided within 3 years of query_date"),
+        ("date_window_bm25_5y", "temporal", "bm25_win5_max", bm25_win_doc(5),
+         "BM25 max restricted to passages decided within 5 years of query_date"),
+        ("date_window_bm25_10y", "temporal", "bm25_win10_max", bm25_win_doc(10),
+         "BM25 max restricted to passages decided within 10 years of query_date"),
+        ("date_window_bm25_3y_frac", "temporal", "bm25_win3_x_frac", bm25_win_doc(3),
+         "BM25(3-year window) x share of passages inside the window"),
+        ("citation_indegree_bm25", "graph", "indegree_w_bm25", indeg_doc,
+         "BM25-weighted in-degree over the 49-authority treatment graph"),
+        ("citation_indegree_max", "graph", "indegree_max", indeg_max_doc,
+         "in-degree of the highest in-degree passage in the 49-authority graph"),
     ]
     for name, fam, key, relied_fn, note in score_defs:
         sc = svec(key)
