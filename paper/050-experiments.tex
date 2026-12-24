@@ -21,8 +21,8 @@ One harness runs every condition on the 100 pairs: one call to the hosted \textt
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc once, and matched uses the no-gate prompt with closed passages dropped.
 Gate conditions remove passages marked closed in the released registry: an oracle closed-status gate ($e_v\le t_q$; 21/21 cleared, 0 open drops; Table~\ref{tab:baselines_full}).
 The full Eq.~\eqref{eq:gate} gate (32/243; 31/243 dated) adds the lower bound and gives identical decisions (0 flips; Appendix~\ref{app:fullint}).
-The 21 include one premature ex-post closure (\texttt{t\_rawstory\_2024b}, closing edge 2025-02-20 after $t_q$ 2024-12-01); dated closure leaves 20 and changes no decision (Appendix~\ref{app:algebra}).
-The extracted layer reaches 0.88 point-in-time validity accuracy (20.4\% missed, 4.5\% false; Appendix~\ref{app:p2}); no extracted-status end-to-end run is reported (\S\ref{sec:limitations}).
+One of the 21 is a premature ex-post closure (\texttt{t\_rawstory\_2024b}); dated closure leaves 20 and changes no decision (Appendix~\ref{app:algebra}).
+The released-registry layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); an open-weight extracted-status rerun (Qwen2.5-7B, 1{,}170 pairs, holdings only; Appendix~\ref{app:extracted}) is degenerate (status accuracy 0.35; matched-removal $\Delta$F1 $-0.062$ $[-0.108,-0.023]$; TOST $p=0.19$).
 Weighting is prompt-level status labels, not $w(\cdot)$; there is no chaining, triage or loop.
 All contrasts use the dispute (27 clusters) as the primary unit, cluster-bootstrap 95\% CIs (Table~\ref{tab:dc_main}): matched removal $\Delta$F1 $-0.015$ $[-0.044,+0.009]$ (sign-flip $p=0.688$, $D=5$); announced prompt $+0.052$ $[+0.017,+0.093]$ ($p=0.055$, $D=8$); GPT-4o labels $-0.108$ $[-0.168,-0.054]$ ($p=0.094$, $D=7$); \sysname{} Full vs.\ no gate $-0.057$ $[-0.096,-0.022]$ (pair $p=0.302$; sign-flip $p=0.375$, $D=5$).
 With 27 disputes the 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}), so this is ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); a post hoc TOST supports $\pm5$ points for matched removal but only $\pm10$ for the announced prompt (Table~\ref{tab:tost}).
@@ -55,7 +55,7 @@ Gate rows clear 21/243 passage instances (20 pairs, 21 closed instances) and 32/
 
 \paragraph{Removal versus prompt wording (counterfactual audit).}
 The primary result is null for accuracy: \sysname{} Full reaches F1 0.806, below no gate at 0.857 only as a point estimate (Table~\ref{tab:controlled}).
-At seed 0, gate only (0.896) announces removal; under the matched no-gate prompt F1 is 0.853 (1 corrected, 1 broken) with 0/80 identical-input changes.
+At seed 0, gate only (0.896) announces removal; under the matched prompt F1 is 0.853 (1 corrected, 1 broken; 0/80 identical-input changes).
 At fixed passages the prompt-only contrast fixes 1 and breaks 4 (discordant $b/c=3/2$; pair and dispute $p=1.00$; $\Delta$F1 $-0.043$, pair-bootstrap CI $[-0.111,+0.013]$): consistent with prompt framing plus decoding noise, not causation.
 Pooled over four replications, removal corrects 3 and breaks 6 against 16 corrected and 3 broken for the announced prompt (Table~\ref{tab:dc_main}).
 
@@ -97,7 +97,7 @@ On the 66 stored runs (Appendix~\ref{app:channels}), the support gate (Eq.~\eqre
 Dispute-level resampling keeps the gain (cluster $\Delta$F1 $+0.038$ $[+0.001,+0.090]$), but it sits on zero-open cited support: $\ge2$ open gives $-0.293$; weakening \texttt{t\_bartz\_2025} gives $-0.005$; median 3 wrong gold-YES abstentions erase it (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
 
 \paragraph{Pre-registered prospective test: failed replication.}
-A single pre-registered look at open-weight Qwen2.5-7B-Instruct (4-bit, seed 0) on a frozen 100-pair, 28-dispute set (30 new authorities; proposed labels) misses all four criteria: mean $\Delta$F1 $-0.0943$ (dispute-cluster bootstrap 95\% CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$) and gold-YES false abstention 43/168 $=25.60\%$ (ceiling $2\%$); F1 falls in every system, and all 81 flips cite only narrowed authorities (Table~\ref{tab:prospective_result}; Appendix~\ref{app:prospective}).
+A pre-registered look at open-weight Qwen2.5-7B-Instruct (4-bit, seed 0) on a frozen 100-pair, 28-dispute set (30 new authorities; proposed labels) misses all four criteria: mean $\Delta$F1 $-0.0943$ (cluster 95\% CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$) and gold-YES abstention 43/168 $=25.60\%$ (ceiling $2\%$); F1 falls in every system, and all 81 flips cite only narrowed authorities (Table~\ref{tab:prospective_result}; Appendix~\ref{app:prospective}).
 Mechanism: a status-semantics mismatch---the narrowed authorities are partial dismissals whose claims survived (38/81 flips gold-NO; Appendix~\ref{app:prospmech}).
 
 \subsection{Pre-Loss 372-Pair Record (Not Evidence; Excluded From Primary Claims)}

@@ -12,6 +12,7 @@ data/plre_*.jsonl
 !data/plre_test.example.jsonl
 !data/plre_test_100.jsonl
 !data/plre_test_100.confirmed.jsonl
+!data/plre_test_100.extracted_status.jsonl
 __pycache__/
 .pytest_cache/
 .venv/

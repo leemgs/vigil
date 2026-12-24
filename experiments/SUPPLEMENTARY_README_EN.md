@@ -266,6 +266,21 @@ fail (`acceptance_met = false`, a failed replication) -- `prospective_gate_summa
 `build_prospective_candidates.py`, `validate_prospective_candidates.py` and
 `verify_prospective_courtlistener.py` build/validate the frozen prospective set and
 re-verify its 30 authorities against the CourtListener API.
+`run_extracted_status_stage_a_openweight_r6.py`, `derive_extracted_status_r6.py` and
+`analyze_extracted_status_openweight_r6.py` are the R6 open-weight extracted-status
+end-to-end run (Appendix L.16; $0 protocol `extracted_status_r6_protocol_v2_openweight.md`,
+Qwen2.5-7B-Instruct 4-bit on free Kaggle T4 x2, no paid API): Stage A re-extracts
+1,170 ordered authority pairs from four non-oracle registry fields (11 parse failures,
+251 predicted negative edges, passage status accuracy 0.346 [0.289, 0.407]; degenerate
+extraction, H3 < 0.50), derives `data/plre_test_100.extracted_status.jsonl`, and Stage B
+predicts on that file (`outputs/extracted_status/openweight/`; Qwen gate_only_matched /
+gate_only / vigil_full seeds 0-1; Mistral gate_only_matched / vigil_full seeds 0-1):
+E1 matched gate vs no gate dF1 -0.0616 (dispute-cluster 95% CI [-0.1077, -0.0230],
+TOST p = 0.192 at +/-0.08, negative effect), H2 passes (seed 0 -0.0702, upper 95%
+-0.0192 <= 0), Mistral matched dF1 -0.0056 [-0.0515, +0.0373]
+-- `outputs/extracted_status/openweight/extracted_status_summary.{md,csv,json}`.
+Open-weight (non-commercial) results only; the v1 GPT-4o/Gemini paid path was not
+executed (provider authentication blocked, $0 spend; `DEVIATIONS.md`).
 `analyze_dispute_clustered.py` computes dispute-clustered inference (pair
 bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design
 effects) for the open-weight five-seed contrasts and for stale citations, and a

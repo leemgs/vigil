@@ -350,13 +350,14 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-24 (updated after adding the TOST, label-sensitivity, "
+    a("- Measured test status on 2026-12-25 (updated after adding the R6 open-weight "
+      "extracted-status analyses and tests, on top of the TOST, label-sensitivity, "
       "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism, "
       "reinstatement-theory, full-interval-gate, noisy-status-sensitivity, support-gate-operating-condition "
       "and release-package-audit analyses, the committed 100-pair blind packet, and their tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 107 passed, 139 skipped, 0 failed.")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 115 passed, 142 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 245 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 255 passed, 2 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")

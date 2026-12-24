@@ -380,6 +380,32 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
         sys.argv = old_argv
     rep.check(g, "validate_plre_100.py (confirmed file)", rc == 0, f"exit {rc}")
 
+    # R6 extracted-status data file (new; committed): same 100 pairs, passage statuses replaced.
+    ext_path = data_dir / "plre_test_100.extracted_status.jsonl"
+    if ext_path.exists():
+        ext_rows = load_jsonl(ext_path)
+        ext_inst = [p for r in ext_rows for p in r["passages"]]
+        orig_inst = [p for r in pairs for p in r["passages"]]
+        rep.eq(g, "extracted-status file rows", len(ext_rows), 100)
+        rep.eq(g, "extracted-status file passage instances", len(ext_inst), 243)
+        rep.eq(g, "extracted-status rows carry status_layer",
+               sorted({r.get("status_layer") for r in ext_rows}), ["extracted_status_r6"])
+        rep.eq(g, "extracted-status oracle copy equals confirmed statuses",
+               [p.get("validity_status_oracle") for p in ext_inst],
+               [p["validity_status"] for p in orig_inst])
+        rep.eq(g, "extracted-status values valid",
+               sorted({p["validity_status"] for p in ext_inst}),
+               ["cautionary", "closed", "narrowed", "open"])
+        cnt = Counter(p["validity_status"] for p in ext_inst)
+        rep.eq(g, "extracted-status status counts (open/narrowed/cautionary/closed)",
+               (cnt.get("open", 0), cnt.get("narrowed", 0), cnt.get("cautionary", 0), cnt.get("closed", 0)),
+               (61, 86, 1, 95))
+        rep.eq(g, "extracted-status pairs/gold/dates identical to confirmed",
+               [(r["pair_id"], r["gold"], r["query_date"]) for r in ext_rows],
+               [(r["pair_id"], r["gold"], r["query_date"]) for r in pairs])
+    else:
+        rep.check(g, "extracted-status data file present", False, f"missing {ext_path}")
+
     # Frozen support-gate rule / prospective protocol hashes (committed JSON).
     rule_doc = sgs.load_frozen_rule(data_dir / "support_gate_frozen_rule.json")
     rep.check(g, "frozen support-gate rule + protocol hashes match canonical JSON",
@@ -1002,6 +1028,7 @@ OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, se
     ("Retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle interval)", "baselines_primary_summary.*"),
     ("Temporal controls (date filter, recency decay)", "temporal_controls_summary.*"),
     ("Weighting paths (w(.) reach, stale citations)", "weighting_paths_summary.*"),
+    ("R6 open-weight extracted-status end-to-end run (Stage A/B, E1/H2/H3)", "extracted_status/edge_extractions.jsonl, extracted_status/openweight/*"),
     ("Cross-model (Gemini, GPT-OSS-20B/120B, Qwen 3.8-27B)", "crossmodel/*.jsonl, crossmodel_summary.*"),
     ("Open-weight 5-seed (Qwen2.5-7B, Mistral-7B)", "openweight/*/preds_*.jsonl, openweight_summary.*"),
     ("Validity-algebra consequence check on stored runs", "validity_algebra_summary.*"),
@@ -1385,6 +1412,134 @@ def r3_checks(rep: Report, exp_dir: Path) -> None:
                 any(r["reason_or_category"] == "licensing" for r in inv)), (2, 6, True))
 
 
+def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    """R6 v2 open-weight extracted-status end-to-end run (Appendix L.16, app:extracted)."""
+    g = "extracted_status_r6"
+    outputs = exp_dir / "outputs" / "extracted_status"
+    sp = outputs / "openweight" / "extracted_status_summary.json"
+    if not sp.exists():
+        rep.check(g, "open-weight extracted-status summary present", False, f"missing {sp}")
+        return
+    res = json.loads(sp.read_text(encoding="utf-8"))
+    rep.eq(g, "analysis identifier", res["analysis"], "extracted_status_r6_v2_openweight")
+    rep.eq(g, "protocol path points to v2 pre-registration",
+           str(res["protocol"]).endswith("extracted_status_r6_protocol_v2_openweight.md"), True)
+    rep.eq(g, "Stage A model", res["model"], "Qwen/Qwen2.5-7B-Instruct")
+    rep.check(g, "zero paid API spend",
+              float(res["stage_a_run_meta"].get("cost_usd", 0.0)) == 0.0
+              and float(res["cost_and_tokens"]["total"].get("cost_usd", 0.0)) == 0.0,
+              "cost_usd == 0")
+    sa = res["stage_a"]
+    rep.eq(g, "Stage A extraction records", sa["n_extraction_records"], 1170)
+    rep.eq(g, "Stage A parse failures", sa["n_parse_failed"], 11)
+    rep.eq(g, "Stage A predicted negative edges", sa["n_predicted_negative_edges"], 251)
+    rep.eq(g, "Stage A relation counts (reverses/vacates/supersedes/not_followed/narrows/distinguishes/none)",
+           tuple(sa["relation_counts"][k] for k in
+                 ("reverses", "vacates", "supersedes", "not_followed", "narrows", "distinguishes", "none")),
+           (8, 24, 2, 0, 193, 24, 919))
+    ek = sa["edge_metrics_all"]["kind_consistent"]
+    rep.eq(g, "Stage A gold-edge kind-consistent TP/FP/FN", (ek["tp"], ek["fp"], ek["fn"]), (10, 241, 2))
+    rep.eq(g, "Stage A gold-edge kind-consistent P/R/F1",
+           (round(ek["precision"], 3), round(ek["recall"], 3), round(ek["f1"], 3)), (0.040, 0.833, 0.076))
+    rep.eq(g, "Stage A recall Wilson 95% CI", [round(v, 3) for v in ek["recall_wilson95"]], [0.552, 0.953])
+    bk = sa["edge_metrics_by_kind"]
+    rep.eq(g, "Stage A closing kind-consistent (TP, recall)",
+           (bk["closing"]["kind_consistent"]["tp"], round(bk["closing"]["kind_consistent"]["recall"], 3)), (7, 0.778))
+    rep.eq(g, "Stage A weakening kind-consistent (TP, recall)",
+           (bk["weakening"]["kind_consistent"]["tp"], round(bk["weakening"]["kind_consistent"]["recall"], 3)), (3, 1.000))
+    acc = sa["status_accuracy"]
+    rep.eq(g, "Stage A status accuracy n/match", (acc["n"], acc["n_match"]), (243, 84))
+    rep.eq(g, "Stage A status accuracy (3dp)", round(acc["accuracy"], 3), 0.346)
+    rep.eq(g, "Stage A status accuracy Wilson 95% CI", [round(v, 3) for v in acc["accuracy_wilson95"]], [0.289, 0.407])
+    rep.eq(g, "Stage A closed tp/fn/fp/tn",
+           (acc["closed_tp"], acc["closed_fn"], acc["closed_fp"], acc["closed_tn"]), (16, 5, 79, 143))
+    cm = acc["confusion_oracle_rows_extracted_cols"]
+    rep.eq(g, "Stage A confusion row oracle open",
+           (cm["open"]["open"], cm["open"]["narrowed"], cm["open"]["cautionary"], cm["open"]["closed"]), (58, 68, 1, 52))
+    rep.eq(g, "Stage A confusion row oracle closed",
+           (cm["closed"]["open"], cm["closed"]["narrowed"], cm["closed"]["cautionary"], cm["closed"]["closed"]), (1, 4, 0, 16))
+    rep.check(g, "H3 verdict degenerate (< 0.50)", sa["h3_verdict"].startswith("degenerate extraction"), sa["h3_verdict"])
+    qs = sa["query_state_cells"]
+    rep.eq(g, "query-state cells (n / 4-class match / closed-binary match)",
+           (qs["n"], qs["match_4class"], qs["match_closed_binary"]), (1274, 637, 867))
+    rep.eq(g, "authority registry status match at 2025-09-01",
+           (qs["authority_final_status"]["match"], qs["authority_final_status"]["n"]), (15, 49))
+    gm = res["gate_mechanism"]
+    rep.eq(g, "gate dropped-set relation (same/more/fewer)",
+           (gm["same_dropped_set"], gm["extracted_drops_more"], gm["extracted_drops_fewer"]), (36, 60, 4))
+    rep.eq(g, "passage 2x2 (both closed/oracle-only/ext-only/both open)",
+           tuple(gm["passage_2x2"][k] for k in
+                 ("both_closed", "oracle_closed_ext_open", "oracle_open_ext_closed", "both_open")), (16, 5, 79, 143))
+    cs = res["condition_scores"]
+    for lay, cond, want in (
+        ("extracted_qwen", "gate_only_matched_pooled", 0.793),
+        ("extracted_qwen", "gate_only_pooled", 0.774),
+        ("extracted_qwen", "vigil_full_pooled", 0.712),
+        ("extracted_qwen", "vigil_no_gate_pooled", 0.855),
+        ("oracle_qwen", "gate_only_matched_pooled", 0.862),
+        ("extracted_mistral", "gate_only_matched_pooled", 0.590),
+        ("extracted_mistral", "vigil_no_gate_pooled", 0.596),
+        ("oracle_mistral", "gate_only_matched_pooled", 0.617),
+    ):
+        rep.eq(g, f"{lay} {cond} F1", round(cs[lay][cond]["f1"], 3), want)
+    rep.eq(g, "extracted Qwen matched seed F1 (s0 / s1)",
+           (round(cs["extracted_qwen"]["gate_only_matched_s0"]["f1"], 3),
+            round(cs["extracted_qwen"]["gate_only_matched_s1"]["f1"], 3)), (0.807, 0.780))
+    rep.eq(g, "no-gate stale-pair rate (extracted vs oracle Qwen)",
+           (round(cs["extracted_qwen"]["vigil_no_gate_pooled"]["stale_pair"], 2),
+            round(cs["oracle_qwen"]["vigil_no_gate_pooled"]["stale_pair"], 2)), (0.36, 0.08))
+    c = {x["id"]: x for x in res["contrasts"]}
+    e1 = c["E1_ext_matched_vs_nogate_qwen_pooled"]
+    rep.eq(g, "E1 dF1 (4dp)", round(e1["d_f1"], 4), -0.0616)
+    rep.eq(g, "E1 dispute-cluster 95% CI", [round(v, 4) for v in e1["cluster_95ci"]], [-0.1077, -0.0230])
+    rep.eq(g, "E1 dispute-cluster 90% CI", [round(v, 4) for v in e1["cluster_90ci"]], [-0.1000, -0.0284])
+    rep.eq(g, "E1 TOST p / pass / min margin",
+           (round(e1["tost_p_at_0.08"], 3), e1["tost_pass_0.08"], round(e1["min_supported_margin"], 3)),
+           (0.192, False, 0.100))
+    rep.eq(g, "E1 b/c, fixed/broken, McNemar p, sign-flip p (D)",
+           (e1["b"], e1["c"], e1["fixed"], e1["broken"], round(e1["p_mcnemar"], 3),
+            round(e1["signflip_p"], 3), e1["d_informative"]), (8, 9, 5, 12, 1.0, 1.0, 4))
+    rep.check(g, "E1 decision is a negative effect", e1["decision"].startswith("negative effect"), e1["decision"])
+    rep.eq(g, "E1 per-seed dF1 (s0 / s1)",
+           (round(c["E1_ext_matched_vs_nogate_qwen_s0"]["d_f1"], 4),
+            round(c["E1_ext_matched_vs_nogate_qwen_s1"]["d_f1"], 4)), (-0.0702, -0.0537))
+    h2 = c["H2_ext_minus_oracle_matched_qwen_s0"]
+    rep.eq(g, "H2 Qwen s0 dF1 / upper95 / pass",
+           (round(h2["d_f1"], 4), round(h2["upper95_onepoint"], 4), h2["h2_pass_upper_le_0"]), (-0.0702, -0.0192, True))
+    rep.eq(g, "H2 Qwen s1 / pooled upper95",
+           (round(c["H2_ext_minus_oracle_matched_qwen_s1"]["upper95_onepoint"], 4),
+            round(c["H2_ext_minus_oracle_matched_qwen_pooled"]["upper95_onepoint"], 4)), (-0.0183, -0.0342))
+    rep.eq(g, "H2 Mistral s0 upper95 / pass (registered FAIL)",
+           (round(c["H2_ext_minus_oracle_matched_mistral_s0"]["upper95_onepoint"], 4),
+            c["H2_ext_minus_oracle_matched_mistral_s0"]["h2_pass_upper_le_0"]), (0.0155, False))
+    g2 = c["ext_gate_only_vs_nogate_qwen_pooled"]
+    rep.eq(g, "extracted Qwen gate-only vs no gate dF1 / 95% CI",
+           (round(g2["d_f1"], 4), [round(v, 4) for v in g2["cluster_95ci"]]), (-0.0810, [-0.1587, -0.0032]))
+    f2 = c["ext_full_vs_nogate_qwen_pooled"]
+    rep.eq(g, "extracted Qwen Full vs no gate dF1 / 95% CI",
+           (round(f2["d_f1"], 4), [round(v, 4) for v in f2["cluster_95ci"]]), (-0.1428, [-0.2369, -0.0524]))
+    om = c["oracle_matched_vs_nogate_qwen_pooled"]
+    rep.eq(g, "oracle Qwen matched vs no gate dF1 / 95% CI / TOST p/q",
+           (round(om["d_f1"], 4), [round(v, 4) for v in om["cluster_95ci"]], round(om["tost_p_at_0.08"], 4)),
+           (0.0074, [0.0, 0.0259], 0.0001))
+    mm = c["ext_matched_vs_nogate_mistral_pooled"]
+    rep.eq(g, "Mistral extracted matched vs no gate dF1 / 95% CI / TOST p/q",
+           (round(mm["d_f1"], 4), [round(v, 4) for v in mm["cluster_95ci"]], round(mm["tost_p_at_0.08"], 4)),
+           (-0.0056, [-0.0515, 0.0373], 0.0017))
+    dec = res["input_change_decomposition"]["e1_extracted_matched_vs_nogate_qwen"]
+    rep.eq(g, "E1 identical/differing input cells (n, changed)",
+           (dec["same_input_n"], dec["same_input_changed"], dec["diff_input_n"], dec["diff_input_changed"]),
+           (74, 0, 126, 17))
+    tt = res["cost_and_tokens"]["total"]
+    rep.eq(g, "token totals (in / out) and paid cost",
+           (tt["tokens_in"], tt["tokens_out"], float(tt["cost_usd"])), (920271, 110930, 0.0))
+    ri = res["run_info"].get("run_info.json") if isinstance(res["run_info"], dict) else None
+    if isinstance(ri, dict):
+        rep.eq(g, "run_info protocol id / repo head",
+               (ri.get("protocol_id"), str(ri.get("repo_head"))[:7]),
+               ("VIGIL-EXTRACTED-STATUS-R6-v2-OPENWEIGHT", "dfb4df8"))
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
@@ -1436,6 +1591,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         new_analysis_checks(rep, exp_dir, ctx["pairs"])
         novelty_checks(rep, exp_dir)
         r3_checks(rep, exp_dir)
+        extracted_status_checks(rep, exp_dir, ctx["pairs"])
     else:
         print_bare_scope(rep)
     total = len(rep.checks)

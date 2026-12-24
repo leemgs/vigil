@@ -195,20 +195,19 @@ The gold row substitutes gold labels on the 600 annotated spans only; the other 
 Mask rows additionally remove a random fraction of the extracted negative-treatment edges before retrieval.
 
 \paragraph{Extracted-status context and the oracle upper bound.}
-No end-to-end condition with the extractor's predicted validity statuses is reported for the 100-pair benchmark: the released 49-authority registry carries the curated oracle status, and the per-edge extraction records belong to the withheld global graph (Table~\ref{tab:availability}).
-The committed release carries only these curated registry statuses and no per-edge extractor predictions, so an extracted-status end-to-end replay cannot be constructed from the released files.
-The primary gate results of \S\ref{sec:controlled} therefore use an oracle validity interval and bound what a perfect validity layer could achieve; the measured extraction layer reaches 0.88 point-in-time validity accuracy (P2: missed actions 20.4\%, false actions 4.5\%, $\mu+\varphi=24.9\%$ against 12\% observed error; Appendix~\ref{app:p2}).
+The primary gate results of \S\ref{sec:controlled} use the released-registry (oracle) validity interval and bound what a perfect validity layer could achieve; Appendix~\ref{app:extracted} adds an open-weight extracted-status end-to-end run: a 7B model re-extracts treatment relations for the 1{,}170 ordered authority pairs from four non-oracle registry fields, derives statuses by the pre-registered rule and classifies the 100 pairs on that extracted-status file.
+That run is degenerate (passage status accuracy $0.346$; 251 predicted edges vs.\ 12 released gold edges) and its matched-removal $\Delta$F1 is $-0.062$ $[-0.108,-0.023]$ (not equivalent at $\pm0.08$; TOST $p=0.19$), so it bounds what a small open-weight holdings-only extractor achieves, not what the full-text P2 extractor (0.88 point-in-time validity accuracy; missed actions 20.4\%, false actions 4.5\%, $\mu+\varphi=24.9\%$ against 12\% observed error; Appendix~\ref{app:p2}) could achieve; the paid GPT-4o/Gemini extracted-status path of the v1 pre-registration was not executed (provider authentication blocked; \$0 open-weight pivot in v2).
 Two directions follow.
 (i) For removal, the oracle gate clears the maximal set of closed passages with no open drop (21/21 released statuses; one of the 21 is a premature ex-post closure, so dated closure gives 20 of 20; Appendix~\ref{app:algebra}); an extracted gate can only clear a subset of these and may additionally drop open passages (false closure), and the oracle removal contrast with the prompt held fixed is already null (\S\ref{sec:controlled}; $-0.015$ $[-0.044,+0.009]$ at the dispute level), so extraction error cannot be expected to create the gain the oracle lacks.
 (ii) For the support gate, closing-edge recall is not the failing channel: the prospective set has no closed stale-distractor pair and all 81 flips cite only narrowed authority(ies) (\S\ref{sec:controlled}, Appendix~\ref{app:prospective}); a 23\% closing-edge miss would add stale admissions, not remove narrowed-only citations.
-We state both as an upper-bound, analytic reading, not as a measured extracted-status end-to-end result.
+The oracle stays the upper-bound reference; the open-weight run of Appendix~\ref{app:extracted} is a lower bound on extractor quality.
 
 \paragraph{Quantified propagation (model-based).}
 \path{scripts/analyze_gate_error_propagation.py} applies the measured P2 rates to the 243 released passage instances under a stated model: each closed instance is read open with the missed-action rate 33/162 $=20.4\%$, and each open instance is read closed with the action-changing false-action rate 7/156 $=4.5\%$ (Appendix~\ref{app:p2}).
 The expectation is 16.7/21 closed instances cleared (4.3 left in context) and 8.0/179 open instances dropped (15.8/20 closed-carrying pairs fully cleared; 7.9/100 pairs with at least one open drop); the chance of reproducing the oracle decision exactly is $0.836\%\times0.027\%\approx2.3\times10^{-6}$ (10{,}000-draw Monte Carlo: closed cleared $16.7$ $[13,20]$, open dropped $8.0$ $[3,14]$).
 If the miss rate is applied per closing edge instead (authority-clustered; 9 closing edges, all 21 closed instances covered), the expectation is unchanged at 16.7/21 but the chance that all closed instances are cleared rises to $(1-0.204)^9=12.9\%$.
 The 4.5\% false-action rate also includes down-weighting errors, so the open-drop expectation over-states false closure.
-These are model-based propagation bounds, not an extracted-status end-to-end run: they quantify the gap between the oracle removal channel and a deployable extracted layer.
+These are model-based propagation bounds; the only extracted-status end-to-end run is the degenerate open-weight run of Appendix~\ref{app:extracted}, which quantifies the gap between the oracle removal channel and a deployable extracted layer.
 
 \begin{table}[h]
 \centering
@@ -234,9 +233,9 @@ Extractor output & $\approx$23\% & 0.78 & --- & 4.1 \\
 \section{Noisy-Extraction Phase Boundary and Error-Injected Simulation}
 \label{app:phase}
 
-\textbf{This is an error-injected simulation, not an extracted-status end-to-end LLM run.}
+\textbf{This is an error-injected simulation, not an extracted-status end-to-end LLM run (the open-weight extracted-status run is Appendix~\ref{app:extracted}).}
 It injects the measured Protocol~P2 extraction-error rates (missed negative-treatment actions $33/162=20.4\%$; action-changing false actions $7/156=4.5\%$; action-date error median 18 days; Appendix~\ref{app:p2}) into the released 100-pair benchmark and 49-authority subgraph (\path{scripts/analyze_extraction_phase.py}; \path{outputs/extraction_phase_summary.*}).
-No model call and no new annotation are made; the withheld per-edge extraction records are needed for a real extracted-status run (\S\ref{sec:limitations}).
+No model call and no new annotation are made here; the original global-graph per-edge extraction records remain withheld (\S\ref{sec:limitations}).
 
 \paragraph{Retrieval-stage Pareto phase boundary.}
 A noisy gate weakly dominates a deterministic comparator iff its expected closed passages cleared are at least the comparator's and its expected open passages falsely dropped are at most the comparator's: sensitivity $s \ge \mathrm{cleared}/21$ and false-closure rate $f \le \mathrm{dropped}/179$.
@@ -305,7 +304,7 @@ Expected extra missed instances from date error: $0.227$ of 21 ($1.08\%$), an or
 \subsection{Noisy-Status End-to-End Sensitivity Sweep and Help/Hurt Thresholds}
 \label{app:noisysens}
 
-No per-edge extractor outputs are stored in this repository (the withheld global graph holds them; Appendix~\ref{app:phase}), so an extracted-status end-to-end LLM run cannot be replayed here.
+The R6 run releases a new 1{,}170-pair open-weight extraction from non-oracle fields (Appendix~\ref{app:extracted}; records in \path{outputs/extracted_status/}); the original global-graph per-edge extractor outputs remain withheld (Appendix~\ref{app:phase}), so no oracle-extractor replay can be built from the released files.
 This appendix instead gives a deterministic, calibrated sensitivity experiment (\path{scripts/analyze_noisy_status_sensitivity.py}; \path{outputs/noisy_status_sensitivity_summary.*}; no model call, no new annotation).
 
 \paragraph{Protocol.}
@@ -367,7 +366,7 @@ Gold-span recall ($s{=}.77$) & 0.393 & 0.268 & 0.0506 & --- & --- \\
 \paragraph{Reading.}
 A prompt-matched validity gate has no extraction-quality threshold at which it starts to help on this benchmark: the removal channel is negative at the oracle and decreases with recall, so better extraction cannot rescue it.
 The positive channel is prompt announcement; at the measured extractor rates that channel's lead survives only while false-closure damage stays below $\approx0.27$ and the false-closure rate below $\approx0.050$, both close to the measured P2 values (0.238 and 0.0449).
-This remains a calibrated propagation model, not a measurement of an extracted-status end-to-end LLM run; the withheld per-edge extraction records are needed for the latter.
+This remains a calibrated propagation model, not a measurement of an extracted-status end-to-end LLM run; the actual extracted-status end-to-end run is the degenerate open-weight run of Appendix~\ref{app:extracted}.
 
 \section{Agentic-Loop and Retriever Ablations}
 \label{app:ablations}
@@ -2095,6 +2094,121 @@ The two 7B open-weight families therefore share the direction of the label chann
 \paragraph{Agreement with the API runs.}
 On seed 0, Mistral-7B agrees with GPT-4o on 0.57--0.70 of decisions ($\kappa$ 0.24--0.44) and with Gemini 3.5 Flash-Lite on 0.57--0.68 ($\kappa$ 0.26--0.39); across the two 7B families the two open-weight directions of the prompt channels differ (announcement $-0.063$ for Mistral against $-0.005$ for Qwen; label $+0.043$ against $-0.069$), so the open-weight evidence supports the mechanism signs (removal $\ge 0$, label shifts toward NO on both) but not a universal prompt-channel effect.
 
+\subsection{Extracted-Status End-to-End Run (Open-Weight, R6)}
+\label{app:extracted}
+
+\paragraph{Protocol and provenance.}
+R6 is pre-registered in \path{extracted_status_r6_protocol.md} (v1) and \path{extracted_status_r6_protocol_v2_openweight.md} (v2; frozen hashes in \path{extracted_status_r6_LOCK_v2.sha256}).
+Stage A re-extracts treatment relations for all $49\times48-12=1{,}170$ ordered authority pairs with $\mathrm{date}(u)>\mathrm{date}(v)$ from the four non-oracle registry fields only (case name, court, decision date, holding); \texttt{validity\_status}, \texttt{treatment\_note}, \texttt{verification}, the graph, interval and query-state tables, and all passage/query labels are masked.
+The primary model is the open-weight \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, free Kaggle T4$\times$2; greedy decoding for extraction; $T{=}0.2$, top-$p{=}0.9$, seeds 0--1 for the classifier); \texttt{Mistral-7B-Instruct-v0.3} (same setting) is the replication; these are the models and decoding of the stored open-weight oracle runs (Appendices~\ref{app:openweight}--\ref{app:openweight_mistral}).
+The v1 paid-API path (GPT-4o/Gemini through OpenRouter) was blocked at authentication (HTTP 401 on inference; zero spend) and was not executed; v2 records the \$0 open-weight pivot. Every result here is \emph{open-weight (non-commercial)}, not GPT-4o and not Gemini.
+The frozen status rule maps \textsc{reverses}/\textsc{vacates}/\textsc{supersedes}/\textsc{not\_followed} to a closing edge, \textsc{narrows} to a narrowing edge and \textsc{distinguishes} to a cautionary edge; the edge date is \texttt{action\_date} when it is a valid date and the source decision date otherwise; a decided target at $t_q$ is closed if any closing edge has date $\le t_q$, else narrowed if any narrowing edge does, else cautionary if any cautionary edge does, else open (an undecided target is open).
+Per-edge records (1{,}170), derived statuses (\path{data/plre_test_100.extracted_status.jsonl}), predictions and summaries are in the supplement (\path{outputs/extracted_status/}); no paid API call was made (spend \$0.00; 920{,}271 input and 110{,}930 output tokens; 15{,}533 s of free T4$\times$2 time).
+
+\paragraph{Stage A: extraction-layer fidelity (H3, descriptive).}
+Qwen2.5-7B produced 251 predicted negative-treatment edges (11 parse failures, 0.94\%, stored as \textsc{none}; relations: 193 \textsc{narrows}, 24 \textsc{vacates}, 24 \textsc{distinguishes}, 8 \textsc{reverses}, 2 \textsc{supersedes}, 0 \textsc{not\_followed}).
+Against the 12 released gold edges, kind-consistent detection has recall $10/12=0.833$ $[0.552,0.953]$ (7/9 closing, 3/3 weakening) but precision $10/251=0.040$ $[0.022,0.072]$, F1 $0.076$: the model over-predicts negative treatment roughly 20-fold (pair match 11/12; exact relation 8/12).
+Point-in-time status on the 243 passage instances reaches accuracy $84/243=0.346$ $[0.289,0.407]$: on 179 oracle-open instances 121 are misclassified (52 closed, 68 narrowed, 1 cautionary), while closed recall is $16/21=0.762$ $[0.549,0.894]$ (false closures 79, missed 5).
+The 1,274 query-state cells agree in $637/1274=0.500$ $[0.473,0.527]$ (closed binary $867/1274=0.681$ $[0.654,0.706]$); at 2025-09-01 only 15/49 registry statuses match.
+By the pre-registered H3 rule (accuracy $<0.50$), this is a \emph{degenerate extraction}: Stage B is read as a lower bound only.
+
+\begin{table}[h]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Match level (12 gold edges) & TP & P & R & F1 \\
+\midrule
+Kind-consistent (primary) & 10 & 0.040 & 0.833 & 0.076 \\
+Pair match (any negative relation) & 11 & 0.044 & 0.917 & 0.084 \\
+Exact relation & 8 & 0.032 & 0.667 & 0.061 \\
+\quad closing (9 gold edges) & 7 & --- & 0.778 & --- \\
+\quad weakening (3 gold edges) & 3 & --- & 1.000 & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stage A edge detection (open-weight Qwen2.5-7B-Instruct 4-bit, 1{,}170 pairs, 251 predicted negative edges). Kind-consistent recall Wilson 95\% CI $[0.552,0.953]$, precision CI $[0.022,0.072]$.}
+\label{tab:extracted_edges}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Oracle $\backslash$ extracted & open & narrowed & cautionary & closed \\
+\midrule
+open & 58 & 68 & 1 & 52 \\
+narrowed & 2 & 10 & 0 & 24 \\
+cautionary & 0 & 4 & 0 & 3 \\
+closed & 1 & 4 & 0 & 16 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stage A point-in-time status on the 243 passage instances: extracted status (columns) vs.\ oracle passage status (rows). Overall accuracy $0.346$ $[0.289,0.407]$; closed recall $16/21=0.762$; 79 false closures among 179 open instances.}
+\label{tab:extracted_status}
+\end{table}
+
+\paragraph{Stage B: end-to-end inference on the extracted-status file.}
+On the Qwen2.5-7B extracted-status file (pooled seeds 0--1, $n=200$ pair-observations), gate only matched reaches F1 $0.793$ $[P\,0.821, R\,0.767]$ against no gate $0.855$, gate only $0.774$ and \sysname{} Full $0.712$; the oracle-status reference of the same stored runs is matched $0.862$, gate only $0.864$, Full $0.814$, no gate $0.855$ (Table~\ref{tab:extracted_conditions}).
+The pre-registered primary endpoint E1 is $\Delta$F1 $=-0.0616$, dispute-cluster 95\% CI $[-0.1077,-0.0230]$, 90\% CI $[-0.1000,-0.0284]$, TOST $p=0.192$ at $\pm0.08$ (smallest supported margin $0.100$), sign-flip $p=1.000$ ($D=4$), pair McNemar $p=1.000$ ($b/c=8/9$; 5 fixed / 12 broken).
+The pre-registered H1 decision is therefore a \emph{negative effect} (95\% CI below 0 and outside the $\pm0.08$ band): on this degenerate open-weight layer the extracted gate lowers F1 relative to no gate.
+All 17 flips occur among the 126/200 pair-observations whose shown passages differ (0/74 identical-input cells changed), so passage removal rather than decoding noise drives the difference.
+H2 passes: extracted minus oracle gate only matched (seed 0) is $-0.0702$ $[-0.1464,-0.0147]$, one-sided 95\% upper bound $-0.0192\le 0$ (seed 1 $-0.0678$, upper $-0.0183$; seeds 0--1 pooled $-0.0690$, upper $-0.0342$).
+Exploratory contrasts: extracted gate only (announced) vs.\ no gate $-0.0810$ $[-0.1587,-0.0032]$ (sign-flip $p=0.008$, $D=12$); extracted Full vs.\ no gate $-0.1428$ $[-0.2369,-0.0524]$; extracted label display (Full vs.\ gate only) $-0.0619$ $[-0.1629,+0.0278]$ (Table~\ref{tab:extracted_contrasts}).
+The oracle Qwen matched-vs.-no-gate contrast is $+0.0074$ $[+0.0000,+0.0259]$ (TOST passes, margin $0.022$), reproducing the small neutral gate effect on the curated status layer.
+The Mistral-7B-Instruct-v0.3 replication is neutral: extracted matched $0.590$ vs.\ no gate $0.596$ ($\Delta$F1 $-0.0056$ $[-0.0515,+0.0373]$, TOST $p=0.002$, smallest margin $0.044$; Full $-0.0063$ $[-0.0506,+0.0401]$); its H2 upper-bound check does not pass (seed 0 upper $+0.0155$, seed 1 $+0.0216$), partly because its base F1 ($\approx0.60$, high recall / low precision) leaves little room for passage removal to change decisions.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Condition (pooled seeds 0--1, $n=200$) & Qwen oracle & Qwen extracted & Mistral oracle & Mistral extracted \\
+\midrule
+gate only matched & 0.862 & 0.793 & 0.617 & 0.590 \\
+gate only (announced) & 0.864 & 0.774 & 0.552 & --- \\
+\sysname{} Full (gate $+$ labels) & 0.814 & 0.712 & 0.596 & 0.589 \\
+no gate & 0.855 & 0.855 & 0.596 & 0.596 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stage B end-to-end \plre{} F1 on the oracle vs.\ the extracted-status file (open-weight, 4-bit; extracted Qwen seed-0/1 matched $0.807/0.780$). No gate is status-invariant and uses the stored run; its stale-pair rate rises from 0.08 to 0.36 (Qwen) and 0.11 to 0.30 (Mistral) because the extracted file marks 95 passage instances closed vs.\ 21 oracle-closed.}
+\label{tab:extracted_conditions}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Contrast (dispute-cluster bootstrap, 10{,}000) & $\Delta$F1 & 95\% CI & TOST $p$ ($\pm0.08$) & sign-flip $p$ ($D$) \\
+\midrule
+\textbf{E1} Qwen extracted matched $-$ no gate & $-0.0616$ & $[-0.1077,-0.0230]$ & 0.192 & 1.000 (4) \\
+\quad Qwen seed 0 / seed 1 & $-0.0702$ / $-0.0537$ & $[-0.146,-0.015]$ / $[-0.117,+0.000]$ & --- & --- \\
+\textbf{H2} Qwen extracted $-$ oracle matched (s0) & $-0.0702$ & $[-0.1464,-0.0147]$ & upper $-0.0192$ & PASS \\
+Qwen extracted gate only $-$ no gate & $-0.0810$ & $[-0.1587,-0.0032]$ & 0.504 & 0.008 (12) \\
+Qwen extracted Full $-$ no gate & $-0.1428$ & $[-0.2369,-0.0524]$ & 0.914 & 1.000 (12) \\
+Qwen oracle matched $-$ no gate & $+0.0074$ & $[+0.0000,+0.0259]$ & 0.0001 & 1.000 (1) \\
+Mistral extracted matched $-$ no gate & $-0.0056$ & $[-0.0515,+0.0373]$ & 0.002 & 0.508 (10) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stage B pre-registered contrasts (open-weight). E1 is the confirmatory endpoint; H2 passes its one-sided upper-bound criterion (95th percentile $\le0$; pooled seeds 0--1 $-0.0690$, upper $-0.0342$). Mistral H2 fails the criterion (seed 0 upper $+0.0155$; seed 1 $+0.0216$).}
+\label{tab:extracted_contrasts}
+\end{table}
+
+\paragraph{Verdicts and reading.}
+Pre-registered decisions: H1 (E1 TOST/equivalence) is \emph{not passed} and the 95\% CI indicates a negative effect; H2 (upper-bound consistency) \emph{passes}; H3 is \emph{degenerate} ($0.346<0.50$).
+Read as a lower bound: a free 7B open-weight extractor seeing only four registry fields does not reproduce the curated validity layer (it predicts 251 negative edges for 12 released gold edges) and its gate loses F1 on Qwen2.5-7B while being neutral on Mistral.
+This does not evaluate the paid GPT-4o/Gemini extractor (not executed; authentication blocked) or the full-text P2 pipeline (0.88 accuracy; Appendix~\ref{app:p2}); the oracle gate remains the upper bound (Appendix~\ref{app:propagation}), and extracted-status evidence at full-extractor quality remains open.
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 
@@ -2652,6 +2766,7 @@ Nothing in the supplement depends on the withheld or lost data: the primary cont
 For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the query-state table at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
 The release therefore reproduces the full primary 100-pair benchmark (pairs, labels, predictions, metrics and 49-authority subgraph checks) and the prospective single-look analysis (Appendix~\ref{app:prospective}), but cannot reproduce VIGIL-Dataset-level claims (1{,}247 dockets), the global graph, the 600 gold spans or P2 citator-content agreement (withheld; Table~\ref{tab:availability}).
 The supplement also commits the frozen prospective set (VIGIL-SUPPORT-GATE-PROSPECTIVE-SET-v1): 100 candidate pairs with proposed labels, 28 new dispute clusters, 30 new CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), the protocol and the freeze manifest; the four prospective prediction files, summary and analysis script are in the supplement.
+R6 adds the derived \path{data/plre_test_100.extracted_status.jsonl} (committed) and an open-weight 1{,}170-pair per-edge extraction with its derived statuses, Stage B predictions and summaries under \path{outputs/extracted_status/} in the supplement (Appendix~\ref{app:extracted}); this is a new extraction from non-oracle fields, not the withheld global-graph extractor.
 Reproducible boundary, in two parts: (i) the primary benchmark is reproducible from the committed 100-pair confirmed set, the 49-authority subgraph (49 nodes, 9 closing $+$ 3 weakening edges, 1,274 query-state rows, 27 disputes) and the stored predictions; (ii) the prospective set is reproducible from the committed candidate file, 30-authority registry, 28 dispute clusters, freeze manifest and the supplement predictions (Qwen2.5-7B-Instruct seed 0).
 Outside that boundary: VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, splits, annotation guidelines, and the 600 hand-labeled gold citation spans (no span table, annotator count, guideline file or IAA statistic is retained) are withheld at publication; the 372-pair test file and predictions are lost on a failed disk (Table~\ref{tab:plre}, not evidence); P2 citator content is never redistributed.
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.

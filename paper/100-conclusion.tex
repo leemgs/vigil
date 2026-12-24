@@ -2,7 +2,7 @@
 \label{sec:conclusion}
 
 We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened only when its closer is closed (Observation~\ref{obs:nonmonotone}; iff a two-hop active closing chain exists, Proposition~\ref{prop:reinst}).
-On the 100-pair benchmark (27 disputes, 30 positives, author-confirmed labels), the unannounced-prompt control detects no large removal gain; the gate-only advantage is not reproduced under the matched prompt (0.853 vs.\ 0.857; prompt-only 1 fixed / 4 broken, $p=1.00$), consistent with prompt framing and decoding noise; \sysname{} Full (0.806) is below no gate (0.857) as a point estimate (pair $p=0.302$; sign-flip $p=0.375$, $D=5$): a negative result.
+On the 100-pair benchmark (27 disputes, 30 positives, author-confirmed labels), the unannounced-prompt control detects no large removal gain; the gate-only advantage is not reproduced under the matched prompt (0.853 vs.\ 0.857; prompt-only 1 fixed / 4 broken, $p=1.00$); \sysname{} Full (0.806) is below no gate (0.857) as a point estimate (pair $p=0.302$; sign-flip $p=0.375$, $D=5$): a negative result.
 The exploratory support gate ($+0.038$ post hoc; 258 gold-NO flips) failed its pre-registered replication ($\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention) through a status-semantics mismatch (all 81 flips narrowed-only).
-No training-free external baseline exceeds F1 0.533, and a prompt-matched noisy gate never overtakes no gate or the date filter at any accuracy (Appendices~\ref{app:external}, \ref{app:noisysens}); only the oracle closed-status gate (and equal full gate) clears all 21 released-closed instances with no open false drop.
-Validity belongs on the case graph, not a prompt label; extracted-status testing remains open.
+No training-free external baseline exceeds F1 0.533 (Appendix~\ref{app:external}); only the oracle closed-status gate clears all 21 released-closed instances with no open false drop.
+Validity belongs on the case graph, not a prompt label; an open-weight extracted-status rerun is degenerate (Appendix~\ref{app:extracted}), leaving paid-model testing open.

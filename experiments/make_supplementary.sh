@@ -71,6 +71,15 @@ fi
 cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
 # Anonymous data/graph card and the one-command reproduction script.
 cp "$SRC/DATA_AND_GRAPH_CARD.md" "$SRC/reproduce_vigil.py" "$ROOT/" 2>/dev/null || true
+# R6 extracted-status pre-registrations, frozen locks and the Kaggle notebook.
+for f in "$SRC"/extracted_status_r6_protocol.md "$SRC"/extracted_status_r6_protocol_v2_openweight.md \
+         "$SRC"/extracted_status_r6_LOCK.sha256 "$SRC"/extracted_status_r6_LOCK_v2.sha256; do
+  [[ -e "$f" ]] && cp "$f" "$ROOT/"
+done
+if [[ -d "$SRC/notebooks" ]]; then
+  mkdir -p "$ROOT/notebooks"
+  cp "$SRC"/notebooks/*.ipynb "$ROOT/notebooks/" 2>/dev/null || true
+fi
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
   mkdir -p "$ROOT/extra"
   cp -r "$d" "$ROOT/extra/$(basename "$d")"
@@ -145,6 +154,22 @@ if [[ -d "$ROUNDIR" ]]; then
         [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/prospective/qwen2.5-7b-instruct-prospective/"
       done
     done
+  fi
+  # R6 open-weight extracted-status run (Stage A records, derived sidecars,
+  # Stage B predictions, analysis summaries, run info and deviations).
+  if [[ -d "$ROUNDIR/extracted_status" ]]; then
+    mkdir -p "$ROOT/outputs/extracted_status"
+    for pat in 'edge_extractions.jsonl' 'edge_extraction_run_meta.json' 'edge_extraction_prompt.txt' \
+               'extracted_status_instances.csv' 'extracted_query_states.csv' 'extracted_edges.csv' \
+               'derive_meta.json' 'DEVIATIONS.md'; do
+      for f in "$ROUNDIR/extracted_status"/$pat; do
+        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/extracted_status/"
+      done
+    done
+    if [[ -d "$ROUNDIR/extracted_status/openweight" ]]; then
+      mkdir -p "$ROOT/outputs/extracted_status/openweight"
+      cp -r "$ROUNDIR/extracted_status/openweight/"/. "$ROOT/outputs/extracted_status/openweight/" 2>/dev/null || true
+    fi
   fi
 fi
 
