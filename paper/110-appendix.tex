@@ -2561,7 +2561,7 @@ Then $F1_{\mathrm{gated}}=2(\mathrm{TP}-k_Y)/(D-k_Y-k_N)$, so
 \]
 where $R=(\mathrm{FP}+\mathrm{FN})/\mathrm{TP}$ and $p=k_N/(k_N+k_Y)$; the break-even number of gold-YES losses is $k_Y^*=k_N/(1+R)$.
 This is an identity with no fitted parameter; it holds exactly on all 61 full in-sample runs and on all 4 prospective runs, and predicts the sign of $\Delta$F1 in every run with flips (70/70).
-In sample every run has $p=1.000$ (258/258 gold-NO flips) against $p^*\in[0.545,0.729]$; the smallest integer $k_Y$ erasing the gain is 1--3, while the prospective runs supply 8--12.
+In sample every full run has $p=1.000$ (257/257 flips in the 61 full runs; 258/258 over all 66 stored runs) against $p^*\in[0.545,0.729]$; the smallest integer $k_Y$ erasing the gain ranges from 1 to 5 (median 3), while the prospective runs supply 8--12.
 Prospectively $p=0.469$ lies below every $p^*\in[0.624,0.667]$ (Table~\ref{tab:sgopcond_prosp}).
 
 \begin{table}[h]
