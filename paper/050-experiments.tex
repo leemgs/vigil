@@ -36,14 +36,14 @@ With 27 disputes the 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design})
 \toprule
 Condition & P & R & F1 & Stale & $\Delta$F1 vs.\ Full \\
 \midrule
-\sysname{} Full (gate $+$ labels) & 0.690 & 0.967 & 0.806 & 0.0 & --- \\
-Closed-status gate only (21/243) & 0.811 & 1.000 & \textbf{0.896} & 0.0 & $+0.090$ $[+0.023, +0.174]$ \\
-Full interval gate, Eq.~\eqref{eq:gate} (32/243) & 0.811 & 1.000 & \textbf{0.896} & 0.0 & $+0.090$ $[+0.023, +0.174]$ \\
-Gate only, matched prompt & 0.763 & 0.967 & 0.853 & 0.0 & $+0.047$ $[+0.000, +0.110]$ \\
-No gate & 0.750 & 1.000 & 0.857 & 0.9 & $+0.052$ $[-0.012, +0.127]$ \\
-Date filter only & 0.769 & 1.000 & 0.870 & 0.8 & $+0.064$ $[+0.003, +0.136]$ \\
-Post-hoc filter & 0.769 & 1.000 & 0.870 & 0.0 & $+0.064$ $[+0.005, +0.136]$ \\
-B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.4 & $+0.090$ $[+0.032, +0.164]$ \\
+\sysname{} Full (gate $+$ labels) & 0.690 & 0.967 & 0.806 & 0.00 & --- \\
+Closed-status gate only (21/243) & 0.811 & 1.000 & \textbf{0.896} & 0.00 & $+0.090$ $[+0.023, +0.174]$ \\
+Full interval gate, Eq.~\eqref{eq:gate} (32/243) & 0.811 & 1.000 & \textbf{0.896} & 0.00 & $+0.090$ $[+0.023, +0.174]$ \\
+Gate only, matched prompt & 0.763 & 0.967 & 0.853 & 0.00 & $+0.047$ $[+0.000, +0.110]$ \\
+No gate & 0.750 & 1.000 & 0.857 & 0.93 & $+0.052$ $[-0.012, +0.127]$ \\
+Date filter only & 0.769 & 1.000 & 0.870 & 0.85 & $+0.064$ $[+0.003, +0.136]$ \\
+Post-hoc filter & 0.769 & 1.000 & 0.870 & 0.00 & $+0.064$ $[+0.005, +0.136]$ \\
+B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.41 & $+0.090$ $[+0.032, +0.164]$ \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -92,7 +92,7 @@ Date filter / prompt-only ($\alpha{=}1$); $\alpha^{*}$ to cross & .870 / .900; .
 Pooled over seeds, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$) while Gemini 3.5 Flash-Lite shows none: an unreliable framing cue (Observation~\ref{obs:labels}).
 
 \paragraph{Exploratory post hoc support gate (not in the prompt-matched comparison).}
-On the 66 stored runs (Appendix~\ref{app:prospective}), the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 and 0.896$\to$0.938.
+On the 66 stored runs (Appendix~\ref{app:channels}), the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO: at seed 0 GPT-4o F1 rises 0.806$\to$0.841 and 0.896$\to$0.938.
 Dispute-level resampling keeps the gain (cluster-bootstrap $\Delta$F1 $+0.038$ $[+0.001,+0.090]$), but it sits on zero-open cited support: requiring $\ge 2$ open authorities gives $-0.293$; weakening \texttt{t\_bartz\_2025} gives $-0.005$; median 3 wrong gold-YES abstentions erase it (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
 
 \paragraph{Pre-registered prospective test: failed replication.}

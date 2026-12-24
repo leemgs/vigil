@@ -318,9 +318,9 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification (round 27, 2026-12-24):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
-on a bare clone); `pdflatex` 3-pass 69 pages, Conclusion ends on page 8, Limitations starts on
-page 9, 0 overfull, 0 undefined references;
+**Latest verification (round 28, 2026-12-24):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
+on a bare clone); `pdflatex` 3-pass 67 pages, Conclusion ends on page 8, Limitations starts on
+page 9 (ends p.10), 0 overfull, 0 undefined references;
 `reproduce_vigil.py --mode full` 387/387 (after the two generator commands above) and
 `--mode bare` 54/54; `aclpubcheck -p long` (final mode) All Clear;
 `make_supplementary.sh` anonymous supplement rebuilt with 0 scan hits.

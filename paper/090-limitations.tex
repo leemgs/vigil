@@ -1,89 +1,56 @@
 \section*{Limitations}
 \label{sec:limitations}
-% The run-in \paragraph before-skip is tightened inside this unnumbered
-% section only (\begingroup ... \endgroup): it lets Limitations end on
-% page 10 and Ethical Considerations start on page 11 without changing any
-% sentence's content. Pages 1--8 (main text) are untouched.
+% Run-in \paragraph spacing is tightened inside this unnumbered section only;
+% all results, analyses and derivations live in the main body or the appendices,
+% and this section states limitations with cross-references only (ARR 2.c).
 \begingroup\makeatletter
 \def\paragraph{\@startsection{paragraph}{4}{\z@}{0.2ex plus 0.1ex minus .05ex}{-1em}{\normalsize\bfseries}}
 \makeatother
 
 \paragraph{Scope of the claims.}
-Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control detects no large gate gain; the gate-only gain is not reproduced under the matched prompt (0.853 vs.\ 0.857 at seed 0; removal 3 vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$; prompt-only 3/2, pair and dispute $p=1.00$) and is consistent with prompt framing plus decoding noise, and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$, descriptive; not significant at the dispute level: $p=0.055$/$0.094$, \S\ref{sec:controlled}).
-VIGIL-Dataset (1{,}247 dockets) is not used in any primary \plre{} experiment; the only quantitative dataset-level results are small appendix studies (severity macro-F1, $n=82$; report ratings, $n=15$, 75 reports) that make no significance claim (Appendix~\ref{app:triage}).
+Our claims are a relational formalization and a strict counterfactual audit; the primary result is a negative one: on the 100-pair benchmark the unannounced-prompt control detects no large gate gain, the gate-only gain is not reproduced under the matched prompt and is consistent with prompt framing plus decoding noise, and \sysname{} Full falls below no gate (\S\ref{sec:controlled}).
+VIGIL-Dataset is not used in any primary \plre{} experiment; its quantitative results are small appendix studies that make no significance claim (Appendix~\ref{app:triage}).
 
 \paragraph{Statistical uncertainty and power.}
-Inference uses the dispute (27 clusters) as the primary unit: cluster bootstrap CIs, sign-flip $p$ ($D=5$--10), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendix~\ref{app:generalization}).
-The announced prompt ($p=0.055$, $D=8$) and GPT-4o label display ($p=0.094$, $D=7$) are not significant; pair-level exact McNemar $p$ is descriptive only.
-With 100 pairs, 30 positives, two seeds, four replications sharing 27 disputes and $D=5$--10, paired intervals are $\approx 0.1$ wide: only a large removal gain is detectable (80\% power: 9--15 points pair-level, 9--18 dispute-level; Appendix~\ref{app:dispute_clustered}).
-No equivalence (TOST) margin was pre-specified, so no confirmatory equivalence claim is made: with $D=8$/$7$ and a 9--18-point MDE the design cannot support a small-margin equivalence conclusion; a post hoc TOST at declared margins (Table~\ref{tab:tost}) supports $\pm5$ points for matched removal (smallest margin 3.8) but only $\pm10$ for the announced prompt (8.5) and $\pm16$ for the GPT-4o label display (16.1), so the finding is ``no detected gain'', not equivalence.
-Cross-model runs (a second Gemini seed; partial coverage for three API open-weight models; two local five-seed 4-bit 7B replications; Appendices~\ref{app:crossmodel}, \ref{app:openweight}) are cross-validation, not independent human adjudication.
+Inference uses the dispute cluster as the primary unit; cluster-bootstrap intervals, sign-flip tests, the 80\%-power MDE and post hoc TOST at declared margins are reported in \S\ref{sec:controlled} and Appendix~\ref{app:dispute_clustered}.
+The design detects only a large removal gain, and because no equivalence margin was pre-specified the TOST results are descriptive: the finding is ``no detected gain'', not equivalence.
+Cross-model and open-weight runs are cross-validation, not independent human adjudication (Appendices~\ref{app:crossmodel}, \ref{app:openweight}).
 
 \paragraph{Labels and what the 100-pair set can stand in for.}
-All labels were proposed and confirmed by the authors (one author, 2026-12-15: 100/100 confirmed, 0 proposals changed, 29 notes; proposal file and review sheet released): human-only but single-reviewer author confirmation, not independent adjudication, so a reading that follows the authors' expectations cannot be excluded.
-One blind annotator labeled the released 50-pair kit (49 of 50, accuracy 0.980, $\kappa=0.953$; Appendix~\ref{app:blind})---a single rater on half the set; independent multi-annotator adjudication remains outstanding.
-A frozen 100-pair, 2--3-annotator blind packet with SHA-256 checksums (Appendix~\ref{app:humanprotocol}; blank kit files in the anonymous supplement, key excluded) has 0 independent human responses to date.
-The 372-pair labels have annotator provenance but no recoverable per-pair record (\S\ref{sec:rq1}'s $\kappa=0.71$ has undocumented sample and raters).
-The harness makes single calls over two to four passages with no chaining, triage or loop; Eq.~\eqref{eq:gate}'s weighting was tuned in the loop, and the label condition is a stand-in for it.
+All labels of the primary set were proposed and confirmed by one author, not by independent adjudication; a single blind annotator labeled the released 50-pair kit, and the frozen 100-pair multi-annotator blind packet has no independent human responses to date (\S\ref{sec:plre_recovery}; Appendix~\ref{app:humanprotocol}).
+The 372-pair labels have annotator provenance but no recoverable per-pair record, and their agreement statistic has an undocumented sample and raters (Appendix~\ref{app:scope}).
+The evaluated harness makes single calls over two to four passages with no chaining, triage or loop; Eq.~\eqref{eq:gate}'s numeric weighting was tuned in the loop and is represented only by prompt-level status labels (\S\ref{sec:controlled}).
 
 \paragraph{Recoverability.}
-The 372 held-out \plre{} pairs and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence pre-loss record, not recomputable here and not merged with the primary benchmark.
-The release reproduces the primary benchmark (100-pair set, predictions, 49-authority subgraph, scripts) and the prospective 100-pair/28-dispute set (30 new authorities, freeze manifest, predictions), but not VIGIL-Dataset-level results, the global 1{,}812-node graph or the 600 gold spans; VIGIL-Dataset (1{,}247 dockets), splits, guidelines, the global graph and the spans are withheld until publication, and P2 citator content (product name omitted) for licensing.
+The 372 held-out \plre{} pairs and predictions were lost on a failed disk, so the pre-loss record is not evidence and is not merged with the primary benchmark (\S\ref{sec:rq1}).
+The release reproduces the primary benchmark and the prospective set, but VIGIL-Dataset, splits, guidelines, the global graph, the gold spans and the P2 citator content remain withheld (Appendix~\ref{app:availability}).
 
 \paragraph{Support gate and temporal controls.}
-The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard: a one-directional, in-sample rule applied offline to 66 stored runs (61 full, 5 partial), formulated after viewing the label-effect records (Appendix~\ref{app:channels}).
-Its 258 flips are all gold-NO, but the gain lives entirely on zero-open cited support: requiring $\ge 2$ open authorities gives mean $\Delta$F1 $-0.293$ (61/61 runs negative) and abstention precision falls from 1.000 ($o=0$) to 0.385 ($o=1$; Appendix~\ref{app:gate_sensitivity}).
-Single-authority weakening of \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.005$); reclassifying \texttt{d\_garcia\_2025} in the three single-open gold-YES pairs gives $-0.004$; and a median of 3 wrong gold-YES abstentions erases the gain against a median of 18 single-open gold-YES answers per run (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
-In the pre-registered single look (100 new pairs, 28 disputes; Qwen2.5-7B-Instruct 4-bit, seed 0; proposed labels; no closed distractor), the gate meets none of its four acceptance criteria: mean $\Delta$F1 $-0.0943$ (dispute-cluster CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$), gold-YES false abstention 43/168 $=25.60\%$ (ceiling $2\%$), and F1 falls in all systems; all 81 flips cite only narrowed authority(ies); the 9 calibration-split gold-YES flips cite only \texttt{t\_google\_genai\_2025} (Appendix~\ref{app:prospective}). A single seed and 4-bit model limit generality.
-The prospective labels remain \texttt{proposed} (42 YES/58 NO; no author confirmation recorded at submission), so the $25.60\%$ and $-0.0943$ figures are conditional on the proposed labels; a post hoc label-flip sensitivity analysis (Appendix~\ref{app:prospective}) finds that no single-label flip recovers any criterion, at least 5/11/3 helpful relabels would be needed for $\Delta$F1 $>0$ / gold-YES FA $\le2\%$ / zero calibration flips, and even the most favourable 12-pair relabeling still fails the sign-flip criterion ($p=0.0625$, $D=5$).
-The frozen rule (SHA-256 \texttt{4953d204\ldots}) and protocol are in Appendix~\ref{app:prospective}.
-The prospective failure mechanism is a status-semantics mismatch: all 81 flips cite only narrowed authorities whose core exposure claims survived (38/81 gold-NO, purity 46.9\%); relaxing the support predicate to open-or-narrowed gives 0 flips ($\Delta$F1 0), and a post hoc pair-level no-open guard gives +0.0169 with 0 gold-YES abstentions but $D=2$ (Appendix~\ref{app:prospmech}). Any refined rule is exploratory and needs a new pre-registered test.
-The exact sign condition is flip purity $p>(1+R)/(2+R)$; prospective purity $0.469$ lies below every $p^*$ ($0.624$--$0.667$), and no in-sample-calibrated rule anticipates the collapse (purity variance zero; Appendix~\ref{app:sgopcond}).
-The release adds anonymized aggregate extractor summary tables (per-relation P/R/F1 and P2 action counts; no citator content) and a package audit separating packagable from licensing- and publication-withheld artifacts (Appendix~\ref{app:package}).
+The support gate (Eq.~\eqref{eq:support}) is an exploratory post hoc safeguard formulated after viewing the label-effect records; its in-sample sensitivity, calibration and operating-condition analyses are in Appendices~\ref{app:channels}, \ref{app:sgopcond} and \ref{app:gate_sensitivity}, and its pre-registered prospective single look failed replication (Appendices~\ref{app:prospective}, \ref{app:prospmech}).
+The prospective result is conditional on proposed labels, a single seed and one 4-bit model (Appendix~\ref{app:prospective}).
 ``No gate $+$ support gate'' is an oracle-status check, not a prompt-matched condition (Table~\ref{tab:support}).
-Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
-
-\paragraph{Registry time consistency and non-monotonic validity.}
-No actual reinstatement chain exists at the 26 query dates (grounded validity equals interval closure on all 243 passage instances; maximum depth 1), so Observation~\ref{obs:nonmonotone} rests on a 32-scenario simulation; the released statuses are ex-post closures with one premature closure (1/21: \texttt{t\_rawstory\_2024b}, $t_q$ 2024-12-01, closing edge 2025-02-20), which is included among the 21 closed passages that the oracle gate and the comparator audit treat as closed; dated closure leaves 20 closed instances, matches 242/243 statuses and changes no decision (Appendix~\ref{app:algebra}).
-The 21 release-closed instances partition by closing source as Oracle 10, Andersen 4, Gonzalez 3, Intercept 2, Fox News 2 (Table~\ref{tab:algebra_edges}); the full Eq.~(3) gate also excludes 11 post-query open passages (32/243 released; 31/243 dated) with identical decisions (Appendix~\ref{app:fullint}).
+The released statuses are ex-post closures with one premature closure; dated closure and the non-monotonicity simulation are reported in Appendix~\ref{app:algebra}.
 
 \paragraph{Baselines and noisy-extraction bounds.}
-External lexical (TF-IDF, BM25 query variants), retrieval (BM25), temporal (recency-decay; date-window BM25 at 1--10 years), citation-graph (PageRank, in-degree), rule-stance, zero-shot pretrained-NLI (MiniLM cross-encoder), oracle-validity hybrid and leave-one-dispute-out calibrated baselines were run on the reproducible 100-pair benchmark (Appendix~\ref{app:external}): no training-free baseline exceeds F1 0.533 (date-window BM25) and the best oracle-validity LODO stack reaches 0.657, not distinguishable from \sysname{} Full (paired exact McNemar $p=0.16$); no claim against prior methods is made. LegalBERT NLI (not available offline; the MiniLM cross-encoder is used instead) and an LLM RAG-only baseline were not run, and the pre-loss 372-pair comparisons (Table~\ref{tab:plre}) remain non-evidence.
-A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) shows the oracle closed-status gate is exact (21/21 released-closed instances cleared, one a premature ex-post closure and 20 under dated closure, 0 open drops), and the full Eq.~(3) interval gate (32/243; 31 dated) gives identical decisions (Appendix~\ref{app:fullint}), while the exact-date filter clears 0/21 (11 open drops), BM25 top-$k$ 10/21 (29), recency-decay ($\lambda=1$) 17/21 (13 pairs), and citation-only (CourtListener: 1 of 5 decisions) 10/21 (0).
-Gate only ties B5 at seed-0 F1 0.896: efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy; token-matched refinement and learned temporal re-rankers remain unrun, and B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
-Gate conditions use the oracle closed-status gate through the whole primary benchmark: those numbers are an upper bound for a deployable gate, not its end-to-end accuracy; an extracted-status run on the 100 pairs is not reported (the per-edge extraction records belong to the withheld global graph; \S\ref{sec:controlled}, Appendix~\ref{app:propagation}), and an exact expected-confusion sweep over the measured P2 rates shows a prompt-matched gate never overtakes no gate or the date filter at any accuracy (Appendix~\ref{app:noisysens}).
-An error-injected simulation (not an extracted-status LLM run) from the measured P2 rates (20.4\% missed, 4.5\% false actions; action-date error median 18 days) at the P2 point gives expected F1 0.854 (no false-drop damage) or 0.830 (date-filter upper-bound damage $\delta{=}0.238$), with 4.3 of 21 closed passages left in context and 8.0 of 179 open passages dropped (Appendix~\ref{app:propagation}, \ref{app:phase}).
-A prompt-matched removal gate never overtakes the date filter at any extraction sensitivity (max 0.857 $<$ 0.870): crossing needs prompt-announcement strength 0.29--0.39; at the retrieval stage the P2 point dominates date/BM25/hybrids, sits 1.4 sensitivity points below the recency-decay threshold (0.810), and date error adds only 0.23 of 21 instances.
+External baselines, the retrieval-stage comparator audit, and the error-injected and expected-confusion bounds on a noisy gate are reported in Appendices~\ref{app:propagation}, \ref{app:phase}, \ref{app:noisysens}, \ref{app:baselines} and \ref{app:external}.
+Gate conditions use an oracle closed-status gate and are therefore an upper bound for a deployable gate: an extracted-status end-to-end run is not reported (\S\ref{sec:controlled}).
+LegalBERT NLI and an LLM RAG-only baseline were not run, and token-matched refinement and learned temporal re-rankers remain future work (\S\ref{sec:setup}).
 
-\paragraph{Mechanism caveats.}
-In the single-call harness, gate only reaches F1 0.896 vs.\ 0.857 at seed 0 while the label-carrying condition reaches 0.806 with 13 false positives among the 70 negative pairs; the gate removes a closed authority from the retrieved set (Appendices~\ref{app:label}, \ref{app:mechanism}).
-Label tokens and prompt change together, so the label contrast is prompt-bound; it reverses or disappears on Gemini 3.5 Flash-Lite, and the GPT-4o direction is consistent with the record rather than model-independent (Appendix~\ref{app:crossmodel}).
-On the 80 identical-passage pairs, matched removal changes no decision (Appendix~\ref{app:matched}).
-
-\paragraph{Weighting operator and stale-citation paths.}
-In the pre-loss 372-pair record (not evidence; excluded from primary claims), the reported stale-citation change under removed weighting (Table~\ref{tab:plre}) cannot be recomputed because the logs are lost; Eq.~\eqref{eq:gate} excludes closed authorities independently of $w(\cdot)$.
-On the released candidate lists the indicator removes 21 closed passages in 20 pairs, while $w(\cdot)$ changes the top surviving authority in 14 pairs and the order in 15, never ranking a weakened precedent above an open one (Appendix~\ref{app:weighting}).
-The 1{,}812-node graph needed to measure chaining exposure is not part of this release.
-
-\paragraph{Distractor composition and split structure.}
-Stale-authority distractors are 19.7\% of \plre{} pairs by design; on the 80 non-distractor pairs no passage is closed and the gate-only vs.\ no-gate difference is prompt or decoding variation (Appendix~\ref{app:mechanism}).
-Splits are stratified by year and litigation type, not dispute identity, so related dockets can cross the train/test boundary; a dispute-blocked re-split remains future work.
-Leave-one-archetype-out and dispute-blocked checks keep the direction of every non-null contrast but show its instability (LOAO transfer is stable on GPT-4o and not on Gemini seed 1; Appendix~\ref{app:generalization}, \ref{app:loao_decomp}).
-27 disputes supply the 100 pairs; the top three defendants (Google, Meta, Anthropic) cover 44 and removing them keeps every direction but halves power (Appendix~\ref{app:defendant}).
+\paragraph{Mechanism caveats, weighting, and split structure.}
+The label contrast changes label tokens and prompt wording together, so it is prompt-bound and model-dependent (\S\ref{sec:controlled}; Appendix~\ref{app:crossmodel}).
+The reach of the weighting operator and the stale-citation entry paths are audited in Appendix~\ref{app:weighting}.
+Distractor composition, split structure, leave-one-archetype-out instability and top-defendant concentration are reported in Appendices~\ref{app:mechanism}, \ref{app:generalization}, \ref{app:loao_decomp} and \ref{app:defendant}.
 
 \paragraph{Extractor quality, transfer, raters, and jurisdiction.}
-Negative-treatment recall is 0.77 on gold spans (citator missed-action rate 20.4\%), and a closing-edge miss reads a closed authority as open, invisible to $w(\cdot)$.
-The 600 gold spans were hand-labeled by the annotation team and adjudicated on disagreement, but the retained label record has no annotator count, guideline file or IAA statistic, and the spans and per-span predictions are not in the anonymous release (Appendix~\ref{app:edge}); the 0.80 extraction F1 therefore rests on an undocumented-agreement, unreleased reference, and span-cluster confidence intervals for its P/R/F1 cannot be recomputed (P2 positive counts give indicative 95\% Wilson intervals: precision 0.83 [0.76, 0.88], recall 0.80 [0.73, 0.85]).
-Protocol~P1 (external-stack transfer) is a pilot only and misses its acceptance criterion (Appendix~\ref{app:p1}).
-Annotators and report raters were institutional staff; conformal coverage weakens under temporal shift; the dataset is U.S.-federal and skewed toward large defendants (top three 41.3\%), and transfer to other jurisdictions or regulatory corpora is untested.
+The gold-span reference was hand-labeled and adjudicated, but the retained record has no annotator count, guideline file or IAA statistic, and the spans and per-span predictions are not in the anonymous release, so the extraction F1 cannot be independently verified (Appendix~\ref{app:edge}).
+Protocol~P1 is a pilot that misses its acceptance criterion (Appendix~\ref{app:p1}).
+Annotators and report raters were institutional staff; conformal coverage weakens under temporal shift (Appendix~\ref{app:theory}), the dataset is U.S.-federal and skewed toward large defendants, and transfer to other jurisdictions or regulatory corpora is untested (\S\ref{sec:dataset}).
 
 \paragraph{Registry audit.}
-A CourtListener API audit (Appendix~\ref{app:audit}) resolves 39 of 49 registry authorities; after corrections all 39 match on date, court and docket, and none changes any pair's pre/post-query status.
-The citation graph holds the closing record for 1 of 5 closed decisions while the opinions confirm 4 of 5, so it cannot substitute for a citator or treatment extraction.
+The CourtListener API audit and the limits of the public citation graph are reported in Appendix~\ref{app:audit}.
 
 \paragraph{Reproducibility and parametric knowledge.}
-Primary runs followed the December 2025 dataset cutoff on \texttt{gpt-4o-2024-08-06}; bit-identical re-runs require that snapshot.
-Because many underlying opinions pre-date both models' knowledge cutoff, we cannot rule out that either saw parts of the corpus in pre-training; the open-weights run does not remove this confound.
-The 100-pair set cites 49 widely discussed U.S.\ decisions (e.g., \emph{Warhol}, \emph{Google Books}) whose later treatment a model may recall without the shown passages; this was not tested with anonymized or post-cutoff authorities, and the benchmark uses one prompt per condition and a label-display prompt whose wording tracks the labels, so the replications do not make the removal-versus-display contrast model-independent.
-Future work includes independent adjudication and a powered multi-model prospective replication of the support gate.
+Primary runs used the fixed \texttt{gpt-4o-2024-08-06} snapshot, and bit-identical re-runs require it (\S\ref{sec:controlled}).
+Many underlying opinions pre-date model knowledge cutoffs, so pre-training exposure cannot be ruled out, and the benchmark was not tested with anonymized or post-cutoff authorities (\S\ref{sec:dataset}).
+Future work includes independent multi-annotator adjudication and a powered multi-model prospective replication of the support gate.
 \endgroup
