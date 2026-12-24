@@ -467,7 +467,7 @@ def render_card(exports: dict) -> str:
     a("|---|---|")
     a(f"| Pairs | {s['n_pairs']} (`plre_00001`-`plre_00100`) |")
     a(f"| Gold labels | {s['gold_yes']} YES / {s['gold_no']} NO ({100*s['gold_yes']/s['n_pairs']:.0f}% positive) |")
-    a(f"| Label status | author-reviewed and confirmed 100/100 (2026-12-15; 0 labels changed, 29 reviewer notes); not independent adjudication |")
+    a(f"| Label status | author-reviewed and confirmed 100/100 (2026-12-15; 0 labels changed, 29 author annotation notes); not independent adjudication |")
     a(f"| Passages | {s['n_passage_instances']} passage instances, {min(s['passages_per_pair'])}--{max(s['passages_per_pair'])} per pair (distribution {s['passages_per_pair']}) |")
     a(f"| Passage validity status | open {s['passage_status'].get('open', 0)}, narrowed {s['passage_status'].get('narrowed', 0)}, closed {s['passage_status'].get('closed', 0)}, cautionary {s['passage_status'].get('cautionary', 0)} |")
     a(f"| Stale-authority distractors | {s['n_stale_distractors']} pairs (20%) |")

@@ -6,7 +6,7 @@ from the supplement, but the full treatment graph, per-edge extraction records,
 600 gold spans, VIGIL-Dataset and P2 citator content are not released.  This
 script audits the package boundary in literal terms:
 
-  * which reviewer-requested artifacts are packaged (committed or supplement),
+  * which release-package artifacts are packaged (committed or supplement),
   * which are packaged as anonymized aggregate statistics only
     (data/extractor_span_summary_stats.csv, data/p2_citator_summary_stats.csv),
   * which are absent and the reason category
@@ -73,7 +73,7 @@ def verify_summaries(exp: Path) -> dict:
 
 
 def inventory(exp: Path) -> list[dict]:
-    """Reviewer-requested artifacts and their literal package status."""
+    """Release-package artifacts and their literal package status."""
     def exists(*rels):
         return any((exp / r).exists() for r in rels)
 
@@ -146,7 +146,7 @@ def compute(exp: Path) -> dict:
         docs.append({"path": rel, "label": label, "present": (exp / rel).exists()})
     return {
         "analysis": "release_package_audit",
-        "note": ("Literal package status for reviewer-requested artifacts; no file is claimed packaged "
+        "note": ("Literal package status for release-package artifacts; no file is claimed packaged "
                  "unless it exists in this checkout; aggregate-only summaries contain no citator content and no per-span text."),
         "summary_verification": ver,
         "documents": docs,

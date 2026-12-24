@@ -299,7 +299,7 @@ def main() -> None:
     a("- Templates (`*.template.jsonl`) and `plre_test.example.jsonl` (three fictional pairs) are format "
       "examples only; `triage_test.template.jsonl`, `plre_train.template.jsonl`, `plre_val.template.jsonl` "
       "contain no real pair content.")
-    a("- `tool/plre_reexperiment.zip`: legacy (pre-fix) copy of the harness; superseded by "
+    a("- `tool/plre_reexperiment.zip`: legacy copy of the harness; superseded by "
       "`experiments/plre_reexperiment/scripts` and not the source of any paper number.")
     a(f"- `tool/plre_test_shells_372.zip`: {facts['shell_rows']} record shells, {facts['shell_blank_gold']} "
       f"with an empty gold label and {facts['shell_blank_attribute']} with an empty product attribute; "
@@ -350,7 +350,7 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-25 (updated after adding the R6 open-weight "
+    a("- Measured test status on 2026-12-25 (after adding the open-weight "
       "extracted-status analyses and tests, on top of the TOST, label-sensitivity, "
       "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism, "
       "reinstatement-theory, full-interval-gate, noisy-status-sensitivity, support-gate-operating-condition "

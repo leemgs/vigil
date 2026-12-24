@@ -73,6 +73,6 @@ If no closing-edge source is closed at $t$, grounded validity equals Eq.~\eqref{
 
 \begin{proposition}[Reinstatement boundary]
 \label{prop:reinst}
-Grounded validity differs from the depth-1 interval closure on $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$; when no such chain exists, Eq.~\eqref{eq:end} is exact.
+Grounded validity differs from the depth-1 interval closure on $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$ and no other active closing edge enters $v$; otherwise grounded and interval closure agree on $v$.
 When each closed instance has a unique closer, assuming a subset $S$ of closing sources closed reinstates $r(S)=r_0+\sum_{u\in S}|D(u)|$ instances (additive, monotone; verified on all 32 scenarios; Appendix~\ref{app:reinsttheory}).
 \end{proposition}

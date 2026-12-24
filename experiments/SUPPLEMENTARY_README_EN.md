@@ -266,9 +266,9 @@ fail (`acceptance_met = false`, a failed replication) -- `prospective_gate_summa
 `build_prospective_candidates.py`, `validate_prospective_candidates.py` and
 `verify_prospective_courtlistener.py` build/validate the frozen prospective set and
 re-verify its 30 authorities against the CourtListener API.
-`run_extracted_status_stage_a_openweight_r6.py`, `derive_extracted_status_r6.py` and
-`analyze_extracted_status_openweight_r6.py` are the R6 open-weight extracted-status
-end-to-end run (Appendix L.16; $0 protocol `extracted_status_r6_protocol_v2_openweight.md`,
+`run_extracted_status_stage_a_openweight.py`, `derive_extracted_status.py` and
+`analyze_extracted_status_openweight.py` are the open-weight extracted-status
+end-to-end run (Appendix L.16; $0 protocol `extracted_status_protocol_openweight.md`,
 Qwen2.5-7B-Instruct 4-bit on free Kaggle T4 x2, no paid API): Stage A re-extracts
 1,170 ordered authority pairs from four non-oracle registry fields (11 parse failures,
 251 predicted negative edges, passage status accuracy 0.346 [0.289, 0.407]; degenerate
@@ -279,8 +279,8 @@ E1 matched gate vs no gate dF1 -0.0616 (dispute-cluster 95% CI [-0.1077, -0.0230
 TOST p = 0.192 at +/-0.08, negative effect), H2 passes (seed 0 -0.0702, upper 95%
 -0.0192 <= 0), Mistral matched dF1 -0.0056 [-0.0515, +0.0373]
 -- `outputs/extracted_status/openweight/extracted_status_summary.{md,csv,json}`.
-Open-weight (non-commercial) results only; the v1 GPT-4o/Gemini paid path was not
-executed (provider authentication blocked, $0 spend; `DEVIATIONS.md`).
+Open-weight (non-commercial) results only; the initial registered GPT-4o/Gemini paid
+path was not executed (provider authentication blocked, no spend; `DEVIATIONS.md`).
 `analyze_dispute_clustered.py` computes dispute-clustered inference (pair
 bootstrap vs. dispute-cluster bootstrap, dispute-level sign-flip tests, design
 effects) for the open-weight five-seed contrasts and for stale citations, and a
@@ -314,7 +314,7 @@ This is a controlled single-call re-run. It is not the full multi-step system
 described in the paper, and numbers produced here must not be compared with the
 paper's main tables as if they came from the same system. The 100-pair set is a
 separate replacement for the lost 372-pair held-out file, not a subset of it;
-the labels are author-reviewed (single reviewer), not independently annotated.
+the labels are author-reviewed (single author), not independently annotated.
 The two seeds vary decoding (temperature 0.2 with a seed argument and a
 different exemplar order) only; their spread is not a confidence interval and
 does not cover label, harness, or subset variation.
@@ -458,7 +458,7 @@ of the prediction files follows the pair file.
 confirmed labels (`label_status: "confirmed"` on all 100 rows; 30 YES / 70 NO,
 20 stale-authority distractors, five archetypes of 20 pairs each).
 `data/plre_test_100.jsonl` preserves the pre-review proposed labels for audit.
-`data/label_review_sheet.csv` records the review verdict and the reviewer notes.
+`data/label_review_sheet.csv` records the review verdict and the author annotation notes.
 The passage texts are short author-written summaries of the holdings; case
 names, courts, dockets, and decision dates are those of the real public
 authorities listed in `data/authorities_2020_2025.csv`.

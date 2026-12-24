@@ -1,4 +1,4 @@
-"""Checks of the R6 extracted-status protocol logic (offline; no API calls).
+"""Checks of the extracted-status protocol logic (offline; no API calls).
 
 The synthetic rule tests run on a bare clone.  File-level checks run when the
 committed extracted-status data file exists; output-backed checks skip when
@@ -16,8 +16,8 @@ import pytest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-import derive_extracted_status_r6 as der  # noqa: E402
-import extract_authority_edges_r6 as ex  # noqa: E402
+import derive_extracted_status as der  # noqa: E402
+import extract_authority_edges as ex  # noqa: E402
 
 CONFIRMED_SHA = "f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6"
 
@@ -116,7 +116,7 @@ def test_extracted_status_file_if_present():
     for a, b in zip(conf, rows):
         assert b["pair_id"] == a["pair_id"] and b["gold"] == a["gold"]
         assert b["query_date"] == a["query_date"]
-        assert b["status_layer"] == "extracted_status_r6"
+        assert b["status_layer"] == "extracted_status"
         assert len(b["passages"]) == len(a["passages"])
         for pa, pb in zip(a["passages"], b["passages"]):
             n_inst += 1

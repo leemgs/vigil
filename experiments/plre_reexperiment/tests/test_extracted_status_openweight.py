@@ -1,4 +1,4 @@
-"""Checks for the R6 v2 open-weight extracted-status run (offline, no network).
+"""Checks for the open-weight extracted-status run (offline, no network).
 
 File checks skip when the open-weight outputs are absent (outputs/ is local).
 """
@@ -13,7 +13,7 @@ import pytest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
-import run_extracted_status_stage_a_openweight_r6 as ow  # noqa: E402
+import run_extracted_status_stage_a_openweight as ow  # noqa: E402
 
 EXT = HERE / "outputs" / "extracted_status"
 OW = EXT / "openweight"
@@ -45,7 +45,7 @@ def test_openweight_summary_if_present():
     if not sp.exists():
         pytest.skip("open-weight extracted-status summary not present")
     res = json.loads(sp.read_text())
-    assert res["analysis"] == "extracted_status_r6_v2_openweight"
+    assert res["analysis"] == "extracted_status_openweight"
     sa = res["stage_a"]
     assert sa["n_extraction_records"] == 1170
     assert sa["status_accuracy"]["n"] == 243

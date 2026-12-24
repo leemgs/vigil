@@ -380,7 +380,7 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
         sys.argv = old_argv
     rep.check(g, "validate_plre_100.py (confirmed file)", rc == 0, f"exit {rc}")
 
-    # R6 extracted-status data file (new; committed): same 100 pairs, passage statuses replaced.
+    # Extracted-status data file (new; committed): same 100 pairs, passage statuses replaced.
     ext_path = data_dir / "plre_test_100.extracted_status.jsonl"
     if ext_path.exists():
         ext_rows = load_jsonl(ext_path)
@@ -389,7 +389,7 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
         rep.eq(g, "extracted-status file rows", len(ext_rows), 100)
         rep.eq(g, "extracted-status file passage instances", len(ext_inst), 243)
         rep.eq(g, "extracted-status rows carry status_layer",
-               sorted({r.get("status_layer") for r in ext_rows}), ["extracted_status_r6"])
+               sorted({r.get("status_layer") for r in ext_rows}), ["extracted_status"])
         rep.eq(g, "extracted-status oracle copy equals confirmed statuses",
                [p.get("validity_status_oracle") for p in ext_inst],
                [p["validity_status"] for p in orig_inst])
@@ -553,7 +553,7 @@ def primary_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
         disc.append((added, removed))
         rep.eq(g, f"seed {s} label discordant pairs (Full YES/gate NO, Full NO/gate YES)",
                (added, removed), (exp[0], exp[1]))
-        rep.eq(g, f"seed {s} label McNemar p (round 4)", round(ai.mcnemar_exact(added, removed), 4), exp[2])
+        rep.eq(g, f"seed {s} label McNemar p", round(ai.mcnemar_exact(added, removed), 4), exp[2])
     b_tot = sum(x[0] for x in disc)
     c_tot = sum(x[1] for x in disc)
     rep.eq(g, "GPT-4o seeds 0-1 label display discordant (16/3)", (b_tot, c_tot), (16, 3))
@@ -607,14 +607,14 @@ def support_gate_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> d
     rep.eq(g, "LOAO fold dF1 (rounded 4)", {k: round(v["fold_df1"], 4) for k, v in loao.items()}, {
         "deployment / product liability": 0.0915, "model-weight release": 0.0,
         "output reproduction": 0.0444, "privacy / publicity": 0.0, "training-data ingestion": 0.0503})
-    rep.eq(g, "LOAO complement dF1 range (round 4)",
+    rep.eq(g, "LOAO complement dF1 range",
            (min(round(v["complement_df1"], 4) for v in loao.values()),
             max(round(v["complement_df1"], 4) for v in loao.values())), (0.0181, 0.0511))
     rep.eq(g, "LOAO gold-YES flips all zero", all(v["fold_gold_yes_flips"] == 0 for v in loao.values()), True)
 
     lodo = res["lodo"]["summary"]
     rep.eq(g, "LODO folds", lodo["n_folds"], 27)
-    rep.eq(g, "LODO dF1 range (round 4)", (round(lodo["df1_min"], 4), round(lodo["df1_max"], 4)),
+    rep.eq(g, "LODO dF1 range", (round(lodo["df1_min"], 4), round(lodo["df1_max"], 4)),
            (0.0146, 0.0417))
     rep.eq(g, "LODO extremes (d_walters, d_bartz)",
            (lodo["df1_min_dispute"], lodo["df1_max_dispute"]), ("d_walters", "d_bartz"))
@@ -647,14 +647,14 @@ def support_gate_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> d
            (r["single_open_per_full_run"]["min"], r["single_open_per_full_run"]["median"],
             r["single_open_per_full_run"]["max"]), (8, 18, 24))
     cf = r["counterfactual"]["pair_restricted_single_open"]
-    rep.eq(g, "d_garcia_2025 reclassification mean dF1 (round 4)", round(cf["mean_df1"], 4), -0.0035)
+    rep.eq(g, "d_garcia_2025 reclassification mean dF1", round(cf["mean_df1"], 4), -0.0035)
     rep.eq(g, "d_garcia_2025 reclassification flips / gold-YES flips",
            (cf["flips"], cf["gold_yes_flips"]), (402, 145))
     rep.eq(g, "d_garcia_2025 reclassification runs negative", (cf["runs_negative"], cf["runs"]), (36, 61))
-    rep.eq(g, "d_garcia_2025 reclassification range (round 4)",
+    rep.eq(g, "d_garcia_2025 reclassification range",
            (round(cf["min_df1"], 4), round(cf["max_df1"], 4)), (-0.0441, 0.0291))
     glob = r["counterfactual"]["global_authority"]
-    rep.eq(g, "global d_garcia_2025 weakening mean dF1 (round 4)", round(glob["mean_df1"], 4), 0.0132)
+    rep.eq(g, "global d_garcia_2025 weakening mean dF1", round(glob["mean_df1"], 4), 0.0132)
     rep.eq(g, "global d_garcia_2025 runs negative", (glob["runs_negative"], glob["runs"]), (15, 61))
     rep.eq(g, "break-even median / min / max",
            (r["break_even_median"], r["break_even_min"], r["break_even_max"]), (3, 1, 5))
@@ -759,8 +759,8 @@ def openweight_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dic
         for cond in conds:
             c = ct2[cond]
             m, sd = exp["means"][cond]
-            rep.eq(g, f"{model} {cond} 5-seed mean F1 (round 3)", round(c["F1_mean"], 3), m)
-            rep.eq(g, f"{model} {cond} 5-seed std F1 (round 3)", round(c["F1_std"], 3), sd)
+            rep.eq(g, f"{model} {cond} 5-seed mean F1", round(c["F1_mean"], 3), m)
+            rep.eq(g, f"{model} {cond} 5-seed std F1", round(c["F1_std"], 3), sd)
             rep.eq(g, f"{model} {cond} seed 0 F1", round(c["seeds"][0]["F1"], 3), exp["seed0"][cond])
         rep.eq(g, f"{model} no-gate stale citations / total citations",
                (ct2["vigil_no_gate"]["stale_total"], ct2["vigil_no_gate"]["cites_total"]), exp["stale"])
@@ -839,8 +839,8 @@ def mde_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> dict:
     rep.eq(g, "API pooled label display discordant m", r_api["m"], 36)
     rep.eq(g, "API pooled label display pair MDE e (2 dp)", f"{r_api['mde_pair']:.2f}", "0.49")
     rep.eq(g, "API pooled label display cluster MDE e (2 dp)", f"{r_api['mde_cluster']:.2f}", "0.56")
-    rep.eq(g, "API pooled label display dF1 at MDE (round 3)", round(r_api["mde_pair_d_f1"], 3), 0.056)
-    rep.eq(g, "API pooled label display d_acc at MDE (round 3)", round(r_api["mde_pair_d_acc"], 3), 0.044)
+    rep.eq(g, "API pooled label display dF1 at MDE", round(r_api["mde_pair_d_f1"], 3), 0.056)
+    rep.eq(g, "API pooled label display d_acc at MDE", round(r_api["mde_pair_d_acc"], 3), 0.044)
     b_rem = adc.blobs_for(strata, "gate_only_matched", "vigil_no_gate",
                           ("gpt4o_s0", "gemini_s0", "gemini_s1", "gpt_oss_20b_s0"))
     r_rem = adc.mde(b_rem, pairs)
@@ -861,7 +861,7 @@ def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
     # Cross-model Gemini seed 0 vigil_full F1 0.857 (P 0.818, R 0.900)
     gem = load_jsonl(outputs / "crossmodel" / "preds_gemini-3.5-flash-lite_vigil_full_seed0.jsonl")
     c = confusion(gem, pairs)
-    rep.eq(g, "Gemini 3.5 FL s0 vigil_full n / P / R / F1 (round 3)",
+    rep.eq(g, "Gemini 3.5 FL s0 vigil_full n / P / R / F1",
            (c["n"], round(c["P"], 3), round(c["R"], 3), round(c["F1"], 3)), (100, 0.818, 0.900, 0.857))
     rep.eq(g, "crossmodel prediction files",
            len(list((outputs / "crossmodel").glob("preds_*.jsonl"))), 12)
@@ -1028,7 +1028,7 @@ OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, se
     ("Retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle interval)", "baselines_primary_summary.*"),
     ("Temporal controls (date filter, recency decay)", "temporal_controls_summary.*"),
     ("Weighting paths (w(.) reach, stale citations)", "weighting_paths_summary.*"),
-    ("R6 open-weight extracted-status end-to-end run (Stage A/B, E1/H2/H3)", "extracted_status/edge_extractions.jsonl, extracted_status/openweight/*"),
+    ("Open-weight extracted-status end-to-end run (Stage A/B, E1/H2/H3)", "extracted_status/edge_extractions.jsonl, extracted_status/openweight/*"),
     ("Cross-model (Gemini, GPT-OSS-20B/120B, Qwen 3.8-27B)", "crossmodel/*.jsonl, crossmodel_summary.*"),
     ("Open-weight 5-seed (Qwen2.5-7B, Mistral-7B)", "openweight/*/preds_*.jsonl, openweight_summary.*"),
     ("Validity-algebra consequence check on stored runs", "validity_algebra_summary.*"),
@@ -1304,7 +1304,7 @@ def novelty_checks(rep: Report, exp_dir: Path) -> None:
 
 
 def r3_checks(rep: Report, exp_dir: Path) -> None:
-    """R3 review hardening: full Eq. (3) interval gate, noisy-status sweep,
+    """Full Eq. (3) interval gate, noisy-status sweep,
     support-gate operating condition, and release-package audit."""
     outputs = exp_dir / "outputs"
 
@@ -1413,17 +1413,17 @@ def r3_checks(rep: Report, exp_dir: Path) -> None:
 
 
 def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
-    """R6 v2 open-weight extracted-status end-to-end run (Appendix L.16, app:extracted)."""
-    g = "extracted_status_r6"
+    """Open-weight extracted-status end-to-end run (Appendix L.16, app:extracted)."""
+    g = "extracted_status"
     outputs = exp_dir / "outputs" / "extracted_status"
     sp = outputs / "openweight" / "extracted_status_summary.json"
     if not sp.exists():
         rep.check(g, "open-weight extracted-status summary present", False, f"missing {sp}")
         return
     res = json.loads(sp.read_text(encoding="utf-8"))
-    rep.eq(g, "analysis identifier", res["analysis"], "extracted_status_r6_v2_openweight")
-    rep.eq(g, "protocol path points to v2 pre-registration",
-           str(res["protocol"]).endswith("extracted_status_r6_protocol_v2_openweight.md"), True)
+    rep.eq(g, "analysis identifier", res["analysis"], "extracted_status_openweight")
+    rep.eq(g, "protocol path points to the open-weight protocol",
+           str(res["protocol"]).endswith("extracted_status_protocol_openweight.md"), True)
     rep.eq(g, "Stage A model", res["model"], "Qwen/Qwen2.5-7B-Instruct")
     rep.check(g, "zero paid API spend",
               float(res["stage_a_run_meta"].get("cost_usd", 0.0)) == 0.0
@@ -1537,7 +1537,7 @@ def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) 
     if isinstance(ri, dict):
         rep.eq(g, "run_info protocol id / repo head",
                (ri.get("protocol_id"), str(ri.get("repo_head"))[:7]),
-               ("VIGIL-EXTRACTED-STATUS-R6-v2-OPENWEIGHT", "dfb4df8"))
+               ("VIGIL-EXTRACTED-STATUS-OPENWEIGHT", "dfb4df8"))
 
 
 def print_bare_scope(rep: Report) -> None:

@@ -1,9 +1,9 @@
 \begin{abstract}
 We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under authority valid at query date.
-Validity is non-monotonic: a date filter removes no closed passage, the oracle closed-status gate clears 21/21 and the full Eq.~(3) gate 32/243; reinstatement is analytic only (32 scenarios).
-\sysname{} extracts treatment edges into validity intervals (micro-F1 0.80 on 600 gold spans; 0.81 on a 400-edge citator) and gates retrieval.
-On 100 pairs (27 disputes, 30 positives, two seeds; author-confirmed), no large removal gain is detected: the gate-only advantage does not survive the matched prompt (0.853 vs.\ 0.857; prompt-only 1 fixed/4 broken, $p=1.00$); \sysname{} Full (0.806) is descriptively below no gate (0.857; pair $p=0.302$, sign-flip $p=0.375$, $D=5$).
+Validity is non-monotonic: a date filter removes no closed passage, the oracle gate clears 21/21, and the full Eq.~(3) gate excludes 32/243 (21 closed, 11 post-query open); reinstatement is analytic only (32 scenarios).
+\sysname{} extracts treatment edges into validity intervals (micro-F1 0.80/0.81 on 600 gold spans/400-edge citator) and gates retrieval.
+On 100 pairs (27 disputes, 30 positives, two seeds; author-confirmed), no large removal gain is detected: matched removal vs.\ no gate is 0.853 vs.\ 0.857 (1 corrected, 1 broken; exact $p=0.50$), and matched vs.\ the announced prompt is 1 fixed/4 broken ($p=1.00$); \sysname{} Full (0.806) is descriptively below no gate (0.857; pair $p=0.302$, sign-flip $p=0.375$, $D=5$).
 Sign-flip tests are non-significant (announced prompt $p=0.055$; label $p=0.094$; matched $p=0.688$); labels shift 16 vs.\ 3 ($p=0.004$).
-A pre-registered open-weight support-gate run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); an exploratory in-sample gate gives $\Delta$F1 $+0.038$ (258 gold-NO flips).
+A pre-registered open-weight support-gate run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); an exploratory in-sample gate gives $+0.038$ (258 gold-NO flips).
 Pre-loss 372-pair figures are non-evidence. An open-weight extracted-status run is degenerate (status accuracy 0.35; matched-gate $\Delta$F1 $-0.062$, 95\% CI $[-0.108,-0.023]$): the oracle remains an upper bound.
 \end{abstract}

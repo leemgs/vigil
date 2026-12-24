@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Stage A of the R6 extracted-status test: per-pair treatment-edge extraction.
+"""Stage A of the extracted-status test: per-pair treatment-edge extraction.
 
-Pre-registration: experiments/plre_reexperiment/extracted_status_r6_protocol.md
+Pre-registration: experiments/plre_reexperiment/extracted_status_protocol.md
 Frozen prompt: SYSTEM_PROMPT + build_user_prompt() below (do not edit after the
-protocol lock; any change requires a _v2 protocol file and a DEVIATIONS entry).
+protocol lock; any change requires a new protocol file and a DEVIATIONS entry).
 
 What it does
   * Builds the deterministic candidate set of all ordered pairs (u, v) of the
@@ -22,7 +22,7 @@ What it does
 Usage (from experiments/plre_reexperiment/):
   PLRE_PROVIDER=openrouter OPENROUTER_API_KEY=... \
   PLRE_MODEL=openai/gpt-4o-2024-08-06 PLRE_MAX_TOKENS=300 \
-  python scripts/extract_authority_edges_r6.py --workers 6 --max-seconds 240
+  python scripts/extract_authority_edges.py --workers 6 --max-seconds 240
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ PRICES_PER_TOKEN = {
 }
 
 # ---------------------------------------------------------------------------
-# Frozen prompt (mirrored verbatim in extracted_status_r6_protocol.md)
+# Frozen prompt (mirrored verbatim in extracted_status_protocol.md)
 # ---------------------------------------------------------------------------
 SYSTEM_PROMPT = """You are a legal citation-graph classifier. Given two judicial authorities, u and v, where u was decided after v, decide whether u negatively treats v and, if so, which treatment relation holds.
 
@@ -304,7 +304,7 @@ def main() -> None:
     parse_failed = sum(1 for r in all_done if not r.get("parse_ok", True))
     meta = {
         "stage": "stage_a_edge_extraction",
-        "protocol": "experiments/plre_reexperiment/extracted_status_r6_protocol.md",
+        "protocol": "experiments/plre_reexperiment/extracted_status_protocol.md",
         "model_requested": args.model,
         "temperature": args.temperature,
         "seed": args.seed,

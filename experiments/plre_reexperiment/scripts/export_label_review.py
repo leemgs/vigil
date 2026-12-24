@@ -161,7 +161,7 @@ def main() -> int:
 
     print(f"imported {confirmed}/{len(rows)} confirmed labels "
           f"(YES {yes} / NO {confirmed - yes}; {changed} change(s) from the proposal; "
-          f"{notes} reviewer note(s))")
+          f"{notes} annotation note(s))")
     print(f"wrote {args.csv}, {args.out_xlsx}, {args.markdown}, {meta_path}")
     if confirmed < len(rows):
         print(f"note: {len(rows) - confirmed} row(s) still unreviewed "

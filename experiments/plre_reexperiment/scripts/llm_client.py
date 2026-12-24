@@ -9,7 +9,7 @@ Provider selection
     module.  The model is PLRE_MODEL (an OpenRouter model slug such as
     ``openai/gpt-4o-2024-08-06``).  The response ``usage`` block is requested
     with ``usage: {include: true}`` so that per-call ``cost`` (USD) is recorded
-    alongside the token counts (used by the R6 extracted-status run to track
+    alongside the token counts (used by the extracted-status run to track
     cumulative spend against its hard budget cap).
 """
 from __future__ import annotations

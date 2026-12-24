@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""R6 v2 analysis (open-weight, $0): Stage A layer fidelity + extracted-status end-to-end.
+"""Open-weight extracted-status analysis: Stage A layer fidelity + extracted-status end-to-end.
 
-Pre-registration: experiments/plre_reexperiment/extracted_status_r6_protocol_v2_openweight.md
-All statistics are the v1 frozen definitions (imported from analyze_extracted_status_r6):
+Pre-registration: experiments/plre_reexperiment/extracted_status_protocol_openweight.md
+All statistics are the frozen definitions of the initial protocol (imported from analyze_extracted_status):
 dispute-cluster bootstrap (27 disputes, 10,000 resamples, seed 20261224), TOST at
 delta = 0.08 (90% CI inside +/-0.08 = PASS), exact pair McNemar, dispute sign-flip,
 H2 one-sided 95% upper bound = 95th percentile of the cluster bootstrap distribution.
@@ -16,10 +16,10 @@ Open-weight layout:
   outputs/openweight/mistral-7b-instruct-v0.3/preds_*.jsonl         stored ORACLE open-weight runs (seeds 0-4)
 
 vigil_no_gate is status-invariant (no passage is dropped and no label is shown), so the
-stored oracle no-gate predictions are the B condition (same convention as v1).
+stored oracle no-gate predictions are the B condition (same convention as the initial protocol).
 
 Usage (from experiments/plre_reexperiment/):
-  python scripts/analyze_extracted_status_openweight_r6.py
+  python scripts/analyze_extracted_status_openweight.py
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 import analyze_dispute_clustered as adc
-import analyze_extracted_status_r6 as a1
+import analyze_extracted_status as a1
 import analyze_inference as ai
 import compute_metrics as cm
 
@@ -100,7 +100,7 @@ def main() -> None:
     closed_oracle = cm.closed_ids_by_pair(data)
     closed_extracted = cm.closed_ids_by_pair(ext_data)
 
-    # ---------- Stage A (same frozen evaluation as v1) ----------
+    # ---------- Stage A (same frozen evaluation as the initial protocol) ----------
     sa = a1.stage_a()
     run_meta_path = EXT / "edge_extraction_run_meta.json"
     run_meta = json.loads(run_meta_path.read_text(encoding="utf-8")) if run_meta_path.exists() else {}
@@ -327,8 +327,8 @@ def main() -> None:
             run_info[fname] = json.loads(p.read_text(encoding="utf-8"))
 
     result = {
-        "analysis": "extracted_status_r6_v2_openweight",
-        "protocol": "experiments/plre_reexperiment/extracted_status_r6_protocol_v2_openweight.md",
+        "analysis": "extracted_status_openweight",
+        "protocol": "experiments/plre_reexperiment/extracted_status_protocol_openweight.md",
         "model": run_meta.get("model_requested"),
         "model_commit": run_meta.get("model_commit"),
         "provider": "free open-weight (Kaggle T4 x2, $0; no paid API)",
@@ -428,11 +428,11 @@ def render_md(res: dict, five_seed_txt: dict) -> str:
     sa = res["stage_a"]
     L: list[str] = []
     a = L.append
-    a("# R6 v2 — Open-weight extracted-status end-to-end test (VIGIL, #403)")
+    a("# Open-weight extracted-status end-to-end test (VIGIL, #403)")
     a("")
-    a("Pre-registered protocol: `experiments/plre_reexperiment/extracted_status_r6_protocol_v2_openweight.md` "
-      "(v1 frozen protocol `extracted_status_r6_protocol.md` was GPT-4o/Gemini via OpenRouter; that paid path "
-      "was blocked at authentication and the user pivoted to $0 free open-weight compute). "
+    a("Pre-registered protocol: `experiments/plre_reexperiment/extracted_status_protocol_openweight.md` "
+      "(the initial registered protocol `extracted_status_protocol.md` specified a paid GPT-4o/Gemini path via OpenRouter; "
+      "that path was blocked at authentication, and the open-weight protocol above is the one executed). "
       "**All results below are open-weight (non-commercial, Kaggle T4×2) — not GPT-4o and not Gemini.**")
     a("")
     meta = res.get("stage_a_run_meta") or {}
@@ -602,7 +602,7 @@ def render_md(res: dict, five_seed_txt: dict) -> str:
     a("## 4. Honest scope notes")
     a("")
     a("- This is an **open-weight (non-commercial) extracted-status end-to-end evaluation**, not GPT-4o and not Gemini. "
-      "The v1 paid-API path was blocked (OpenRouter key was a management key returning HTTP 401 on inference; $0 pivot).")
+      "The paid-API path of the initial protocol was blocked (OpenRouter key was a management key returning HTTP 401 on inference; no paid call was executed).")
     a("- Stage A shows only the four non-oracle fields (case_name, court, decision_date, holding); the open-weight model "
       "may rely on parametric legal knowledge, which is the extractor's capability, not an oracle-field leak.")
     a("- The 49-authority registry is a subgraph: several oracle narrowed/cautionary statuses have no edge inside the "
@@ -610,7 +610,7 @@ def render_md(res: dict, five_seed_txt: dict) -> str:
       "(wide Wilson intervals). The 100-pair / 27-dispute design keeps its 9-18 point MDE; E1 tests equivalence within "
       "+/-0.08, not a zero effect.")
     a("- No human annotation, citation, or number was fabricated; every figure is computed from stored outputs and "
-      "reproduced by `scripts/analyze_extracted_status_openweight_r6.py`.")
+      "reproduced by `scripts/analyze_extracted_status_openweight.py`.")
     return "\n".join(L) + "\n"
 
 

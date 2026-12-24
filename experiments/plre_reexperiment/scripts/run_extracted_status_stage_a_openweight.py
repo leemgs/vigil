@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Stage A (R6, v2 open-weight) — 1,170-pair treatment extraction with a local model.
+"""Stage A (open-weight) — 1,170-pair treatment extraction with a local model.
 
-Pre-registration: experiments/plre_reexperiment/extracted_status_r6_protocol_v2_openweight.md
-The prompt is the FROZEN v1 classifier prompt (SYSTEM_PROMPT + build_user_prompt) from
-extract_authority_edges_r6.py, shown only the four non-oracle fields (case_name, court,
+Pre-registration: experiments/plre_reexperiment/extracted_status_protocol_openweight.md
+The prompt is the FROZEN classifier prompt of the initial protocol (SYSTEM_PROMPT + build_user_prompt) from
+extract_authority_edges.py, shown only the four non-oracle fields (case_name, court,
 decision_date, holding).  This script only swaps the model transport from the paid
 OpenRouter API (GPT-4o) to a free local open-weight model on the Kaggle T4 x2 GPU
 (default Qwen/Qwen2.5-7B-Instruct, NF4 4-bit, greedy decoding, temperature 0, seed 0).
 
-Record schema matches the v1 Stage A records, with provider = "hf-local-4bit",
+Record schema matches the initial-protocol Stage A records, with provider = "hf-local-4bit",
 cost_usd = 0.0, raw_output saved for audit, and model_commit (HF revision hash).
 
 Usage (Kaggle notebook, from experiments/plre_reexperiment/):
-  python scripts/run_extracted_status_stage_a_openweight_r6.py \
+  python scripts/run_extracted_status_stage_a_openweight.py \
       --model Qwen/Qwen2.5-7B-Instruct --load-in-4bit --max-new-tokens 192 \
       --out outputs/extracted_status/edge_extractions.jsonl
 """
@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from extract_authority_edges_r6 import (
+from extract_authority_edges import (
     DATA_DIR,
     SYSTEM_PROMPT,
     build_pairs,
@@ -233,7 +233,7 @@ def main() -> None:
         transformers_version = None
     meta = {
         "stage": "stage_a_edge_extraction",
-        "protocol": "experiments/plre_reexperiment/extracted_status_r6_protocol_v2_openweight.md",
+        "protocol": "experiments/plre_reexperiment/extracted_status_protocol_openweight.md",
         "provider": "kaggle-free-gpu-hf-local",
         "model_requested": args.model,
         "model_commit": getattr(client, "model_commit", None),

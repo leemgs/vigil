@@ -62,7 +62,7 @@ The review is recorded in `label_review_sheet.csv` / `.xlsx` and in
 `label_review_meta.json` (review date, returned workbook, counts).
 
 The result is an author-reviewed set, not an independently annotated one: treat it
-as a small, single-reviewer result and do not describe it as a gold-label result.
+as a small, single-author result and do not describe it as a gold-label result.
 
 ### How the review was applied
 

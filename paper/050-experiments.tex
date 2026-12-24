@@ -20,9 +20,9 @@ LLM systems share GPT-4o settings and pipeline metrics freeze the extracted grap
 One harness runs every condition on the 100 pairs: one call to the hosted \texttt{gpt-4o-2024-08-06} snapshot (temperature 0.2, seeds 0 and 1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times, post-hoc once, and matched uses the no-gate prompt with closed passages dropped.
 Gate conditions remove passages marked closed in the released registry: an oracle closed-status gate ($e_v\le t_q$; 21/21 cleared, 0 open drops; Table~\ref{tab:baselines_full}).
-The full Eq.~\eqref{eq:gate} gate (32/243; 31/243 dated) adds the lower bound and gives identical decisions (0 flips; Appendix~\ref{app:fullint}).
-One of the 21 is a premature ex-post closure (\texttt{t\_rawstory\_2024b}); dated closure leaves 20 and changes no decision (Appendix~\ref{app:algebra}).
-The released-registry layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); an open-weight extracted-status rerun (Qwen2.5-7B, 1{,}170 pairs, holdings only; Appendix~\ref{app:extracted}) is degenerate (status accuracy 0.35; matched-removal $\Delta$F1 $-0.062$ $[-0.108,-0.023]$; TOST $p=0.19$).
+The full Eq.~\eqref{eq:gate} gate (32/243 $=$ 21 closed $+$ 11 post-query open; 31/243 dated) adds the lower bound and gives identical decisions (0 flips; Appendix~\ref{app:fullint}).
+One of the 21 is a premature ex-post closure (\texttt{t\_rawstory\_2024b}); dated closure leaves 20, no decision changes (Appendix~\ref{app:algebra}).
+The released-registry layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); an open-weight extracted-status rerun (Qwen2.5-7B, 1{,}170 pairs; Appendix~\ref{app:extracted}) is degenerate (status accuracy 0.35; matched-removal $\Delta$F1 $-0.062$ $[-0.108,-0.023]$; TOST $p=0.19$).
 Weighting is prompt-level status labels, not $w(\cdot)$; there is no chaining, triage or loop.
 All contrasts use the dispute (27 clusters) as the primary unit, cluster-bootstrap 95\% CIs (Table~\ref{tab:dc_main}): matched removal $\Delta$F1 $-0.015$ $[-0.044,+0.009]$ (sign-flip $p=0.688$, $D=5$); announced prompt $+0.052$ $[+0.017,+0.093]$ ($p=0.055$, $D=8$); GPT-4o labels $-0.108$ $[-0.168,-0.054]$ ($p=0.094$, $D=7$); \sysname{} Full vs.\ no gate $-0.057$ $[-0.096,-0.022]$ (pair $p=0.302$; sign-flip $p=0.375$, $D=5$).
 With 27 disputes the 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}), so this is ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); a post hoc TOST supports $\pm5$ points for matched removal but only $\pm10$ for the announced prompt (Table~\ref{tab:tost}).
@@ -57,7 +57,7 @@ Gate rows clear 21/243 passage instances (20 pairs, 21 closed instances) and 32/
 The primary result is null for accuracy: \sysname{} Full reaches F1 0.806, below no gate at 0.857 only as a point estimate (Table~\ref{tab:controlled}).
 At seed 0, gate only (0.896) announces removal; under the matched prompt F1 is 0.853 (1 corrected, 1 broken; 0/80 identical-input changes).
 At fixed passages the prompt-only contrast fixes 1 and breaks 4 (discordant $b/c=3/2$; pair and dispute $p=1.00$; $\Delta$F1 $-0.043$, pair-bootstrap CI $[-0.111,+0.013]$): consistent with prompt framing plus decoding noise, not causation.
-Pooled over four replications, removal corrects 3 and breaks 6 against 16 corrected and 3 broken for the announced prompt (Table~\ref{tab:dc_main}).
+Pooled, removal (4 replications) corrects 3 and breaks 6, the announced prompt (3 replications) 16 and 3 (Table~\ref{tab:dc_main}).
 
 \paragraph{Why a date filter cannot reach closure.}
 All 21 released-closed passages pre-date the query (Appendix~\ref{app:algebra}), so the date filter removes none (0.870 vs.\ 0.857; Appendix~\ref{app:mechanism}).

@@ -146,7 +146,7 @@ if [[ -d "$ROUNDIR" ]]; then
       done
     done
   fi
-  # R6 open-weight extracted-status run (Stage A records, derived sidecars,
+  # Open-weight extracted-status run (Stage A records, derived sidecars,
   # Stage B predictions, analysis summaries, run info and deviations).
   if [[ -d "$ROUNDIR/extracted_status" ]]; then
     mkdir -p "$ROOT/outputs/extracted_status"

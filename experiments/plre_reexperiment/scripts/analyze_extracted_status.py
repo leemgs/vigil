@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""R6 analysis: Stage A extraction-layer fidelity and Stage B extracted-status end-to-end.
+"""Extracted-status analysis: Stage A extraction-layer fidelity and Stage B extracted-status end-to-end.
 
-Pre-registration: experiments/plre_reexperiment/extracted_status_r6_protocol.md
-(offline, deterministic; reads only committed data and the stored R6 outputs).
+Pre-registration: experiments/plre_reexperiment/extracted_status_protocol.md
+(offline, deterministic; reads only committed data and the stored extracted-status outputs).
 
 Stage A (descriptive, H3):
   * 1,170 ordered pairs scored by openai/gpt-4o-2024-08-06 (T=0, seed 0);
@@ -23,7 +23,7 @@ Stage B (confirmatory endpoint E1 + H2):
   Exploratory: extracted gate_only, vigil_full; Gemini 3.5 Flash-Lite replication.
 
 Usage (from experiments/plre_reexperiment/):
-  python scripts/analyze_extracted_status_r6.py
+  python scripts/analyze_extracted_status.py
 """
 from __future__ import annotations
 
@@ -598,8 +598,8 @@ def main() -> None:
 
     # --- outputs ---
     result = {
-        "analysis": "extracted_status_r6",
-        "protocol": "experiments/plre_reexperiment/extracted_status_r6_protocol.md",
+        "analysis": "extracted_status",
+        "protocol": "experiments/plre_reexperiment/extracted_status_protocol.md",
         "stage_a": sa,
         "gate_mechanism": mech,
         "condition_scores": cond_scores,
@@ -703,9 +703,9 @@ def render_md(res: dict) -> str:
     sa = res["stage_a"]
     L: list[str] = []
     a = L.append
-    a("# R6 — Extracted-status end-to-end test (VIGIL, #403)")
+    a("# Extracted-status end-to-end test (VIGIL, #403)")
     a("")
-    a("Pre-registered protocol: `experiments/plre_reexperiment/extracted_status_r6_protocol.md`. "
+    a("Pre-registered protocol: `experiments/plre_reexperiment/extracted_status_protocol.md`. "
       "Model for Stage A: `openai/gpt-4o-2024-08-06`, temperature 0, seed 0, OpenRouter. "
       "Stage B: `openai/gpt-4o-2024-08-06` temperature 0.2 seeds 0-1 on the new "
       "`data/plre_test_100.extracted_status.jsonl`; Gemini replication `google/gemini-3.5-flash-lite` "

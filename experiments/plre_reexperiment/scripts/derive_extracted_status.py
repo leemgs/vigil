@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage A derivation (offline, deterministic): predicted edges -> extracted statuses.
 
-Pre-registration: experiments/plre_reexperiment/extracted_status_r6_protocol.md
+Pre-registration: experiments/plre_reexperiment/extracted_status_protocol.md
 
 Rule (frozen):
   edge_date(e) = parsed(action_date) if it is a valid YYYY-MM-DD date,
@@ -34,7 +34,7 @@ Outputs
   outputs/extracted_status/derive_meta.json
 
 Usage (from experiments/plre_reexperiment/):
-  python scripts/derive_extracted_status_r6.py
+  python scripts/derive_extracted_status.py
 """
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def main() -> None:
         for k, val in row.items():
             if k != "passages":
                 new_row[k] = val
-        new_row["status_layer"] = "extracted_status_r6"
+        new_row["status_layer"] = "extracted_status"
         new_passages = []
         for p in row["passages"]:
             doc = str(p["doc_id"])
@@ -232,7 +232,7 @@ def main() -> None:
     assert confirmed_sha_before == confirmed_sha_after, "original confirmed file must not change"
     meta = {
         "stage": "stage_a_derive",
-        "protocol": "experiments/plre_reexperiment/extracted_status_r6_protocol.md",
+        "protocol": "experiments/plre_reexperiment/extracted_status_protocol.md",
         "n_edge_records": len(records),
         "n_edge_records_parse_failed": sum(1 for r in records if not r.get("parse_ok", True)),
         "n_predicted_negative_edges": len(edges),

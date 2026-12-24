@@ -28,7 +28,7 @@ Usage:
   python run_plre_infer.py --input ../data/plre_test.jsonl \
       --systems vigil_full,gate_only,vigil_no_gate,date_filter,posthoc_filter
 
-  # OpenRouter run of the extracted-status layer, R6 (seeds 0,1; 4 workers):
+  # OpenRouter run of the extracted-status layer (seeds 0,1; 4 workers):
   PLRE_PROVIDER=openrouter OPENROUTER_API_KEY=... \
   PLRE_MODEL=openai/gpt-4o-2024-08-06 PLRE_SEEDS=0,1 PLRE_MAX_TOKENS=400 \
   python run_plre_infer.py --input ../data/plre_test_100.extracted_status.jsonl \

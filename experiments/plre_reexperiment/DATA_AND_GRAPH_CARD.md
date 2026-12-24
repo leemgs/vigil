@@ -10,7 +10,7 @@ Anonymity and content boundary: the pair passages are short author-written summa
 |---|---|
 | Pairs | 100 (`plre_00001`-`plre_00100`) |
 | Gold labels | 30 YES / 70 NO (30% positive) |
-| Label status | author-reviewed and confirmed 100/100 (2026-12-15; 0 labels changed, 29 reviewer notes); not independent adjudication |
+| Label status | author-reviewed and confirmed 100/100 (2026-12-15; 0 labels changed, 29 author annotation notes); not independent adjudication |
 | Passages | 243 passage instances, 2--4 per pair (distribution {2: 61, 3: 35, 4: 4}) |
 | Passage validity status | open 179, narrowed 36, closed 21, cautionary 7 |
 | Stale-authority distractors | 20 pairs (20%) |
