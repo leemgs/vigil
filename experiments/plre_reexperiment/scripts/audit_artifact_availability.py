@@ -145,6 +145,8 @@ def category(rel: str) -> str:
         return "repo-data"
     if rel.startswith("experiments/plre_reexperiment/blind_annotation/"):
         return "repo-blind-annotation"
+    if rel.startswith("experiments/plre_reexperiment/human_eval_packet_100/"):
+        return "repo-human-eval-packet"
     if rel.startswith("experiments/plre_reexperiment/scripts/"):
         return "repo-code"
     if rel.startswith("experiments/plre_reexperiment/tests/"):
@@ -348,10 +350,11 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-23 (updated after adding the human-evaluation protocol tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 86 passed, 130 skipped, 0 failed.")
+    a("- Measured test status on 2026-12-24 (updated after adding the TOST, label-sensitivity and "
+      "propagation analyses, the committed 100-pair blind packet, and their tests):")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 93 passed, 133 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 215 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 225 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
@@ -376,7 +379,8 @@ def main() -> None:
     a("- From committed files alone (no predictions needed): the 100-pair data/registry audit, the "
       "validity-algebra and registry audit (`analyze_validity_algebra.py`; its prediction consequence "
       "section needs `outputs/`), the released 49-authority subgraph and card, CourtListener primary verification "
-      "checks, the blind annotation score, the schemas, and all offline validation tests that do not read `outputs/`.")
+      "checks, the blind annotation score, the committed 100-pair blind packet hashes (equal to Table 75), "
+      "the schemas, and all offline validation tests that do not read `outputs/`.")
     a("- From the stored predictions in the supplement (all offline, no API call): every table and "
       "number of the primary controlled benchmark and its appendices -- `analyze_inference.py`, "
       "`analyze_generalization.py`, `analyze_error_anatomy.py`, `analyze_label_effect.py`, "
@@ -386,18 +390,23 @@ def main() -> None:
       "`analyze_temporal_controls.py`, `analyze_validity_algebra.py` (consequence section), and the "
       "two new scripts `analyze_dispute_clustered.py` (dispute-clustered inference and MDE/power) and "
       "`analyze_support_gate_cv.py` (retrospective LOAO/LODO cross-validation of the frozen support gate "
-      "and gold-YES weakened-authority risk).")
+      "and gold-YES weakened-authority risk), plus `analyze_equivalence_tost.py` (post hoc TOST), "
+      "`analyze_gate_error_propagation.py` (P2 error propagation and extended comparators) and "
+      "`analyze_prospective_label_sensitivity.py` (label-uncertainty sensitivity).")
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> 303/303 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 48/48 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> 324/324 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 52/52 checks")
+    a("  - `python scripts/analyze_equivalence_tost.py` -> `outputs/equivalence_tost_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_gate_error_propagation.py` -> `outputs/gate_error_propagation_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_prospective_label_sensitivity.py` -> `outputs/prospective_label_sensitivity_summary.{md,csv,json}`")
     a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate.py` -> `outputs/support_gate_summary.{md,csv}`")
     a("  - `python scripts/analyze_generalization.py` -> `outputs/generalization_summary.{md,csv}`")
     a("- Rebuilding the anonymous supplement archive: `experiments/make_supplementary.sh -o <out.zip>` "
-      "stages scripts, tests, data, the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md` "
+      "stages scripts, tests, data, `blind_annotation/`, `human_eval_packet_100/` (blank, key excluded), the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md` "
       "and `outputs/`; it scans text files and xlsx XML parts for identifying strings before writing the zip.")
     a("")
     a("## 5. Not in this repository, not in the supplement")

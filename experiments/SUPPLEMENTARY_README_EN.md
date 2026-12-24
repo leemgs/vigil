@@ -49,8 +49,8 @@ see the withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 301 rows, of
-  which 292 are hashed files (157 committed in the git repository and 135 under
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 320 rows, of
+  which 311 are hashed files (167 committed in the git repository and 144 under
   `outputs/`, this archive only) and 9 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -60,13 +60,13 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 86 passed, 130 skipped; with
-  `outputs/`: 215 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 93 passed, 133 skipped; with
+  `outputs/`: 225 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 303 checks;
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 324 checks;
   if the four derived summaries are absent it prints the exact generator
   commands, and `--generate-derived` runs them before checking) or
-  `python reproduce_vigil.py --mode bare` (no `outputs/`, 48 checks). In full
+  `python reproduce_vigil.py --mode bare` (no `outputs/`, 52 checks). In full
   mode it verifies every SHA-256 in the manifest, checks the committed graph
   exports and data card, recomputes directly from the stored predictions: seed
   0/1 P/R/F1 and false positives (VIGIL Full vs gate-only: 13 vs 7 at seed 0,
@@ -314,6 +314,8 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_dispute_clustered.py  analyze_support_gate_cv.py
            analyze_temporal_controls.py  audit_artifact_availability.py
            analyze_baselines_primary.py  analyze_support_gate_sensitivity.py
+           analyze_equivalence_tost.py  analyze_gate_error_propagation.py
+           analyze_prospective_label_sensitivity.py
            analyze_prospective_gate.py  build_prospective_candidates.py
            validate_prospective_candidates.py  verify_prospective_courtlistener.py
            export_authority_graph.py  run_crossmodel.py  audit_courtlistener.py
@@ -338,6 +340,9 @@ outputs/   the published run of §5.4 (see "Published results" below), plus
 blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
            annotation CSV, score JSON/Markdown, and instructions (private key
            excluded)
+human_eval_packet_100/  the frozen 100-pair blind adjudication packet (blank
+           cases CSV/XLSX, empty response template, guidelines; private key
+           excluded; SHA-256 matches Table 75 of the paper)
 ```
 
 ## Running
@@ -348,6 +353,9 @@ python -m pytest -q tests            # offline checks, no API access needed
 # derived summaries (deterministic, not in git): run these two first if absent from outputs/
 python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
 python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
+python scripts/analyze_equivalence_tost.py           # -> outputs/equivalence_tost_summary.* (post hoc TOST)
+python scripts/analyze_gate_error_propagation.py     # -> outputs/gate_error_propagation_summary.*
+python scripts/analyze_prospective_label_sensitivity.py # -> outputs/prospective_label_sensitivity_summary.*
 python reproduce_vigil.py --mode full   # verify manifest + all headline numbers (or --generate-derived)
 python reproduce_vigil.py --mode bare   # bare clone: manifest committed rows + data checks
 
@@ -407,6 +415,9 @@ seed, so the numbers can be checked without spending API budget:
 | `temporal_controls_summary.md` / `.csv` | `analyze_temporal_controls.py`: the document-date filter and the recency-decay reranker audited on the released candidate passages |
 | `baselines_primary_summary.md` / `.csv` | `analyze_baselines_primary.py`: retrieval-stage comparator audit on the 100-pair set (exact-date filter, BM25 top-k, recency-decay lambda/threshold sweeps, citation-only, oracle validity interval) with stale-elimination, open false-drop and calls/pair, plus the stored accuracy/cost table |
 | `support_gate_sensitivity_summary.md` / `.csv` | `analyze_support_gate_sensitivity.py`: support-gate threshold sweep, abstention-risk calibration curve, LODO/LOAO stability, single-authority weakening sweep, frozen rule/protocol hashes and prospective-design power |
+| `equivalence_tost_summary.md` / `.csv` / `.json` | `analyze_equivalence_tost.py`: post hoc TOST on the dispute-cluster bootstrap at declared margins (10,000 resamples, seed 20261224), 90%/95% intervals, smallest supported margin and normal-approximation power |
+| `gate_error_propagation_summary.md` / `.csv` / `.json` | `analyze_gate_error_propagation.py`: model-based P2 extraction-error propagation to the 100-pair gate removal decision (instance-independent and closing-edge-clustered; 10,000 draws) and two extended deterministic comparators (BM25×recency hybrid, date-then-BM25) |
+| `prospective_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_prospective_label_sensitivity.py`: post hoc label-uncertainty sensitivity of the prospective test (no label confirmed): single-label flips, exhaustive 2^12 helpful-subset enumeration and tipping points, most favourable relabeling, random label noise |
 | `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |
@@ -462,6 +473,13 @@ archive.
   20/20, exact two-sided dispute-level sign test p = 1.907e-06. The annotator
   is a single rater, so this is a single-rater blind check on 50 of the 100
   pairs, not independent multi-annotator adjudication.
+- `human_eval_packet_100/` is the frozen 100-pair blind adjudication packet
+  (`VGL-001`–`VGL-100`; blank cases CSV/XLSX, empty response template,
+  guidelines; seed 20261222). It contains no gold labels and no key; the
+  SHA-256 digests of the four files match Table 75 of the paper and are checked
+  by `reproduce_vigil.py` and `tests/test_human_eval_protocol.py`. Zero
+  independent responses have been collected; the packet is pre-registered for a
+  later independent multi-annotator adjudication and no response is invented.
 - `scripts/run_openweight_eval.py` + `requirements-openweight.txt` run the same
   single-call harness with a local open-weight model (default
   `Qwen/Qwen2.5-7B-Instruct`; `meta-llama/Llama-3.3-70B-Instruct` with

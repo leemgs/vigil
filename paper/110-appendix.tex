@@ -200,6 +200,13 @@ Two directions follow.
 (ii) For the support gate, closing-edge recall is not the failing channel: the prospective set has no closed stale-distractor pair and all 81 flips cite only narrowed authority(ies) (\S\ref{sec:controlled}, Appendix~\ref{app:prospective}); a 23\% closing-edge miss would add stale admissions, not remove narrowed-only citations.
 We state both as an upper-bound, analytic reading, not as a measured extracted-status end-to-end result.
 
+\paragraph{Quantified propagation (model-based).}
+\path{scripts/analyze_gate_error_propagation.py} applies the measured P2 rates to the 243 released passage instances under a stated model: each closed instance is read open with the missed-action rate 33/162 $=20.4\%$, and each open instance is read closed with the action-changing false-action rate 7/156 $=4.5\%$ (Appendix~\ref{app:p2}).
+The expectation is 16.7/21 closed instances cleared (4.3 left in context) and 8.0/179 open instances dropped (15.8/20 closed-carrying pairs fully cleared; 7.9/100 pairs with at least one open drop); the chance of reproducing the oracle decision exactly is $0.836\%\times0.027\%\approx2.3\times10^{-6}$ (10{,}000-draw Monte Carlo: closed cleared $16.7$ $[13,20]$, open dropped $8.0$ $[3,14]$).
+If the miss rate is applied per closing edge instead (authority-clustered; 9 closing edges, all 21 closed instances covered), the expectation is unchanged at 16.7/21 but the chance that all closed instances are cleared rises to $(1-0.204)^9=12.9\%$.
+The 4.5\% false-action rate also includes down-weighting errors, so the open-drop expectation over-states false closure.
+These are model-based propagation bounds, not an extracted-status end-to-end run: they quantify the gap between the oracle removal channel and a deployable extracted layer.
+
 \begin{table}[h]
 \centering
 \small
@@ -1398,9 +1405,32 @@ Table~\ref{tab:mde_plug} applies the same calculation to the observed contrasts:
 The observed $|e|$ lies below the pair MDE in most contrasts (e.g.\ GPT-4o seed-0 label display 0.78 against 0.82; API pooled label display 0.39 against 0.49; Qwen gate-only prompt 0.14 against 0.44); it exceeds the MDE where the discordant pairs are concentrated in one direction (API pooled announced prompt 0.68 against 0.66; Mistral prompt channels 0.71--0.74 against 0.36; Gemini prompt-only contrast 1.00 against 0.76).
 The design can therefore reject a large effect, not a small one.
 
-\paragraph{No equivalence test.}
-We did not pre-specify an equivalence margin and do not run a TOST: with 27 disputes, $D=8$ for the announced prompt and $D=7$ for the GPT-4o label display, and a design MDE of 9--18 accuracy points (Tables~\ref{tab:mde_design}--\ref{tab:mde_plug}), the design cannot support an equivalence claim at any useful margin.
-The claim is the weaker one: no removal gain is detected at the matched prompt, and the apparent gate-only and label gains track prompt wording within this harness.
+\paragraph{Post hoc TOST at declared margins (exploratory).}
+No equivalence margin was pre-specified, so this is not a confirmatory equivalence test; the claim remains the weaker one: no removal gain is detected at the matched prompt, and the apparent gate-only and label gains track prompt wording within this harness.
+As an explicitly post hoc check, \path{scripts/analyze_equivalence_tost.py} applies a TOST to the same dispute-cluster bootstrap distribution as Table~\ref{tab:dc_main} (27 disputes resampled with replacement, 10{,}000 resamples, seed 20261224) at declared margins $\delta\in\{3,5,8,10,12,15,20\}$ F1 points: TOST $p=\max\{P^*(\Delta\mathrm{F1}^*\le-\delta),P^*(\Delta\mathrm{F1}^*\ge+\delta)\}$ and equivalence at $\alpha=0.05$ holds iff the 90\% interval lies inside $(-\delta,+\delta)$.
+At $\pm5$ points, matched removal is inside the equivalence band (TOST $p=0.009$; smallest supported margin 3.8 points), but the announced-prompt contrast is not ($p=0.53$; smallest margin 8.5) and becomes equivalent only within $\pm10$ points ($p=0.010$); the GPT-4o label display needs $\pm16.1$ points and Full vs.\ no gate $\pm9.2$ points (Table~\ref{tab:tost}).
+Normal-approximation TOST power at the observed cluster-bootstrap SD is 0.97/1.00 at $\pm5$/$\pm10$ for matched removal, 0.67/1.00 for announced prompt, 0.001/0.90 for GPT-4o label display, and 0.62/1.00 for Full vs.\ no gate.
+Equivalence at a margin bounds the true effect's magnitude below that margin; it does not assert zero effect, and none of these margins was pre-registered.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Contrast & $\Delta$F1 & 90\% CI & Min.\ margin & TOST $p$ ($\pm5$) & TOST $p$ ($\pm10$) & Power ($\pm5$/$\pm10$) \\
+\midrule
+Removal, matched prompt & $-0.015$ & $[-0.038,+0.006]$ & 3.8 & 0.0086 & $<0.001$ & 0.97/1.00 \\
+Announced prompt & $+0.052$ & $[+0.021,+0.085]$ & 8.5 & 0.5332 & 0.0098 & 0.67/1.00 \\
+GPT-4o label display & $-0.108$ & $[-0.161,-0.062]$ & 16.1 & 0.9839 & 0.5903 & 0.001/0.90 \\
+Full vs.\ no gate & $-0.057$ & $[-0.092,-0.026]$ & 9.2 & 0.6109 & 0.0237 & 0.62/1.00 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Post hoc equivalence (TOST) at declared margins on the same dispute-cluster bootstrap as Table~\ref{tab:dc_main} (10{,}000 resamples of the 27 disputes, seed 20261224; margins not pre-registered). Min.\ margin is the smallest $\delta$ whose 90\% interval lies inside $(-\delta,+\delta)$; TOST $p$ at $\pm5$/$\pm10$ points; power is the normal approximation $2\Phi(\delta/\mathrm{SD}-1.645)-1$ at the observed cluster-bootstrap SD. Source: \texttt{outputs/equivalence\_tost\_summary.csv}.}
+\label{tab:tost}
+\end{table}
 
 \begin{table}[t]
 \centering
@@ -2272,7 +2302,7 @@ Artifact & Status \\
 \multicolumn{2}{@{}l}{\textit{Committed in the git repository (SHA-256 in MANIFEST\_SHA256.csv)}} \\
 100-pair confirmed set, proposal file, review sheets, 49-authority registry & committed \\
 Harness, tests, offline audit scripts, pinned requirements, 5-seed/open-weight runner & committed \\
-50-pair blind annotation kit (blinded CSV, completed labels, score; key excluded) & committed \\
+50-pair blind annotation kit (blinded CSV, completed labels, score) and 100-pair blank blind adjudication packet; keys excluded & committed \\
 Schemas and empty templates of the other splits & committed \\
 Legacy harness backup; 372 blank record shells (no labels); synthetic test data & committed, not results \\
 Released 49-authority primary-benchmark subgraph: nodes/edges (9 closing $+$ 3 weakening), intervals, query-state rows at 26 query dates (1,274), 27 dispute clusters, archetype summary; data/graph card & committed \\
@@ -2283,7 +2313,7 @@ One-command reproduction check (\texttt{reproduce\_vigil.py}: \texttt{--mode ful
 Per-instance predictions: GPT-4o seeds 0--1, prompt-matched control, Gemini 3.5 Flash-Lite seeds 0--1, partial GPT-OSS-20B/120B and Qwen 3.8-27B runs & supplement \\
 Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 five-seed open-weight predictions, metrics and summaries & supplement \\
 Prospective single-look predictions, summary and analysis (Qwen2.5-7B-Instruct, seed 0) & supplement \\
-Aggregate summaries: inference, generalization, channel decomposition, support gate and CV, dispute-clustered and MDE, error anatomy; derived authority citation evidence & supplement \\
+Aggregate summaries: inference, generalization, channels, support gate/CV, dispute-clustered/MDE, error anatomy, authority evidence & supplement \\
 CourtListener audit and primary-record verification outputs & supplement \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Not available in this release}} \\
@@ -2298,7 +2328,7 @@ Commercial citator content (product name omitted for licensing) & never redistri
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (\texttt{outputs/}, git-ignored); ``at publication'': released with VIGIL-Dataset at publication, not in this supplement; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
+\caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (outputs/, git-ignored); ``at publication'': released with VIGIL-Dataset at publication; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
 \label{tab:availability}
 \end{table}
 
@@ -2307,7 +2337,7 @@ Commercial citator content (product name omitted for licensing) & never redistri
 
 \paragraph{Status.}
 All labels of the primary $100$-pair benchmark were proposed and confirmed by the authors ($100/100$; human-only but author-reviewed, not independent adjudication), and one blind annotator labeled the released $50$-pair kit from the blinded case text alone (accuracy $0.980$, $\kappa=0.953$; App.~\ref{app:blind}).
-To integrate an independent multi-annotator human evaluation without inventing any result, we prepared and froze a $100$-pair blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}) with all response columns empty.
+To integrate an independent multi-annotator human evaluation without inventing any result, we prepared and froze a $100$-pair blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}) with all response columns empty; the four blank blind files (cases CSV/XLSX, response template, guidelines) are committed under \path{human_eval_packet_100/} and bundled in this anonymous supplement, with the private key excluded.
 At the time of writing \textbf{zero independent human responses have been collected} for this packet: it is pre-registered to run after submission (camera-ready or the next cycle), and no human accuracy, agreement or adjudicated label from it is reported here.
 The author-confirmed $100/100$ labels and the single $50$-pair blind check are not replaced by, or counted as, the independent multi-annotator adjudication.
 
@@ -2388,14 +2418,14 @@ $\rho$ & design eff. & effective $n$ & HW ($0.7$) & HW ($0.5$) \\
 \end{table}
 
 \paragraph{Frozen packet checksums.}
-The blind kit files given to annotators, and the kit's \texttt{SHA256SUMS.txt} manifest, are frozen and stored locally by the authors; they are not bundled in this anonymous repository, so the digests cannot be recomputed from files released here.
-Their SHA-256 digests, verified against the local \texttt{SHA256SUMS.txt}, are listed in Table~\ref{tab:humanchecksums-vigil}; the table is an archival record, not verifiable from released files.
+The four blind kit files given to annotators (blank response columns; the private key is excluded) are committed under \path{human_eval_packet_100/} and bundled in this anonymous supplement; the kit's \texttt{SHA256SUMS.txt} manifest stays with the authors.
+Their SHA-256 digests are listed in Table~\ref{tab:humanchecksums-vigil} and match the released files (\path{reproduce_vigil.py} re-hashes them; \path{tests/test_human_eval_protocol.py} checks them).
 What is checkable from the repository is the deterministic export: \texttt{scripts/human\_eval\_protocol.py --verify-export} re-checks the packet structure from the committed 100-pair file ($100$ rows, $30$~YES/$70$~NO, $20$ per archetype, $27$ disputes, $20$ distractors, empty response columns).
 The key files (mapping, gold labels, model predictions) and author identifiers are excluded from the repository and this paper.
 
 \begin{table*}[t]
 \centering\scriptsize
-\caption{SHA-256 checksums of the frozen blind VIGIL human-evaluation kit files distributed to annotators (stored locally by the authors, not bundled in this anonymous repository, so not re-hashable from the release; shown in four 16-digit blocks).}
+\caption{SHA-256 checksums of the frozen blind VIGIL human-evaluation kit files distributed to annotators (committed under \texttt{human\_eval\_packet\_100/} and bundled in this anonymous supplement; the private key is excluded; re-hashable from the released files; shown in four 16-digit blocks).}
 \label{tab:humanchecksums-vigil}
 \begin{tabular}{@{}p{0.35\linewidth}p{0.60\linewidth}@{}}
 \toprule
@@ -2493,6 +2523,7 @@ B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
 \end{table}
 
 \paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the oracle validity interval (released registry statuses; identical to gate only) is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.0\% vs.\ 1.4\%), not better F1; the post-hoc filter costs 2 calls/pair at F1 0.870.
+Two additional deterministic selectors (\path{scripts/analyze_gate_error_propagation.py}; \path{outputs/gate_error_propagation_summary.csv}) do not close the gap: a BM25$\times$recency hybrid (score $\times e^{-\lambda\,\mathrm{age}}$, top-$k$) clears at most 13/21 closed instances while dropping 23/179 open passages ($\lambda\in[0.25,2]$), and a date-then-BM25 selector clears 10/21 and drops 38/179.
 
 \section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
 \label{app:gate_sensitivity}
@@ -2651,9 +2682,17 @@ Because the frozen rule is applied offline and does not regenerate or re-query, 
 \paragraph{Boundaries of this prospective result.}
 The result comes from a single seed (seed 0) and one open-weight 7B model in 4-bit NF4, with proposed labels awaiting author confirmation and a set with no closed stale-distractor pairs; per the pre-registered protocol it was a single look with no re-run, no interim peeking and no rule modification after outcomes.
 No author confirmation of any prospective label has been recorded at the time of submission: all 100 rows remain \texttt{label\_status} $=$ proposed (42 YES / 58 NO).
-The reported 25.60\% and $-0.0943$ are therefore conditional on the proposed labels; how they would change after author confirmation is not estimated here (future work).
+The reported 25.60\% and $-0.0943$ are therefore conditional on the proposed labels; a post hoc label-flip sensitivity analysis (below) bounds that dependence without confirming any label.
 It is therefore not a population estimate and does not substitute for a powered multi-model prospective replication; it does not alter the retrospective in-sample analysis (66 stored runs) or the hosted GPT-4o 100-pair benchmark, which concerns different pairs, a different model and different labels (author-confirmed).
 What it does establish is negative: under the frozen rule and the pre-registered criteria, the support gate does not replicate as a gain.
+
+\paragraph{Label-uncertainty sensitivity (post hoc; no label confirmed).}
+\path{scripts/analyze_prospective_label_sensitivity.py} bounds how far the proposed labels drive the outcome, without confirming, changing or inventing any label (all 100 rows remain \texttt{label\_status} $=$ proposed).
+Flipping each of the 100 proposed labels in turn recovers no criterion: mean $\Delta$F1 stays in $[-0.1145,-0.0737]$ and gold-YES false abstention in $[23.78\%,27.33\%]$.
+The only relabelings that can help the gate are relabeling a flipped gold-YES pair to NO; there are 12 such pairs, and over all $2^{12}=4{,}096$ subsets the minimum number of relabeled pairs needed is 5 for mean $\Delta$F1 $>0$ (best $+0.0138$; gold-YES FA still $15.54\%$), 11 for gold-YES FA $\le2\%$ (best $1.61\%$), 3 for zero calibration-split gold-YES flips, and 12 for all three together.
+Even the most favourable relabeling (all 12 flipped gold-YES pairs $\to$ NO) gives mean $\Delta$F1 $+0.1511$, cluster 95\% CI $[+0.0359,+0.2578]$, gold-YES FA $0/120$, calibration flips 0, but sign-flip $p=0.0625$ with $D=5$, so the pre-registered sign-flip criterion (and hence overall acceptance) still fails; single flips of a gold-NO pair to YES move the estimate the other way ($-0.1145$ to $-0.0901$).
+Under independent random label noise at $\epsilon\in\{1\%,2\%,5\%\}$ (10{,}000 draws each), the share of draws meeting all necessary point-estimate conditions is $0.00000$ at every rate; at 5\% the share with $\Delta$F1 $>0$ is $0.0001$.
+The failed replication is therefore not an artefact of the provisional labels within this envelope, though it remains conditional on them and on the single model and seed.
 
 \paragraph{Prospective-design power (zero data).}
 Table~\ref{tab:prospective_power} gives fixed-seed conditional-McNemar / dispute-sign-flip design power (600 simulated replicates per $e$) for three illustrative prospective sizes: 100 pairs/27 disputes, 200/54 and 400/108.

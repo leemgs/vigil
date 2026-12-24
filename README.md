@@ -73,7 +73,14 @@ support, not legal advice.
   (vigil_full 0.7529→0.6486, gate_only 0.6923→0.6098, gate_only_matched and
   vigil_no_gate 0.6667→0.5714); all 81 flips are narrowed-only cited support.
   Single seed, one 7B 4-bit model, proposed labels: a negative prospective result
-  (Table 81, Appendix S; `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
+  (Table 82, Appendix S; `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
+  Label-uncertainty sensitivity (Appendix S, post hoc; no label confirmed): flipping any
+  single proposed label recovers no criterion (mean ΔF1 range −0.1145 to −0.0737);
+  helpful relabels of the 12 flipped gold-YES pairs need ≥5 / ≥11 / 3 pairs for
+  ΔF1 > 0 / gold-YES FA ≤ 2% / zero calibration flips, and even the most favourable
+  12-pair relabeling (ΔF1 +0.1511, FA 0/120) still fails the sign-flip criterion
+  (p = 0.0625, D = 5); 10,000 random-noise draws at ε = 1/2/5% pass all necessary
+  conditions 0.00000 of the time.
   Correction (2026-12-23): an earlier version of the analysis script reported the
   cluster-bootstrap CI of the mean per-pair change in correctness (Δaccuracy
   −0.0125, CI [−0.0750, +0.0463]) as the CI of mean ΔF1; the script now computes
@@ -88,6 +95,13 @@ support, not legal advice.
   are not significant at the dispute level; removal is balanced (cluster
   [−0.044, +0.009], p = 0.688; excluding the top-3 defendant pairs keeps every
   direction).
+- **Post hoc equivalence (TOST) at declared margins (Appendix K.9, Table 47).**
+  No margin was pre-registered (no confirmatory equivalence claim). On the same
+  dispute-cluster bootstrap (10,000 resamples): matched removal is inside a
+  ±5-point equivalence band (TOST p = 0.0086; smallest supported margin 3.8),
+  the announced prompt only within ±10 (p = 0.0098; smallest 8.5), the GPT-4o
+  label display needs ±16.1 and Full vs. no gate ±9.2; approximate TOST power
+  at ±5/±10 is 0.97/1.00, 0.67/1.00, 0.001/0.90 and 0.62/1.00.
 - **Retrieval-stage comparator audit (Appendix Q; §5.2).** A deterministic,
   model-free audit on the 100-pair candidate passages: the oracle validity
   interval clears 21/21 closed instances with 0 open false drops; the
@@ -97,7 +111,13 @@ support, not legal advice.
   CourtListener citation graph, 1 of 5 closing decisions) clears 10/21 with no
   false drop. Accuracy is claimed only for stored conditions: gate only and B5
   tie at seed-0 F1 0.896, gate only at 1 vs. 3 calls/pair (1× vs. 3×) with
-  0.0% vs. 1.4% stale citations.
+  0.0% vs. 1.4% stale citations. Extended comparators (BM25×recency hybrid at
+  λ ∈ [0.25, 2]: at most 13/21 cleared and 23/179 open dropped; date-then-BM25:
+  10/21 cleared and 38/179 dropped) do not close the gap either. Model-based P2
+  error propagation to the 100-pair gate (20.4% missed, 4.5% false actions):
+  expected 16.7/21 closed cleared and 8.0/179 open dropped, chance of reproducing
+  the oracle decision 2.3×10⁻⁶ (closing-edge-clustered P(all cleared) 12.9%);
+  the oracle remains an upper bound, not an achievable operating point.
 - **Support-gate sensitivity and calibration (Appendix R).** A policy/threshold
   sweep over the 66 stored runs: the +0.038 gain lives entirely on zero-open
   cited support; requiring two or more open cited authorities gives mean ΔF1
@@ -156,25 +176,30 @@ support, not legal advice.
 - **Frozen independent 100-pair human-adjudication protocol (Appendix P).** A
   full 100-pair, two-to-three-annotator blind packet (`VGL-001`–`VGL-100`;
   30 YES / 70 NO, 20 per archetype, 27 disputes, 20 stale distractors; seed
-  20261222, empty response columns, SHA-256 checksums in Table 74) is prepared
-  and frozen; 0 independent human responses have been collected to date, and
-  the author-confirmed labels and single 50-pair blind check are not counted
-  as independent multi-annotator adjudication. The deterministic export check,
-  leak-free schema/return validators and the analytical precision/power numbers
-  quoted in Appendix P (Table 73) are in `scripts/human_eval_protocol.py`, with
-  tests in `tests/test_human_eval_protocol.py`.
+  20261222, empty response columns, SHA-256 checksums in Table 75) is prepared,
+  frozen and released as the four blank blind files under
+  `experiments/plre_reexperiment/human_eval_packet_100/` (bundled in the anonymous
+  supplement; private key excluded); 0 independent human responses have been
+  collected to date, and the author-confirmed labels and single 50-pair blind
+  check are not counted as independent multi-annotator adjudication. The
+  deterministic export check, leak-free schema/return validators and the
+  analytical precision/power numbers quoted in Appendix P (Table 74) are in
+  `scripts/human_eval_protocol.py`, with tests in
+  `tests/test_human_eval_protocol.py`.
 - **Non-evidence: pre-loss historical reference (excluded from primary claims).** The
   pre-loss 372-pair run (F1 0.72 → 0.78; stale citations 12.7% → 4.1%) and
   predictions were lost to a disk failure and cannot be re-derived; Table 4
   reports the point estimates only as a non-evidence historical record and
   no claim rests on them. The reproducible 100-pair prompt-matched set is the primary benchmark.
-- **Frozen blind kit (local only).** The 100-pair blind adjudication packet
-  (4 files: `vigil_100_blind_cases.csv`, `vigil_100_blind_cases.xlsx`,
-  `vigil_100_response_template.csv`, `annotator_GUIDELINES.md`) and its
-  `SHA256SUMS.txt` manifest are frozen and stored locally by the authors,
-  outside this anonymous repository; the digests are listed in Appendix P
-  (their files cannot be re-hashed from this repository). The deterministic
-  export is checked by `human_eval_protocol.py --verify-export`.
+- **Frozen blind kit (released, key excluded).** The 100-pair blind adjudication
+  packet (4 files: `vigil_100_blind_cases.csv`, `vigil_100_blind_cases.xlsx`,
+  `vigil_100_response_template.csv`, `annotator_GUIDELINES.md`) is committed
+  under `experiments/plre_reexperiment/human_eval_packet_100/` and bundled in
+  the anonymous supplement; the private key and the `SHA256SUMS.txt` manifest
+  stay with the authors. The digests are listed in Appendix P (Table 75) and
+  are re-hashed by `reproduce_vigil.py` and
+  `tests/test_human_eval_protocol.py`. The deterministic export is checked by
+  `human_eval_protocol.py --verify-export`.
 
 ## Repository layout
 
@@ -184,7 +209,7 @@ vigil/
 ├── experiments/
 │   ├── SUPPLEMENTARY_README_EN.md  anonymous supplementary README (scripts, results, data)
 │   ├── make_supplementary.sh       builds and scans the anonymous supplementary zip
-│   └── plre_reexperiment/          harness: scripts/, tests/, data/, blind_annotation/, notebooks/
+│   └── plre_reexperiment/          harness: scripts/, tests/, data/, blind_annotation/, human_eval_packet_100/, notebooks/
 └── tool/                           archived source zips of the re-experiment harness
 ```
 
@@ -195,6 +220,7 @@ vigil/
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
 | [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
+| [experiments/plre_reexperiment/human_eval_packet_100/](experiments/plre_reexperiment/human_eval_packet_100/) | Frozen 100-pair blind adjudication packet: blank cases CSV/XLSX, empty response template and guidelines (private key excluded; hashes in Table 75) |
 | [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
@@ -211,7 +237,7 @@ inside the anonymous supplementary zip built by `make_supplementary.sh`
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 215 passed, 1 skipped with outputs/ restored; 86 passed, 130 skipped on a bare clone
+python -m pytest -q tests          # 225 passed, 1 skipped with outputs/ restored; 93 passed, 133 skipped on a bare clone
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -227,6 +253,9 @@ python scripts/analyze_support_gate_sensitivity.py # Appendix R/S: threshold swe
 python scripts/analyze_prospective_gate.py --data data/prospective/plre_prospective_candidates.jsonl --preds-dir outputs/prospective/qwen2.5-7b-instruct-prospective --seeds 0   # Appendix S: pre-registered single-look test (failed replication)
 python scripts/analyze_baselines_primary.py     # Appendix Q: retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle)
 python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power
+python scripts/analyze_equivalence_tost.py      # Appendix K.9: post hoc TOST at declared margins (Table 47)
+python scripts/analyze_gate_error_propagation.py # Appendices D/Q: P2 error propagation + hybrid comparators
+python scripts/analyze_prospective_label_sensitivity.py # Appendix S: prospective label-uncertainty sensitivity
 python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
 python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
 python scripts/analyze_openweight_multiseed.py  # Appendix K.14/K.15: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
@@ -242,13 +271,13 @@ python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record che
 **Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
 aggregate summaries are deterministic derived outputs (not in git). If
 `outputs/` was restored without them, generate them first; the script then
-verifies all 303 checks (every manifest SHA-256 and the headline numbers):
+verifies all 324 checks (every manifest SHA-256 and the headline numbers):
 
 ```bash
 python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
 python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
-python reproduce_vigil.py --mode full               # 303/303 checks
-# `--generate-derived` runs the two scripts above first; `--mode bare` is 48/48 checks without outputs/
+python reproduce_vigil.py --mode full               # 324/324 checks
+# `--generate-derived` runs the two scripts above first; `--mode bare` is 52/52 checks without outputs/
 ```
 
 Re-running the controlled harness needs API access and the same model snapshot;
@@ -270,19 +299,19 @@ only the expected line-number margin errors appear. The anonymous
 supplementary archive is built and scanned by:
 
 ```bash
-bash experiments/make_supplementary.sh    # expected: OK: 255 files -> experiments/dist/supplementary_anonymous.zip
+bash experiments/make_supplementary.sh    # expected: OK: 274 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification:** `pytest -q tests` 215 passed, 1 skipped (86 passed, 130 skipped
-on a bare clone); `pdflatex` 3-pass 55 pages, Conclusion ends on page 8, Limitations on
+**Latest verification:** `pytest -q tests` 225 passed, 1 skipped (93 passed, 133 skipped
+on a bare clone); `pdflatex` 3-pass 58 pages, Conclusion ends on page 8, Limitations on
 pages 9--10, Ethical Considerations starts on page 11, 0 overfull, 0 undefined references;
-`reproduce_vigil.py --mode full` 303/303 (after the two generator commands above) and
-`--mode bare` 48/48; `aclpubcheck -p long` (final mode) All Clear;
-`make_supplementary.sh` 255 files, 0 scan hits.
+`reproduce_vigil.py --mode full` 324/324 (after the two generator commands above) and
+`--mode bare` 52/52; `aclpubcheck -p long` (final mode) All Clear;
+`make_supplementary.sh` 274 files, 0 scan hits.
 
 ## Data notes
 

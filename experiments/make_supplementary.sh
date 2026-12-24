@@ -57,6 +57,16 @@ if [[ -f "$SRC/blind_annotation/blind_50_annotator.csv" ]]; then
   done
 fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
+# Frozen 100-pair blind human-adjudication kit (blank response columns; the private
+# reference key is excluded and stays with the authors).
+if [[ -d "$SRC/human_eval_packet_100" ]]; then
+  mkdir -p "$ROOT/human_eval_packet_100"
+  cp "$SRC/human_eval_packet_100/vigil_100_blind_cases.csv" \
+     "$SRC/human_eval_packet_100/vigil_100_blind_cases.xlsx" \
+     "$SRC/human_eval_packet_100/vigil_100_response_template.csv" \
+     "$SRC/human_eval_packet_100/annotator_GUIDELINES.md" \
+     "$ROOT/human_eval_packet_100/"
+fi
 # Checksum manifest and availability audit of the repository and outputs.
 cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
 # Anonymous data/graph card and the one-command reproduction script.
@@ -84,6 +94,8 @@ if [[ -d "$ROUNDIR" ]]; then
              'validity_algebra_summary.*' 'channel_decomposition_summary.*' 'support_gate_summary.*' 'temporal_controls_summary.*' \
              'dispute_clustered_summary.*' 'support_gate_cv_summary.*' \
              'baselines_primary_summary.*' 'support_gate_sensitivity_summary.*' \
+             'equivalence_tost_summary.*' 'prospective_label_sensitivity_summary.*' \
+             'gate_error_propagation_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md' \

@@ -2,12 +2,15 @@
 
 Every row built in this file is a synthetic in-memory unit-test fixture only
 (labeled ``UNIT-TEST-ONLY``): it is not data, not an annotation, and is never
-written to disk or reported in the paper.  The frozen blind packet lives
-outside the repository and its response columns are empty by design; the
-deterministic-export check reads only the committed confirmed 100-pair file.
+written to disk or reported in the paper.  The frozen blind packet is committed
+under ``human_eval_packet_100/`` (no key, response columns empty by design); its
+hashes are checked against Table 74.  The deterministic-export check reads only
+the committed confirmed 100-pair file.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import sys
 from pathlib import Path
 
@@ -15,6 +18,14 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 
 import human_eval_protocol as hep  # noqa: E402
+
+PACKET = HERE / "human_eval_packet_100"
+PACKET_HASHES = {
+    "vigil_100_blind_cases.csv": "125d29bafe3095f0d540d0b0009e0dad79fce42d24fd588d0890f42c977a2e6e",
+    "vigil_100_blind_cases.xlsx": "eaf6eb293077219bfda4f9afd92a1c6f8c8a6bdc015d6c4c6954512d659bc4a1",
+    "vigil_100_response_template.csv": "317ec5e529b2e6c4f554e40a78ae85b134410aed8fe9f0b1a1400bb69ec691d6",
+    "annotator_GUIDELINES.md": "eef5cd9710935cc328f3acb6c61d8e563cdff10cbe6d571a593f7c27ef07f347",
+}
 
 
 def _blank_cases_fixture():
@@ -203,3 +214,26 @@ def test_return_sheet_validator_requires_a_complete_answer_row():
     errors, _ = hep.validate_return_sheet(bad)
     assert any("annotator_label" in e for e in errors)
     assert any("annotator_confidence" in e for e in errors)
+
+
+def test_committed_blind_100_packet_hashes_and_schema():
+    """The frozen 100-pair blind packet is anonymous, blank and matches Table 74."""
+    for name, want in PACKET_HASHES.items():
+        p = PACKET / name
+        assert p.exists(), name
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == want, name
+    with (PACKET / "vigil_100_blind_cases.csv").open(encoding="utf-8-sig", newline="") as f:
+        cases = list(csv.DictReader(f))
+    assert len(cases) == 100
+    assert tuple(cases[0].keys()) == hep.BLIND_CASE_COLUMNS
+    assert hep.validate_blind_template(cases) == []
+    with (PACKET / "vigil_100_response_template.csv").open(encoding="utf-8-sig", newline="") as f:
+        resp = list(csv.DictReader(f))
+    assert len(resp) == 100
+    assert tuple(resp[0].keys()) == hep.RESPONSE_COLUMNS
+    assert hep.validate_response_template(resp) == []
+    # zero responses: every answer column is blank
+    assert all(all(str(r[c] or "") == "" for c in hep.ANSWER_COLUMNS) for r in resp)
+    # the private key is never part of the release
+    assert not (PACKET / "KEY_DO_NOT_OPEN").exists()
+    assert not (PACKET / "blind_100_key.json").exists()

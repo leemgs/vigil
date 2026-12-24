@@ -25,7 +25,8 @@ This is an oracle validity interval, the upper bound of the removal channel: it 
 The extracted layer reaches 0.88 point-in-time validity accuracy (20.4\% missed, 4.5\% false actions; Appendix~\ref{app:p2}); an extracted-status end-to-end run is not reported (\S\ref{sec:limitations}).
 Weighting is prompt-level status labels, not $w(\cdot)$ of Eq.~\eqref{eq:gate}; there is no chaining, triage, or loop.
 All contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal $\Delta$F1 $-0.015$ $[-0.044,+0.009]$ ($p=0.688$, $D=5$); announced prompt $+0.052$ $[+0.017,+0.093]$ ($p=0.055$, $D=8$); GPT-4o labels $-0.108$ $[-0.168,-0.054]$ ($p=0.094$, $D=7$); \sysname{} Full vs.\ no gate $-0.057$ $[-0.096,-0.022]$ ($p=0.375$, $D=5$).
-With 27 disputes the 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}), so this is ``no large gain'', not equivalence (\S\ref{sec:limitations}); pair-level exact McNemar $p$ and pair-bootstrap CIs are descriptive.
+With 27 disputes the 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}), so this is ``no large gain'', not equivalence (\S\ref{sec:limitations}); a post hoc TOST supports $\pm5$ points for matched removal but only $\pm10$ for the announced prompt (Table~\ref{tab:tost}).
+Pair-level exact McNemar $p$ and pair-bootstrap CIs are descriptive.
 
 \begin{table*}[t]
 \centering

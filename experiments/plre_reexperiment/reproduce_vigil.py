@@ -389,6 +389,20 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
     rep.eq(g, "prospective protocol SHA-256", rule_doc["prospective_protocol_sha256"],
            "d19641de9e8f88b2b82e96baf783d3ad043e321a04c635afba96f6bd578e4130")
 
+    # Frozen 100-pair independent human-adjudication packet (anonymized; ordered by
+    # the released blind files; SHA-256 equal to Table 74 in the appendix).
+    packet = exp_dir / "human_eval_packet_100"
+    packet_hashes = {
+        "vigil_100_blind_cases.csv": "125d29bafe3095f0d540d0b0009e0dad79fce42d24fd588d0890f42c977a2e6e",
+        "vigil_100_blind_cases.xlsx": "eaf6eb293077219bfda4f9afd92a1c6f8c8a6bdc015d6c4c6954512d659bc4a1",
+        "vigil_100_response_template.csv": "317ec5e529b2e6c4f554e40a78ae85b134410aed8fe9f0b1a1400bb69ec691d6",
+        "annotator_GUIDELINES.md": "eef5cd9710935cc328f3acb6c61d8e563cdff10cbe6d571a593f7c27ef07f347",
+    }
+    for name, want in packet_hashes.items():
+        p = packet / name
+        rep.eq(g, f"blind 100-pair packet {name} SHA-256 matches Table 74",
+               _sha256(p) if p.exists() else "missing", want)
+
     # Committed graph exports / card must match fresh computation.
     mism = eag.check_current(exp_dir, preds_dir=outputs_dir if outputs_dir is not None else None)
     mism = [m for m in mism if not m.startswith("outputs/") or outputs_dir is not None]
@@ -1021,6 +1035,89 @@ def prospective_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> No
            [("vigil_full", 0.7529, 0.6486, 11, 8), ("gate_only", 0.6923, 0.6098, 22, 11),
             ("gate_only_matched", 0.6667, 0.5714, 24, 12), ("vigil_no_gate", 0.6667, 0.5714, 24, 12)])
 
+def new_analysis_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
+    """Post hoc TOST, prospective label sensitivity, and extraction-error propagation."""
+    outputs = exp_dir / "outputs"
+    g = "equivalence_tost"
+    p = outputs / "equivalence_tost_summary.json"
+    if not p.exists():
+        rep.check(g, "TOST summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        by = {r["id"]: r for r in obj["contrasts"]}
+        rep.eq(g, "TOST contrasts / n_boot / seed",
+               (len(obj["contrasts"]), obj["n_boot"], obj["seed"]), (4, 10000, 20261224))
+        rep.eq(g, "TOST point estimates (removal, announced, label, Full)",
+               [round(by[k]["d_f1"], 4) for k in
+                ("removal_matched", "announced_prompt", "label_display_gpt4o", "full_vs_nogate")],
+               [-0.0153, 0.0520, -0.1077, -0.0565])
+        rep.eq(g, "TOST smallest supported margins",
+               [round(by[k]["min_supported_margin"], 2) for k in
+                ("removal_matched", "announced_prompt", "label_display_gpt4o", "full_vs_nogate")],
+               [0.04, 0.08, 0.16, 0.09])
+        rep.eq(g, "TOST pass at 5pp (removal yes, announced no) and at 10pp (announced yes)",
+               (by["removal_matched"]["tost"]["0.05"]["pass_alpha05"],
+                by["announced_prompt"]["tost"]["0.05"]["pass_alpha05"],
+                by["announced_prompt"]["tost"]["0.10"]["pass_alpha05"]),
+               (True, False, True))
+
+    g = "label_sensitivity"
+    p = outputs / "prospective_label_sensitivity_summary.json"
+    if not p.exists():
+        rep.check(g, "prospective label sensitivity summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        b = obj["baseline"]
+        rep.eq(g, "baseline reproduces single look (dF1, flips/total, cal)",
+               (round(b["mean_dF1"], 4), b["gold_yes_flips"], b["gold_yes_total"],
+                b["calibration_gold_yes_flips"]), (-0.0943, 43, 168, 9))
+        rep.eq(g, "baseline gold-YES FA", round(b["gold_yes_fa"], 4), 0.256)
+        mk = obj["helpful_subset_enumeration"]["min_k"]
+        rep.eq(g, "helpful-subset tipping points (dF1>0, FA<=2%, cal0, all three)",
+               (mk["dF1_gt_0"], mk["fa_le_2pct"], mk["cal_zero"], mk["all_three"]), (5, 11, 3, 12))
+        s = obj["single_label_flip_summary"]
+        rep.eq(g, "single-label flips recover no criterion",
+               (s["n_dF1_gt_0"], s["n_fa_le_2pct"], s["n_cal_zero"]), (0, 0, 0))
+        ext = obj["most_favourable_relabeling"]
+        rep.eq(g, "most favourable 12-pair relabel: dF1, D, sign-flip p, all pass",
+               (round(ext["mean_dF1"], 4), ext["informative_disputes"],
+                round(ext["dispute_signflip_p"], 4), ext["all_four_pass"]), (0.1511, 5, 0.0625, False))
+        labels = [json.loads(l) for l in (exp_dir / "data" / "prospective" / "plre_prospective_candidates.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        rep.eq(g, "prospective labels still proposed (no label changed)",
+               sorted({r["label_status"] for r in labels}), ["proposed"])
+
+    g = "error_propagation"
+    p = outputs / "gate_error_propagation_summary.json"
+    if not p.exists():
+        rep.check(g, "gate error propagation summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        pr = obj["propagation"]
+        ii = pr["instance_independent_model"]
+        ce = pr["closing_edge_clustered_model"]
+        rep.eq(g, "propagation status counts (open, narrowed, closed, cautionary)",
+               (pr["status_counts"]["open"], pr["status_counts"]["narrowed"],
+                pr["status_counts"]["closed"], pr["status_counts"]["cautionary"]), (179, 36, 21, 7))
+        rep.eq(g, "closed-carrying pairs", pr["closed_carrying_pairs"], 20)
+        rep.eq(g, "expected closed cleared", round(ii["expected_closed_cleared"], 2), 16.72)
+        rep.eq(g, "expected open dropped", round(ii["expected_open_dropped"], 2), 8.03)
+        rep.check(g, "prob exact oracle decision ~2.26e-6",
+                  abs(ii["prob_exact_oracle_decision"] - 2.26e-6) < 2e-7,
+                  f"{ii['prob_exact_oracle_decision']:.3g}")
+        rep.eq(g, "closing edges / covered closed instances / P(all cleared)",
+               (ce["closing_edges"], ce["closed_instance_covered_by_closing_edges"],
+                round(ce["prob_all_covered_closed_cleared"], 4)), (9, 21, 0.1287))
+        rows = {r["selector"]: r for r in obj["comparators"]["rows"]}
+        rep.eq(g, "extended comparators: oracle 21/0; BM25xrecency(l=1) 13/23; date-then-BM25 10/38",
+               (rows["Oracle validity interval (= gate only)"]["closed_inst_cleared"],
+                rows["Oracle validity interval (= gate only)"]["open_inst_dropped"],
+                rows["BM25 x recency (lambda=1.0)"]["closed_inst_cleared"],
+                rows["BM25 x recency (lambda=1.0)"]["open_inst_dropped"],
+                rows["Date then BM25 top-k"]["closed_inst_cleared"],
+                rows["Date then BM25 top-k"]["open_inst_dropped"]),
+               (21, 0, 13, 23, 10, 38))
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
@@ -1069,6 +1166,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         baselines_primary_checks(rep, exp_dir, ctx["pairs"])
         gate_sensitivity_checks(rep, exp_dir, ctx["pairs"])
         prospective_checks(rep, exp_dir, ctx["pairs"])
+        new_analysis_checks(rep, exp_dir, ctx["pairs"])
     else:
         print_bare_scope(rep)
     total = len(rep.checks)
