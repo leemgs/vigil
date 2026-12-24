@@ -4,7 +4,7 @@ Validity is relational and non-monotonic: a date filter removes none of the 21 c
 \sysname{} extracts treatment edges into validity intervals (negative-treatment micro-F1 0.80 on 600 gold spans; 0.81 on a 400-edge citator) and gates retrieval.
 On 100 pairs (27 disputes, 30 positives, two seeds; author-confirmed), no large removal gain is detected: the gate-only advantage does not survive the matched prompt (0.853 vs.\ 0.857; prompt-only 3/2, $p=1.00$), consistent with prompt framing and decoding noise; \sysname{} Full (0.806) is below no gate (0.857).
 Dispute sign-flip tests are non-significant (announced prompt $p=0.055$; label display $p=0.094$; matched removal $p=0.688$); labels shift 16 vs.\ 3 (pair $p=0.004$).
-An exploratory post hoc, in-sample support gate changes 258 answers (all gold-NO) for $\Delta$F1 $+0.038$ (weakening \texttt{t\_bartz\_2025}: $-0.005$); a pre-registered open-weight run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention).
+A pre-registered open-weight support-gate run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); an exploratory in-sample gate changes 258 answers (all gold-NO) for $\Delta$F1 $+0.038$.
 Pre-loss 372-pair figures are not evidence.
 Validity belongs on the evidence, not the prompt.
 \end{abstract}
