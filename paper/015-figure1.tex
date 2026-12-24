@@ -39,12 +39,12 @@
 % separator
 \draw[black!15] (8.95,0.10) -- (8.95,3.70);
 
-%% ---------------- Panel B: a gate is not a prompt ----------------
-\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ A gate is not a prompt};
+%% ---------------- Panel B: gate-only advantage under matched prompt ----------------
+\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ Gate-only advantage, matched prompt};
 \node[anchor=west, font=\scriptsize, text=black!70] at (9.20,3.24)
   {GPT-4o, 100-pair primary benchmark, \plre{} F1 (seed 0)};
 
-% bars: F1 values from Table 5 (seed 0; now the primary controlled benchmark table)
+% bars: F1 values from Table 3 (seed 0; the primary controlled benchmark table)
 % scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
 \node[anchor=east, font=\scriptsize] at (12.00,2.87) {gate only};
 \fill[green!55!black] (12.10,2.75) rectangle (12.10+0.896*3.15,2.99);
@@ -69,8 +69,8 @@
   {labels (same passages): 7 vs.\ 2 NO$\to$YES flips.};
 
 \end{tikzpicture}
-\caption{Supersession is not a date, and a gate is not a prompt.
+\caption{Supersession is not a date; a gate-only advantage does not survive the matched prompt.
 Left: a validity interval ends at a later opinion, so a decision-date filter admits a closed authority (Appendix~\ref{app:mechanism}).
-Right: \plre{} F1 at seed 0 (Table~\ref{tab:controlled}); gate only and \sysname{} Full see identical passages, and labels lower F1 from 0.896 to 0.806 (7 vs.\ 2 NO$\to$YES flips); matched removal is 0.853 vs.\ 0.857 (dispute $p=0.688$; prompt-only 3/2, $p=1.00$; Appendix~\ref{app:crossmodel}).}
+Right: \plre{} F1 at seed 0 (Table~\ref{tab:controlled}); gate only and \sysname{} Full see identical passages, and labels lower F1 from 0.896 to 0.806 (7 vs.\ 2 NO$\to$YES flips); matched removal is 0.853 vs.\ 0.857 (dispute $p=0.688$; prompt-only 1 fixed / 4 broken, $p=1.00$; Appendix~\ref{app:crossmodel}).}
 \label{fig:teaser}
 \end{figure*}

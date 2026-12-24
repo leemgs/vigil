@@ -4,8 +4,8 @@
 
 # VIGIL
 
-Code, data and paper sources for *Supersession Is Not a Date, and a Gate Is Not a
-Prompt: Validity-Interval Gating of Legal Precedent for Product–Litigation Risk
+Code, data and paper sources for *Supersession Is Not a Date: An Oracle
+Upper-Bound Audit of Validity-Interval Gating for Product–Litigation Risk
 Entailment* (ACL 2027 submission, anonymous review; sources in [paper/](paper/)).
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
@@ -19,7 +19,7 @@ support, not legal advice.
 
 ## What the paper shows
 
-- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (unannounced-prompt) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; 0 non-author adjudication responses; one blind annotator on a 50-pair kit) the result is **null for accuracy**: VIGIL Full 0.806 falls below no gate 0.857; matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording. Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
+- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (unannounced-prompt) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; 0 non-author adjudication responses; one blind annotator on a 50-pair kit) the result is **null for accuracy**: VIGIL Full 0.806 is descriptively below no gate 0.857 (point estimate; pair p = 0.302, dispute sign-flip p = 0.375, D = 5); matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording (prompt-only contrast: 1 fixed / 4 broken, p = 1.00). Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
 - **Supersession is not a date (Observation 1; Proposition 1).** An authority's
   interval ends at a later document that vacates, overrules or supersedes it, so
   the closing event is not a property of the authority; no document-local filter
@@ -41,7 +41,7 @@ support, not legal advice.
   11/5/4/3/2 (Oracle/Andersen/Gonzalez/Fox/Intercept; each adds the one
   premature instance already open at the dated baseline, so the counts
   overlap and sum to 25).
-- **A gate is not a prompt (Observation 3; Corollary 1).** On the primary
+- **Gate-only advantage does not survive the matched prompt (Observation 3; Corollary 1).** On the primary
   100-pair prompt-matched benchmark (author-reviewed, 30 YES / 70 NO, 20
   stale-authority distractors, five archetypes, seeds 0 and 1; hosted
   `gpt-4o-2024-08-06` snapshot), the apparent gate-only gain (0.902 vs. 0.851)
@@ -53,8 +53,8 @@ support, not legal advice.
   closed in the released 49-authority registry (an oracle validity interval;
   extraction error is separate, Table 1). Validity labels on identical passages
   act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
-  cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite);
-  a gate acts on the evidence set before scoring, a label describes it.
+  cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite; at the dispute level, label display p = 0.094, not significant);
+  at the oracle, removal and prompt framing are not separable on 100 pairs, so the gate result is an oracle upper bound; a gate acts on the evidence set before scoring, a label describes it.
 - **Exploratory post hoc support gate, and its pre-registered prospective test (failed replication) (Eq. 5, Appendices N, R, S).** A YES whose non-empty cited support
   contains no open authority is abstained to NO. Applied as an exploratory post hoc
   safeguard, retrospectively and in-sample to the 66 stored runs (Appendix S), it changes 258 answers, all on gold-NO

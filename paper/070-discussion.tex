@@ -5,10 +5,10 @@
 Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge, not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can be closed only if a two-hop active closing chain exists (Observation~\ref{obs:nonmonotone}; Proposition~\ref{prop:reinst}).
 No document-local filter can decide it (Proposition~\ref{prop:local}), a date filter admits every closed authority (all 21), and closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
 
-\emph{A gate is not a prompt.}
-A retrieval-time gate removes closed passages before scoring, but at the oracle its advantage does not survive the matched prompt (0.853 vs.\ 0.857; prompt-only 3/2, $p=1.00$): consistent with prompt framing and decoding noise, not causal attribution.
-The exploratory post hoc support gate abstains YES answers without open cited support (Eq.~\ref{eq:support}) and failed its pre-registered replication (mean $\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention), a status-semantics mismatch: all 81 flips cite only narrowed-but-supportive authorities (38/81 gold-NO; Appendix~\ref{app:prospmech}).
-The gate results use an oracle closed-status gate (21/21 released-closed cleared, 0 open dropped; Table~\ref{tab:baselines_full}) and not the extracted layer (0.88 point-in-time validity accuracy; no extracted-status end-to-end run); the full Eq.~(3) gate (32/243) gives identical decisions (Appendix~\ref{app:fullint}).
-No training-free external baseline exceeds F1 0.533 on the 100 pairs (date-window BM25; best oracle-validity LODO stack 0.657), and a prompt-matched gate never overtakes no gate or the date filter at any extraction accuracy (Appendices~\ref{app:phase}, \ref{app:noisysens}).
-With 100 pairs and 27 disputes (MDE 9--18 points), this is a feasibility audit (\S\ref{sec:limitations}).
-Validity belongs in the retrieval operator (Corollary~\ref{cor:asymmetry}).
+\emph{Gate-only advantage does not survive the matched prompt.}
+A retrieval-time gate removes closed passages before scoring, but at the oracle its advantage does not survive the matched prompt (0.853 vs.\ 0.857; prompt-only 1 fixed / 4 broken, $p=1.00$); \sysname{} Full is below no gate only as a point estimate (pair $p=0.302$; dispute sign-flip $p=0.375$, $D=5$). On 100 pairs removal and prompt framing are not separable: the gate result is an oracle upper bound, not a deployable-gate estimate.
+The exploratory post hoc support gate abstains YES answers without open cited support (Eq.~\ref{eq:support}) and failed its pre-registered replication (mean $\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention), a status-semantics mismatch: all 81 flips cite only narrowed supporters (38/81 gold-NO; Appendix~\ref{app:prospmech}).
+Gate results use the oracle closed-status gate (21/21 cleared, 0 open dropped; Table~\ref{tab:baselines_full}), not the extracted layer (0.88 accuracy; no end-to-end run); the full Eq.~(3) gate (32/243) gives identical decisions (Appendix~\ref{app:fullint}).
+No training-free external baseline exceeds F1 0.533 (date-window BM25; best oracle-validity LODO stack 0.657), and a prompt-matched gate never overtakes no gate or the date filter at any accuracy (Appendices~\ref{app:phase}, \ref{app:noisysens}).
+With 100 pairs and 27 disputes (MDE 9--18), this is a feasibility audit (\S\ref{sec:limitations}).
+Validity belongs in the retrieval operator.

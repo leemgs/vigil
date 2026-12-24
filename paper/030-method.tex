@@ -26,11 +26,11 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \end{aligned}
 \end{equation}
 The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator.
-In the primary 100-pair experiment (\S\ref{sec:controlled}), the numeric $w(\cdot)$ of Eq.~\eqref{eq:gate} is replaced by prompt-level status labels.
+In the primary experiment (\S\ref{sec:controlled}), $w(\cdot)$ is replaced by prompt-level status labels.
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded, and the spans are not in this release; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}).
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded; spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}).
 Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%), so closing-edge recall dominates interval quality.
 
 \begin{table}[t]
@@ -66,7 +66,7 @@ A pair $(p_i,T_j)$ enters the risk register only when the entailment score excee
 \begin{observation}[Status-label non-identifiability]
 \label{obs:labels}
 Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
-Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: when every $v \in S(t_q)$ is open, $\ell$ is constant and any decision change is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
+Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: $\ell$ is constant when all surviving passages are open, so a decision change is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
 This motivates holding the prompt fixed when measuring removal.
 \end{observation}
 
@@ -77,7 +77,6 @@ A pair is positive only when attribute, theory, query date, and at least one val
 \label{cor:asymmetry}
 A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
 A prompt label keeps $v$ and adds $\ell(v)$, which reports the graph, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence.
-Removal is tested with the prompt fixed, label display with passages fixed.
 \end{corollary}
 
 \paragraph{Support gate.}

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """External and standard baselines evaluated as classifiers on the 100-pair set (offline).
 
-The primary 100-pair benchmark previously compared only VIGIL variants (no gate,
-date filter, post-hoc filter, B5, gate only, matched, Full) and made no
+The primary 100-pair benchmark covers VIGIL variants (no gate,
+date filter, post-hoc filter, B5, gate only, matched, Full) and makes no
 comparison against external baselines.  This script runs training-free lexical,
 retrieval, temporal, graph, rule-stance and pretrained-NLI baselines, two
 oracle-validity hybrids, and a leave-one-dispute-out calibrated feature stack on

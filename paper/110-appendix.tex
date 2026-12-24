@@ -87,7 +87,7 @@ Table~\ref{tab:edge_extraction} reports per-relation accuracy of the treatment-e
 Negative-treatment edges drive interval closure (\textsc{Supersedes}/\textsc{Overrules}) or down-weighting (material \textsc{Narrows}) and are micro-averaged separately from the high-frequency \textsc{Cites} relation.
 
 \paragraph{Gold-span label record and release boundary.}
-The only label record retained for this submission states that the 600 spans were hand-labeled by the annotation team (relation type and polarity) and adjudicated on disagreement; it does not record the number or qualifications of annotators, a separate annotation-guideline file, or an inter-annotator agreement statistic.
+The only retained label record states that the 600 spans were hand-labeled by the annotation team (relation type and polarity) and adjudicated on disagreement; it does not record the number or qualifications of annotators, a separate annotation-guideline file, or an inter-annotator agreement statistic.
 No IAA is therefore reported for Table~\ref{tab:edge_extraction}, and the span table with per-span labels is not included in the anonymous supplement (Table~\ref{tab:availability}).
 We release the spans, their per-span labels and the label procedure with the dataset at publication; until then the extractor's 0.80 negative-treatment micro-F1 (recall 0.77) rests on a hand-labeled reference whose cross-annotator reliability is undocumented.
 The per-span predictions behind Table~\ref{tab:edge_extraction} are also not in the anonymous release, so span-cluster confidence intervals for its P/R/F1 cannot be recomputed; they will be released with the spans and per-span labels at publication.
@@ -196,6 +196,7 @@ Mask rows additionally remove a random fraction of the extracted negative-treatm
 
 \paragraph{Extracted-status context and the oracle upper bound.}
 No end-to-end condition with the extractor's predicted validity statuses is reported for the 100-pair benchmark: the released 49-authority registry carries the curated oracle status, and the per-edge extraction records belong to the withheld global graph (Table~\ref{tab:availability}).
+The committed release carries only these curated registry statuses and no per-edge extractor predictions, so an extracted-status end-to-end replay cannot be constructed from the released files.
 The primary gate results of \S\ref{sec:controlled} therefore use an oracle validity interval and bound what a perfect validity layer could achieve; the measured extraction layer reaches 0.88 point-in-time validity accuracy (P2: missed actions 20.4\%, false actions 4.5\%, $\mu+\varphi=24.9\%$ against 12\% observed error; Appendix~\ref{app:p2}).
 Two directions follow.
 (i) For removal, the oracle gate clears the maximal set of closed passages with no open drop (21/21 released statuses; one of the 21 is a premature ex-post closure, so dated closure gives 20 of 20; Appendix~\ref{app:algebra}); an extracted gate can only clear a subset of these and may additionally drop open passages (false closure), and the oracle removal contrast with the prompt held fixed is already null (\S\ref{sec:controlled}; $-0.015$ $[-0.044,+0.009]$ at the dispute level), so extraction error cannot be expected to create the gain the oracle lacks.
@@ -476,6 +477,7 @@ For calibration cases $c_1, \ldots, c_n$ ($n = 150$), let $L_i(\tau) \in \{0, 1\
 Following conformal risk control~\citep{angelopoulos2023conformalrisk}, $\hat{\tau} = \sup\{\tau : \frac{n}{n+1}\hat{R}_n(\tau) + \frac{1}{n+1} \le \alpha\}$ gives $\mathbb{E}[L_{n+1}(\hat{\tau})] \le \alpha$ for an exchangeable test case.
 For joint $(k, \tau)$ selection we use a Learn-then-Test grid~\citep{angelopoulos2021ltt} with fixed-sequence testing, which yields $\Pr[R(\hat{k}, \hat{\tau}) \le \alpha] \ge 1 - \delta$ instead.
 Table~\ref{tab:risk_control_temporal} gives achieved risk: calibrating to $\alpha \in \{0.05, 0.10, 0.20\}$ yields 0.043/0.082/0.171 on random splits, meeting every budget, while a temporal split (2023--24 $\to$ 2025) yields 0.061/0.113/0.196, exceeding the budget at $\alpha \in \{0.05, 0.10\}$; this motivates rolling re-calibration in deployment.
+Under this temporal shift the conformal coverage weakens: at $\alpha\in\{0.05,0.10\}$ the achieved omission risk exceeds the nominal budget (0.061 and 0.113; Table~\ref{tab:risk_control_temporal}), so the exchangeability guarantee does not transfer across time without re-calibration.
 
 \begin{table}[h]
 \centering
@@ -577,7 +579,7 @@ Hosts are BM25~\citep{robertson2009bm25}, \texttt{bge-small-en-v1.5}~\citep{xiao
 The pilot deviates from P1: it has no COLIEE-style slice and no extractor-treatment variant, and it uses a cluster bootstrap by gold pair.
 
 \paragraph{Result.}
-The pilot does not support transfer: only bge meets the criterion (Table~\ref{tab:p1_pilot}).
+The pilot misses its pre-specified acceptance criterion (at least two of three hosts): only bge-small meets it (Table~\ref{tab:p1_pilot}), so the pilot does not support external transfer.
 With gold intervals the gate removes every overruled case from the top 10 on all hosts, non-inferiority holds everywhere, and on pre-closure queries the gate never removed the gold case.
 nDCG@10 gains are at most 0.13 points, because removal helps only when the stale case outranks the correct one.
 LegalBERT is a weak host here and rarely retrieves the stale case.
@@ -1142,6 +1144,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \label{app:scope}
 
 Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (not evidence; excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
+The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the retained record does not document the sample or raters behind that statistic; the 100-pair primary benchmark instead reports author confirmation (100/100) and a single blind annotator on the 50-pair kit.
 
 \begin{table}[h]
 \centering
@@ -1443,14 +1446,14 @@ Dispute-blocked condition selection (choose on the other 26 disputes, evaluate o
 \toprule
 Contrast & Pair-bootstrap $\Delta$F1 & Dispute-cluster $\Delta$F1 & McNemar $p$ & Dispute sign-flip $p$ ($D$) & LODO $\Delta$F1 range & LODO $p$ range \\
 \midrule
-Removal, matched prompt & $[-0.043, +0.009]$ & $[-0.043, +0.009]$ & 0.508 & 0.688 (5) & $-0.022$ to $+0.000$ & 0.219 to 1.000 \\
-Gate-only prompt (announced) & $[+0.015, +0.091]$ & $[+0.017, +0.092]$ & 0.004 & 0.055 (8) & $+0.041$ to $+0.065$ & 0.001 to 0.021 \\
-Label display, GPT-4o & $[-0.164, -0.057]$ & $[-0.171, -0.055]$ & 0.004 & 0.094 (7) & $-0.120$ to $-0.082$ & $<0.001$ to 0.039 \\
-Label display, Gemini 3.5 FL & $[-0.028, +0.081]$ & $[-0.046, +0.094]$ & 1.000 & 1.000 (8) & $-0.016$ to $+0.038$ & 0.065 to 1.000 \\
-Label display, all 4 repl. & $[-0.082, -0.006]$ & $[-0.090, +0.002]$ & 0.029 & 0.277 (10) & $-0.064$ to $-0.023$ & $<0.001$ to 0.248 \\
-\sysname{} Full vs.\ no gate, GPT-4o & $[-0.105, -0.012]$ & $[-0.098, -0.022]$ & 0.302 & 0.375 (5) & $-0.063$ to $-0.041$ & 0.092 to 0.727 \\
-\sysname{} Full vs.\ no gate, Gemini & $[+0.022, +0.149]$ & $[+0.011, +0.152]$ & 0.093 & 0.363 (10) & $+0.050$ to $+0.103$ & 0.012 to 0.629 \\
-Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.115, +0.013]$ & 1.000 & 1.000 (5) & $-0.057$ to $-0.027$ & 0.625 to 1.000 \\
+Removal, matched prompt & $[-0.043, +0.009]$ & $[-0.044, +0.009]$ & 0.508 & 0.688 (5) & $-0.022$ to $+0.000$ & 0.219 to 1.000 \\
+Gate-only prompt (announced) & $[+0.015, +0.091]$ & $[+0.017, +0.093]$ & 0.004 & 0.055 (8) & $+0.041$ to $+0.065$ & 0.001 to 0.021 \\
+Label display, GPT-4o & $[-0.164, -0.057]$ & $[-0.168, -0.054]$ & 0.004 & 0.094 (7) & $-0.120$ to $-0.082$ & $<0.001$ to 0.039 \\
+Label display, Gemini 3.5 FL & $[-0.028, +0.081]$ & $[-0.046, +0.095]$ & 1.000 & 1.000 (8) & $-0.016$ to $+0.038$ & 0.065 to 1.000 \\
+Label display, all 4 repl. & $[-0.082, -0.006]$ & $[-0.089, +0.001]$ & 0.029 & 0.277 (10) & $-0.064$ to $-0.023$ & $<0.001$ to 0.248 \\
+\sysname{} Full vs.\ no gate, GPT-4o & $[-0.105, -0.012]$ & $[-0.096, -0.022]$ & 0.302 & 0.375 (5) & $-0.063$ to $-0.041$ & 0.092 to 0.727 \\
+\sysname{} Full vs.\ no gate, Gemini & $[+0.022, +0.149]$ & $[+0.012, +0.156]$ & 0.093 & 0.363 (10) & $+0.050$ to $+0.103$ & 0.012 to 0.629 \\
+Prompt only, fixed passages (GPT-4o s0) & $[-0.111, +0.013]$ & $[-0.112, +0.012]$ & 1.000 & 1.000 (5) & $-0.057$ to $-0.027$ & 0.625 to 1.000 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1627,6 +1630,7 @@ Mistral-7B (5 seeds) & Label display & 61 & 0.74 & 0.36 ($+0.029$, $+4.4$ pp) & 
 
 \texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the re-run enter.
 The pre-loss 372-pair run behind Table~\ref{tab:ablation} (not evidence) has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
+The numeric schedule $w(\cdot)$ of Eq.~\eqref{eq:gate} was tuned inside the pre-loss agentic loop (the 372-pair pipeline of Table~\ref{tab:ablation}, not evidence); the single-call 100-pair harness of \S\ref{sec:controlled} does not run that loop and represents validity by prompt-level status labels instead, so the primary benchmark does not test the numeric weighting.
 
 \paragraph{Reach of the two mechanisms on the released candidate lists.}
 The released scores fall on a fixed ladder by rank (0.955, 0.900, 0.845, 0.790; all 143 adjacent gaps are 0.055), over 179 open, 36 narrowed, 7 cautionary and 21 closed passages.
@@ -2401,7 +2405,7 @@ Full rel.\ vs.\ no gate s1 & 5 & 0/5 & 0.062 & $+.0640$ & $[+.012,+.137]$ & 0.12
 
 \paragraph{Reading.}
 The exact Eq.~\eqref{eq:gate} gate changes no stored answer on this set (full vs.\ closed-only: 0 flips, pair $p=1.000$, dispute sign-flip $p=1.000$): every P/R/F1 and stale-citation number of Table~\ref{tab:controlled} is shared by both operators.
-The label ``oracle interval'' in earlier text therefore refers to the closed-status gate (upper bound only) plus an empirically decision-neutral lower bound; we report the full-interval row explicitly and use ``oracle closed-status gate'' where the distinction matters.
+The term ``oracle closed-status gate'' therefore denotes the closed-status gate (upper bound only); the exact full Eq.~\eqref{eq:gate} interval gate adds an empirically decision-neutral lower bound (0 flips) and is reported explicitly as the full-interval row of Table~\ref{tab:controlled} (``gate only (= oracle interval)'' in Table~\ref{tab:baselines_stored}).
 The date filter differs from the full gate in which passages it drops (11 post-query open vs.\ 21 closed) and in accuracy (0.8696 vs.\ 0.8955; 2 flips at seed 0, pair $p=0.500$, dispute sign-flip $p=0.500$).
 
 \section{Channel Decomposition and the Support Gate: Results}
@@ -2641,7 +2645,7 @@ Pair no-open guard & $+.0011$ & 8 (0) & $+.0169$ & 10 (0) \\
 \section{Artifact Availability}
 \label{app:availability}
 
-Table~\ref{tab:availability} separates what is in the anonymized supplementary material now from what is released at publication and what cannot be released.
+Table~\ref{tab:availability} separates what is in the anonymized supplementary material, what is released at publication and what cannot be released.
 The supplementary archive is staged by \path{experiments/make_supplementary.sh}: the git repository carries the harness, tests, data, registry and schemas, while the per-instance predictions and aggregate summaries live only under \path{outputs/} (git-ignored) and travel inside the archive.
 \path{experiments/plre_reexperiment/MANIFEST_SHA256.csv} lists the SHA-256 of every committed file and every file under \path{outputs/} (and, with an empty checksum, each withheld or lost artifact); \path{ARTIFACT_AVAILABILITY.md} gives the same partition in prose.
 Nothing in the supplement depends on the withheld or lost data: the primary controlled benchmark of \S\ref{sec:controlled} and Appendix~\ref{app:controlled} is re-derivable from it alone, either from the published predictions or by re-running the harness on the confirmed 100-pair file.
@@ -2649,7 +2653,7 @@ For the primary benchmark the supplement also releases the 49-authority subgraph
 The release therefore reproduces the full primary 100-pair benchmark (pairs, labels, predictions, metrics and 49-authority subgraph checks) and the prospective single-look analysis (Appendix~\ref{app:prospective}), but cannot reproduce VIGIL-Dataset-level claims (1{,}247 dockets), the global graph, the 600 gold spans or P2 citator-content agreement (withheld; Table~\ref{tab:availability}).
 The supplement also commits the frozen prospective set (VIGIL-SUPPORT-GATE-PROSPECTIVE-SET-v1): 100 candidate pairs with proposed labels, 28 new dispute clusters, 30 new CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), the protocol and the freeze manifest; the four prospective prediction files, summary and analysis script are in the supplement.
 Reproducible boundary, in two parts: (i) the primary benchmark is reproducible from the committed 100-pair confirmed set, the 49-authority subgraph (49 nodes, 9 closing $+$ 3 weakening edges, 1,274 query-state rows, 27 disputes) and the stored predictions; (ii) the prospective set is reproducible from the committed candidate file, 30-authority registry, 28 dispute clusters, freeze manifest and the supplement predictions (Qwen2.5-7B-Instruct seed 0).
-Outside that boundary: VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, splits, annotation guidelines, and the 600 hand-labeled gold citation spans (no span table, annotator count, guideline file or IAA statistic is retained in this submission) are withheld at publication; the 372-pair test file and predictions are lost on a failed disk (Table~\ref{tab:plre}, not evidence); P2 citator content is never redistributed.
+Outside that boundary: VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, splits, annotation guidelines, and the 600 hand-labeled gold citation spans (no span table, annotator count, guideline file or IAA statistic is retained) are withheld at publication; the 372-pair test file and predictions are lost on a failed disk (Table~\ref{tab:plre}, not evidence); P2 citator content is never redistributed.
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
 The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
 The numbers of Table~\ref{tab:plre} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
@@ -2708,7 +2712,7 @@ Commercial citator content (product name omitted for licensing) & never redistri
 \subsection{Release-Package Audit}
 \label{app:package}
 
-\path{scripts/audit_release_package.py} (\path{outputs/release_package_audit.*}) audits reviewer-requested artifacts in literal terms and verifies two anonymized aggregate summary tables added to the committed data for this revision: \path{data/extractor_span_summary_stats.csv} (7 rows: per-relation P/R/F1 of the extractor on the 600 gold spans and the keyword baseline) and \path{data/p2_citator_summary_stats.csv} (28 rows: per-relation P2 edge agreement, action counts, date error and point-in-time accuracy).
+\path{scripts/audit_release_package.py} (\path{outputs/release_package_audit.*}) audits reviewer-requested artifacts in literal terms and verifies two anonymized aggregate summary tables in the committed data: \path{data/extractor_span_summary_stats.csv} (7 rows: per-relation P/R/F1 of the extractor on the 600 gold spans and the keyword baseline) and \path{data/p2_citator_summary_stats.csv} (28 rows: per-relation P2 edge agreement, action counts, date error and point-in-time accuracy).
 Both contain only aggregate numbers already reported in Appendices~\ref{app:edge} and~\ref{app:p2}: no citator content, no span text, no per-span label or prediction; all 9 derived checks pass (e.g.\ $129/156=0.827$ precision, $129/162=0.796$ recall, $33/162=0.204$ missed, $7/156=0.045$ false, point-in-time accuracy $0.88$).
 Table~\ref{tab:package} lists what is packaged and what is not.
 
@@ -2743,7 +2747,7 @@ Independent multi-annotator labels & absent & requires human responses (packet h
 \paragraph{Status.}
 All labels of the primary $100$-pair benchmark were proposed and confirmed by the authors ($100/100$; human-only but author-reviewed, not independent adjudication), and one blind annotator labeled the released $50$-pair kit from the blinded case text alone (accuracy $0.980$, $\kappa=0.953$; App.~\ref{app:blind}).
 To integrate an independent multi-annotator human evaluation without inventing any result, we prepared and froze a $100$-pair blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}) with all response columns empty; the four blank blind files (cases CSV/XLSX, response template, guidelines) are committed under \path{human_eval_packet_100/} and bundled in this anonymous supplement, with the private key excluded.
-At the time of writing \textbf{zero independent human responses have been collected} for this packet: it is pre-registered to run after submission (camera-ready or the next cycle), and no human accuracy, agreement or adjudicated label from it is reported here.
+At the time of writing \textbf{zero independent human responses have been collected} for this packet: it is pre-registered for collection before camera-ready or in the next review cycle, and no human accuracy, agreement or adjudicated label from it is reported here.
 The author-confirmed $100/100$ labels and the single $50$-pair blind check are not replaced by, or counted as, the independent multi-annotator adjudication.
 
 \paragraph{Author confirmation record (primary 100 pairs).}
@@ -2964,9 +2968,10 @@ These are deterministic retrieval-stage comparators, not external baselines; the
 \section{External and Standard Baselines on the 100-Pair Benchmark}
 \label{app:external}
 
-The primary 100-pair benchmark previously compared only \sysname{} variants.
+The primary 100-pair benchmark covers \sysname{} variants only.
 This audit evaluates external and standard baselines as YES/NO classifiers on the same 100 pairs (30 YES / 70 NO, 27 disputes, same author-confirmed labels): lexical (TF-IDF product--theory and passage--theory cosine), retrieval (BM25), temporal (recency-decay reranker, $\lambda$ sweep), citation-graph (PageRank over the released 49-authority treatment graph), rule-based lexical outcome stance, a zero-shot pretrained NLI cross-encoder, two oracle-validity hybrids, and a leave-one-dispute-out (LODO) calibrated logistic stack (\path{scripts/analyze_external_baselines.py}; \path{outputs/external_baselines_summary.*}).
 No LLM/API call and no new annotation; all inputs are released.
+All BM25 variants (here and in Appendix~\ref{app:baselines}) use one pure-Python implementation with $k_1=1.5$, $b=0.75$ and a lowercase alphanumeric tokenizer with stopword removal over the 243 released passages (\path{scripts/analyze_baselines_primary.py}; \path{scripts/analyze_external_baselines.py}); the ridge logistic stack is implemented in numpy, and the pinned environment (Python 3.12.16, numpy 2.5.5) is \path{requirements-lock.txt}.
 
 \paragraph{Decision rule and uncertainty.}
 Score-based baselines predict YES for the 30 highest-scoring pairs (prevalence-matched top-30 cut, label-free; ties by pair\_id); AUROC is reported alongside so ranking can be read without a threshold.
@@ -3019,8 +3024,8 @@ The LODO stack without validity is below all stored conditions (e.g.\ no gate 5/
 Recency-decay as a classifier peaks at $\lambda=0.1$ with F1 0.367 (AUROC 0.596) and falls to 0.233 at $\lambda=1$ (AUROC 0.561); the NLI template variants span F1 0.333--0.500 and AUROC 0.575--0.691.
 
 \paragraph{Reading.}
-The reproducible baseline now exists: the benchmark is not solvable by surface retrieval, lexical stance, date windows, authority degree or a small zero-shot NLI model alone (best training-free F1 0.533, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
-This is the external-baseline evidence the primary set previously lacked; because the pre-loss 372-pair baselines remain non-evidence and an LLM RAG-only baseline was not run, no claim that \sysname{} outperforms prior methods is made.
+The released baselines show that the benchmark is not solvable by surface retrieval, lexical stance, date windows, authority degree or a small zero-shot NLI model alone (best training-free F1 0.533, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
+This provides the external-baseline evidence for the primary set; because the pre-loss 372-pair baselines remain non-evidence and an LLM RAG-only baseline was not run, no claim that \sysname{} outperforms prior methods is made.
 The citation-graph PageRank baseline also illustrates why authority prominence is not validity: its stale top-1 rate is 30\% (the graph's central targets include closed authorities), whereas the oracle-validity hybrids drop closed passages by construction.
 
 \section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
@@ -3149,7 +3154,7 @@ Mean $\Delta$F1 (gated $-$ ungated) is $-0.0943$; its dispute-cluster bootstrap 
 Gold-YES false abstention is 43/168 $=25.60\%$ against the $\le 2\%$ ceiling (9 of 60 calibration-split gold-YES answers, 15.0\%, and 34 of 108 held-out gold-YES answers, 31.5\%), and the calibration split requires zero.
 F1 falls in every system (Table~\ref{tab:prospective_result}): \sysname{} Full $0.7529\to0.6486$, gate only $0.6923\to0.6098$, gate only matched and no gate $0.6667\to0.5714$; across the four runs the gate flips 81 YES answers (43 gold-YES, 38 gold-NO) on 24 distinct pairs.
 Acceptance criteria: cluster CI lower bound $>0$: false; sign-flip $p<0.05$ with $D\ge 8$: false; gold-YES false abstention $\le 2\%$: false; zero calibration-split gold-YES false abstention: false; registry statuses frozen before scoring: true; overall \texttt{acceptance\_met} $=$ false.
-\emph{Correction.} An earlier script version resampled disputes but evaluated the mean per-pair correctness change ($\Delta$accuracy $-0.0125$, CI $[-0.0750,+0.0463]$), previously reported here as the CI of mean $\Delta$F1; the interval above is the pre-registered endpoint. Predictions, flips and all other numbers are unchanged; the failed replication stands.
+\emph{Estimand note.} The dispute-cluster interval above resamples disputes and evaluates the mean $\Delta$F1 (the pre-registered endpoint). The mean per-pair correctness change ($\Delta$accuracy $-0.0125$, CI $[-0.0750,+0.0463]$) is a different estimand and is not a $\Delta$F1 interval. Predictions, flips and all other numbers are unchanged; the failed replication stands.
 
 \begin{table}[t]
 \centering
@@ -3179,7 +3184,7 @@ Because the frozen rule is applied offline and does not regenerate or re-query, 
 
 \paragraph{Boundaries of this prospective result.}
 The result comes from a single seed (seed 0) and one open-weight 7B model in 4-bit NF4, with proposed labels awaiting author confirmation and a set with no closed stale-distractor pairs; per the pre-registered protocol it was a single look with no re-run, no interim peeking and no rule modification after outcomes.
-No author confirmation of any prospective label has been recorded at the time of submission: all 100 rows remain \texttt{label\_status} $=$ proposed (42 YES / 58 NO).
+No author confirmation of any prospective label has been recorded to date: all 100 rows remain \texttt{label\_status} $=$ proposed (42 YES / 58 NO).
 The reported 25.60\% and $-0.0943$ are therefore conditional on the proposed labels; a post hoc label-flip sensitivity analysis (below) bounds that dependence without confirming any label.
 It is therefore not a population estimate and does not substitute for a powered multi-model prospective replication; it does not alter the retrospective in-sample analysis (66 stored runs) or the hosted GPT-4o 100-pair benchmark, which concerns different pairs, a different model and different labels (author-confirmed).
 What it does establish is negative: under the frozen rule and the pre-registered criteria, the support gate does not replicate as a gain.
@@ -3299,9 +3304,9 @@ B4 & Personal information and offensive content & Yes & Ethical Considerations: 
 B5 & Artifact documentation & Yes & \S\ref{sec:construction}, Table~\ref{tab:dataset}, Limitations (extractor quality; U.S.-federal and large-defendant skew). \\
 B6 & Statistics and splits & Yes (partial) & \S\ref{sec:construction}, \S\ref{sec:setup}, \S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}. The held-out 372-pair PLRE file was lost and cannot be recomputed; the 100-pair replacement set is author-confirmed (100/100) and one blind annotator completed the 50-pair kit (49/50, $\kappa=0.953$). \\
 C1 & Parameter counts, compute, infrastructure & No (partial) & \S\ref{sec:controlled}, Appendix~\ref{app:theory}, Appendix~\ref{app:repro} (models, compute, software), Appendix~\ref{app:controlled} (cost). Controlled runs: two seeds, 1{,}601 calls, about USD~2.24 at list price; additional runs: 1{,}137 calls (2{,}738 calls, about USD~2.36 list). API usage and GPU time for the remaining experiments are not preserved; only the Llama-3.1-70B parameter count (70B) is recorded. \\
-C2 & Experimental setup and hyperparameters & Yes & \S\ref{sec:setup}, Appendix~\ref{app:repro} (hyperparameters; runs and seeds); thresholds tuned on validation; $w(\cdot)$ is a fixed schedule. \\
+C2 & Experimental setup and hyperparameters & Yes & \S\ref{sec:setup}, Appendix~\ref{app:repro} (hyperparameters; runs and seeds); thresholds tuned on validation; $w(\cdot)$ is a fixed schedule (set inside the pre-loss loop; Appendix~\ref{app:weighting}). \\
 C3 & Descriptive statistics & Yes (partial) & Limitations (statistical uncertainty and power), \S\ref{sec:controlled}, Appendices~\ref{app:controlled}, \ref{app:dispute_clustered}. The 100-pair benchmark reports paired bootstrap CIs; the 372-pair comparisons are point estimates because the file was lost. \\
-C4 & Packages and configuration & Yes (partial) & Appendix~\ref{app:repro}; \path{requirements.txt} and \path{requirements-lock.txt} (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0). BM25, re-ranker and conformal implementations are not in the repository and their versions are not recorded. \\
+C4 & Packages and configuration & Yes (partial) & Appendix~\ref{app:repro}; \path{requirements.txt} and \path{requirements-lock.txt} (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0). The released 100-pair baselines include their own pure-Python BM25 ($k_1{=}1.5$, $b{=}0.75$) and numpy ridge logistic (Appendix~\ref{app:external}); the original pipeline's hybrid re-ranker, embedding and conformal-calibration packages are not in the repository and their versions are not recorded. \\
 D1 & Full instructions for annotators & No & \S\ref{sec:annotation}, Ethical Considerations: the full annotation guidelines will be released with the dataset at publication and are not in the paper. \\
 D2 & Recruitment and compensation & Yes & Ethical Considerations: institutional staff within regular paid duties. \\
 D3 & Consent & Yes & Ethical Considerations: written task description, verbal consent recorded. \\
@@ -3319,6 +3324,6 @@ E1 & Disclosure of AI tool use & Yes & Ethical Considerations (``Use of AI assis
 (C1) GPT-4o and the OpenAI embedding model are accessed through an API and their parameter counts are not disclosed; API calls, tokens, GPU type and GPU hours for the remaining experiments are not preserved in the released repository, so they cannot be reported.
 (B6) The original 372-pair PLRE test file was lost to a hardware failure; the replacement 100-pair set carries an author-reviewed, confirmed label per row (100/100) and is reported as a small, single-reviewer controlled set, and one blind annotator later labeled the released 50-pair kit (49/50, $\kappa=0.953$).
 (C3) The 372-pair tables are point estimates without confidence intervals because that file and its per-instance predictions were lost.
-(C4) The original pipeline's BM25, re-ranker, embedding, LegalBERT and conformal-calibration packages are not part of the released scripts and their versions are not recorded in the repository.
+(C4) The released 100-pair baselines use a documented pure-Python BM25 (Appendix~\ref{app:external}); the original pipeline's hybrid BM25+neural re-ranker, embedding, LegalBERT and conformal-calibration packages are not part of the released scripts and their versions are not recorded in the repository.
 (D1) The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication.
 (D5) Demographic information was not collected: the only participant information recorded was institutional employment status, and the work consisted solely of labeling public court documents; the small groups could be identified by reported characteristics.

@@ -8,7 +8,7 @@
 \makeatother
 
 \paragraph{Scope of the claims.}
-Our claims are a relational formalization and a strict counterfactual audit; the primary result is a negative one: on the 100-pair benchmark the unannounced-prompt control detects no large gate gain, the gate-only gain is not reproduced under the matched prompt and is consistent with prompt framing plus decoding noise, and \sysname{} Full falls below no gate (\S\ref{sec:controlled}).
+Our claims are a relational formalization and a strict counterfactual audit; the primary result is a negative one: on the 100-pair benchmark the unannounced-prompt control detects no large gate gain, the gate-only gain is not reproduced under the matched prompt and is consistent with prompt framing plus decoding noise, and \sysname{} Full falls below no gate as a point estimate (\S\ref{sec:controlled}).
 VIGIL-Dataset is not used in any primary \plre{} experiment; its quantitative results are small appendix studies that make no significance claim (Appendix~\ref{app:triage}).
 
 \paragraph{Statistical uncertainty and power.}
@@ -19,7 +19,7 @@ Cross-model and open-weight runs are cross-validation, not independent human adj
 \paragraph{Labels and what the 100-pair set can stand in for.}
 All labels of the primary set were proposed and confirmed by one author, not by independent adjudication; a single blind annotator labeled the released 50-pair kit, and the frozen 100-pair multi-annotator blind packet has no independent human responses to date (\S\ref{sec:plre_recovery}; Appendix~\ref{app:humanprotocol}).
 The 372-pair labels have annotator provenance but no recoverable per-pair record, and their agreement statistic has an undocumented sample and raters (Appendix~\ref{app:scope}).
-The evaluated harness makes single calls over two to four passages with no chaining, triage or loop; Eq.~\eqref{eq:gate}'s numeric weighting was tuned in the loop and is represented only by prompt-level status labels (\S\ref{sec:controlled}).
+The evaluated harness makes single calls over two to four passages with no chaining, triage or loop; Eq.~\eqref{eq:gate}'s numeric weighting was tuned in the loop and is represented only by prompt-level status labels (\S\ref{sec:controlled}; Appendix~\ref{app:weighting}).
 
 \paragraph{Recoverability.}
 The 372 held-out \plre{} pairs and predictions were lost on a failed disk, so the pre-loss record is not evidence and is not merged with the primary benchmark (\S\ref{sec:rq1}).
@@ -43,7 +43,7 @@ Distractor composition, split structure, leave-one-archetype-out instability and
 
 \paragraph{Extractor quality, transfer, raters, and jurisdiction.}
 The gold-span reference was hand-labeled and adjudicated, but the retained record has no annotator count, guideline file or IAA statistic, and the spans and per-span predictions are not in the anonymous release, so the extraction F1 cannot be independently verified (Appendix~\ref{app:edge}).
-Protocol~P1 is a pilot that misses its acceptance criterion (Appendix~\ref{app:p1}).
+The external-transfer pilot (Protocol~P1) misses its acceptance criterion (Appendix~\ref{app:p1}).
 Annotators and report raters were institutional staff; conformal coverage weakens under temporal shift (Appendix~\ref{app:theory}), the dataset is U.S.-federal and skewed toward large defendants, and transfer to other jurisdictions or regulatory corpora is untested (\S\ref{sec:dataset}).
 
 \paragraph{Registry audit.}

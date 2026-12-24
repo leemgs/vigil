@@ -184,7 +184,7 @@ def render_md(res: dict) -> str:
     L.append("")
     L.append("- Packaged: the 100-pair benchmark, the 49-authority subgraph, all predictions, the prospective frozen set, "
              "the blind 100-pair packet, all scripts/tests and an exact SHA-256 manifest; plus two anonymized aggregate "
-             "extractor summary tables created for this revision (per-relation P/R/F1 and P2 action counts — no citator content, no span text).")
+             "extractor summary tables in the committed data (per-relation P/R/F1 and P2 action counts — no citator content, no span text).")
     L.append("- Not redistributable: P2 citator raw content and crosswalk (licensing), the global graph and per-edge extraction "
              "records, the 600 gold spans with per-span labels/predictions, and VIGIL-Dataset (all withheld for publication), "
              "the 372-pair file (lost), and independent multi-annotator labels (requires human responses; the frozen packet has 0).")
