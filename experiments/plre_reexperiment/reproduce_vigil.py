@@ -403,6 +403,19 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
         rep.eq(g, f"blind 100-pair packet {name} SHA-256 matches Table 74",
                _sha256(p) if p.exists() else "missing", want)
 
+    # Committed pretrained-NLI baseline score table (optional NLI extra; the
+    # analysis reads only this committed table, no model or network needed).
+    nli_path = data_dir / "external_baseline_nli_scores.csv"
+    if nli_path.exists():
+        with nli_path.open(encoding="utf-8") as f:
+            nli_rows = list(csv.DictReader(f))
+        rep.eq(g, "pretrained-NLI baseline score table rows (243 passages x 3 templates)", len(nli_rows), 729)
+        rep.eq(g, "pretrained-NLI baseline templates", sorted({r["template"] for r in nli_rows}),
+               ["P1H2", "P1H3", "P2H1"])
+    else:
+        rep.check(g, "pretrained-NLI baseline score table present", False,
+                  f"missing {nli_path}")
+
     # Committed graph exports / card must match fresh computation.
     mism = eag.check_current(exp_dir, preds_dir=outputs_dir if outputs_dir is not None else None)
     mism = [m for m in mism if not m.startswith("outputs/") or outputs_dir is not None]
@@ -856,6 +869,9 @@ def other_output_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
         "openweight/mistral-7b-instruct-v0.3/openweight_summary.md",
         "baselines_primary_summary.md", "support_gate_sensitivity_summary.md",
         "prospective/qwen2.5-7b-instruct-prospective/prospective_gate_summary.json",
+        "external_baselines_summary.json", "extraction_phase_summary.json",
+        "premature_sensitivity_summary.json", "prospective_mechanism_summary.json",
+        "reinstatement_theory_summary.json",
     ]
     missing = [r for r in required if not (outputs / r).exists()]
     rep.check(g, "stored aggregate summaries present", not missing,
@@ -990,6 +1006,11 @@ OUTPUT_BACKED = [    ("Table 3 / §5.2 primary benchmark (P/R/F1, stale rate, se
     ("Dispute-clustered inference and MDE/power", "dispute_clustered_summary.*"),
     ("CourtListener audit and primary-record verification", "courtlistener_audit.*, courtlistener_primary_verification.*"),
     ("Derived authority citation evidence", "authority_evidence_summary.*"),
+    ("External/standard baselines on the 100 pairs", "external_baselines_summary.*"),
+    ("Noisy-extraction phase boundary and error-injected simulation", "extraction_phase_summary.*"),
+    ("Premature-closure released-vs-dated sensitivity", "premature_sensitivity_summary.*"),
+    ("Prospective support-gate failure mechanism", "prospective_mechanism_summary.*"),
+    ("Reinstatement-boundary theorem and 32-scenario invariants", "reinstatement_theory_summary.*"),
 ]
 
 
@@ -1118,6 +1139,137 @@ def new_analysis_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
                (21, 0, 13, 23, 10, 38))
 
 
+def novelty_checks(rep: Report, exp_dir: Path) -> None:
+    """External baselines, noisy-extraction phase boundary, premature sensitivity,
+    prospective failure mechanism, and the reinstatement-boundary theorem."""
+    outputs = exp_dir / "outputs"
+
+    g = "external_baselines"
+    p = outputs / "external_baselines_summary.json"
+    if not p.exists():
+        rep.check(g, "external baselines summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        by = {r["name"]: r for r in obj["baselines"]}
+        rep.eq(g, "n pairs / gold YES / top-k rule", (obj["n_pairs"], obj["n_gold_yes"], obj["top_k_rule"]), (100, 30, 30))
+        rep.eq(g, "majority_no F1 / Acc", (round(by["majority_no"]["F1"], 3), round(by["majority_no"]["Acc"], 3)), (0.0, 0.7))
+        rep.eq(g, "training-free baseline F1s (bm25, nli, rule-stance sign, recency lam1)",
+               (round(by["bm25_relevance"]["F1"], 3), round(by["nli_zero_shot"]["F1"], 3),
+                round(by["rule_stance_sign"]["F1"], 3), round(by["recency_decay_lam1"]["F1"], 3)),
+               (0.5, 0.4, 0.429, 0.233))
+        rep.eq(g, "LODO stacks (no validity / oracle validity) F1",
+               (round(by["lodo_stack"]["F1"], 3), round(by["lodo_stack_validity"]["F1"], 3)), (0.529, 0.657))
+        rep.eq(g, "oracle-validity hybrid stale top-1 rates",
+               (by["bm25_oracle_validity"]["stale_yes_rate"], by["nli_oracle_validity"]["stale_yes_rate"]), (0.0, 0.0))
+        rep.eq(g, "best external baseline is below no gate (0.857)",
+               max(r["F1"] for r in obj["baselines"]) < 0.857, True)
+        sw = {s["lambda"]: s for s in obj["recency_lambda_sweep"]}
+        rep.eq(g, "recency sweep F1 at lambda 0.1 / 1.0",
+               (round(sw[0.1]["F1"], 3), round(sw[1.0]["F1"], 3)), (0.367, 0.233))
+
+    g = "extraction_phase"
+    p = outputs / "extraction_phase_summary.json"
+    if not p.exists():
+        rep.check(g, "extraction phase summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        kp = obj["end_to_end_curves"]["key_points"]
+        rep.eq(g, "oracle matched / no removal F1 anchors",
+               (round(kp["oracle_matched_s1_delta0"], 4), round(kp["no_removal_s0_delta0"], 4)), (0.8529, 0.8571))
+        rep.eq(g, "P2 rates F1 (delta=0 / delta upper / delta 0.5)",
+               (round(kp["p2_rates_delta0"], 4), round(kp["p2_rates_delta_upper"], 4),
+                round(kp["p2_rates_delta_0.5"], 4)), (0.8539, 0.83, 0.8039))
+        ann = obj["announcement_boundary"]
+        rep.eq(g, "delta announcement / crossover exists (matched alpha=0)",
+               (round(ann["delta_announcement"], 4), ann["crossover_exists_matched_prompt_alpha0"]), (0.0426, False))
+        rep.eq(g, "alpha* range (0.292..0.390)",
+               (round(ann["alpha_star_range"][0], 3), round(ann["alpha_star_range"][1], 3)), (0.292, 0.39))
+        de = obj["date_error_channel"]
+        rep.eq(g, "date-error extra missed instances / min positive gap",
+               (round(de["expected_extra_missed_instances_due_to_date_error"], 3), de["min_positive_gap_days"]), (0.227, 20))
+        rows = {r["selector"]: r for r in obj["retrieval_phase_boundary"]}
+        rec = rows["Recency-decay (lambda=1, top-k)"]
+        rep.eq(g, "recency-decay boundary sensitivity* / f max",
+               (round(rec["sensitivity_star"], 4), round(rec["false_closure_rate_max"], 4)), (round(17 / 21, 4), round(13 / 179, 4)))
+        rep.eq(g, "P2 status vs date filter / recency / oracle",
+               (rows["Exact-date filter"]["p2_status"], "mixed" in rec["p2_status"],
+                rows["Oracle validity interval (= gate only)"]["p2_status"]),
+               ("gate dominates", True, "gate dominated"))
+
+    g = "premature_sensitivity"
+    p = outputs / "premature_sensitivity_summary.json"
+    if not p.exists():
+        rep.check(g, "premature sensitivity summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        sd = obj["status_definitions"]
+        rep.eq(g, "closed instances released / dated",
+               (sd["released"]["closed_instances"], sd["dated"]["closed_instances"]), (21, 20))
+        rep.eq(g, "status agreement / changed instances",
+               (sd["instances_agreeing"], len(sd["changed_instances"])), (242, 1))
+        rep.eq(g, "ex-ante excluded instances released / dated",
+               (sd["ex_ante_interval_excluded_released"], sd["ex_ante_interval_excluded_dated"]), (32, 31))
+        rep.eq(g, "all metric dF1 under dated replay are zero",
+               all(r["dF1"] == 0.0 for r in obj["metric_sensitivity"]), True)
+        st = {(r["condition"], r["seed"]): r for r in obj["stale_sensitivity"]}
+        rep.eq(g, "b5 stale cites released / dated (seeds 0,1)",
+               (st[("b5", 0)]["stale_cites_released"], st[("b5", 0)]["stale_cites_dated"],
+                st[("b5", 1)]["stale_cites_released"], st[("b5", 1)]["stale_cites_dated"]), (2, 1, 2, 1))
+        rep.eq(g, "stale-cite total delta (released - dated)", obj["stale_totals"]["delta"], 2)
+
+    g = "prospective_mechanism"
+    p = outputs / "prospective_mechanism_summary.json"
+    if not p.exists():
+        rep.check(g, "prospective mechanism summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        fz = obj["frozen_summary_check"]
+        rep.eq(g, "frozen mean dF1 / CI / gold-YES flips / gold-NO flips",
+               (round(fz["mean_dF1"], 4), fz["ci"], fz["gold_yes_flips"], fz["gold_no_flips"]),
+               (-0.0943, [-0.2136, -0.0124], 43, 38))
+        rep.eq(g, "gold-YES false abstention rate", round(fz["gold_yes_false_abstention_rate"], 4), 0.256)
+        inv = obj["flip_inventory"]
+        rep.eq(g, "flip status composition / distinct pairs / gold-YES flip pairs",
+               (inv["status_composition"], inv["distinct_pairs"], inv["distinct_pairs_gold_yes"]),
+               ({"('narrowed',)": 81}, 24, 12))
+        rep.eq(g, "gold-YES flip pairs with an open passage", inv["gold_yes_flip_pairs_with_an_open_passage"], 12)
+        disc = obj["discrimination"]
+        rep.eq(g, "prospective flip purity (gold-NO)", round(disc["flip_event_gold_no_purity"], 4), 0.4691)
+        rep.eq(g, "flip-pair hypergeometric p", round(disc["hypergeom_flip_pairs_gold_yes"]["two_sided_p"], 4), 0.4987)
+        rv = obj["rule_variants_prospective"]
+        rep.eq(g, "counterfactual rules (frozen/open_or_narrowed/pair_no_open): flips, criteria met",
+               (rv["frozen"]["flips"], rv["frozen"]["criteria_met"],
+                rv["open_or_narrowed"]["flips"], rv["open_or_narrowed"]["criteria_met"],
+                rv["pair_no_open"]["flips"], rv["pair_no_open"]["criteria_met"]),
+               (81, 0, 0, 2, 10, 2))
+        rep.eq(g, "pair_no_open mean dF1 / gold-YES flips",
+               (round(rv["pair_no_open"]["mean_dF1"], 4), rv["pair_no_open"]["gold_yes_flips"]), (0.0169, 0))
+        pr = obj["rule_variants_primary_reference"]["frozen"]
+        rep.eq(g, "primary frozen reference: flips / full-run mean dF1",
+               (pr["flips"], round(pr["mean_dF1_full_runs"], 4)), (258, 0.0377))
+
+    g = "reinstatement_theory"
+    p = outputs / "reinstatement_theory_summary.json"
+    if not p.exists():
+        rep.check(g, "reinstatement theory summary present", False, f"missing {p}")
+    else:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+        rep.eq(g, "theorem verified / released counterexamples / scenario counterexamples",
+               (obj["theorem_1"]["verified"], obj["theorem_1"]["released_graph_counterexamples"],
+                obj["theorem_1"]["scenario_counterexamples"]), (True, 0, 0))
+        rep.eq(g, "corollary 1 all equal", obj["corollary_1_depth1_invariant"]["all_grounded_equal_interval"], True)
+        c2 = obj["corollary_2_additive_exposure"]
+        rep.eq(g, "corollary 2 formula matches / monotonicity violations / all sources reinstated",
+               (c2["all_32_formula_matches"], c2["monotonicity_violations"], c2["all_sources_reinstated"]),
+               (True, 0, 21))
+        rep.eq(g, "scenario means by k (1,2,3,4,5)",
+               (c2["by_k"]["1"]["mean"], c2["by_k"]["2"]["mean"], c2["by_k"]["3"]["mean"],
+                c2["by_k"]["4"]["mean"], c2["by_k"]["5"]["mean"]),
+               (5.0, 9.0, 13.0, 17.0, 21.0))
+        rep.eq(g, "alternating-chain synthetic expectation holds",
+               obj["proposition_alternating_chain"]["synthetic_expectation_holds"], True)
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
     for name, files in OUTPUT_BACKED:
@@ -1167,6 +1319,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         gate_sensitivity_checks(rep, exp_dir, ctx["pairs"])
         prospective_checks(rep, exp_dir, ctx["pairs"])
         new_analysis_checks(rep, exp_dir, ctx["pairs"])
+        novelty_checks(rep, exp_dir)
     else:
         print_bare_scope(rep)
     total = len(rep.checks)

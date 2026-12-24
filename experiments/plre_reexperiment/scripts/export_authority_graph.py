@@ -493,6 +493,19 @@ def render_card(exports: dict) -> str:
     a("")
     a("## 2. Dispute clusters (`data/dispute_clusters.csv`)")
     a("")
+    a("### Derived score table (`data/external_baseline_nli_scores.csv`)")
+    a("")
+    a("This committed file holds zero-shot NLI scores from the pretrained cross-encoder "
+      "`cross-encoder/nli-MiniLM2-L6-H768` for each of the 243 released passage instances under "
+      "three fixed templates (729 rows: `pair_id`, `doc_id`, `template`, `p_entailment`, "
+      "`p_neutral`, `p_contradiction`). It is a derived model-score table, not an annotation and "
+      "not gold-label data; no PLRE label was used to fit or tune the model. Regenerate only if "
+      "the optional `transformers`/`torch` extra is installed: "
+      "`python scripts/compute_nli_baseline_scores.py` "
+      "(`data/external_baseline_nli_scores.meta.json` records the model, templates and row counts). "
+      "`analyze_external_baselines.py` reads this table; no model or network is needed to reproduce "
+      "its numbers.")
+    a("")
     a(f"{s['n_disputes']} dispute clusters group related pairs; the largest cluster has "
       f"{max(r['n_pairs'] for r in exports['disputes'])} pairs. `defendant_proxy` is a caption-derived "
       "proxy for the defendant-side organisation (the same proxy used in the top-3 defendant "

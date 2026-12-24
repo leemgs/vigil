@@ -96,6 +96,9 @@ if [[ -d "$ROUNDIR" ]]; then
              'baselines_primary_summary.*' 'support_gate_sensitivity_summary.*' \
              'equivalence_tost_summary.*' 'prospective_label_sensitivity_summary.*' \
              'gate_error_propagation_summary.*' \
+             'external_baselines_summary.*' 'extraction_phase_summary.*' \
+             'premature_sensitivity_summary.*' 'prospective_mechanism_summary.*' \
+             'reinstatement_theory_summary.*' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \
              'courtlistener_audit.csv' 'courtlistener_audit.md' 'courtlistener_audit.json' \
              'courtlistener_primary_verification.json' 'courtlistener_primary_verification.md' \

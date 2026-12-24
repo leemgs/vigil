@@ -1,9 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened when the closer is closed (Observation~\ref{obs:nonmonotone}; analytic, 0 registry chains, 32 scenarios).
-Pre-loss 372-pair figures are not evidence.
-In a strict counterfactual audit on the 100-pair benchmark (27 disputes, 30 positives, author-confirmed labels), the unannounced-prompt control detects no large gain and attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857), and \sysname{} Full (0.806) falls below no gate (0.857): a negative result.
-An exploratory post hoc, in-sample support gate changes 258 answers (all gold-NO) for a fragile $+0.038$ gain (requiring $\ge 2$ open authorities: $-0.293$), and its pre-registered single-look test failed replication (mean $\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention).
-Only the oracle validity interval clears all 21 released-closed instances (one premature; dated closure 20; Appendix~\ref{app:algebra}) with no open false drop; gate only ties B5's seed-0 F1 at one third of the calls.
+We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened only when its closer is closed (Observation~\ref{obs:nonmonotone}; 0 registry chains, 32 scenarios; iff a two-hop active closing chain exists, Proposition~\ref{prop:reinst}).
+On the 100-pair benchmark (27 disputes, 30 positives, author-confirmed labels), the unannounced-prompt control detects no large gain and attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857), and \sysname{} Full (0.806) falls below no gate (0.857): a negative result; pre-loss 372-pair figures are not evidence.
+The exploratory support gate ($+0.038$ post hoc; 258 gold-NO flips) failed its pre-registered replication ($\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention) through a status-semantics mismatch (all 81 flips narrowed-only).
+No training-free external baseline exceeds F1 0.500, and a prompt-matched noisy gate never overtakes the date filter at any extraction accuracy (Appendix~\ref{app:external}, \ref{app:phase}); only the oracle interval clears all 21 released-closed instances with no open false drop.
 Validity belongs on the evidence, not the prompt.

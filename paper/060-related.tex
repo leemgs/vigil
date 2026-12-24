@@ -7,12 +7,7 @@ Legal NLP spans judgment prediction, retrieval, entailment, summarization and le
 \paragraph{Temporal IR and time-aware RAG.}
 Time-sensitive QA conditions on question time~\citep{chen2021timeqa,zhang2021situatedqa,liska2022streamingqa,kasai2023realtimeqa}; temporal IR ranks by document time~\citep{campos2014temporal}; time-aware LMs encode timestamps~\citep{dhingra2022timeaware}; temporal RAG scores against timestamps~\citep{gade2025tempralm,qian2024timer4} (MRAG~\citep{zhang2025mrag}, HoH~\citep{ouyang2025hoh}, T-GRAG~\citep{li2025tgrag}, TimelyRAG~\citep{nam2026timelyrag}, VersionRAG~\citep{stuhlmann2026versionrag}, Vera-Life~\citep{yang2026lifecycle})---each treating time as a property of facts or supplied lineages, whereas in \plre{} a later document alters the evidential status of an earlier one (Observation~\ref{obs:notadate}).
 
-\paragraph{Validity intervals, legal norms, and authority closure.}
+\paragraph{Validity intervals and authority closure.}
 SAT-Graph RAG models normative versions~\citep{deMartim2025satgraph}, LawInForce-eCFR compares date-filtered BM25 with authority-first retrieval~\citep{yao2026lawinforce}, LegalSearch-R1 trains temporal consistency into legal agentic search~\citep{fan2026legalsearchr1}, and CAR assumes a known deterministic authority closure~\citep{bacellar2026car}.
 \sysname{} instead extracts the relation from later opinions, validates it against gold spans and a citator, and tests removal with a prompt-matched control.
-
-\paragraph{RAG, knowledge conflicts, and agents.}
-RAG retrieves before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; under knowledge conflicts generators over-rely on memorized information~\citep{longpre2021entity}, show confirmation bias~\citep{xie2024adaptive}, and barely change confidence~\citep{chen2022rich}.
-
-\paragraph{Foundation models, copyright, and fair use.}
-Foundation-model training and output raise copyright and fair-use questions~\citep{henderson2023foundation,levendowski2018copyright,grimmelmann2015copyright,bommasani2021opportunities}; CourtListener~\citep{courtlistener2023} makes public-corpus treatment layers feasible.
+RAG retrieves before generation~\citep{lewis2020retrieval,karpukhin2020dense,gao2023retrieval}; under knowledge conflicts generators over-rely on memorized information~\citep{longpre2021entity}, show confirmation bias~\citep{xie2024adaptive}, and barely change confidence~\citep{chen2022rich}; foundation-model training raises copyright and fair-use questions~\citep{henderson2023foundation,levendowski2018copyright,grimmelmann2015copyright,bommasani2021opportunities}; CourtListener~\citep{courtlistener2023} makes public-corpus treatment layers feasible.

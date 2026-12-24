@@ -43,9 +43,9 @@ Then
 \begin{equation}
 \label{eq:gatebound}
 \begin{aligned}
-\Pr[\hat{g}_t(v) = 1 \mid c_v(t) = 1] &\le \mu_t,\\
-\Pr[\hat{g}_t(v) = 0 \mid c_v(t) = 0] &\le \varphi_t,\\
-\Pr\big[\hat{g}_t(v) \neq \mathbf{1}[c_v(t) = 0]\big] &\le \mu_t + \varphi_t.
+\Pr[\hat{g}_t(v) = 1 \mid c_v(t) = 1] & \le \mu_t,\\
+\Pr[\hat{g}_t(v) = 0 \mid c_v(t) = 0] & \le \varphi_t,\\
+\Pr\big[\hat{g}_t(v) \neq \mathbf{1}[c_v(t) = 0]\big] & \le \mu_t + \varphi_t.
 \end{aligned}
 \end{equation}
 If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
@@ -71,3 +71,8 @@ The registry has 0 reinstatement chains at the 26 query dates (depth 1), so this
 If no closing-edge source is closed at $t$, grounded validity equals Eq.~\eqref{eq:end} ($\sigma_t(v)=\mathrm{closed} \iff t \ge e_v(t)$); if the derivation of $\sigma_t(v)$ runs through $m_v$ closing edges, the grounded gate errs on $v$ with probability at most $m_v(\mu_t+\varphi_t)$ (Appendix~\ref{app:algebra}).
 \end{proposition}
 
+\begin{proposition}[Reinstatement boundary]
+\label{prop:reinst}
+Grounded validity differs from the depth-1 interval closure on $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$; when no such chain exists, Eq.~\eqref{eq:end} is exact.
+When each closed instance has a unique closer, assuming a subset $S$ of closing sources closed reinstates $r(S)=r_0+\sum_{u\in S}|D(u)|$ instances (additive, monotone; verified on all 32 scenarios; Appendix~\ref{app:reinsttheory}).
+\end{proposition}

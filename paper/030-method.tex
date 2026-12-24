@@ -25,7 +25,8 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 &\cdot w(\mathrm{treat}(v, t_q)).
 \end{aligned}
 \end{equation}
-The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator. In the primary 100-pair experiment (\S\ref{sec:controlled}), the numeric $w(\cdot)$ of Eq.~\eqref{eq:gate} is replaced by prompt-level status labels.
+The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator.
+In the primary 100-pair experiment (\S\ref{sec:controlled}), the numeric $w(\cdot)$ of Eq.~\eqref{eq:gate} is replaced by prompt-level status labels.
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
@@ -50,8 +51,7 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
 \end{table}
 
 \paragraph{Graph construction.}
-Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source (gold spans held out of prompts).
-A confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$; material \textsc{Narrows} sets $w=0.50$.
+Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source (gold spans held out of prompts): a confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$, and material \textsc{Narrows} sets $w=0.50$.
 The graph has 1{,}812 nodes and 4{,}760 edges; low-confidence negative edges go to human review rather than auto-closing intervals.
 
 \subsection{PLRE Decision Procedure}
@@ -61,8 +61,8 @@ Given a product spec $P$ with attributes $\{p_1,\ldots,p_m\}$, a legal-risk theo
 \begin{equation}
 y_{ij} = \mathbf{1}[P, p_i, \mathcal{P}_{t_q} \models T_j].
 \end{equation}
-A pair $(p_i,T_j)$ enters the risk register only when the entailment score exceeds the validation threshold and its top supporting precedents are valid at $t_q$.
-Validity enters at two points: a retrieval-time gate removes every $v$ with $t_q \ge e_v(t_q)$ before scoring (Eq.~\ref{eq:gate}), whereas a prompt-level label keeps $v$ and displays its status.
+A pair $(p_i,T_j)$ enters the risk register only when the entailment score exceeds the validation threshold and its top supporting precedents are valid at $t_q$; validity enters either as a retrieval-time gate that removes every $v$ with $t_q \ge e_v(t_q)$ before scoring (Eq.~\ref{eq:gate}), or as a prompt-level label that keeps $v$ and displays its status.
+
 \begin{observation}[Status-label non-identifiability]
 \label{obs:labels}
 Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
@@ -72,15 +72,17 @@ This motivates holding the prompt fixed when measuring removal.
 
 Gold labels use anonymized product-attribute cards and docket-grounded theory cards authored by legal-research annotators under a fixed guideline.
 A pair is positive only when attribute, theory, query date, and at least one valid supporting authority jointly establish exposure; negatives are mismatches and stale distractors.
+
 \begin{corollary}[Gate--label asymmetry]
 \label{cor:asymmetry}
 A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
-A prompt label keeps $v$ and adds $\ell(v)$, which reports the graph, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence. Removal is tested with the prompt fixed, label display with passages fixed.
+A prompt label keeps $v$ and adds $\ell(v)$, which reports the graph, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence.
+Removal is tested with the prompt fixed, label display with passages fixed.
 \end{corollary}
 
 \paragraph{Support gate.}
 Surviving passages can still be narrowed or cautionary.
-Since a positive \plre{} pair needs an operative authority that establishes exposure, validity acts twice: with $\hat{S}(x)$ the authorities the decision rule cites,
+Since a positive \plre{} pair needs an operative authority that establishes exposure, with $\hat{S}(x)$ the authorities the decision rule cites,
 \begin{equation}
 \label{eq:support}
 \begin{aligned}

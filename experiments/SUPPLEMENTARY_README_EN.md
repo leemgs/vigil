@@ -33,7 +33,19 @@ without `outputs/`). Four deterministic derived summaries
 in git: if they are missing from `outputs/`, run the two offline generator
 commands first (`python scripts/analyze_baselines_primary.py` and
 `python scripts/analyze_support_gate_sensitivity.py`, or add `--generate-derived`).
-The paper's primary result on the reproducible 100-pair benchmark is a negative
+The archive also contains the novelty-strengthening analyses added after the
+strict review: external/standard baselines on the 100 pairs (App. U;
+`outputs/external_baselines_summary.*`, with the zero-shot pretrained-NLI score
+table committed at `data/external_baseline_nli_scores.csv`), the noisy-extraction
+phase boundary and error-injected simulation (App. E;
+`outputs/extraction_phase_summary.*`), the premature-closure sensitivity table
+(App. W; `outputs/premature_sensitivity_summary.*`), the reinstatement-boundary
+theorem and 32-scenario invariants (App. W;
+`outputs/reinstatement_theory_summary.*`), and the prospective support-gate
+failure mechanism (App. X;
+`outputs/prospective_mechanism_summary.*`). All five are deterministic offline
+scripts (no model call); `reproduce_vigil.py --mode full` asserts their headline
+numbers. The paper's primary result on the reproducible 100-pair benchmark is a negative
 result for accuracy: VIGIL Full 0.806 vs. no gate 0.857; matched removal 0.853
 vs. 0.857 (dispute p = 0.688); the gate-only gain (0.896) is prompt wording.
 **Reproducibility boundary:** this archive reproduces the full primary 100-pair
@@ -49,8 +61,8 @@ see the withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 320 rows, of
-  which 311 are hashed files (167 committed in the git repository and 144 under
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 347 rows, of
+  which 338 are hashed files (180 committed in the git repository and 158 under
   `outputs/`, this archive only) and 9 are withheld/lost items listed with an
   empty checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -60,13 +72,13 @@ The archive root carries integrity files, identical to the ones committed at
   repository / supplement-only (`outputs/`) / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status with and without `outputs/` (bare clone: 93 passed, 133 skipped; with
-  `outputs/`: 225 passed, 1 skipped).
+  status with and without `outputs/` (bare clone: 102 passed, 136 skipped; with
+  `outputs/`: 237 passed, 1 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires `outputs/`, 324 checks;
+  `python reproduce_vigil.py --mode full` (requires `outputs/`, 360 checks;
   if the four derived summaries are absent it prints the exact generator
   commands, and `--generate-derived` runs them before checking) or
-  `python reproduce_vigil.py --mode bare` (no `outputs/`, 52 checks). In full
+  `python reproduce_vigil.py --mode bare` (no `outputs/`, 54 checks). In full
   mode it verifies every SHA-256 in the manifest, checks the committed graph
   exports and data card, recomputes directly from the stored predictions: seed
   0/1 P/R/F1 and false positives (VIGIL Full vs gate-only: 13 vs 7 at seed 0,

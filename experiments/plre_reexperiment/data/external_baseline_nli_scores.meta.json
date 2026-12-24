@@ -1,0 +1,14 @@
+{
+ "model": "cross-encoder/nli-MiniLM2-L6-H768",
+ "model_revision": null,
+ "max_length": 384,
+ "templates": [
+  "P1H2",
+  "P1H3",
+  "P2H1"
+ ],
+ "n_rows": 729,
+ "n_pairs": 100,
+ "n_passages": 243,
+ "note": "Zero-shot generic NLI cross-encoder scores (no fine-tuning on PLRE labels); generated once and committed so the analysis needs no model or network."
+}

@@ -230,6 +230,77 @@ Extractor output & $\approx$23\% & 0.78 & --- & 4.1 \\
 \label{tab:edge_sensitivity}
 \end{table}
 
+\section{Noisy-Extraction Phase Boundary and Error-Injected Simulation}
+\label{app:phase}
+
+\textbf{This is an error-injected simulation, not an extracted-status end-to-end LLM run.}
+It injects the measured Protocol~P2 extraction-error rates (missed negative-treatment actions $33/162=20.4\%$; action-changing false actions $7/156=4.5\%$; action-date error median 18 days; Appendix~\ref{app:p2}) into the released 100-pair benchmark and 49-authority subgraph (\path{scripts/analyze_extraction_phase.py}; \path{outputs/extraction_phase_summary.*}).
+No model call and no new annotation are made; the withheld per-edge extraction records are needed for a real extracted-status run (\S\ref{sec:limitations}).
+
+\paragraph{Retrieval-stage Pareto phase boundary.}
+A noisy gate weakly dominates a deterministic comparator iff its expected closed passages cleared are at least the comparator's and its expected open passages falsely dropped are at most the comparator's: sensitivity $s \ge \mathrm{cleared}/21$ and false-closure rate $f \le \mathrm{dropped}/179$.
+At the measured P2 point ($s=1-0.204=0.7963$, $f=0.0449$) the expectation is $21\times0.7963=16.72$ closed instances cleared and $179\times0.0449=8.03$ open instances dropped (Table~\ref{tab:phase_boundary}).
+The gate dominates the exact-date filter ($0$ cleared, $11$ dropped; thresholds $s>0$, $f\le0.061$), BM25 top-$k$ ($10/29$; $s\ge0.476$, $f\le0.162$) and the BM25$\times$recency hybrids ($13/23$; $s\ge0.619$, $f\le0.129$); it is mixed against the recency-decay reranker ($17/13$; it needs $s\ge0.810$ and $f\le0.073$, so the P2 miss rate sits 1.4 sensitivity points short while dropping fewer open passages, 8.03 vs.\ 13) and against citation-only ($10/0$; $f=0$ needed), and is dominated by the oracle interval ($21/0$; $s=1$, $f=0$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Selector & cleared/21 & dropped/179 & $s^{*}$ & $f_{\max}$ \\
+\midrule
+Exact-date filter & 0 & 11 & 0.000 & 0.061 \\
+BM25 top-$k$ & 10 & 29 & 0.476 & 0.162 \\
+BM25$\times$recency ($\lambda{=}1$) & 13 & 23 & 0.619 & 0.129 \\
+Recency-decay ($\lambda{=}1$) & 17 & 13 & 0.810 & 0.073 \\
+Citation-only & 10 & 0 & 0.476 & 0.000 \\
+Oracle interval & 21 & 0 & 1.000 & 0.000 \\
+\midrule
+\multicolumn{5}{@{}l}{P2 point: expected 16.72 cleared, 8.03 dropped; dominates date/BM25/hybrids} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Retrieval-stage Pareto phase boundary for a noisy validity gate. Thresholds $s^{*}=$ cleared$/21$ and $f_{\max}=$ dropped$/179$ a gate needs to weakly dominate each deterministic comparator on both criteria.}
+\label{tab:phase_boundary}
+\end{table}
+
+\paragraph{Error-injected end-to-end degradation curve.}
+The context-recovery model maps each draw to stored seed-0 answers: each of the 9 closing edges is missed with probability $m=1-s$ (authority-clustered, so a target's closed instances stay in context); a pair whose closed passages are all cleared takes the stored matched-oracle answer (\texttt{gate\_only\_matched}) and otherwise the stored no-gate answer (\texttt{vigil\_no\_gate}); false closures drop each open instance with probability $f=0.0449$ and a pair losing at least one open passage flips correct$\to$incorrect with damage probability $\delta$ (damage-only model; $\delta=0.238$ is the exact one-sided 95\% upper bound from the date filter, which drops 11 open passages and changes 0 decisions; 0/11).
+10{,}000 draws per point, seed 20261224 (Table~\ref{tab:phase_curve}).
+The oracle matched gate gives F1 $0.8529$ and no removal $0.8571$; at the P2 rates the expected F1 is $0.8539$ ($\delta=0$), $0.8300$ ($\delta=0.238$) and $0.8039$ ($\delta=0.5$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Sensitivity $s$ & 1.0 & 0.9 & 0.8 & 0.796 & 0.5 & 0.3 & 0.1 & 0.0 \\
+\midrule
+F1 ($\delta=0$) & .853 & .853 & .854 & .854 & .855 & .856 & .857 & .857 \\
+F1 ($\delta{=}0.238$) & .829 & .830 & .830 & .830 & .831 & .832 & .833 & .834 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Error-injected end-to-end degradation curve (false-closure rate fixed at the P2 value 0.0449; $\delta=0$ no false-drop damage, $\delta=0.238$ date-filter upper-bound damage). The removal channel rises slightly with miss rate because oracle removal itself is below no gate (0.8529 vs.\ 0.8571).}
+\label{tab:phase_curve}
+\end{table}
+
+\paragraph{Prompt-announcement phase boundary.}
+Decompose F1 into a removal channel and an announcement channel with $\Delta_{\mathrm{ann}}=F1(\text{gate only, announced})-F1(\text{gate only, matched})=0.8955-0.8529=+0.0426$ measured at the oracle, and write the additive counterfactual $F1(s,\alpha)=F1_{\mathrm{rem}}(s)+\alpha\,\Delta_{\mathrm{ann}}$, where $\alpha$ is prompt-announcement strength (0 = prompt matched, 1 = stored announcement).
+The maximum removal-channel F1 over all extraction sensitivities is $0.8571<F1_{\mathrm{date}}=0.8696$: a prompt-matched gate ($\alpha=0$) \emph{never} overtakes the date filter at any extraction accuracy.
+The announcement strength needed to overtake the date filter is $\alpha^{*}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}=0.390$ at the oracle, $0.369$ at the P2 point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
+The stored announced prompt supplies $\alpha=1$, and a prompt-only baseline ($\alpha=1$, no removal) reaches F1 $0.8997$, which the removal channel cannot overtake at any sensitivity; the additive announced gate at P2 rates is $0.8964$ (vs.\ oracle announced $0.8955$).
+The announced-gate lead is therefore carried by prompt wording, not by extraction quality.
+
+\paragraph{Action-date error channel.}
+A Gaussian date error with median absolute error 18 days has $\sigma=18/0.67449=26.7$ days; a true closure $g=t_q-\tau$ days before the query is mis-timed after the query with probability $\Phi(-g/\sigma)$.
+Only one of the 21 closed instances sits close to its query date (gap 20 days, $p=0.227$); the next gap is 101 days ($p=8\times10^{-5}$), and the premature instance (gap $-81$ days) remains after the query with probability $0.9988$.
+Expected extra missed instances from date error: $0.227$ of 21 ($1.08\%$), an order of magnitude below the 20.4\% missed-action channel: the miss/false rates, not date noise, dominate the deployable gap.
+
 \section{Agentic-Loop and Retriever Ablations}
 \label{app:ablations}
 
@@ -2127,6 +2198,78 @@ To probe how Observation~\ref{obs:nonmonotone} would act, we enumerate all $2^5=
 The $k=0$ baseline is the dated closure (20 closed instances, 1 premature reinstatement); every non-empty subset reinstates at least 2 of the 21 released-closed instances, the mean reinstated count rises monotonically with $k$ (5.0, 9.0, 13.0, 17.0 for $k=1..4$), and closing all five sources reinstates 21/21.
 The effect is therefore real but conditional: the corpus never exhibits a closing chain (depth 1 everywhere), so the empirical evidence for non-monotonicity comes from this controlled edge-set simulation and the counterfactual exposure of Appendix~\ref{app:algebra}, not from an observed reinstatement. The derived 1{,}812-node / 4{,}760-edge treatment graph of \S\ref{sec:method} is not distributed with the supplement (VIGIL-Dataset is released at publication), so this prevalence audit is limited to the released 49-authority registry and cannot be re-run on the full graph from the released artifacts.
 
+\section{Reinstatement Boundary: Theorem, Invariants, and 32-Scenario Check}
+\label{app:reinsttheory}
+
+\paragraph{Theorem 1 (Reinstatement boundary).}
+At a query date $t$, grounded validity differs from the depth-1 interval closure on authority $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$.
+Consequently, when no such chain exists, Eq.~\eqref{eq:end} is exact.
+\emph{Proof.}
+($\Leftarrow$) If such a chain exists, $\sigma_t(u)=\mathrm{closed}$ (edge $w\to u$ is active), so $(u\to v)$ is inactive and $\sigma_t(v)\neq\mathrm{closed}$, while the interval closure marks $v$ closed because the edge into $v$ has date $\le t$.
+($\Rightarrow$) If $\sigma_t(v)\neq\sigma^{\mathrm{int}}_t(v)$, then $v$ has an incoming closing edge $(u\to v)$ with date $\le t$ and $\sigma_t(u)=\mathrm{closed}$; hence $u$ has an incoming closing edge $(w\to u)$ with date $\le t$ and $\sigma_t(w)\neq\mathrm{closed}$, giving the two-edge chain.\hfill$\square$
+
+\paragraph{Corollary 1 (Depth-1 invariant).}
+If no closing-edge source is itself a target of a closing edge (maximum closing-chain depth 1), grounded and interval closure coincide at every $t$.
+This holds for the released 49-authority subgraph: 9 closing edges from 5 sources, depth 1, 0 two-hop triples, 0 mismatches over the 26 query dates.
+
+\paragraph{Corollary 2 (Additive reinstatement exposure).}
+If each closed instance has a unique closing source, then with a subset $S$ of closing sources assumed closed, the number of reinstated passage instances is $r(S)=r_0+\sum_{u\in S}|D(u)|$, where $D(u)$ are the dated-closed instances closed by edges from $u$ and $r_0$ is the dated-baseline premature count; the effect is additive and monotone in $S$.
+On the released registry $r_0=1$ (\texttt{t\_rawstory\_2024b}), $|D|=$ Oracle 10, Andersen 4, Gonzalez 3, Fox News 2, Intercept 1, and the formula matches all $2^5=32$ scenarios with 0 monotonicity violations (Table~\ref{tab:reinst_theory}).
+
+\paragraph{Proposition (Alternating chain).}
+Along a bare closing chain $w_0\to w_1\to\cdots\to w_k$ with edge dates $\tau_1>\cdots>\tau_k$ and no other closing edges, let $b$ be the root of the active suffix at $t$ (largest edge date $\le t$, else 0).
+Nodes decided after $t$ are undecided; $w_b$ is open, and for $j\ge b$, $w_j$ is closed iff $j-b$ is odd (a closer can be closed again at even depth, reopening its target).
+The statement holds on a synthetic 4-node chain at every phase (Appendix~\ref{app:reinsttheory}, script \path{scripts/analyze_reinstatement_theory.py}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Closed sources assumed closed ($k$) & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+Scenarios & 1 & 5 & 10 & 10 & 5 \\
+Reinstated of 21 (mean) & 1.0 & 5.0 & 9.0 & 13.0 & 17.0 \\
+Reinstated min--max & 1--1 & 2--11 & 4--15 & 7--18 & 11--20 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Reinstatement simulation on the 243 passage instances (32 subsets; all five sources closed gives 21/21). Formula $r(S)=1+\sum_{u\in S}|D(u)|$ matches in 32/32 scenarios; Theorem~1 has 0 counterexamples across the 26 query dates and all 32 scenarios (\texttt{analyze\_reinstatement\_theory.py}).}
+\label{tab:reinst_theory}
+\end{table}
+
+\section{Premature Ex-Post Closure: Exhaustive Sensitivity}
+\label{app:premature}
+
+Released statuses and dated closure differ on exactly one of the 243 passage instances: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q$ 2024-12-01, closing edge 2025-02-20, 81 days after the query).
+Table~\ref{tab:premature_sens} recomputes every headline metric under both definitions (\path{scripts/analyze_premature_sensitivity.py}; \path{outputs/premature_sensitivity_summary.*}).
+For status-reading conditions the dated replay substitutes the stored ungated answer (same seed) for \texttt{plre\_00020}; that pair is NO under every condition and both seeds, so the replay changes no prediction.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition (seed) & F1 rel. & F1 dated & stale rel. & stale dated \\
+\midrule
+Gate only (0 / 1) & .896 / .909 & .896 / .909 & 0 / 0 & 0 / 0 \\
+Gate only, matched (0) & .853 & .853 & 0 & 0 \\
+\sysname{} Full (0 / 1) & .806 / .784 & .806 / .784 & 0 / 0 & 0 / 0 \\
+No gate (0 / 1) & .857 / .845 & .857 / .845 & 1 / 0 & 1 / 0 \\
+Date filter (0 / 1) & .870 / .870 & .870 / .870 & 1 / 0 & 1 / 0 \\
+Post-hoc filter (0 / 1) & .870 / .857 & .870 / .857 & 0 / 0 & 0 / 0 \\
+B5 (0 / 1) & .896 / .882 & .896 / .882 & 2 / 2 & 1 / 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Released vs.\ dated-closure sensitivity (F1 and stale-citation counts). Closed instances 21$\to$20; statuses agree 242/243; the ex-ante interval gate excludes 32 vs.\ 31 instances; leave-one-pair-out (excluding \texttt{plre\_00020}) changes no F1. Stale cited pairs: total over these 13 condition-seed rows 6 released vs.\ 4 dated (the only changed citation is to \texttt{t\_rawstory\_2024b}); over the 66 stored runs Appendix~\ref{app:algebra} reports 108 vs.\ 95.}
+\label{tab:premature_sens}
+\end{table}
+
 \section{Channel Decomposition and the Support Gate: Results}
 \label{app:channels}
 
@@ -2442,6 +2585,35 @@ File & SHA-256 \\
 \end{tabular}
 \end{table*}
 
+\section{Pre-Loss 372-Pair Record (Not Evidence)}
+\label{app:preloss}
+
+Historical record only: the 372-pair file and its predictions were lost on a failed disk and no claim rests on these rows (\S\ref{sec:plre_recovery}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccc}
+\toprule
+\multicolumn{4}{@{}l}{\textit{(a) Pre-loss 372-pair \plre{} comparison --- not evidence}} \\
+System & P & R & F1 \\
+\midrule
+Product--theory cosine & 0.64 & 0.66 & 0.65 \\
+LegalBERT NLI & 0.69 & 0.68 & 0.68 \\
+COLIEE-style, no gate & 0.71 & 0.70 & 0.70 \\
+RAG-only generation & 0.73 & 0.74 & 0.73 \\
+VIGIL w/o gating & 0.72 & 0.73 & 0.72 \\
+VIGIL Full & 0.77 & 0.80 & 0.78 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Non-evidence: pre-loss historical record only --- no claim rests on these rows. (a) External baselines (LegalBERT NLI: product--theory NLI). (b) Pre-loss temporal-gate ablation (also not evidence): VIGIL Full 0.78 (stale 4.1\%) $\to$ $-$ treatment weighting $w(\cdot)$ 0.75 ($-$0.03; 7.8\%) $\to$ $-$ interval gating 0.72 ($-$0.06; 12.7\%) (Eq.~\eqref{eq:gate} mechanisms removed in sequence; Stale as in \S\ref{sec:setup}).}
+\label{tab:plre}
+\label{tab:ablation}
+\end{table}
+
 \section{Retrieval-Stage Comparator Audit (Primary 100-Pair Benchmark, Offline)}
 \label{app:baselines}
 
@@ -2529,6 +2701,61 @@ B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
 Two additional deterministic selectors (\path{scripts/analyze_gate_error_propagation.py}; \path{outputs/gate_error_propagation_summary.csv}) do not close the gap: a BM25$\times$recency hybrid (score $\times e^{-\lambda\,\mathrm{age}}$, top-$k$) clears at most 13/21 closed instances while dropping 23/179 open passages ($\lambda\in[0.25,2]$), and a date-then-BM25 selector clears 10/21 and drops 38/179.
 The oracle row uses the released registry statuses: one of the 21 closed instances is a premature ex-post closure, so dated closure leaves 20 closed instances and the oracles clear 20/20 (Appendix~\ref{app:algebra}).
 These are deterministic retrieval-stage comparators, not external baselines; the external baselines of Table~\ref{tab:plre} (cosine, LegalBERT NLI, COLIEE-style, RAG-only) exist only in the lost pre-loss 372-pair record and were not run on the reproducible 100-pair set.
+
+\section{External and Standard Baselines on the 100-Pair Benchmark}
+\label{app:external}
+
+The primary 100-pair benchmark previously compared only \sysname{} variants.
+This audit evaluates external and standard baselines as YES/NO classifiers on the same 100 pairs (30 YES / 70 NO, 27 disputes, same author-confirmed labels): lexical (TF-IDF product--theory and passage--theory cosine), retrieval (BM25), temporal (recency-decay reranker, $\lambda$ sweep), citation-graph (PageRank over the released 49-authority treatment graph), rule-based lexical outcome stance, a zero-shot pretrained NLI cross-encoder, two oracle-validity hybrids, and a leave-one-dispute-out (LODO) calibrated logistic stack (\path{scripts/analyze_external_baselines.py}; \path{outputs/external_baselines_summary.*}).
+No LLM/API call and no new annotation; all inputs are released.
+
+\paragraph{Decision rule and uncertainty.}
+Score-based baselines predict YES for the 30 highest-scoring pairs (prevalence-matched top-30 cut, label-free; ties by pair\_id); AUROC is reported alongside so ranking can be read without a threshold.
+The rule-stance heuristic is also reported at its natural threshold (score$>0$).
+Uncertainty: dispute-cluster bootstrap 95\% CI for F1 (27 disputes resampled with replacement, 10{,}000 draws, seed 20261224), Wilson 95\% CI for accuracy, and paired exact McNemar tests against the stored GPT-4o seed-0 conditions.
+The LODO stack is trained on 26 disputes and tested on the held-out dispute (ridge logistic, $\alpha=1.0$, balanced class weights, immediately standardized features, no feature selection): 13 pre-declared features without validity and 14 with oracle-validity features.
+The pretrained NLI scores are zero-shot outputs of \texttt{cross-encoder/nli-MiniLM2-L6-H768} (6 layers, CPU; not LegalBERT and not fine-tuned on any PLRE label) committed in \path{data/external_baseline_nli_scores.csv} (729 rows = 243 passages $\times$ 3 templates); templates P1H2/P1H3/P2H1 are defined in \path{scripts/compute_nli_baseline_scores.py}.
+An LLM RAG-only baseline requires a model call and was not run; no claim against prior methods is made.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Baseline & Family & YES & P & R & F1 & Acc & F1 95\% CI & Acc Wilson & AUROC \\
+\midrule
+Majority (all NO) & reference & 0 & .000 & .000 & .000 & .700 & [.000,.000] & [.604,.781] & --- \\
+TF-IDF product--theory & lexical & 30 & .333 & .333 & .333 & .600 & [.167,.472] & [.502,.691] & .527 \\
+TF-IDF passage--theory & lexical & 30 & .367 & .367 & .367 & .620 & [.167,.528] & [.522,.709] & .556 \\
+BM25 relevance & retrieval & 30 & .500 & .500 & .500 & .700 & [.292,.676] & [.604,.781] & .682 \\
+Recency-decay $\lambda{=}1$ & temporal & 30 & .233 & .233 & .233 & .540 & [.073,.377] & [.443,.634] & .561 \\
+Citation-graph PageRank & graph & 30 & .400 & .400 & .400 & .640 & [.208,.582] & [.542,.727] & .540 \\
+Rule stance (sign$>0$) & stance & 26 & .462 & .400 & .429 & .680 & [.204,.632] & [.583,.763] & .689 \\
+Rule stance (top-30) & stance & 30 & .433 & .433 & .433 & .660 & [.233,.612] & [.563,.745] & .689 \\
+Zero-shot NLI (MiniLM) & neural-NLI & 30 & .400 & .400 & .400 & .640 & [.245,.540] & [.542,.727] & .667 \\
+BM25 $\times$ oracle interval & validity-hybrid & 30 & .500 & .500 & .500 & .700 & [.292,.676] & [.604,.781] & .683 \\
+NLI $\times$ oracle interval & validity-hybrid & 30 & .433 & .433 & .433 & .660 & [.286,.567] & [.563,.745] & .691 \\
+LODO stack (no validity) & CV-stack & 38 & .474 & .600 & .529 & .680 & [.324,.720] & [.583,.763] & .705 \\
+LODO stack ($+$validity) & CV-stack & 37 & .595 & .733 & .657 & .770 & [.488,.805] & [.678,.842] & .845 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{External and standard baselines on the reproducible 100-pair benchmark (top-30 prior-matched cut; AUROC threshold-free). Stored GPT-4o seed-0 references on the same pairs: no gate 0.857, date filter 0.870, gate only 0.896, gate only matched 0.853, \sysname{} Full 0.806, B5 0.896. No training-free baseline exceeds F1 0.500; the best external baseline (LODO stack with oracle validity, 0.657) does not differ from \sysname{} Full (paired exact McNemar 12/21, $p=0.16$).}
+\label{tab:ext_baselines}
+\end{table*}
+
+\paragraph{Paired comparisons.}
+Every training-free baseline is significantly below \sysname{} Full, no gate and the oracle gate on paired exact McNemar tests (all $p<0.02$).
+The LODO stack with oracle validity is below no gate (8/21, $p=0.024$), date filter (7/21, $p=0.013$) and gate only (6/22, $p=0.004$), and is not distinguishable from \sysname{} Full (12/21, $p=0.16$).
+The LODO stack without validity is below all stored conditions (e.g.\ no gate 5/27, $p=0.0001$).
+Recency-decay as a classifier peaks at $\lambda=0.1$ with F1 0.367 (AUROC 0.596) and falls to 0.233 at $\lambda=1$ (AUROC 0.561); the NLI template variants span F1 0.333--0.500 and AUROC 0.575--0.691.
+
+\paragraph{Reading.}
+The reproducible baseline now exists: the benchmark is not solvable by surface retrieval, lexical stance or a small zero-shot NLI model alone (best training-free F1 0.500, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
+This is the external-baseline evidence the primary set previously lacked; because the pre-loss 372-pair baselines remain non-evidence and an LLM RAG-only baseline was not run, no claim that \sysname{} outperforms prior methods is made.
+The citation-graph PageRank baseline also illustrates why authority prominence is not validity: its stale top-1 rate is 30\% (the graph's central targets include closed authorities), whereas the oracle-validity hybrids drop closed passages by construction.
 
 \section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
 \label{app:gate_sensitivity}
@@ -2722,6 +2949,65 @@ Pairs / disputes & discordant & $m$ & pair $\Delta$acc & dispute $\Delta$acc \\
 \caption{Illustrative prospective-design power (zero data; 80\% power, two-sided $\alpha=0.05$, equal cluster sizes, conditional McNemar and dispute sign-flip tests). Minimum detectable accuracy difference in percentage points.}
 \label{tab:prospective_power}
 \end{table}
+
+\section{Mechanism of the Prospective Support-Gate Failure}
+\label{app:prospmech}
+
+This is a post hoc mechanism decomposition of the frozen prospective single look; the pre-registered verdict (all four criteria missed) is unchanged, and the rule variants below are exploratory, not a re-test (\path{scripts/analyze_prospective_mechanism.py}; \path{outputs/prospective_mechanism_summary.*}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+System & base F1 & gated F1 & $\Delta$F1 & flips & GY flips & GY abst. \\
+\midrule
+\sysname{} Full & .7529 & .6486 & $-$.1043 & 11 & 8 & 19.05\% \\
+Gate only & .6923 & .6098 & $-$.0826 & 22 & 11 & 26.19\% \\
+Gate only matched & .6667 & .5714 & $-$.0952 & 24 & 12 & 28.57\% \\
+No gate & .6667 & .5714 & $-$.0952 & 24 & 12 & 28.57\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Frozen VIGIL-SUPPORT-GATE-v1 on the prospective set (100 pairs, 28 disputes, 4 runs; seed 0): 81 flips = 43 gold-YES + 38 gold-NO; mean $\Delta$F1 $-$.0943, dispute-cluster 95\% CI $[-.2136,-.0124]$, sign-flip $p=.875$ ($D=4$); gold-YES abstention 43/168 $=25.60\%$; calibration gold-YES flips 9.}
+\label{tab:prosp_mech}
+\end{table}
+
+\paragraph{Mechanism: narrowed is not non-support.}
+All 81 flip events cite only narrowed authority(ies); the 24 distinct flipped pairs split 12 gold-YES / 12 gold-NO, and all 12 gold-YES flip pairs still list at least one open authority.
+Four narrowed authorities account for every flip: \texttt{t\_google\_genai\_2025} (38 events; 25 pairs, 12 gold-YES), \texttt{t\_cengage\_google\_2025} (27; 12 pairs, 6 gold-YES), \texttt{d\_benavides\_tesla\_2025} (9; 4 pairs, 2 gold-YES) and \texttt{p\_delgado\_meta\_2024} (8; 4 pairs, 3 gold-YES).
+Each is a partial-dismissal decision whose core exposure claims survived, e.g.\ \emph{In re Google Generative AI}: direct claims proceed as to the core models, dismissed only as to ten models and Alphabet; Cengage: Counts I and III proceed, II and IV dismissed.
+The frozen rule requires an \emph{open} cited authority, so it abstains answers whose support is a narrowed-but-still-supportive authority: the proposed labels treat these as supporting exposure, and the rule's support predicate disagrees with the status semantics of this corpus.
+
+\paragraph{Discrimination check.}
+Prospective flip-event gold-NO purity is 38/81 $=0.469$ (Wilson 95\% CI $[0.364,0.577]$) against 258/258 $=1.000$ in sample.
+The 24 flip pairs are 12 gold-YES against the 42/100 base rate (two-sided hypergeometric $p=0.50$), and the 43 pairs containing a narrowed authority are 21 gold-YES (48.8\% vs.\ 42.0\%; $p=0.32$): the narrowed-only citation does not separate gold-NO from gold-YES prospectively.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Rule (post hoc) & flips & GY / GN & mean $\Delta$F1 & 95\% CI & GY abst. & crit. \\
+\midrule
+Frozen (open required) & 81 & 43 / 38 & $-$.0943 & $[-.214,-.012]$ & 25.60\% & 0/4 \\
+Open or narrowed & 0 & 0 / 0 & .0000 & $[.000,.000]$ & 0.00\% & 2/4 \\
+Pair no-open guard & 10 & 0 / 10 & +.0169 & $[.000,+.039]$ & 0.00\% & 2/4 \\
+\midrule
+\multicolumn{7}{@{}l}{Primary reference (66 stored runs): frozen +.0377 (258 flips, 0 GY); open-or-narrowed +.0256 (158, 0); pair guard +.0011 (8, 0)} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Counterfactual support predicates on the prospective set (post hoc, exploratory). The pair-level existence guard fires only when a pair has no open authority anywhere; it keeps 10 gold-NO flips with no gold-YES abstention and a CI that includes 0 ($D=2$). The pre-registered verdict is unchanged.}
+\label{tab:prosp_rules}
+\end{table}
+
+The frozen rule's prospective failure is therefore a rule-specification mismatch (status semantics: narrowed $\neq$ non-support), not a calibration issue: relaxing the predicate to open-or-narrowed gives zero flips and $\Delta$F1 $=0$, while the pair-level existence guard yields +0.0169 with 0 gold-YES abstentions but is far from significance ($D=2$, CI includes 0).
+Any refined rule requires a new pre-registered evaluation.
 
 \section{Responsible NLP Research Checklist}
 \label{app:rnlp}

@@ -350,11 +350,12 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-24 (updated after adding the TOST, label-sensitivity and "
-      "propagation analyses, the committed 100-pair blind packet, and their tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 93 passed, 133 skipped, 0 failed.")
+    a("- Measured test status on 2026-12-24 (updated after adding the TOST, label-sensitivity, "
+      "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism "
+      "and reinstatement-theory analyses, the committed 100-pair blind packet, and their tests):")
+    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 102 passed, 136 skipped, 0 failed.")
     a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 225 passed, 1 skipped.")
+      "`python -m pytest -q tests` -> 237 passed, 1 skipped.")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
@@ -396,10 +397,15 @@ def main() -> None:
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> 324/324 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 52/52 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> 360/360 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 54/54 checks")
     a("  - `python scripts/analyze_equivalence_tost.py` -> `outputs/equivalence_tost_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_gate_error_propagation.py` -> `outputs/gate_error_propagation_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_prospective_label_sensitivity.py` -> `outputs/prospective_label_sensitivity_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_external_baselines.py` -> `outputs/external_baselines_summary.{md,csv,json}` (reads the committed NLI score table)")
+    a("  - `python scripts/analyze_extraction_phase.py` -> `outputs/extraction_phase_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_premature_sensitivity.py` -> `outputs/premature_sensitivity_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_prospective_mechanism.py` -> `outputs/prospective_mechanism_summary.{md,csv,json}`")
+    a("  - `python scripts/analyze_reinstatement_theory.py` -> `outputs/reinstatement_theory_summary.{md,json}`")
     a("  - `python scripts/export_authority_graph.py --check` -> graph exports and data card current")
     a("  - `python scripts/analyze_dispute_clustered.py` -> `outputs/dispute_clustered_summary.{md,csv}`")
     a("  - `python scripts/analyze_support_gate_cv.py` -> `outputs/support_gate_cv_summary.{md,csv}`")
