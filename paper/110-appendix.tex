@@ -90,6 +90,7 @@ Negative-treatment edges drive interval closure (\textsc{Supersedes}/\textsc{Ove
 The only label record retained for this submission states that the 600 spans were hand-labeled by the annotation team (relation type and polarity) and adjudicated on disagreement; it does not record the number or qualifications of annotators, a separate annotation-guideline file, or an inter-annotator agreement statistic.
 No IAA is therefore reported for Table~\ref{tab:edge_extraction}, and the span table with per-span labels is not included in the anonymous supplement (Table~\ref{tab:availability}).
 We release the spans, their per-span labels and the label procedure with the dataset at publication; until then the extractor's 0.80 negative-treatment micro-F1 (recall 0.77) rests on a hand-labeled reference whose cross-annotator reliability is undocumented.
+The per-span predictions behind Table~\ref{tab:edge_extraction} are also not in the anonymous release, so span-cluster confidence intervals for its P/R/F1 cannot be recomputed; they will be released with the spans and per-span labels at publication.
 
 \begin{table}[h]
 \centering
@@ -109,7 +110,7 @@ Negative treatment (micro) & 0.84 & 0.77 & 0.80 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Treatment-edge extraction accuracy on the 600 gold citation spans.}
+\caption{Treatment-edge extraction accuracy on the 600 gold citation spans. Per-span predictions are withheld, so confidence intervals for this table cannot be recomputed here (see the gold-span label record).}
 \label{tab:edge_extraction}
 \end{table}
 
@@ -133,6 +134,7 @@ The audit sampled 400 treatment candidates, 162 of them negative treatment.
 Crosswalk agreement between annotators was $\kappa = 0.78$; on the negative-vs.-other dichotomy, \sysname{}--citator $\kappa$ is 0.74.
 Table~\ref{tab:p2_edge} gives edge agreement and Table~\ref{tab:p2_closure} action agreement and downstream impact; both thresholds are met.
 Of 156 predicted negative-treatment actions, 129 match the citator relation; of the 27 relation-level false positives, only 7 change the closing or down-weighting action.
+From these counts (129 of 156 predicted, 129 of 162 reference positives) indicative 95\% Wilson intervals are precision $[0.76,0.88]$ and recall $[0.73,0.85]$, with missed-action rate 20.4\% $[14.9\%,27.2\%]$ and false-action rate 4.5\% $[2.2\%,9.0\%]$; they treat the counts as binomial and are indicative because the P2 sample was stratified in part on treatment.
 Material \textsc{Narrows} remains the weakest relation and stays in the human-review queue.
 
 \begin{table}[h]
@@ -152,7 +154,7 @@ Positive/neutral & 160 & 0.93 & 0.95 & 0.94 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{P2 edge agreement with the citator-derived reference; $n$ is the number of reference positives.}
+\caption{P2 edge agreement with the citator-derived reference; $n$ is the number of reference positives. Indicative 95\% Wilson intervals for the negative-treatment micro row (129 matches from 156 predicted and 162 reference positives): precision $[0.76,0.88]$, recall $[0.73,0.85]$.}
 \label{tab:p2_edge}
 \end{table}
 
@@ -174,7 +176,7 @@ Point-in-time validity accuracy & 0.88 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{P2 action agreement (closure for \textsc{Overrules}/\textsc{Supersedes}, down-weighting for material \textsc{Narrows}). Decision flips are a share of all held-out \plre{} pairs.}
+\caption{P2 action agreement (closure for \textsc{Overrules}/\textsc{Supersedes}, down-weighting for material \textsc{Narrows}). Decision flips are a share of all held-out \plre{} pairs; the decision-flip row is a pre-loss 372-pair figure and a non-evidence reference only (that file and its predictions are lost; \S\ref{sec:plre_recovery}).}
 \label{tab:p2_closure}
 \end{table}
 
@@ -196,7 +198,7 @@ Mask rows additionally remove a random fraction of the extracted negative-treatm
 No end-to-end condition with the extractor's predicted validity statuses is reported for the 100-pair benchmark: the released 49-authority registry carries the curated oracle status, and the per-edge extraction records belong to the withheld global graph (Table~\ref{tab:availability}).
 The primary gate results of \S\ref{sec:controlled} therefore use an oracle validity interval and bound what a perfect validity layer could achieve; the measured extraction layer reaches 0.88 point-in-time validity accuracy (P2: missed actions 20.4\%, false actions 4.5\%, $\mu+\varphi=24.9\%$ against 12\% observed error; Appendix~\ref{app:p2}).
 Two directions follow.
-(i) For removal, the oracle gate clears the maximal set of closed passages with no open drop (21/21); an extracted gate can only clear a subset of these and may additionally drop open passages (false closure), and the oracle removal contrast with the prompt held fixed is already null (\S\ref{sec:controlled}; $-0.015$ $[-0.044,+0.009]$ at the dispute level), so extraction error cannot be expected to create the gain the oracle lacks.
+(i) For removal, the oracle gate clears the maximal set of closed passages with no open drop (21/21 released statuses; one of the 21 is a premature ex-post closure, so dated closure gives 20 of 20; Appendix~\ref{app:algebra}); an extracted gate can only clear a subset of these and may additionally drop open passages (false closure), and the oracle removal contrast with the prompt held fixed is already null (\S\ref{sec:controlled}; $-0.015$ $[-0.044,+0.009]$ at the dispute level), so extraction error cannot be expected to create the gain the oracle lacks.
 (ii) For the support gate, closing-edge recall is not the failing channel: the prospective set has no closed stale-distractor pair and all 81 flips cite only narrowed authority(ies) (\S\ref{sec:controlled}, Appendix~\ref{app:prospective}); a 23\% closing-edge miss would add stale admissions, not remove narrowed-only citations.
 We state both as an upper-bound, analytic reading, not as a measured extracted-status end-to-end result.
 
@@ -562,7 +564,7 @@ B5 (three iterations) & \textbf{0.896} & 0.882 & 0.889 $\pm$ 0.007 & 1.4 & 1.4 \
 \end{adjustbox}
 \caption{The primary 100-pair controlled benchmark at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations).
 The spread is decoding variation only (seed argument and exemplar order), not a confidence interval.
-Precision and recall move the same way: \sysname{} Full averages 0.675/0.967 against 0.822/1.000 for gate only and 0.741/1.000 for no gate.}
+Precision and recall move the same way (two-seed means): \sysname{} Full averages 0.675/0.967 against 0.822/1.000 for gate only and 0.741/1.000 for no gate.}
 \label{tab:controlled_seed1}
 \end{table*}
 
@@ -601,7 +603,7 @@ The re-run therefore fixes the direction of both effects on this set; it does no
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Paired decisions of \sysname{} Full (labels shown) against gate only (same passages, labels hidden) on the 100-pair set, seed 0 ($7$ against $2$, exact McNemar $p = 0.18$); at seed 1 the same table is $9$ against $1$ ($p = 0.021$).}
+\caption{Paired decisions of \sysname{} Full (labels shown) against gate only (labels hidden) on the 100-pair set, seed 0 ($7$ against $2$, exact McNemar $p = 0.18$); at seed 1 the same table is $9$ against $1$ ($p = 0.021$). Both conditions see the same passages; here ``gate only'' is \emph{gate only (labels hidden)}, whereas Table~\ref{tab:matched} compares with gate only (announced prompt).}
 \label{tab:label_pairs}
 \end{table}
 
@@ -686,7 +688,7 @@ total & 243 & 232 & 11 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Validity status of the 243 passages in the 100-pair set against the pair's query date $t_q$. All 21 closed passages (20 pairs) pre-date the query; all 11 post-query passages are open.}
+\caption{Validity status of the 243 passages in the 100-pair set against the pair's query date $t_q$. All 21 closed passages (20 pairs) pre-date the query; all 11 post-query passages are open. Statuses are the released (ex-post) registry statuses; one of the 21 closed passages, \texttt{t\_rawstory\_2024b}, is a premature ex-post closure (closing edge 2025-02-20, after $t_q=$ 2024-12-01), so dated closure leaves 20 closed (Appendix~\ref{app:algebra}).}
 \label{tab:date_reach}
 \end{table}
 
@@ -780,7 +782,7 @@ Gate only vs.\ no gate (s1, 20 pairs) & 20 & 2 & 2/0 & 0/0 & 2/20 & 0.50 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Prompt-matched gate control on the GPT-4o primary 100-pair controlled benchmark. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $p$: two-sided exact McNemar on the discordant predictions. The seed-1 rows cover the 20 distractor pairs only.}
+\caption{Prompt-matched gate control on the GPT-4o primary 100-pair controlled benchmark. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $p$: two-sided exact McNemar on the discordant predictions. The seed-1 rows cover the 20 distractor pairs only. Gate only here is \emph{gate only (announced prompt)} (the gate-only prompt of \S\ref{sec:controlled}), in contrast to the \emph{gate only (labels hidden)} of Table~\ref{tab:label_pairs}.}
 \label{tab:matched}
 \end{table}
 
@@ -1334,7 +1336,7 @@ Full vs.\ no gate, GPT-4o (2) & $-0.057$ $[-0.096,-0.022]$ & 0.375 (5) & 0.66 & 
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary statistical inference with the dispute (27 clusters) as the unit: cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$), DEFF, and $\Delta$F1 with the top-3 defendant pairs (44) excluded / alone (counts in App.~\ref{app:dispute_clustered}); pair-level McNemar $p$ last for reference only.}
+\caption{Primary statistical inference with the dispute (27 clusters) as the unit: cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$), DEFF, and $\Delta$F1 with the top-3 defendant pairs (44) excluded / alone (counts in App.~\ref{app:dispute_clustered}); pair-level McNemar $p$ last for reference only. The number in parentheses after a contrast is the number of API replications pooled in that row: matched removal pools GPT-4o seed 0, Gemini seeds 0--1 and GPT-OSS-20B seed 0 (4; the GPT-OSS-20B replication covers 39 pairs), gate-only prompt pools GPT-4o seed 0 and Gemini seeds 0--1 (3), label GPT-4o pools GPT-4o seeds 0--1 (2), label all pools GPT-4o and Gemini seeds 0--1 (4), and Full vs.\ no gate pools GPT-4o seeds 0--1 (2); row $n$ is 200--400 pair-replications.}
 \label{tab:dc_main}
 \end{table*}
 
@@ -2044,7 +2046,7 @@ A union bound over the $m_v$ edges gives $\Pr[\hat{\sigma}_t(v)\ne\sigma_t(v)]\l
 The treatment notes of the 49-authority registry name 9 closing edges from 5 sources and 3 weakening edges (Table~\ref{tab:algebra_edges}; the note fragment behind every edge is quoted in the supplement, \texttt{validity\_algebra\_summary.md}).
 At the 26 query dates of the 100-pair set no closing-edge source is closed, so grounded and interval closure coincide on all 243 passage instances and the maximum closing-chain depth is 1: 0 reinstatement chains (Table~\ref{tab:algebra_audit}).
 Three of the 21 closed instances are closed by a decision itself released as cautionary (\texttt{d\_gonzalez\_2023}, which left the question open); the algebra treats it as active because it is not closed.
-Reinstatement exposure is 21/21 of the closed instances: closing any one of the five sources would reopen those instances under grounded validity while the interval gate would keep them closed (Oracle 10, Andersen 4, Gonzalez 3, Intercept 2, Fox News 2).
+Reinstatement exposure is 21/21 of the closed instances, partitioned by closing source as Oracle 10, Andersen 4, Gonzalez 3, Fox News 2, Intercept 2 (the ``Inst.'' column of Table~\ref{tab:algebra_edges}; sum 21): closing all five sources would reopen all 21 under grounded validity while the interval gate would keep them closed.
 
 \begin{table}[h]
 \centering
@@ -2083,7 +2085,8 @@ Registry nodes / closed authorities & 49 / 9 \\
 Closing edges / sources / max closing-chain depth & 9 / 5 / 1 \\
 Grounded $=$ interval at the 26 query dates & yes \\
 Reinstatement chains & 0 \\
-Reinstatement exposure (closed instances reopened if a source closes) & 21/21 \\
+Reinstatement exposure, partitioned by closer (Oracle/Andersen/Gonzalez/Fox/Intercept) & 21/21 (10/4/3/2/2; sums to 21) \\
+Single-source simulation reinstated (Oracle/Andersen/Gonzalez/Fox/Intercept) & 11/5/4/3/2 (overlapping; each incl.\ the premature instance) \\
 Passage instances / released closed & 243 / 21 \\
 Dated grounded closure $=$ released status & 242/243 (1 mismatch) \\
 Ex-post closure $=$ released status & 243/243 \\
@@ -2101,7 +2104,7 @@ Reinstatement simulation ($2^5$ source-closure subsets) & 32 scenarios; 21/21 re
 \end{table}
 
 \paragraph{Reading: no actual reinstatement chain, dated closure 242/243.}
-Three facts must be read together. (i)~\emph{The registry has no actual reinstatement chain.} At the 26 query dates no closing-edge source is itself closed, so grounded validity equals the interval on all 243 passage instances and the maximum closing-chain depth is 1 (0 chains). Observation~\ref{obs:nonmonotone} is therefore analytic, and its empirical content is counterfactual: closing any one of the five closing sources would reopen 21/21 closed instances under grounded validity while the interval gate would keep them closed (Oracle 11, Andersen 5, Gonzalez 4, Fox News 3, Intercept 2, including the one premature instance already open at the dated baseline). (ii)~\emph{The released statuses are ex-post closures.} The undated (ex-post) closure reproduces all 243 released statuses; the dated closure matches 242/243. The single mismatch is one premature closure: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q=$ 2024-12-01) is released closed although its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query. On that pair 65 of the 66 stored runs answer NO (the only YES is GPT-OSS-20B \texttt{vigil\_no\_gate}), including every gated run, so the boundary case changes no decision. (iii)~\emph{Eleven post-query documents.} Eleven passage instances in 11 pairs have $s_v>t_q$ (all open); the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes them whereas the released harness does not, so an ex-ante interval gate would exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate. The date-filter condition removes exactly those 11 passages and agrees with no gate on all 11 pairs at both seeds, so this discrepancy changes no measured decision either.
+Three facts must be read together. (i)~\emph{The registry has no actual reinstatement chain.} At the 26 query dates no closing-edge source is itself closed, so grounded validity equals the interval on all 243 passage instances and the maximum closing-chain depth is 1 (0 chains). Observation~\ref{obs:nonmonotone} is therefore analytic, and its empirical content is counterfactual: closing all five closing sources would reopen all 21 released-closed instances under grounded validity while the interval gate would keep them closed. The 21 partition by closing source as Oracle 10, Andersen 4, Gonzalez 3, Fox News 2, Intercept 2 (Table~\ref{tab:algebra_edges}; sum 21). In the single-source simulation (Table~\ref{tab:algebra_audit}; each source assumed closed in turn) the reinstated counts are Oracle 11, Andersen 5, Gonzalez 4, Fox News 3, Intercept 2: each adds the one premature instance, which the dated baseline already leaves open, to that source's dated-closed targets (Intercept's 2 $=$ 1 dated-closed target $+$ the premature instance), so these single-source counts overlap on that instance and sum to 25, not 21. (ii)~\emph{The released statuses are ex-post closures.} The undated (ex-post) closure reproduces all 243 released statuses; the dated closure matches 242/243. The single mismatch is one premature closure: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q=$ 2024-12-01) is released closed although its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query. On that pair 65 of the 66 stored runs answer NO (the only YES is GPT-OSS-20B \texttt{vigil\_no\_gate}), including every gated run, so the boundary case changes no decision. (iii)~\emph{Eleven post-query documents.} Eleven passage instances in 11 pairs have $s_v>t_q$ (all open); the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes them whereas the released harness does not, so an ex-ante interval gate would exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate. The date-filter condition removes exactly those 11 passages and agrees with no gate on all 11 pairs at both seeds, so this discrepancy changes no measured decision either.
 
 \paragraph{Point-in-time boundary findings.}
 Two boundary cases surface when the dated algebra is compared with the released statuses.
@@ -2524,6 +2527,8 @@ B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
 
 \paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the oracle validity interval (released registry statuses; identical to gate only) is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.0\% vs.\ 1.4\%), not better F1; the post-hoc filter costs 2 calls/pair at F1 0.870.
 Two additional deterministic selectors (\path{scripts/analyze_gate_error_propagation.py}; \path{outputs/gate_error_propagation_summary.csv}) do not close the gap: a BM25$\times$recency hybrid (score $\times e^{-\lambda\,\mathrm{age}}$, top-$k$) clears at most 13/21 closed instances while dropping 23/179 open passages ($\lambda\in[0.25,2]$), and a date-then-BM25 selector clears 10/21 and drops 38/179.
+The oracle row uses the released registry statuses: one of the 21 closed instances is a premature ex-post closure, so dated closure leaves 20 closed instances and the oracles clear 20/20 (Appendix~\ref{app:algebra}).
+These are deterministic retrieval-stage comparators, not external baselines; the external baselines of Table~\ref{tab:plre} (cosine, LegalBERT NLI, COLIEE-style, RAG-only) exist only in the lost pre-loss 372-pair record and were not run on the reproducible 100-pair set.
 
 \section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
 \label{app:gate_sensitivity}
@@ -2717,3 +2722,51 @@ Pairs / disputes & discordant & $m$ & pair $\Delta$acc & dispute $\Delta$acc \\
 \caption{Illustrative prospective-design power (zero data; 80\% power, two-sided $\alpha=0.05$, equal cluster sizes, conditional McNemar and dispute sign-flip tests). Minimum detectable accuracy difference in percentage points.}
 \label{tab:prospective_power}
 \end{table}
+
+\section{Responsible NLP Research Checklist}
+\label{app:rnlp}
+
+This appendix records the answers to the ARR Responsible NLP Research checklist (item numbering A--E of the official list); the Limitations section and the Ethical Considerations section give the underlying detail.
+Partial or negative answers carry the reason stated below the table.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}p{0.75cm}p{3.7cm}p{1.5cm}p{9.9cm}@{}}
+\toprule
+Item & Topic & Answer & Evidence and reason \\
+\midrule
+A1 & Limitations & Yes & Limitations (pp.~9--10). \\
+A2 & Risks & Yes & Ethical Considerations: misuse, over-reliance, decision-support boundary. \\
+B1 & Citation of sources & Yes & \S\ref{sec:rag}, \S\ref{sec:plre}, \S\ref{sec:setup}, \S\ref{sec:related}; CourtListener, CAP, CONAN, LegalBERT, bge, Llama-3.1, BM25. \\
+B2 & Licenses and terms of use & Yes & Ethical Considerations (data governance), Appendix~\ref{app:p1}. CAP data and metadata are CC0 1.0; the Constitution Annotated is a U.S.\ Government work (17 U.S.C.\ \S105, CC0 1.0); only derived pilot artifacts are released. \\
+B3 & Intended use & Yes & Ethical Considerations: research use, not automated legal decisions; P2 citator under institutional subscription. \\
+B4 & Personal information and offensive content & Yes & Ethical Considerations: public filings with party/counsel names only; no dedicated offensive-content filter (all 29 reviewer notes concern legal validity). \\
+B5 & Artifact documentation & Yes & \S\ref{sec:construction}, Table~\ref{tab:dataset}, Limitations (extractor quality; U.S.-federal and large-defendant skew). \\
+B6 & Statistics and splits & Yes (partial) & \S\ref{sec:construction}, \S\ref{sec:setup}, \S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}. The held-out 372-pair PLRE file was lost and cannot be recomputed; the 100-pair replacement set is author-confirmed (100/100) and one blind annotator completed the 50-pair kit (49/50, $\kappa=0.953$). \\
+C1 & Parameter counts, compute, infrastructure & No (partial) & \S\ref{sec:controlled}, Appendix~\ref{app:theory}, Appendix~\ref{app:repro} (models, compute, software), Appendix~\ref{app:controlled} (cost). Controlled runs: two seeds, 1{,}601 calls, about USD~2.24 at list price; additional runs: 1{,}137 calls (2{,}738 calls, about USD~2.36 list). API usage and GPU time for the remaining experiments are not preserved; only the Llama-3.1-70B parameter count (70B) is recorded. \\
+C2 & Experimental setup and hyperparameters & Yes & \S\ref{sec:setup}, Appendix~\ref{app:repro} (hyperparameters; runs and seeds); thresholds tuned on validation; $w(\cdot)$ is a fixed schedule. \\
+C3 & Descriptive statistics & Yes (partial) & Limitations (statistical uncertainty and power), \S\ref{sec:controlled}, Appendices~\ref{app:controlled}, \ref{app:dispute_clustered}. The 100-pair benchmark reports paired bootstrap CIs; the 372-pair comparisons are point estimates because the file was lost. \\
+C4 & Packages and configuration & Yes (partial) & Appendix~\ref{app:repro}; \path{requirements.txt} and \path{requirements-lock.txt} (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0). BM25, re-ranker and conformal implementations are not in the repository and their versions are not recorded. \\
+D1 & Full instructions for annotators & No & \S\ref{sec:annotation}, Ethical Considerations: the full annotation guidelines will be released with the dataset at publication and are not in the paper. \\
+D2 & Recruitment and compensation & Yes & Ethical Considerations: institutional staff within regular paid duties. \\
+D3 & Consent & Yes & Ethical Considerations: written task description, verbal consent recorded. \\
+D4 & Ethics review & Yes & Ethical Considerations: determined not to require human-subjects review under institutional policy. \\
+D5 & Annotator demographics & No & Ethical Considerations: not collected; the groups are small (three adjudicators, two report raters) and institutional employees, so reporting characteristics could identify them. \\
+E1 & Disclosure of AI tool use & Yes & Ethical Considerations (``Use of AI assistants''). \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Responsible NLP Research Checklist (items A--E); partial and negative answers carry their reason below.}
+\label{tab:rnlp}
+\end{table*}
+
+\paragraph{Reasons for partial or negative answers.}
+(C1) GPT-4o and the OpenAI embedding model are accessed through an API and their parameter counts are not disclosed; API calls, tokens, GPU type and GPU hours for the remaining experiments are not preserved in the released repository, so they cannot be reported.
+(B6) The original 372-pair PLRE test file was lost to a hardware failure; the replacement 100-pair set carries an author-reviewed, confirmed label per row (100/100) and is reported as a small, single-reviewer controlled set, and one blind annotator later labeled the released 50-pair kit (49/50, $\kappa=0.953$).
+(C3) The 372-pair tables are point estimates without confidence intervals because that file and its per-instance predictions were lost.
+(C4) The original pipeline's BM25, re-ranker, embedding, LegalBERT and conformal-calibration packages are not part of the released scripts and their versions are not recorded in the repository.
+(D1) The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication.
+(D5) Demographic information was not collected: the only participant information recorded was institutional employment status, and the work consisted solely of labeling public court documents; the small groups could be identified by reported characteristics.

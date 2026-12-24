@@ -34,7 +34,13 @@ support, not legal advice.
   `m_v(μ_t + φ_t)`. Registry audit: 9 closing edges from 5 sources and 3
   weakening edges; 0 reinstatement chains at the 26 query dates; grounded =
   interval on all 243 passage instances; 1/21 closed instances is a premature
-  closure; 11 post-query passages.
+  closure; 11 post-query passages. Observation 2 is therefore analytic only
+  (0 real chains; a 32-scenario simulation): the 21 closed instances
+  partition by closer as Oracle 10, Andersen 4, Gonzalez 3, Fox News 2,
+  Intercept 2 (sum 21), while the single-source simulation reinstates
+  11/5/4/3/2 (Oracle/Andersen/Gonzalez/Fox/Intercept; each adds the one
+  premature instance already open at the dated baseline, so the counts
+  overlap and sum to 25).
 - **A gate is not a prompt (Observation 3; Corollary 1).** On the primary
   100-pair prompt-matched benchmark (author-reviewed, 30 YES / 70 NO, 20
   stale-authority distractors, five archetypes, seeds 0 and 1; hosted

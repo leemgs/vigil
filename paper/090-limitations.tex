@@ -9,7 +9,8 @@
 \makeatother
 
 \paragraph{Scope of the claims.}
-Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
+Our claims are a relational formalization and a strict counterfactual audit; we report a negative result: on the primary 100-pair benchmark the unannounced-prompt control detects no large gate gain and attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857 at seed 0; removal 3 vs.\ 6 broken, pair $p=0.51$, dispute $p=0.688$), and \sysname{} Full (0.806) falls below no gate (0.857), while the announced prompt and GPT-4o label shift each move 16 decisions against 3 (pair $p=0.004$; not significant at the dispute level, \S\ref{sec:controlled}).
+VIGIL-Dataset (1{,}247 dockets) is not used in any primary \plre{} experiment; the only quantitative dataset-level results are small appendix studies (severity macro-F1, $n=82$; report ratings, $n=15$, 75 reports) that make no significance claim (Appendix~\ref{app:triage}).
 
 \paragraph{Statistical uncertainty and power.}
 Inference uses the dispute (27 clusters) as the primary unit: cluster bootstrap CIs, sign-flip $p$ ($D=5$--10), DEFF and top-3 defendant deconcentration (Table~\ref{tab:dc_main}; Appendix~\ref{app:generalization}).
@@ -40,10 +41,12 @@ The frozen rule (SHA-256 \texttt{4953d204\ldots}) and protocol are in Appendix~\
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
 
 \paragraph{Registry time consistency and non-monotonic validity.}
-No actual reinstatement chain exists at the 26 query dates (grounded validity equals interval closure on all 243 passage instances; maximum depth 1), so Observation~\ref{obs:nonmonotone} rests on a 32-scenario simulation; the released statuses are ex-post closures with one premature closure (1/21: \texttt{t\_rawstory\_2024b}), and dated closure matches 242/243 and changes no decision (Appendix~\ref{app:algebra}).
+No actual reinstatement chain exists at the 26 query dates (grounded validity equals interval closure on all 243 passage instances; maximum depth 1), so Observation~\ref{obs:nonmonotone} rests on a 32-scenario simulation; the released statuses are ex-post closures with one premature closure (1/21: \texttt{t\_rawstory\_2024b}, $t_q$ 2024-12-01, closing edge 2025-02-20), which is included among the 21 closed passages that the oracle gate and the comparator audit treat as closed; dated closure leaves 20 closed instances, matches 242/243 statuses and changes no decision (Appendix~\ref{app:algebra}).
+The 21 release-closed instances partition by closing source as Oracle 10, Andersen 4, Gonzalez 3, Intercept 2, Fox News 2 (Table~\ref{tab:algebra_edges}).
 
 \paragraph{Baselines not evaluated.}
-A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) shows the oracle validity interval is exact (21/21 closed instances cleared, 0 open drops), while the exact-date filter clears 0/21 (11 open drops), BM25 top-$k$ 10/21 (29), recency-decay ($\lambda=1$) 17/21 (13 pairs), and citation-only (CourtListener: 1 of 5 decisions) 10/21 (0).
+No external baseline (product--theory cosine, LegalBERT NLI, COLIEE-style retrieval, RAG-only generation) was run on the reproducible 100-pair benchmark: those baselines exist only in the lost pre-loss 372-pair record (Table~\ref{tab:plre}, not evidence), so no comparison against prior methods is supported on the primary set.
+A deterministic retrieval-stage comparator audit (Appendix~\ref{app:baselines}) shows the oracle validity interval is exact (21/21 released-closed instances cleared, one a premature ex-post closure and 20 under dated closure, 0 open drops), while the exact-date filter clears 0/21 (11 open drops), BM25 top-$k$ 10/21 (29), recency-decay ($\lambda=1$) 17/21 (13 pairs), and citation-only (CourtListener: 1 of 5 decisions) 10/21 (0).
 They were not run through the LLM harness, so no accuracy is claimed.
 Gate only ties B5 at seed-0 F1 0.896: efficiency (1 vs.\ 3 calls/pair) and stale removal (0.0\% vs.\ 1.4\%), not higher accuracy.
 Token-matched refinement and learned temporal re-rankers remain unrun, and a pure date filter cannot encode supersession (Observation~\ref{obs:notadate}); B5 on severity labels is a triage control only (Appendix~\ref{app:triage}).
@@ -68,7 +71,7 @@ Leave-one-archetype-out and dispute-blocked checks keep the direction of every n
 
 \paragraph{Extractor quality, transfer, raters, and jurisdiction.}
 Negative-treatment recall is 0.77 on gold spans (citator missed-action rate 20.4\%), and a closing-edge miss reads a closed authority as open, invisible to $w(\cdot)$.
-The 600 gold spans were hand-labeled by the annotation team and adjudicated on disagreement, but the retained label record has no annotator count, guideline file or IAA statistic, and the spans are not in the anonymous release (Appendix~\ref{app:edge}); the 0.80 extraction F1 therefore rests on an undocumented-agreement, unreleased reference.
+The 600 gold spans were hand-labeled by the annotation team and adjudicated on disagreement, but the retained label record has no annotator count, guideline file or IAA statistic, and the spans and per-span predictions are not in the anonymous release (Appendix~\ref{app:edge}); the 0.80 extraction F1 therefore rests on an undocumented-agreement, unreleased reference, and span-cluster confidence intervals for its P/R/F1 cannot be recomputed (P2 positive counts give indicative 95\% Wilson intervals: precision 0.83 [0.76, 0.88], recall 0.80 [0.73, 0.85]).
 Protocol~P1 (external-stack transfer) is a pilot only and misses its acceptance criterion (Appendix~\ref{app:p1}).
 Annotators and report raters were institutional staff; conformal coverage weakens under temporal shift; the dataset is U.S.-federal and skewed toward large defendants (top three 41.3\%), and transfer to other jurisdictions or regulatory corpora is untested.
 

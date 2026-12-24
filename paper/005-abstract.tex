@@ -1,12 +1,11 @@
 \begin{abstract}
-A close precedent may be narrowed or overruled by a dissimilar later opinion.
-We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under authority operative at query date.
-Validity is relational and non-monotonic: no document-local filter is exact; a date filter removes none of the 21 closed passages, an oracle interval clears 21, and a closer can be closed.
-\sysname{} extracts treatment edges into validity intervals (negative-treatment micro-F1 0.80/0.81) and gates retrieval.
-In a counterfactual audit on the 100-pair benchmark (27 disputes; 30 positives; two seeds; author-confirmed 100/100, not independent adjudication; 0 non-author responses), the unannounced-prompt control attributes the gate-only gain to prompt wording (0.853 vs.\ 0.857), and \sysname{} Full (0.806) falls below no gate (0.857): a negative result.
-Dispute sign-flip tests are non-significant (announced prompt $p=0.055$; GPT-4o label display $p=0.094$; matched removal $p=0.688$).
+We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under authority valid at query date.
+Validity is relational and non-monotonic: no document-local filter is exact; a date filter removes none of the 21 closed passages, an oracle interval clears 21; a closer can be closed only analytically (0 registry chains; 32 scenarios).
+\sysname{} extracts treatment edges into validity intervals (negative-treatment micro-F1 0.80 on 600 gold spans; 0.81 on a 400-edge citator) and gates retrieval.
+In a 100-pair counterfactual audit (27 disputes, 30 positives, two seeds; author-confirmed 100/100; 0 non-author responses), the unannounced-prompt control detects no large gain; gate-only tracks prompt wording (0.853 vs.\ 0.857), and \sysname{} Full (0.806) falls below no gate (0.857): a negative result.
+Dispute sign-flip tests are non-significant (announced prompt $p=0.055$; label display $p=0.094$; matched removal $p=0.688$).
 Validity labels are an affirmation cue on GPT-4o (16 YES-shifts vs.\ 3).
-An exploratory post hoc, in-sample support gate (66 runs) changes 258 answers, all gold-NO, for a fragile $\Delta$F1 $+0.038$ (weakening \texttt{t\_bartz\_2025}: $-0.005$); a pre-registered single-look open-weight run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention).
+An exploratory post hoc, in-sample support gate (66 runs) changes 258 answers (all gold-NO) for $\Delta$F1 $+0.038$ (weakening \texttt{t\_bartz\_2025}: $-0.005$); a pre-registered single-look open-weight run failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention).
 Pre-loss 372-pair figures are not evidence.
 Validity belongs on the evidence, not the prompt.
 \end{abstract}

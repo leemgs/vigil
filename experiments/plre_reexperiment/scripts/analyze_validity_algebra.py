@@ -13,7 +13,7 @@ Everything is a function of two committed files:
   * data/authorities_2020_2025.csv  (49 authorities, status, treatment notes)
   * data/plre_test_100.confirmed.jsonl  (100 pairs, 243 passage instances)
 plus, for the consequence check only, the published prediction files under
-outputs/ (46 runs).  No API call and no new legal judgement are made.
+outputs/ (66 runs: 61 full and 5 partial).  No API call and no new legal judgement are made.
 
 Treatment edges are transcribed only where the registry's own treatment_note
 names the source decision; the quoted note fragment is stored with each edge
@@ -159,7 +159,7 @@ def closure_depth(registry: dict[str, dict], closing: list[dict]) -> dict[str, i
 
 
 def load_all_runs(preds_dir: Path) -> list[dict]:
-    """All published prediction files (46 runs), including the open-weight and
+    """All published prediction files (66 runs: 61 full and 5 partial), including the open-weight and
     matched subdirectories."""
     runs = aea.load_runs(preds_dir, preds_dir / "crossmodel")
     out = [{"model": r["model"], "seed": r["seed"], "cond": r["cond"],
@@ -487,7 +487,7 @@ def render_md(res: dict) -> str:
     g = res["graph"]
     add("# Non-monotonic validity algebra: grounded closure on the dated treatment graph")
     add("")
-    add("Offline computation from `data/authorities_2020_2025.csv` (49 authorities and their treatment notes) and `data/plre_test_100.confirmed.jsonl` (100 pairs, 243 passage instances), with a consequence check on the 46 published prediction runs. No API call and no new legal judgement. Treatment edges are transcribed only where the registry note names the source decision; the quoted note fragment travels with each edge.")
+    add("Offline computation from `data/authorities_2020_2025.csv` (49 authorities and their treatment notes) and `data/plre_test_100.confirmed.jsonl` (100 pairs, 243 passage instances), with a consequence check on the 66 published prediction runs (61 full, 5 partial). No API call and no new legal judgement. Treatment edges are transcribed only where the registry note names the source decision; the quoted note fragment travels with each edge.")
     add("")
     add("## 1. Registry treatment subgraph")
     add("")
@@ -577,8 +577,9 @@ def render_md(res: dict) -> str:
             add(f"| {k} | {v['n_scenarios']} | {v['closed_min']}-{v['closed_max']} | "
                 f"{v['reinstated_min']}-{v['reinstated_max']} | {v['mean_reinstated']} |")
         add("")
-        add("- Singly closing what each source closed: " + ", ".join(
-            f"{src} -> {v['reinstated']} reinstated of {v['closes_instances']}" for src, v in sim["per_source"].items()) + ".")
+        add("- Single-source closure scenarios (k=1): " + ", ".join(
+            f"{src} -> {v['reinstated']} reinstated of {v['closes_instances']} direct" for src, v in sim["per_source"].items()) + ".")
+        add("  Each k=1 count adds the one premature instance (t_rawstory_2024b, already open at the dated baseline) to that source's dated-closed targets, so the five counts overlap on that instance and sum to 25, not 21 (the 21 closed instances partition by closer as the reinstatement exposure of section 2).")
         ac = sim["all_closed_scenario"]
         add(f"- All {len(sim['closing_sources'])} closing sources closed: closed instances {ac['closed_instances']} of 243, "
             f"reinstated {ac['reinstated']} of 21.")

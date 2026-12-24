@@ -169,6 +169,7 @@ The interval `[s_v, e_v)` closes at `e_v`; in `data/authority_query_states.csv` 
 - Dated closure (`edge_date <= t_q`) matches the released status on 242/243 passage instances; mismatches: 1. Premature closures (released closed although the closing edge post-dates the query): **1 of 21** (t_rawstory_2024b: 1).
 - An ex-ante interval gate would exclude 32 of 243 passage instances (closed + post-query), against 21 in the released gate.
 - Reinstatement exposure (closed passage instances that would reopen if the named closing source were itself closed at the query date): `d_gonzalez_2023` 3, `t_andersen_2024` 4, `t_fox_2018` 2, `t_intercept_2025` 2, `t_oracle_scotus_2021` 10.
+- Single-source simulation reinstated (closed instances when that one source is assumed closed; each count includes the one premature instance already open at the dated baseline, so the counts overlap and sum to 25, not 21): `d_gonzalez_2023` 4, `t_andersen_2024` 5, `t_fox_2018` 3, `t_intercept_2025` 2, `t_oracle_scotus_2021` 11.
 - Controlled reinstatement simulation over all 32 subsets of the 5 closing sources: 32 of 32 scenarios reinstate at least one closed instance; all sources closed reinstates 21 of 21. No actual reinstatement chain is observed in the released registry.
 
 ## 5. Derived citation-level evidence metrics (supplement-only)

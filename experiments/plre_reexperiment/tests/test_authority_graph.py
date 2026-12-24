@@ -91,6 +91,11 @@ def test_intervals_query_states_and_temporal_cutoffs(exports):
     assert s["exposure_by_source"] == {
         "d_gonzalez_2023": 3, "t_andersen_2024": 4, "t_fox_2018": 2,
         "t_intercept_2025": 2, "t_oracle_scotus_2021": 10}
+    assert s["sim_single_source_reinstated"] == {
+        "d_gonzalez_2023": 4, "t_andersen_2024": 5, "t_fox_2018": 3,
+        "t_intercept_2025": 2, "t_oracle_scotus_2021": 11}
+    assert sum(s["exposure_by_source"].values()) == 21
+    assert sum(s["sim_single_source_reinstated"].values()) == 25
     for r in exports["intervals"]:
         if r["doc_id"] == "t_rawstory_2024b":
             assert r["premature_closure_instances"] == 1

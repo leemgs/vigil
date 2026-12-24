@@ -346,12 +346,15 @@ def compute_exports(data: list[dict], registry: dict[str, dict]) -> dict:
         return cm
 
     sim_reinstated = []
+    sim_single_source = {}
     for mask in range(1 << len(closing_sources)):
         extra = {closing_sources[i] for i in range(len(closing_sources)) if (mask >> i) & 1}
         versions = {t: _closure_with(t, extra) for t in query_dates_all}
         reinst = sum(1 for (_pid, t, d, st) in inst_pairs
                      if st == "closed" and not versions[t].get(d, False))
         sim_reinstated.append(reinst)
+        if len(extra) == 1:
+            sim_single_source[next(iter(extra))] = reinst
 
     # Reinstatement exposure by closer source (closed instances that would reopen).
     exposure = Counter()
@@ -403,6 +406,7 @@ def compute_exports(data: list[dict], registry: dict[str, dict]) -> dict:
         "n_post_query_docs": len(post_query),
         "n_dated_closure_mismatches": len(dated_mismatch),
         "exposure_by_source": dict(sorted(exposure.items())),
+        "sim_single_source_reinstated": dict(sorted(sim_single_source.items())),
         "sim_scenarios": len(sim_reinstated),
         "sim_scenarios_with_reinstatement": sum(1 for x in sim_reinstated if x > 0),
         "sim_all_closed_reinstated": next(x for i, x in enumerate(sim_reinstated)
@@ -573,6 +577,10 @@ def render_card(exports: dict) -> str:
     a("- Reinstatement exposure (closed passage instances that would reopen if the named closing "
       "source were itself closed at the query date): "
       + ", ".join(f"`{k}` {v}" for k, v in s["exposure_by_source"].items()) + ".")
+    a("- Single-source simulation reinstated (closed instances when that one source is assumed "
+      "closed; each count includes the one premature instance already open at the dated baseline, "
+      "so the counts overlap and sum to 25, not 21): "
+      + ", ".join(f"`{k}` {v}" for k, v in s["sim_single_source_reinstated"].items()) + ".")
     a(f"- Controlled reinstatement simulation over all {s['sim_scenarios']} subsets of the "
       f"{s['n_closing_sources']} closing sources: {s['sim_scenarios_with_reinstatement']} of "
       f"{s['sim_scenarios']} scenarios reinstate at least one closed instance; all sources closed "

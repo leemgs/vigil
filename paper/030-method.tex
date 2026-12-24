@@ -4,7 +4,7 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with its retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); our claims rest on the graph and \plre{} (agentic loop and stopping rule: Appendix~\ref{app:agent}).
+\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with its retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{} (agentic loop and stopping rule: Appendix~\ref{app:agent}).
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
@@ -29,23 +29,23 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (we
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded, and the spans are not in this release; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; in the pre-loss 372-pair set, which is not evidence here, 3.8\% of pairs flip after citator correction; Appendix~\ref{app:p2}).
-Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%; F1 0.85 \textsc{Overrules}, 0.81 \textsc{Supersedes}, 0.75 material \textsc{Narrows}), so closing-edge recall dominates interval quality.
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded, and the spans are not in this release; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}).
+Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%), so closing-edge recall dominates interval quality.
 
 \begin{table}[t]
 \centering
 \small
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-Reference & P & R & F1 \\
+Reference & P & R & F1 & 95\% CI (P/R) \\
 \midrule
-Gold spans ($n = 600$) & 0.84 & 0.77 & 0.80 \\
-Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 \\
+Gold spans ($n = 600$) & 0.84 & 0.77 & 0.80 & ---$^{\dagger}$ \\
+Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in Appendix~\ref{app:edge}).}
+\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in Appendix~\ref{app:edge}). P2 95\% Wilson intervals (156 predicted, 162 reference positives; indicative, stratified sample): P [0.76, 0.88], R [0.73, 0.85]; $^{\dagger}$per-span predictions for the 600 gold spans are withheld, so their interval cannot be recomputed (Appendix~\ref{app:edge}).}
 \label{tab:treatment}
 \end{table}
 
@@ -74,8 +74,8 @@ Gold labels use anonymized product-attribute cards and docket-grounded theory ca
 A pair is positive only when attribute, theory, query date, and at least one valid supporting authority jointly establish exposure; negatives are mismatches and stale distractors.
 \begin{corollary}[Gate--label asymmetry]
 \label{cor:asymmetry}
-A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so no validity token reaches the decision rule and the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
-A prompt label keeps $v$ in $S(t_q)$ and adds $\ell(v)$, which reports the graph and not the entailment relation (Observation~\ref{obs:labels}); at fixed passages a label-induced change is therefore not new evidence, and removal is tested with the prompt fixed, label display with passages fixed.
+A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
+A prompt label keeps $v$ and adds $\ell(v)$, which reports the graph, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence. Removal is tested with the prompt fixed, label display with passages fixed.
 \end{corollary}
 
 \paragraph{Support gate.}
@@ -89,4 +89,4 @@ y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
 \end{aligned}
 \end{equation}
 A YES whose non-empty cited support contains no open authority is abstained to NO as insufficient evidence; an empty citation set is unchanged.
-The rule is a one-directional (YES$\to$NO only) exploratory post hoc safeguard---retrospective and in-sample; its pre-registered single-look prospective test failed replication (Appendices~\ref{app:channels}, \ref{app:prospective}).
+The rule is one-directional (YES$\to$NO), exploratory post hoc, retrospective and in-sample; its pre-registered single-look prospective test failed replication (Appendices~\ref{app:channels}, \ref{app:prospective}).

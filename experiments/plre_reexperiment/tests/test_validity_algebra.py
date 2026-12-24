@@ -111,3 +111,16 @@ def test_dated_closure_sensitivity_and_reinstatement_simulation(result):
     assert sim["all_closed_scenario"]["reinstated"] == 21
     assert sim["all_closed_scenario"]["closed_instances"] == 25
     assert sim["by_size"]["1"]["reinstated_min"] >= 2
+    # Single-source simulation counts (Appendix M, Table 69): each adds the
+    # one premature instance (already open at the dated baseline) to the
+    # source's dated-closed targets, so they overlap and sum to 25, not 21.
+    per_source = {k: v["reinstated"] for k, v in sim["per_source"].items()}
+    assert per_source == {
+        "t_oracle_scotus_2021": 11,
+        "t_andersen_2024": 5,
+        "d_gonzalez_2023": 4,
+        "t_fox_2018": 3,
+        "t_intercept_2025": 2,
+    }
+    assert sum(per_source.values()) == 25
+    assert sum(result["exposure_by_source"].values()) == 21
