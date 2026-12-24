@@ -15,18 +15,37 @@ harness; this is a controlled re-run, not the full agentic VIGIL pipeline):
   posthoc_filter  run vigil_no_gate; if the answer cites a closed passage,
                   drop closed passages and regenerate once (post-hoc check)
 
+Provider
+  default        OpenAI / Azure OpenAI (OPENAI_API_KEY or AZURE_OPENAI_*), as in
+                 the original 100-pair run.
+  OpenRouter     PLRE_PROVIDER=openrouter, OPENROUTER_API_KEY, PLRE_MODEL=<slug>;
+                 PLRE_MAX_TOKENS caps completion tokens; usage.cost (if returned)
+                 is stored per record as cost_usd.  Prompts and the per-pair
+                 output schema are identical to the OpenAI path.
+
 Usage:
   export OPENAI_API_KEY=sk-...
   python run_plre_infer.py --input ../data/plre_test.jsonl \
       --systems vigil_full,gate_only,vigil_no_gate,date_filter,posthoc_filter
 
+  # OpenRouter run of the extracted-status layer, R6 (seeds 0,1; 4 workers):
+  PLRE_PROVIDER=openrouter OPENROUTER_API_KEY=... \
+  PLRE_MODEL=openai/gpt-4o-2024-08-06 PLRE_SEEDS=0,1 PLRE_MAX_TOKENS=400 \
+  python run_plre_infer.py --input ../data/plre_test_100.extracted_status.jsonl \
+      --systems gate_only_matched,gate_only,vigil_full \
+      --out-dir ../outputs/extracted_status --workers 4
+
 Output:
-  ../outputs/preds_{system}_seed{seed}.jsonl
+  {out_dir}/preds_{system}_seed{seed}.jsonl   (default out_dir = OUT_DIR)
+  Files are append/resume-safe; finished files are sorted by pair_id.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 from config import DATA_DIR, OUT_DIR, SEEDS, TEMP_CTRL
@@ -119,12 +138,34 @@ def run_one(row: dict, system: str, seed: int) -> dict:
     }
 
 
+def sort_jsonl(path: Path) -> None:
+    """Sort a prediction file by pair_id (deterministic artifact order)."""
+    if not path.exists():
+        return
+    rows = [json.loads(line) for line in path.open() if line.strip()]
+    rows.sort(key=lambda r: str(r.get("pair_id")))
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", type=Path, default=DATA_DIR / "plre_test.jsonl")
     ap.add_argument("--systems", default="vigil_full,vigil_no_gate", help=f"Comma list from {SYSTEMS}")
     ap.add_argument("--limit", type=int, default=0, help="If >0, only the first N pairs (smoke test)")
+    ap.add_argument("--out-dir", type=Path, default=None, help="Output directory (default: OUT_DIR)")
+    ap.add_argument("--seeds", default="", help="Comma list overriding PLRE_SEEDS (default: config SEEDS)")
+    ap.add_argument("--workers", type=int, default=1, help="Concurrent in-flight requests (default 1)")
+    ap.add_argument("--max-seconds", type=float, default=0.0,
+                    help="Stop submitting new pairs after this many seconds (0 = no limit); rerun to resume")
     args = ap.parse_args()
+
+    out_dir = args.out_dir if args.out_dir is not None else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seeds = [int(s) for s in args.seeds.split(",") if s.strip()] if args.seeds else list(SEEDS)
 
     rows = load_jsonl(args.input)
     if args.limit > 0:
@@ -134,19 +175,61 @@ def main():
         if s not in SYSTEMS:
             raise SystemExit(f"unknown system {s!r}; choose from {SYSTEMS}")
 
+    started = time.time()
+    stopped = False
     for system in systems:
-        for seed in SEEDS:
-            out_path = OUT_DIR / f"preds_{system}_seed{seed}.jsonl"
+        for seed in seeds:
+            if stopped:
+                break
+            out_path = out_dir / f"preds_{system}_seed{seed}.jsonl"
             done = set()
             if out_path.exists():
                 done = {json.loads(line)["pair_id"] for line in out_path.open() if line.strip()}
+            pending = [row for row in rows if row["pair_id"] not in done]
+            # Input provenance, so extracted-status runs are self-identifying.
+            input_name = args.input.name
+            if not pending:
+                sort_jsonl(out_path)
+                print(f"Wrote {out_path} ({len(done)} already present)", flush=True)
+                continue
+            write_lock = threading.Lock()
             with out_path.open("a" if done else "w") as out:
-                for row in rows:
-                    if row["pair_id"] in done:
-                        continue
-                    out.write(json.dumps(run_one(row, system, seed), ensure_ascii=False) + "\n")
-                    out.flush()
-            print(f"Wrote {out_path}")
+                if args.workers <= 1:
+                    for row in pending:
+                        if args.max_seconds and time.time() - started > args.max_seconds:
+                            stopped = True
+                            break
+                        rec = run_one(row, system, seed)
+                        rec["input_file"] = input_name
+                        out.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                        out.flush()
+                else:
+                    queue = list(pending)
+                    inflight = {}
+                    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+                        while queue or inflight:
+                            while queue and len(inflight) < args.workers and not stopped:
+                                if args.max_seconds and time.time() - started > args.max_seconds:
+                                    stopped = True
+                                    break
+                                row = queue.pop(0)
+                                fut = ex.submit(run_one, row, system, seed)
+                                inflight[fut] = row["pair_id"]
+                            if not inflight:
+                                break
+                            # after a stop, keep draining in-flight calls so no paid response is lost
+                            got, _ = wait(list(inflight), timeout=2.0, return_when=FIRST_COMPLETED)
+                            for fut in got:
+                                pid = inflight.pop(fut)
+                                rec = fut.result()  # propagate errors so nothing is silently lost
+                                rec["input_file"] = input_name
+                                with write_lock:
+                                    out.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                                    out.flush()
+            sort_jsonl(out_path)
+            n = sum(1 for _ in out_path.open()) if out_path.exists() else 0
+            print(f"Wrote {out_path} ({n}/{len(rows)})", flush=True)
+    print("done" if not stopped else "paused (time budget); rerun to resume", flush=True)
 
 
 if __name__ == "__main__":

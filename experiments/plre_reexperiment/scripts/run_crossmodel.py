@@ -168,14 +168,16 @@ class GroqClient:
 
 
 class OpenRouterClient:
-    """OpenAI-compatible OpenRouter endpoint (key in OPENROUTER_ALT_KEY)."""
+    """OpenAI-compatible OpenRouter endpoint (key in OPENROUTER_API_KEY)."""
 
     def __init__(self, model: str, max_tokens: int = 400):
         self.model = model
         self.max_tokens = max_tokens
-        self.key = os.environ.get("OPENROUTER_ALT_KEY") or os.environ.get("OPENAI_API_KEY")
+        self.key = (os.environ.get("OPENROUTER_API_KEY")
+                    or os.environ.get("OPENROUTER_ALT_KEY")
+                    or os.environ.get("OPENAI_API_KEY"))
         if not self.key:
-            raise SystemExit("OPENROUTER_ALT_KEY is not set")
+            raise SystemExit("OPENROUTER_API_KEY is not set")
         self.url = "https://openrouter.ai/api/v1/chat/completions"
 
     def chat(self, system: str, user: str, seed: int) -> tuple[dict, dict, float]:
@@ -189,6 +191,7 @@ class OpenRouterClient:
             "seed": seed,
             "response_format": {"type": "json_object"},
             "max_tokens": self.max_tokens,
+            "usage": {"include": True},
         }
         if "gpt-oss" in self.model:
             body["reasoning"] = {"effort": "low"}
@@ -209,6 +212,9 @@ class OpenRouterClient:
                 usage = {
                     "tokens_in": raw_usage.get("prompt_tokens"),
                     "tokens_out": raw_usage.get("completion_tokens"),
+                    "cost_usd": raw_usage.get("cost"),
+                    "provider": payload.get("provider"),
+                    "model": payload.get("model") or self.model,
                 }
                 obj = extract_json(text)
                 obj["_usage"] = usage
