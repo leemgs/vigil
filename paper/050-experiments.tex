@@ -15,9 +15,10 @@ LLM systems share GPT-4o settings; we report \plre{} P/R/F1 and stale-citation r
 
 One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-08-06} (temperature 0.2, seeds 0--1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal (``announced prompt''), and matched uses the no-gate prompt with closed passages dropped (``matched prompt''; Appendix~\ref{app:matched}).
-Gate conditions remove released-registry closed passages (oracle gate; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate adds 11 post-query open passages (32/243, identical decisions; Appendix~\ref{app:fullint}).
-The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level status labels, not $w(\cdot)$, without chaining, triage or loop.
-Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$), while the cluster 95\% CI excludes zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$, seeds 0--1) with non-significant sign-flip tests ($p=0.055$, $0.094$, $0.375$; $D=8$, $7$, $5$).
+The post-hoc regeneration filter runs ungated and regenerates once without closed passages if it cites one (Appendix~\ref{app:matched}); it is not the Eq.~\eqref{eq:support} post hoc support gate.
+Gate conditions remove released-registry closed passages (oracle gate; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate excludes 11 additional post-query passages (32/243, identical decisions; Appendix~\ref{app:fullint}).
+The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level labels, not $w(\cdot)$, without chaining, triage or loop.
+Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$; four replications: GPT-4o seed 0, Gemini seeds 0--1, 39-pair GPT-OSS-20B seed 0), while the cluster 95\% CI excludes zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$, seeds 0--1) with non-significant sign-flip tests ($p=0.055/0.094/0.375$; $D=8/7/5$).
 The 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}): ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); post hoc TOST supports $\pm5$ points for matched removal and $\pm10$ for the announced prompt (smallest supported margins 3.8 and 8.5 points; Table~\ref{tab:tost}).
 
 \begin{table*}[t]
@@ -34,7 +35,7 @@ Closed-status gate only (21/243) / full Eq.~\eqref{eq:gate} gate (32/243) & 0.81
 Gate only, matched prompt & 0.763 & 0.967 & 0.853 & 0.00 & $+0.047$ $[+0.000, +0.110]$ \\
 No gate & 0.750 & 1.000 & 0.857 & 0.93 & $+0.052$ $[-0.012, +0.127]$ \\
 Date filter only & 0.769 & 1.000 & 0.870 & 0.85 & $+0.064$ $[+0.003, +0.136]$ \\
-Post-hoc filter & 0.769 & 1.000 & 0.870 & 0.00 & $+0.064$ $[+0.005, +0.136]$ \\
+Post-hoc regeneration filter & 0.769 & 1.000 & 0.870 & 0.00 & $+0.064$ $[+0.005, +0.136]$ \\
 B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.41 & $+0.090$ $[+0.032, +0.164]$ \\
 \bottomrule
 \end{tabular}

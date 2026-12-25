@@ -11,8 +11,8 @@ Claimed results (checked exhaustively on the released 49-authority subgraph):
   Theorem 1 (Reinstatement boundary).  At a query date t, grounded validity
   differs from the depth-1 interval closure on authority v if and only if
   there is a two-edge closing chain w -> u -> v with both edge dates <= t
-  whose root w is not closed at t.  Consequently, when no such chain exists,
-  Eq. (1) is exact.
+  whose root w is not closed at t and no other active closing edge enters v.
+  Consequently, when no such chain exists, Eq. (1) is exact.
 
   Corollary 1 (Depth-1 invariant).  If no closing-edge source is itself a
   target of a closing edge (maximum closing-chain depth 1), grounded and
@@ -91,7 +91,9 @@ def interval_at(t: str, registry: dict, closing: list[dict]) -> dict[str, bool]:
 def chain_condition(t: str, registry: dict, closing: list[dict],
                     grounded: dict[str, bool]) -> dict[str, bool]:
     """Nodes that have an active two-edge closing chain w -> u -> v with
-    sigma_t(w) != closed (both edge dates <= t)."""
+    sigma_t(w) != closed (both edge dates <= t) and no other active closing
+    edge (a closing edge with date <= t whose source is not closed at t)
+    entering v.  This is the right-hand side of Theorem 1."""
     out = {d: False for d in grounded}
     for e1 in closing:  # w -> u
         if e1["date"] > t:
@@ -103,7 +105,13 @@ def chain_condition(t: str, registry: dict, closing: list[dict],
         for e2 in closing:  # u -> v
             if e2["source"] == u and e2["date"] <= t:
                 v = e2["target"]
-                if v in out:
+                if v not in out:
+                    continue
+                other_active = any(
+                    e3["target"] == v and e3["date"] <= t
+                    and not grounded.get(e3["source"], False)
+                    for e3 in closing)
+                if not other_active:
                     out[v] = True
     return out
 
@@ -269,7 +277,8 @@ def main() -> int:
                   "max_closing_depth": max_depth, "query_dates": len(query_dates)},
         "theorem_1": {
             "statement": ("At t, grounded validity differs from depth-1 interval closure on v iff there is a "
-                          "two-edge closing chain w->u->v with both edge dates <= t and w not closed at t."),
+                          "two-edge closing chain w->u->v with both edge dates <= t, w not closed at t, "
+                          "and no other active closing edge enters v."),
             "released_graph_counterexamples": rel_counter,
             "scenario_counterexamples": scen_counter,
             "mismatch_instances_released": rel_mismatch_total,
@@ -303,8 +312,8 @@ def main() -> int:
     L.append("## Theorem 1 (Reinstatement boundary)")
     L.append("")
     L.append("At a query date t, grounded validity differs from the depth-1 interval closure on authority v **iff** "
-             "there is a two-edge closing chain w -> u -> v with both edge dates <= t whose root w is not closed at t. "
-             "Consequently, with no such chain at t, Eq. (1) is exact.")
+             "there is a two-edge closing chain w -> u -> v with both edge dates <= t whose root w is not closed at t "
+             "and no other active closing edge enters v. Consequently, with no such chain at t, Eq. (1) is exact.")
     L.append("")
     L.append(f"- Released graph: counterexamples across {len(query_dates)} dates = {rel_counter}; mismatch instances = "
              f"{rel_mismatch_total}; two-hop closing triples = {corollary1['two_hop_triples']}.")

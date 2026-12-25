@@ -93,7 +93,7 @@ experiments/plre_reexperiment/scripts/analyze_primary_label_sensitivity.py,repo-
 experiments/plre_reexperiment/scripts/analyze_prospective_gate.py,repo-code,16978,51f16814f544ffbc219a2bce31ddc7ccb4e88e85dfc2a8b046d57fc393845419,
 experiments/plre_reexperiment/scripts/analyze_prospective_label_sensitivity.py,repo-code,27107,7ed7e96733521d45ea91b258ec7ea943a8ab11f3feecfc14d9e47db4244e76fc,
 experiments/plre_reexperiment/scripts/analyze_prospective_mechanism.py,repo-code,26313,07bc5e0dbc85e0384197d881d49d2c2d1c3c26b68bef0c5bf8c35b23f4fe34d4,
-experiments/plre_reexperiment/scripts/analyze_reinstatement_theory.py,repo-code,18160,0f54a968907fdaa87f2e74da0d5e42e4f5b51991131ee17c8ee865bf17bdf1ca,
+experiments/plre_reexperiment/scripts/analyze_reinstatement_theory.py,repo-code,18736,f25ed52cf7e3119cfc059818caa0c762ebeedec517dbceec25a8563f0d65b37d,
 experiments/plre_reexperiment/scripts/analyze_support_gate.py,repo-code,22838,97b2a58d29d3410a1d86689e4857f66eb83013cc0b305bd9c095c70571bedd38,
 experiments/plre_reexperiment/scripts/analyze_support_gate_cv.py,repo-code,29768,d204fd69d2c65418938618db2e23e29f136578680ec78bc57114a31bdc05ba47,
 experiments/plre_reexperiment/scripts/analyze_support_gate_operating_condition.py,repo-code,25638,05ab6caf359a7a563f0fccd95e16877fd0d1425ae0ddfec18c4a7fa902ce5cd5,
@@ -180,19 +180,19 @@ experiments/plre_reexperiment/tests/test_validity_algebra.py,repo-tests,5149,e73
 experiments/plre_reexperiment/tests/test_weighting_paths.py,repo-tests,4506,4b1d863c7360b024c00444730723a7614842ab66e16e352d4f3d8459fb8d658f,
 experiments/plre_reexperiment/verification_environment.txt,repo,646,fb408beb3e388bd3a14edc0063870c59fa506a4c1e282530dd9243b6383bc2bc,
 paper/000-title.tex,repo-paper,166,60311eacf2843e3abdeb9c6b9b0f369e30273ec453bc47de4aace95a3b977594,
-paper/005-abstract.tex,repo-paper,1533,baf8d43862ee8acfaf7f8c1250e3b51091cdd724df964de1738f3af75b9f11ea,
-paper/010-introduction.tex,repo-paper,5036,2cb2aed024ec5f2de268f3cc6950702b61c4dc8e02d72e7087009c44c6b329c6,
+paper/005-abstract.tex,repo-paper,1558,81deb0acc7f989d3c2cb3ec3e36025e140bb91dcd957194664143b6e474a88a8,
+paper/010-introduction.tex,repo-paper,5023,dd10d80cfc76ed756090fb8b67a47c28cf633e9031fcb70c63dd672f1a631eca,
 paper/015-figure1.tex,repo-paper,4574,267579d77ed5bd420b396789995671c9f76956318138d2a48094426b8c94f7f9,
 paper/020-problem.tex,repo-paper,5940,7060891bcd7544cd7ac9af766a9f97001a8b63de33f73b1c13a65742c56dfeb7,
 paper/030-method.tex,repo-paper,6985,b102b2e163e224d29c307f1123eb4e8ce779f0d82cbfa9d95aca99ca5e04a964,
-paper/040-dataset.tex,repo-paper,5407,82f5fdc66c414e347613e82bb638ad5e4ab50d852528506c9d6c2570ac374795,
-paper/050-experiments.tex,repo-paper,10272,a0016da4d6cc9108ad4bbf8ff4ae2792c233955745fff6a60a500005273b0b29,
-paper/060-related.tex,repo-paper,2491,1a71c61dfcc2e3e8ff17c9c564ef971a3ba1ae9110509172189d9d9c1671e820,
-paper/070-discussion.tex,repo-paper,1717,f99666c45dac340627ec001735307cb9a1aa6f7083a3acaa5e176e956c610e98,
+paper/040-dataset.tex,repo-paper,5395,45d8be5df55199a20a4ba0cbb181f1a4a9eb6d52d90df2644d02ff957672bf84,
+paper/050-experiments.tex,repo-paper,10554,ed2b6218f598cd17c479ef3847ca3237c1c6d5e99283980eb37014d03d438e40,
+paper/060-related.tex,repo-paper,2467,2dc271a05c4613da079e1153b6825f884fc3a9b6ede21027091dc1862dea258e,
+paper/070-discussion.tex,repo-paper,1697,68f37f061919274c2cffd5f92a768ff9b1b089bf9b231b59089c79c7286f1c4f,
 paper/085-ethics.tex,repo-paper,5468,cd75af7f0a16f24f350dfd281cbdc2dcc9ae00428d8273366e77da8c45181b79,
 paper/090-limitations.tex,repo-paper,6611,6c6a4c9c040d4a6e6e1ddd266930d4b0b32221518abc0f402597d43c0b5010b8,
 paper/100-conclusion.tex,repo-paper,803,6eb30479663e709eb444428f378ccb25012901049969915efb10af86593819b4,
-paper/110-appendix.tex,repo-paper,337630,12a676f57ec324038c5b0b54484c45cd97f438de3fbd80aa6fba0e65b6b43b5a,
+paper/110-appendix.tex,repo-paper,338284,3fb8edaf971fb71c7ab39af1177fc8131a92b59aa5935f60df8f421a9d1a9b0f,
 paper/ARR_CHECKLIST.md,repo-paper,94316,4ebf98cf06fde2b2b74e617baf04885dae121b3809419c71dce746b2de643ce2,
 paper/BESTPAPER_ANALYSIS.md,repo-paper,5090,9903414c6f139b872d70d9ccc9f7b704bacaecf373b03e686f7cc07e016b7ea2,
 paper/REVIEWER_ACCEPT_TODO.md,repo-paper,22518,12f5b86393fa0fc4a29963cc08a3a88a7a80893909e78eeca93cd6beda613619,
@@ -202,7 +202,7 @@ paper/acl.sty,repo-paper,11615,19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760c
 paper/acl_natbib.bst,repo-paper,45442,6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e,
 paper/main.bbl,repo-paper,28597,8b2dde22da9a2d2957dfb729298a64a7f4b9e2f4f88f99496d2594e27277e055,
 paper/main.blg,repo-paper,1296,d725ececeb40cea64258af632343fdf5c3141bb31d60a7e3685463b84bdb0a44,
-paper/main.pdf,repo-paper,838497,46aebf453151d3e0043c468ff1c38711304afed604a40f0a598154d53516702e,
+paper/main.pdf,repo-paper,839458,1a6780da24d1f4cf94390b36eef0187deaf69e231ea50ec83faf72a973b6daf5,
 paper/main.tex,repo-paper,2394,d2824c8e1ce1479d6dbb68762d9fbd3e7cbc4e79961922c9d976fd5a2a894e0f,
 paper/references.bib,repo-paper,33917,5694a2eb0ef1090b655bab20b2b895d39d93471ae30e333e6e32ae440704fb30,
 paper/run.sh,repo-paper,188,b6b57b1734d4661e48f795399e14d1420193357ade199192d2db40fcbfd6200f,
@@ -392,8 +392,8 @@ experiments/plre_reexperiment/outputs/prospective_label_sensitivity_summary.md,"
 experiments/plre_reexperiment/outputs/prospective_mechanism_summary.csv,"supplement-only (outputs/, not in git)",9566,d3707093f2389622c05548789182e2100851477f9b9e879c150e2d0f19754af7,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/prospective_mechanism_summary.json,"supplement-only (outputs/, not in git)",15181,88dadde45314ea5c1d9307639405311c52a135a38eee6dc41bb938df7743d5f1,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/prospective_mechanism_summary.md,"supplement-only (outputs/, not in git)",6521,7d9387fb02c3ce5b36911c915303adf620bfda947f2c2c7ff9bce4ea750bc7a3,staged into the anonymous supplement by experiments/make_supplementary.sh
-experiments/plre_reexperiment/outputs/reinstatement_theory_summary.json,"supplement-only (outputs/, not in git)",8885,1dbef2e6b8eaac361fe8cbf8fbfc5efd6529e7cb357ebf3423114534ba6a39fa,staged into the anonymous supplement by experiments/make_supplementary.sh
-experiments/plre_reexperiment/outputs/reinstatement_theory_summary.md,"supplement-only (outputs/, not in git)",2400,728f881426cbd94f29ab811baccd1b07c92890c5dc1ef2eb2e8da8e12b91bc5c,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/reinstatement_theory_summary.json,"supplement-only (outputs/, not in git)",9001,ceed94e847bc7b14ec13c61559d9f52390bfff9ee0b7aeb3c246354527feec49,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/reinstatement_theory_summary.md,"supplement-only (outputs/, not in git)",2555,72570c4fced1d94b975b56fa817f41fb3340b47d95a71ffb689031da724e19b8,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/release_package_audit.csv,"supplement-only (outputs/, not in git)",7844,231dcfbf5d0f0792e1879310ed999d2fbdae35c0a1c74aef7625dd80e68fde99,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/release_package_audit.json,"supplement-only (outputs/, not in git)",6806,e561b655714995813ad7a4f449487b01434d8c60cba81ee7040fa0f66347c879,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/release_package_audit.md,"supplement-only (outputs/, not in git)",5214,34d235fe8cb4862169c442c7ee61778fbded491b296c1766fe0d1dfc12accc18,staged into the anonymous supplement by experiments/make_supplementary.sh

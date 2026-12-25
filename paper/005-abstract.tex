@@ -1,9 +1,11 @@
 \begin{abstract}
-We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under authority valid at query date, and report a negative-result oracle upper-bound audit.
-Validity is non-monotonic: a date filter removes no closed passage, the oracle gate clears 21/21 (full Eq.~(3) gate: 32/243).
-\sysname{} extracts treatment edges into validity intervals (micro-F1 0.80/0.81 on 600 gold spans/400-edge citator; spans, predictions, citator content withheld; not independently verifiable) and gates retrieval.
-On 100 pairs (27 disputes, 30 positives, two seeds; author-confirmed), no large removal gain is detected: matched removal vs.\ no gate is 0.853 vs.\ 0.857 (cluster CI $[-0.044,+0.009]$, sign-flip $p=0.688$), and matched vs.\ announced is 1 fixed/4 broken ($p=1.00$).
-Dispute-cluster 95\% CIs exclude zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($\Delta$F1 $-0.057$ pooled; seed-0 0.806 vs.\ 0.857), while sign-flip tests are non-significant ($p=0.055$, $0.094$, $0.375$); labels shift 16 vs.\ 3 ($p=0.004$).
+We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under query-date-valid authority, and report a negative-result oracle upper-bound audit.
+Validity is non-monotonic.
+A date filter removes no closed passage; the oracle gate clears 21/21 released-closed passages (20/20 dated); the full Eq.~(3) gate excludes 32/243 (21 closed $+$ 11 post-query; 31/243 dated).
+\sysname{} extracts treatment edges (micro-F1 0.80/0.81 on 600 gold spans/400-edge citator; spans, predictions, citator withheld; not independently verifiable) and gates retrieval.
+On 100 pairs (27 disputes, 30 positives; author-confirmed), no large removal gain is detected: matched removal vs.\ no gate 0.853 vs.\ 0.857 (GPT-4o seed 0), four-replication three-model cluster CI $[-0.044,+0.009]$, sign-flip $p=0.688$; matched vs.\ announced 1 fixed/4 broken ($p=1.00$).
+Dispute-cluster 95\% CIs exclude zero for announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($\Delta$F1 $-0.057$ pooled; seed-0 0.806 vs.\ 0.857), though sign-flip $p=0.055/0.094/0.375$; labels shift 16 vs.\ 3 ($p=0.004$).
 Pre-registered support-gate replication failed ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); post hoc gate $+0.038$.
-Pre-loss 372-pair figures are non-evidence. With an extracted open-weight status layer (accuracy 0.35; 52/179 open passages falsely closed) matched gate falls below no gate ($\Delta$F1 $-0.062$, 95\% CI $[-0.108,-0.023]$); at P2 rates it never overtakes the date filter.
+Pre-loss 372-pair figures are non-evidence.
+An extracted open-weight status layer (accuracy 0.35; 52/179 open falsely closed) puts matched gate below no gate ($\Delta$F1 $-0.062$, CI $[-0.108,-0.023]$); at P2 rates it never overtakes the date filter.
 \end{abstract}
