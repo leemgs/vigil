@@ -14,12 +14,12 @@ LLM systems share GPT-4o settings; we report \plre{} P/R/F1 and stale-citation r
 \label{sec:controlled}
 
 One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-08-06} (temperature 0.2, seeds 0--1) returns a label and citations.
-Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal in its prompt (``announced prompt''), and matched uses the no-gate prompt with closed passages dropped (``matched prompt''; Appendix~\ref{app:matched}).
-Gate conditions remove released-registry closed passages (oracle closed-status gate, $e_v\le t_q$; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate adds 11 post-query open passages (32/243, identical decisions; Appendix~\ref{app:fullint}).
-The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level status labels, not $w(\cdot)$, with no chaining, triage or loop.
-All contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$), while the cluster 95\% CI excludes zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$) with non-significant sign-flip tests ($p=0.055$, $0.094$, $0.375$; $D=8$, $7$, $5$).
+Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal (``announced prompt''), and matched uses the no-gate prompt with closed passages dropped (``matched prompt''; Appendix~\ref{app:matched}).
+Gate conditions remove released-registry closed passages (oracle gate; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate adds 11 post-query open passages (32/243, identical decisions; Appendix~\ref{app:fullint}).
+The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level status labels, not $w(\cdot)$, without chaining, triage or loop.
+Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$), while the cluster 95\% CI excludes zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$, seeds 0--1) with non-significant sign-flip tests ($p=0.055$, $0.094$, $0.375$; $D=8$, $7$, $5$).
 The 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}): ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); post hoc TOST supports $\pm5$ points for matched removal and $\pm10$ for the announced prompt (Table~\ref{tab:tost}).
-At 20\% discordance, 80\% power for a 3/5/8/10-point accuracy effect needs about 1{,}800/700/300/200 pairs (490/190/80/50 disputes; Table~\ref{tab:power_curve}).
+At 20\% discordance, 80\% power for a 3/5/8/10-point effect needs about 1{,}800/700/300/200 pairs (490/190/80/50 disputes; Table~\ref{tab:power_curve}).
 
 \begin{table*}[t]
 \centering
@@ -47,8 +47,8 @@ Gate rows exclude 21/243 passage instances (20 pairs, 21 closed instances) and 3
 \end{table*}
 
 \paragraph{Removal versus prompt wording.}
-The primary contrast (matched removal) is null for F1; \sysname{} Full reaches 0.806, below no gate (0.857) by the cluster CI but not the sign-flip test (Table~\ref{tab:controlled}).
-Gate only (0.896) announces removal; under the matched prompt F1 is 0.853 (1 corrected, 1 broken; 0/80 identical-input changes), and the prompt-only contrast at fixed passages fixes 1 and breaks 4 ($b/c=3/2$; $p=1.00$): prompt framing plus decoding noise, not causation.
+The primary contrast (matched removal) is null for F1; at seed 0 \sysname{} Full reaches 0.806, below no gate (0.857) by the cluster CI but not the sign-flip test (Table~\ref{tab:controlled}).
+Gate only (0.896) announces removal; matched-prompt F1 is 0.853 (1 corrected, 1 broken; 0/80 identical-input changes), and the prompt-only contrast at fixed passages fixes 1 and breaks 4 ($b/c=3/2$; $p=1.00$): prompt framing plus decoding noise, not causation.
 Pooled, matched removal corrects 3 and breaks 6 ($p=0.51$), the announced prompt 16 and 3 ($p=0.004$; Table~\ref{tab:inference}).
 
 All 21 released-closed passages pre-date the query (Appendix~\ref{app:algebra}), so the date filter removes none (0.870 vs.\ 0.857; Appendix~\ref{app:mechanism}).
@@ -77,7 +77,7 @@ End-to-end the matched extracted gate reaches F1 0.793 vs.\ 0.855 (dispute-clust
 
 \paragraph{P2-rate error injection and its rate interval.}
 Injecting the measured P2 rates into the released 100 pairs (Table~\ref{tab:e2e}b; Appendix~\ref{app:phase}), the expected matched-gate F1 at the P2 point ($s{=}.796$, $f{=}.045$) is 0.854 ($\delta{=}0$) and 0.830 at $\delta{=}.238$; over the P2 rate Wilson intervals ($s\in[.728,.851]$, $f\in[.022,.090]$; Appendix~\ref{app:p2rate}) it spans 0.807--0.842, every cell below no gate (0.857) and the date filter (0.870).
-A prompt-matched gate never overtakes the date filter at any extraction accuracy (max 0.857); the announced prompt crosses only at false closure $\le0.050$ and damage $\le0.266$ ($\alpha^*=0.29$--$0.39$; measured $\alpha{=}1$; Appendix~\ref{app:noisysens}).
+A prompt-matched gate never overtakes the date filter at any accuracy (max 0.857); the announced prompt crosses only at false closure $\le0.050$ and damage $\le0.266$ ($\alpha^{*}_{\delta=0}=0.29$--$0.39$; error-injected $\alpha^*=0.93$; $\alpha{=}1$; Appendix~\ref{app:phase}).
 Extraction error moves the gate down, not up.
 
 \begin{table}[t]

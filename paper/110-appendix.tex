@@ -5,6 +5,12 @@
 
 These experiments evaluate the surrounding risk-analysis system rather than the validity gate, and their samples are small; we report them for completeness.
 
+\paragraph{Dataset adjudication record (400 cases).}
+\S\ref{sec:annotation} reports the VIGIL-Dataset adjudication: three legal research specialists reviewed a stratified sample of 400 of the 1{,}247 dockets under a fixed guideline (docket text, product attributes, theory cards and query dates; not system identity or pre-labeler scores), and the remaining 847 dockets retain automated pre-labels (5\% spot-check: 91\% agreement with at least one specialist).
+Inter-annotator agreement on the 400-case sample is mean pairwise Cohen's $\kappa=0.74$ (Fleiss' $\kappa=0.72$).
+The retained record for these figures is the summary statement only: the 400-case per-record labels, the stratification frame, the per-rater returns and the agreement computation are not in this anonymous release (VIGIL-Dataset, guidelines and splits are withheld until publication; Table~\ref{tab:availability}), and no rater-level file for these statistics is present in the repository.
+They are therefore dataset-provenance summary statistics that cannot be recomputed from the supplement, and they enter no primary \plre{} claim: VIGIL-Dataset is not used in the primary experiments, and the appendix studies below use the smaller human-adjudicated subsets ($n=82$ severity; $n=15$ reports).
+
 \paragraph{Baselines.}
 B1 Additive-only Rule (the pre-labeler's scoring matrix of Table~\ref{tab:prelabel} without its composite bonus, with score-to-label thresholds tuned on validation); B2 Single-Pass LLM; B3 RAG-only; B4 Single-Agent (\sysname{} without the goal-conditioned loop); and B5 Iteration-Matched Self-Refinement (Reflexion-style~\citep{shinn2023reflexion}, matched on \sysname{}'s mean budget of 2.4 iterations, not on tokens).
 B2--B5 share the same GPT-4o backbone and decoding settings as \sysname{}.
@@ -292,7 +298,8 @@ F1 ($\delta{=}0.238$) & .829 & .830 & .830 & .830 & .831 & .832 & .833 & .834 \\
 \paragraph{Prompt-announcement phase boundary.}
 Decompose F1 into a removal channel and an announcement channel with $\Delta_{\mathrm{ann}}=F1(\text{gate only, announced})-F1(\text{gate only, matched})=0.8955-0.8529=+0.0426$ measured at the oracle, and write the additive counterfactual $F1(s,\alpha)=F1_{\mathrm{rem}}(s)+\alpha\,\Delta_{\mathrm{ann}}$, where $\alpha$ is prompt-announcement strength (0 = prompt matched, 1 = stored announcement).
 The maximum removal-channel F1 over all extraction sensitivities is $0.8571<F1_{\mathrm{date}}=0.8696$: a prompt-matched gate ($\alpha=0$) \emph{never} overtakes the date filter at any extraction accuracy.
-The announcement strength needed to overtake the date filter is $\alpha^{*}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}=0.390$ at the oracle, $0.369$ at the P2 point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
+At zero false-drop damage ($\delta=0$, P2 false-closure rate), the announcement strength needed to overtake the date filter is $\alpha^{*}_{\delta=0}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}_{\delta=0}=0.390$ at the oracle, $0.369$ at the P2 point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
+This is distinct from the error-injected $\alpha^{*}$ of Appendix~\ref{app:noisysens}, whose false closures and damage raise the needed strength at the P2 point to $0.933$ against the date filter.
 The stored announced prompt supplies $\alpha=1$, and a prompt-only baseline ($\alpha=1$, no removal) reaches F1 $0.8997$, which the removal channel cannot overtake at any sensitivity; the additive announced gate at P2 rates is $0.8964$ (vs.\ oracle announced $0.8955$).
 The announced-gate lead is therefore carried by prompt wording, not by extraction quality. An exact expected-confusion sweep over the same rates, with the help/hurt thresholds, is in Appendix~\ref{app:noisysens}.
 
@@ -725,16 +732,16 @@ The predictions of both runs, the per-seed reports, and the across-seed summary 
 \toprule
 Condition & F1 s0 & F1 s1 & F1 mean $\pm$ std & Stale s0 & Stale s1 \\
 \midrule
-\sysname{} Full (gate $+$ labels) & 0.806 & 0.784 & 0.795 $\pm$ 0.011 & 0.0 & 0.0 \\
-Gate only (closed removed) & \textbf{0.896} & \textbf{0.909} & \textbf{0.902} $\pm$ 0.007 & 0.0 & 0.0 \\
-No gate & 0.857 & 0.845 & 0.851 $\pm$ 0.006 & 0.9 & 0.0 \\
-Date filter only & 0.870 & 0.870 & 0.870 $\pm$ 0.000 & 0.8 & 0.0 \\
-Post-hoc filter & 0.870 & 0.857 & 0.863 $\pm$ 0.006 & 0.0 & 0.0 \\
-B5 (three iterations) & \textbf{0.896} & 0.882 & 0.889 $\pm$ 0.007 & 1.4 & 1.4 \\
+\sysname{} Full (gate $+$ labels) & 0.806 & 0.784 & 0.795 $\pm$ 0.011 & 0.00 & 0.00 \\
+Gate only (closed removed) & \textbf{0.896} & \textbf{0.909} & \textbf{0.902} $\pm$ 0.007 & 0.00 & 0.00 \\
+No gate & 0.857 & 0.845 & 0.851 $\pm$ 0.006 & 0.93 & 0.00 \\
+Date filter only & 0.870 & 0.870 & 0.870 $\pm$ 0.000 & 0.85 & 0.00 \\
+Post-hoc filter & 0.870 & 0.857 & 0.863 $\pm$ 0.006 & 0.00 & 0.00 \\
+B5 (three iterations) & \textbf{0.896} & 0.882 & 0.889 $\pm$ 0.007 & 1.41 & 1.41 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The primary 100-pair controlled benchmark at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations).
+\caption{The primary 100-pair controlled benchmark at both seeds: \plre{} F1 per seed, the mean and standard deviation over the two seeds, and the stale-citation rate (\% of citations; two decimals, as in Table~\ref{tab:controlled}: seed-0 no gate $1/107=0.93\%$, date filter $1/118=0.85\%$).
 The spread is decoding variation only (seed argument and exemplar order), not a confidence interval.
 Precision and recall move the same way (two-seed means): \sysname{} Full averages 0.675/0.967 against 0.822/1.000 for gate only and 0.741/1.000 for no gate.}
 \label{tab:controlled_seed1}
@@ -2161,7 +2168,7 @@ Ungated stale citations fall from 55 of 583 (9.4\%, in 11\% of pairs) to zero in
 On the non-distractor 80 pairs the two conditions are identical (F1 0.574 for matched and no gate against 0.557 for \sysname{} Full and 0.529 for gate only; 0 changed decisions of 400).
 
 \paragraph{Announcement and label display.}
-The announced gate-only prompt moves decisions toward YES (58 against 5, $p=1.7\times10^{-12}$) and loses F1: 0.552 against 0.616 matched ($\Delta$F1 $-0.045$ $[-0.066,-0.024]$; gate only vs.\ gate matched 59/5 corrected against broken).
+The announced gate-only prompt moves decisions toward YES (58 against 5, $p=1.7\times10^{-12}$) and loses F1 against the matched prompt on the same passages: gate only 0.552 vs.\ 0.616 matched (matched vs.\ announced $\Delta$F1 $+0.063$ $[+0.046,+0.082]$; 59 corrected against 5 broken; Table~\ref{tab:openweight_mistral_contrast}), and against no gate, gate only is 0.552 vs.\ 0.597 ($\Delta$F1 $-0.045$ $[-0.066,-0.024]$; 9 corrected against 54 broken).
 Labels on identical passages move decisions toward NO (3 toward YES against 58 toward NO, $p=3.3\times10^{-14}$; 53 corrected against 8 broken; $\Delta$F1 $+0.043$ $[+0.022,+0.065]$), the opposite of GPT-4o (7/2 toward YES) and the same direction as Qwen2.5-7B (0/37).
 The two 7B open-weight families therefore share the direction of the label channel (toward NO, i.e.\ labels curb a YES-heavy recall-friendly answer distribution), while the two larger API families split (GPT-4o toward YES, Gemini null); in both cases the label channel is a framing cue rather than a validity mechanism.
 \sysname{} Full against no gate is 25 against 25 ($p=0.89$; $b/c$ 24/26; $\Delta$F1 $-0.002$ $[-0.025,+0.022]$).
@@ -2551,7 +2558,7 @@ The composed full-interval row equals the closed-only row on all 100 pairs in bo
 \toprule
 Variant (seed 0 unless noted) & removed/243 & P & R & F1 & stale \\
 \midrule
-No gate & 0 & .750 & 1.000 & .8571 & 1/107 (.94\%) \\
+No gate & 0 & .750 & 1.000 & .8571 & 1/107 (.93\%) \\
 Date filter only (post-query) & 11 & .769 & 1.000 & .8696 & 1/118 (.85\%) \\
 Closed-only, released & 21 & .811 & 1.000 & .8955 & 0/112 (0\%) \\
 Closed-only, dated (premature removed) & 20 & .811 & 1.000 & .8955 & 0/112 (0\%) \\
