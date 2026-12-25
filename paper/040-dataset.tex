@@ -36,14 +36,14 @@ Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defend
 An automated pre-labeler assigns a triage score from an additive keyword matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
 Three legal research specialists review a stratified sample of 400 cases under a fixed guideline (blinded to pre-labels); the other 847 retain pre-labels (5\% spot-check: 91\% agreement).
 Agreement is pairwise $\kappa=0.74$ (Fleiss' $\kappa=0.72$); dataset-level claims use only the 400 human-adjudicated cases (not independent of the authors' institution).
-Dataset-level results are limited to small appendix studies (severity macro-F1, $n=82$; report ratings, $n=15$ / 75 reports; Appendix~\ref{app:triage}); VIGIL-Dataset is not used in the primary \plre{} experiments, which run on the separate 100-pair set (\S\ref{sec:plre_recovery}).
+Dataset-level results are limited to small appendix studies (Appendix~\ref{app:triage}); VIGIL-Dataset is not used in the primary \plre{} experiments, which run on the separate 100-pair set (\S\ref{sec:plre_recovery}).
 Appendix~\ref{app:availability} lists the supplementary material; VIGIL-Dataset, guidelines, splits and seeds are withheld and released at publication; commercial citator content (product name omitted) is withheld for licensing.
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
 
 Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale-authority distractors, and two to four passages per pair with a validity status at its query date.
-The released subgraph covers only this benchmark's 49 authorities (not the global 1{,}812-node graph): nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters, and a data card (Appendix~\ref{app:availability}).
+The released subgraph covers only this benchmark's 49 authorities (not the global 1{,}812-node graph): 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters, and a data card (Appendix~\ref{app:availability}).
 Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (Appendix~\ref{app:blind}).
 The frozen prospective set (100 new pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint from this subgraph (Appendix~\ref{app:prospective}); the 600 gold spans are not in this release (Appendix~\ref{app:edge}).
 The original 372-pair \plre{} file and predictions were lost on a failed disk; Table~\ref{tab:plre} is a non-evidence record only.

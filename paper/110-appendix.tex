@@ -304,7 +304,7 @@ Expected extra missed instances from date error: $0.227$ of 21 ($1.08\%$), an or
 \subsection{Noisy-Status End-to-End Sensitivity Sweep and Help/Hurt Thresholds}
 \label{app:noisysens}
 
-The current release includes a 1{,}170-pair open-weight extraction from non-oracle fields (Appendix~\ref{app:extracted}; records in \path{outputs/extracted_status/}); the original global-graph per-edge extractor outputs remain withheld (Appendix~\ref{app:phase}), so no oracle-extractor replay can be built from the released files.
+The supplementary material includes a 1{,}170-pair open-weight extraction from non-oracle fields (Appendix~\ref{app:extracted}; records in \path{outputs/extracted_status/}); the original global-graph per-edge extractor outputs remain withheld (Appendix~\ref{app:phase}), so no oracle-extractor replay can be built from the released files.
 This appendix instead gives a deterministic, calibrated sensitivity experiment (\path{scripts/analyze_noisy_status_sensitivity.py}; \path{outputs/noisy_status_sensitivity_summary.*}; no model call, no new annotation).
 
 \paragraph{Protocol.}
@@ -555,7 +555,7 @@ The controller and Analyzer use GPT-4o (\texttt{gpt-4o-2024-08-06}) at temperatu
 The open-weights run uses Llama-3.1-70B (70B parameters) with \texttt{bge-large}, and the retriever comparison uses LegalBERT fine-tuned on RECAP text.
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
 Each case takes 2.4 loop iterations on average (at most $T_{\max} = 5$), and test-set evaluations use five runs.
-The package requirements of the supplementary evaluation scripts are listed in their dependency file, and the exact versions used for the controlled re-run (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0) are pinned in \texttt{requirements-lock.txt}.
+The package requirements of the supplementary evaluation scripts are listed in their dependency file, and the exact versions used for the primary controlled benchmark runs (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0) are pinned in \texttt{requirements-lock.txt}.
 The supplementary archive also ships \texttt{reproduce\_vigil.py}: \texttt{--mode full} verifies every manifest checksum and re-derives and asserts the headline numbers from the stored predictions, while \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists which tables need the archive.
 
 \paragraph{Report ratings.}
@@ -638,7 +638,7 @@ B5 & 0.800 & 1.000 & 0.889 & 0.0 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Controlled single-call re-run, non-distractor subset ($n = 80$ pairs, seed 0).
+\caption{Controlled single-call benchmark, non-distractor subset ($n = 80$ pairs, seed 0).
 Stale-citation rates are zero for every condition because the closed authorities that the distractors carry are absent from this subset; on the full set every stale citation cited by no gate (1), date filter (1), and B5 (2) falls on a distractor pair.}
 \label{tab:controlled_nondist}
 \end{table}
@@ -721,8 +721,8 @@ Stale citations, which the fixed retrieval-time filter zeros by construction, fa
 The paired decisions are in Table~\ref{tab:label_pairs}: the display moves seven negative pairs from NO to YES and two pairs the other way, raising the YES rate from 0.37 to 0.42 and adding six false positives while losing one true positive.
 The single lost positive is the distractor pair of \S\ref{sec:controlled} in which the removal step leaves support the model reads as insufficient, so it is a cost of removal rather than of the labels.
 An exact McNemar test on the nine discordant pairs gives $p = 0.18$; the paired bootstrap interval in Table~\ref{tab:controlled} is what excludes zero on F1, and we read the direction here as consistent rather than established.
-The same caution applies to the removal contrast of the re-run: gate only corrects four decisions and breaks one against no gate (exact McNemar $p = 0.38$), but the prompt-matched control shows that the three identical-input corrections are prompt wording (Appendix~\ref{app:matched}).
-The re-run therefore fixes the direction of both effects on this set; it does not establish the size of either.
+The same caution applies to the removal contrast of the controlled benchmark: gate only corrects four decisions and breaks one against no gate (exact McNemar $p = 0.38$), but the prompt-matched control shows that the three identical-input corrections are prompt wording (Appendix~\ref{app:matched}).
+The controlled benchmark therefore fixes the direction of both effects on this set; it does not establish the size of either.
 
 \begin{table}[h]
 \centering
@@ -909,20 +909,20 @@ Adding a sentence to the no-gate prompt is not a retrieval-time gate; removal is
 \small
 \setlength{\tabcolsep}{2.5pt}
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccccc}
 \toprule
-Contrast (A vs.\ B) & $n$ & chg. & A fix/brk & same-in. & diff-in. & $p$ \\
+Contrast (A vs.\ B) & $n$ & chg. & $b/c$ & A fix/brk & same-in. & diff-in. & $p$ \\
 \midrule
-Matched vs.\ no gate (s0) & 100 & 2 & 1/1 & 0/80 & 2/20 & 0.50 \\
-Gate only vs.\ no gate (s0) & 100 & 5 & 4/1 & 3/80 & 2/20 & 0.38 \\
-Matched vs.\ gate only (s0) & 100 & 5 & 1/4 & 5/100 & 0/0 & 1.00 \\
+Matched vs.\ no gate (s0) & 100 & 2 & 0/2 & 1/1 & 0/80 & 2/20 & 0.50 \\
+Gate only vs.\ no gate (s0) & 100 & 5 & 1/4 & 4/1 & 3/80 & 2/20 & 0.38 \\
+Matched vs.\ gate only (s0) & 100 & 5 & 3/2 & 1/4 & 5/100 & 0/0 & 1.00 \\
 \midrule
-Matched vs.\ no gate (s1, 20 pairs) & 20 & 3 & 2/1 & 0/0 & 3/20 & 0.25 \\
-Gate only vs.\ no gate (s1, 20 pairs) & 20 & 2 & 2/0 & 0/0 & 2/20 & 0.50 \\
+Matched vs.\ no gate (s1, 20 pairs) & 20 & 3 & 0/3 & 2/1 & 0/0 & 3/20 & 0.25 \\
+Gate only vs.\ no gate (s1, 20 pairs) & 20 & 2 & 0/2 & 2/0 & 0/0 & 2/20 & 0.50 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Prompt-matched gate control on the GPT-4o primary 100-pair controlled benchmark. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $p$: two-sided exact McNemar on the discordant predictions. The seed-1 rows cover the 20 distractor pairs only. Gate only here is \emph{gate only (announced prompt)} (the gate-only prompt of \S\ref{sec:controlled}), in contrast to the \emph{gate only (labels hidden)} of Table~\ref{tab:label_pairs}.}
+\caption{Prompt-matched gate control on the GPT-4o primary 100-pair controlled benchmark. ``chg.'': pairs where the two conditions give different predictions; ``fix/brk'': pairs answered correctly by the first condition and wrongly by the second, and the reverse; ``same-in.'': changed pairs among pairs whose shown passage sets are identical; ``diff-in.'': the same for differing passage sets; $b/c$: discordant predictions (A YES/B NO over A NO/B YES; $b+c=\mathrm{chg.}$); $p$: two-sided exact McNemar on $b$ and $c$ (fix/brk is gold-relative). The seed-1 rows cover the 20 distractor pairs only. Gate only here is \emph{gate only (announced prompt)} (the gate-only prompt of \S\ref{sec:controlled}), in contrast to the \emph{gate only (labels hidden)} of Table~\ref{tab:label_pairs}.}
 \label{tab:matched}
 \end{table}
 
@@ -931,6 +931,7 @@ Gate only vs.\ no gate (s1, 20 pairs) & 20 & 2 & 2/0 & 0/0 & 2/20 & 0.50 \\
 
 This is multi-model cross-validation, not independent human adjudication.
 We repeated four conditions with the same prompts, temperature 0.2 and seed argument on three other model families through their public APIs: Gemini 3.5 Flash-Lite (Google; seeds 0 and 1, all 100 pairs, four conditions), GPT-OSS-20B (OpenAI open weights, Groq; a 39-pair subset consisting of the 20 distractor pairs plus the first 19 non-distractor pairs, matched and no-gate conditions), GPT-OSS-120B (Groq; \texttt{vigil\_full} on the first 64 pairs) and Qwen 3.8-27B (Alibaba, Groq; \texttt{vigil\_full} on the first 75 pairs).
+The model identifiers recorded in the prediction files (\texttt{provider}, \texttt{model}) are \texttt{gemini-3.5-flash-lite} (Google), \texttt{openai/gpt-oss-20b} and \texttt{openai/gpt-oss-120b} (Groq), and \texttt{qwen/qwen3.8-27b} (Groq); the endpoints record no snapshot or version suffix, and these runs are dated 2026-12-18.
 The last two stopped at the provider's 100-request-per-day limit, so only one seed-0 condition was obtained for them.
 Predictions are under \texttt{outputs/crossmodel/} (\texttt{run\_crossmodel.py}); \texttt{analyze\_crossmodel.py} reproduces Tables~\ref{tab:crossmodel}--\ref{tab:crossmodel_agreement} offline.
 The local open-weight five-seed runs of Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 are reported separately in Appendix~\ref{app:openweight}.
@@ -1430,7 +1431,8 @@ Prompt only, fixed passages (GPT-4o s0) & 100/56/44 & 3/2 & 1.000 & $-0.043$ & 2
 \paragraph{Dispute-blocked inference.}
 Table~\ref{tab:dispute} re-infers the same contrasts with the dispute as the unit.
 A dispute-cluster bootstrap (resampling the 27 disputes within each stratum instead of the pairs) gives intervals close to the pair bootstrap: for the announced gate-only prompt $[+0.017,+0.092]$ against $[+0.015,+0.091]$, for the GPT-4o label display $[-0.171,-0.055]$ against $[-0.164,-0.057]$, and for the all-replication label display $[-0.090,+0.002]$, which touches zero.
-A dispute-level sign-flip test, which flips the sign of each dispute's net discordant count as one unit, is much more conservative: $p=0.055$ for the announced prompt (8 informative disputes), $0.094$ for the GPT-4o label display (7), $0.277$ for all four replications (10), and $0.363$--1.0 for the others, whose information sits in 5--10 disputes.
+A dispute-level sign-flip test, which flips the sign of each dispute's net discordant count as one unit (a test on the net change in correct predictions, i.e.\ accuracy, not on $\Delta$F1), is much more conservative: $p=0.055$ for the announced prompt (8 informative disputes), $0.094$ for the GPT-4o label display (7), $0.277$ for all four replications (10), and $0.363$--1.0 for the others, whose information sits in 5--10 disputes.
+The two dispute-level statistics can therefore disagree in significance: the cluster $\Delta$F1 interval excludes zero for the announced prompt, the GPT-4o label display and \sysname{} Full vs.\ no gate, whose sign-flip $p$ values are 0.055, 0.094 and 0.375 (Table~\ref{tab:dc_main}).
 The exact McNemar $p$-values of Table~\ref{tab:inference} are therefore pair-level evidence, not dispute-level significance, and with 27 disputes they have little resolution.
 A leave-one-dispute-out check moves no non-null contrast across zero: the removal contrast stays in $[-0.022,0.000]$, the announced prompt in $[+0.041,+0.065]$ with $p\le 0.021$ in every fold, and the GPT-4o label display in $[-0.120,-0.082]$ with $p\le 0.039$; the all-replication label contrast reaches $p=0.248$ when \texttt{d\_oracle} is dropped.
 Weighting every dispute equally instead of every pair keeps the top condition on the three 100-pair replications with a strict leader (GPT-4o seed 0: gate only 0.940 against \sysname{} Full 0.829; Gemini seed 0: Full 0.863 against gate only 0.819) and ties Full with gate only on Gemini seed 1 (0.837 each).
@@ -1477,7 +1479,7 @@ Full vs.\ no gate, GPT-4o (2) & $-0.057$ $[-0.096,-0.022]$ & 0.375 (5) & 0.66 & 
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary statistical inference with the dispute (27 clusters) as the unit: cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$), DEFF, and $\Delta$F1 with the top-3 defendant pairs (44) excluded / alone (counts in App.~\ref{app:dispute_clustered}); pair-level McNemar $p$ last for reference only. The number in parentheses after a contrast is the number of API replications pooled in that row: matched removal pools GPT-4o seed 0, Gemini seeds 0--1 and GPT-OSS-20B seed 0 (4; the GPT-OSS-20B replication covers 39 pairs), gate-only prompt pools GPT-4o seed 0 and Gemini seeds 0--1 (3), label GPT-4o pools GPT-4o seeds 0--1 (2), label all pools GPT-4o and Gemini seeds 0--1 (4), and Full vs.\ no gate pools GPT-4o seeds 0--1 (2); row $n$ is 200--400 pair-replications.}
+\caption{Primary statistical inference with the dispute (27 clusters) as the unit: cluster bootstrap 95\% CI for $\Delta$F1, dispute-level sign-flip $p$ ($D$; on the dispute-aggregated net change in correct predictions, i.e.\ accuracy, not on $\Delta$F1), DEFF, and $\Delta$F1 with the top-3 defendant pairs (44) excluded / alone (counts in App.~\ref{app:dispute_clustered}); pair-level McNemar $p$ last for reference only. The number in parentheses after a contrast is the number of API replications pooled in that row: matched removal pools GPT-4o seed 0, Gemini seeds 0--1 and GPT-OSS-20B seed 0 (4; the GPT-OSS-20B replication covers 39 pairs), gate-only prompt pools GPT-4o seed 0 and Gemini seeds 0--1 (3), label GPT-4o pools GPT-4o seeds 0--1 (2), label all pools GPT-4o and Gemini seeds 0--1 (4), and Full vs.\ no gate pools GPT-4o seeds 0--1 (2); row $n$ is 200--400 pair-replications.}
 \label{tab:dc_main}
 \end{table*}
 
@@ -1627,7 +1629,7 @@ Mistral-7B (5 seeds) & Label display & 61 & 0.74 & 0.36 ($+0.029$, $+4.4$ pp) & 
 \subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
 \label{app:weighting}
 
-\texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the re-run enter.
+\texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the controlled benchmark enter.
 The pre-loss 372-pair run behind Table~\ref{tab:ablation} (not evidence) has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
 The numeric schedule $w(\cdot)$ of Eq.~\eqref{eq:gate} was tuned inside the pre-loss agentic loop (the 372-pair pipeline of Table~\ref{tab:ablation}, not evidence); the single-call 100-pair harness of \S\ref{sec:controlled} does not run that loop and represents validity by prompt-level status labels instead, so the primary benchmark does not test the numeric weighting.
 
@@ -2108,7 +2110,7 @@ Per-edge records (1{,}170), derived statuses (\path{data/plre_test_100.extracted
 \paragraph{Stage A: extraction-layer fidelity (H3, descriptive).}
 Qwen2.5-7B produced 251 predicted negative-treatment edges (11 parse failures, 0.94\%, stored as \textsc{none}; relations: 193 \textsc{narrows}, 24 \textsc{vacates}, 24 \textsc{distinguishes}, 8 \textsc{reverses}, 2 \textsc{supersedes}, 0 \textsc{not\_followed}).
 Against the 12 released gold edges, kind-consistent detection has recall $10/12=0.833$ $[0.552,0.953]$ (7/9 closing, 3/3 weakening) but precision $10/251=0.040$ $[0.022,0.072]$, F1 $0.076$: the model over-predicts negative treatment roughly 20-fold (pair match 11/12; exact relation 8/12).
-Point-in-time status on the 243 passage instances reaches accuracy $84/243=0.346$ $[0.289,0.407]$: on 179 oracle-open instances 121 are misclassified (52 closed, 68 narrowed, 1 cautionary), while closed recall is $16/21=0.762$ $[0.549,0.894]$ (false closures 79, missed 5).
+Point-in-time status on the 243 passage instances reaches accuracy $84/243=0.346$ $[0.289,0.407]$: on the 179 oracle-open instances 121 are misclassified (52 predicted closed, 68 narrowed, 1 cautionary), while closed recall is $16/21=0.762$ $[0.549,0.894]$; across the 222 oracle non-closed instances (open, narrowed, cautionary) there are 79 false closures ($52+24+3$) and 5 missed closures among the 21 oracle-closed instances.
 The 1,274 query-state cells agree in $637/1274=0.500$ $[0.473,0.527]$ (closed binary $867/1274=0.681$ $[0.654,0.706]$); at 2025-09-01 only 15/49 registry statuses match.
 By the pre-registered H3 rule (accuracy $<0.50$), this is a \emph{degenerate extraction}: Stage B is read as a lower bound only.
 
@@ -2147,7 +2149,7 @@ closed & 1 & 4 & 0 & 16 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Stage A point-in-time status on the 243 passage instances: extracted status (columns) vs.\ oracle passage status (rows). Overall accuracy $0.346$ $[0.289,0.407]$; closed recall $16/21=0.762$; 79 false closures among 179 open instances.}
+\caption{Stage A point-in-time status on the 243 passage instances: extracted status (columns) vs.\ oracle passage status (rows). Overall accuracy $0.346$ $[0.289,0.407]$; closed recall $16/21=0.762$; 52 of 179 oracle-open instances are predicted closed (121/179 open instances misclassified: 52 closed, 68 narrowed, 1 cautionary); 79 false closures across the 222 oracle non-closed instances (open 52 $+$ narrowed 24 $+$ cautionary 3) and 5 missed closures among the 21 oracle-closed instances.}
 \label{tab:extracted_status}
 \end{table}
 
@@ -2705,7 +2707,8 @@ No gate & .6667 & .5714 & $-.0952$ & 12 & 12 & .500 & .667 & 6.00 \\
 
 \paragraph{Leave-one-dispute-out cross-validation (zero peeking).}
 On each of the 27 primary disputes held out in turn, the sign on the held-out dispute is predicted from the 26 training disputes only (harmful iff $p_{\mathrm{train}}<p^*_{\mathrm{train}}$).
-All 1{,}616 run--dispute folds are classified correctly (accuracy 1.000; 0 folds predicted harmful, 0 observed harmful), and likewise for the two label-free guards below (130 and 208 folds, accuracy 1.000; Table~\ref{tab:sgopcond_cv}).
+A fold is evaluated only when the 26 training disputes contain at least one firing of the rule in that run; the 61 full runs give 61$\times$27 $=$ 1{,}647 run--dispute folds, of which 31 have no training firing for the frozen rule and 1{,}616 are evaluated (1{,}517 of 1{,}647 have no closed-only firing and 1{,}439 no pair no-open firing, leaving 130 and 208 folds for the two label-free guards below).
+All 1{,}616 evaluated folds are classified correctly (accuracy 1.000; 0 folds predicted harmful, 0 observed harmful), and likewise for the guards (130 and 208 folds, accuracy 1.000; Table~\ref{tab:sgopcond_cv}).
 Applied to the held-out prospective set, the same in-sample-calibrated rule predicts ``safe'' (purity $1.000>$ every $p^*$) while 4/4 prospective runs are harmful: in-sample calibration cannot anticipate the collapse because the firing stratum has zero purity variance (258/258 gold NO).
 
 \paragraph{Diagnostic rule.}
@@ -2733,7 +2736,7 @@ Pair no-open guard & 208 & 208 & 1.000 & 0 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Leave-one-dispute-out cross-validation (27 primary disputes; 61 full runs): the held-out dispute's sign is predicted from the 26 training disputes only.}
+\caption{Leave-one-dispute-out cross-validation (27 primary disputes; 61 full runs; 61$\times$27 $=$ 1{,}647 possible run--dispute folds): the held-out dispute's sign is predicted from the 26 training disputes only; a fold is evaluated when the 26 training disputes contain at least one firing of the rule in that run (frozen rule: 1{,}616 of 1{,}647; closed-only guard: 130; pair no-open guard: 208).}
 \label{tab:sgopcond_cv}
 \end{table}
 
@@ -2766,7 +2769,7 @@ Nothing in the supplement depends on the withheld or lost data: the primary cont
 For the primary benchmark the supplement also releases the 49-authority subgraph of the treatment graph: node and edge tables (49 nodes; 9 closing and 3 weakening edges, each with the verified registry quote), validity intervals, the query-state table at 26 query dates (49 authorities $\times$ 26 $=$ 1{,}274 rows), the 27 dispute clusters and the five-archetype summary (\texttt{data/authority\_*.csv}, \texttt{dispute\_clusters.csv}, \texttt{archetype\_summary.csv}), summarized in \texttt{DATA\_AND\_GRAPH\_CARD.md}. This released subgraph is not the withheld global 1{,}812-node graph; no vertex or edge is fabricated.
 The release therefore reproduces the full primary 100-pair benchmark (pairs, labels, predictions, metrics and 49-authority subgraph checks) and the prospective single-look analysis (Appendix~\ref{app:prospective}), but cannot reproduce VIGIL-Dataset-level claims (1{,}247 dockets), the global graph, the 600 gold spans or P2 citator-content agreement (withheld; Table~\ref{tab:availability}).
 The supplement also commits the frozen prospective set (VIGIL-SUPPORT-GATE-PROSPECTIVE-SET-v1): 100 candidate pairs with proposed labels, 28 new dispute clusters, 30 new CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), the protocol and the freeze manifest; the four prospective prediction files, summary and analysis script are in the supplement.
-The current release adds the derived \path{data/plre_test_100.extracted_status.jsonl} (committed) and an open-weight 1{,}170-pair per-edge extraction with its derived statuses, Stage B predictions and summaries under \path{outputs/extracted_status/} in the supplement (Appendix~\ref{app:extracted}); this is a new extraction from non-oracle fields, not the withheld global-graph extractor.
+The supplementary material includes the derived \path{data/plre_test_100.extracted_status.jsonl} (committed) and an open-weight 1{,}170-pair per-edge extraction with its derived statuses, Stage B predictions and summaries under \path{outputs/extracted_status/} in the supplement (Appendix~\ref{app:extracted}); this is a new extraction from non-oracle fields, not the withheld global-graph extractor.
 Reproducible boundary, in two parts: (i) the primary benchmark is reproducible from the committed 100-pair confirmed set, the 49-authority subgraph (49 nodes, 9 closing $+$ 3 weakening edges, 1,274 query-state rows, 27 disputes) and the stored predictions; (ii) the prospective set is reproducible from the committed candidate file, 30-authority registry, 28 dispute clusters, freeze manifest and the supplement predictions (Qwen2.5-7B-Instruct seed 0).
 Outside that boundary: VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, splits, annotation guidelines, and the 600 hand-labeled gold citation spans (no span table, annotator count, guideline file or IAA statistic is retained) are withheld at publication; the 372-pair test file and predictions are lost on a failed disk (Table~\ref{tab:plre}, not evidence); P2 citator content is never redistributed.
 \texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
@@ -2782,7 +2785,7 @@ The global graph cannot be reconstructed from the 49-authority subgraph released
 The P2 citator study used a commercial citator under the authors' institutional research subscription; its vendor contract and terms forbid redistribution of citator content (and the product name is omitted for licensing), so no raw citator text, per-edge cross-walk or proprietary label can be released, and P2 cannot be reproduced from this supplement by a non-subscriber; only aggregate agreement statistics and the mapping rules that let any institutional subscriber re-run the agreement calculation are released.
 The first-party 100-pair benchmark predictions, registry and scripts remain fully reproducible from this supplement as described above.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -3318,7 +3321,7 @@ Table~\ref{tab:prospective_power} gives fixed-seed conditional-McNemar / dispute
 At 20\% discordance the pair/dispute minimum detectable accuracy differences are 12/14 points for 100 pairs/27 disputes, 10/10 for 200/54 and 8/8 for 400/108; the full grid (10--30\% discordance) is in \path{outputs/support_gate_sensitivity_summary.csv}.
 These are design calculations only, not prospective observations.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -3342,7 +3345,7 @@ Pairs / disputes & discordant & $m$ & pair $\Delta$acc & dispute $\Delta$acc \\
 
 This is a post hoc mechanism decomposition of the frozen prospective single look; the pre-registered verdict (all four criteria missed) is unchanged, and the rule variants below are exploratory, not a re-test (\path{scripts/analyze_prospective_mechanism.py}; \path{outputs/prospective_mechanism_summary.*}).
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -3372,7 +3375,7 @@ The frozen rule requires an \emph{open} cited authority, so it abstains answers 
 Prospective flip-event gold-NO purity is 38/81 $=0.469$ (46.9\%; Wilson 95\% CI $[0.364,0.577]$) against 258/258 $=1.000$ in sample.
 The 24 flip pairs are 12 gold-YES against the 42/100 base rate (two-sided hypergeometric $p=0.50$), and the 43 pairs containing a narrowed authority are 21 gold-YES (48.8\% vs.\ 42.0\%; $p=0.32$): the narrowed-only citation does not separate gold-NO from gold-YES prospectively.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
