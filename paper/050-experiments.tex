@@ -6,8 +6,8 @@ We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipel
 \subsection{Experimental Setup}
 \label{sec:setup}
 
-The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372; the lost 372-pair figures are pre-loss values only (\S\ref{sec:plre_recovery}); pre-loss comparisons (Table~\ref{tab:plre}) are not used, an LLM RAG-only baseline was not run, and no claim against prior methods is made.
-On the reproducible 100 pairs we evaluate external lexical, retrieval, temporal, citation-graph, rule-stance, pretrained-NLI, oracle-validity hybrid and leave-one-dispute-out baselines alongside the \sysname{} variants (Appendix~\ref{app:external}).
+The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372; the lost 372-pair figures are pre-loss values only (\S\ref{sec:plre_recovery}); pre-loss comparisons (Table~\ref{tab:plre}) are not used, and no claim against prior methods is made.
+On the reproducible 100 pairs we evaluate external lexical, retrieval, temporal, citation-graph, rule-stance, NLI, oracle-validity hybrid and leave-one-dispute-out baselines (Appendix~\ref{app:external}).
 LLM systems share GPT-4o settings; we report \plre{} P/R/F1 and stale-citation rate (citations to a closed authority at $t_q$), accuracy only for stored predictions (Appendix~\ref{app:baselines}).
 
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
@@ -18,8 +18,7 @@ Conditions differ in passages and, for \sysname{} Full only, label display; B5 i
 Gate conditions remove released-registry closed passages (oracle gate; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate adds 11 post-query open passages (32/243, identical decisions; Appendix~\ref{app:fullint}).
 The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level status labels, not $w(\cdot)$, without chaining, triage or loop.
 Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}): matched removal is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$), while the cluster 95\% CI excludes zero for the announced prompt ($+0.052$), GPT-4o labels ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$, seeds 0--1) with non-significant sign-flip tests ($p=0.055$, $0.094$, $0.375$; $D=8$, $7$, $5$).
-The 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}): ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); post hoc TOST supports $\pm5$ points for matched removal and $\pm10$ for the announced prompt (Table~\ref{tab:tost}).
-At 20\% discordance, 80\% power for a 3/5/8/10-point effect needs about 1{,}800/700/300/200 pairs (490/190/80/50 disputes; Table~\ref{tab:power_curve}).
+The 80\%-power MDE is 9--18 points (Table~\ref{tab:mde_design}): ``no detected large gain'', not equivalence (\S\ref{sec:limitations}); post hoc TOST supports $\pm5$ points for matched removal and $\pm10$ for the announced prompt (smallest supported margins 3.8 and 8.5 points; Table~\ref{tab:tost}).
 
 \begin{table*}[t]
 \centering
@@ -50,11 +49,12 @@ Gate rows exclude 21/243 passage instances (20 pairs, 21 closed instances) and 3
 The primary contrast (matched removal) is null for F1; at seed 0 \sysname{} Full reaches 0.806, below no gate (0.857) by the cluster CI but not the sign-flip test (Table~\ref{tab:controlled}).
 Gate only (0.896) announces removal; matched-prompt F1 is 0.853 (1 corrected, 1 broken; 0/80 identical-input changes), and the prompt-only contrast at fixed passages fixes 1 and breaks 4 ($b/c=3/2$; $p=1.00$): prompt framing plus decoding noise, not causation.
 Pooled, matched removal corrects 3 and breaks 6 ($p=0.51$), the announced prompt 16 and 3 ($p=0.004$; Table~\ref{tab:inference}).
+A label-flip sensitivity analysis (Appendix~\ref{app:label_flip}) keeps the matched-removal null but shows the three cluster-CI exclusions are conditional on the single-author label set (5--6 single-label flips, or relabeling the 29 noted pairs, remove them).
 
 All 21 released-closed passages pre-date the query (Appendix~\ref{app:algebra}), so the date filter removes none (0.870 vs.\ 0.857; Appendix~\ref{app:mechanism}).
 
 \paragraph{External baselines.}
-No training-free external baseline exceeds F1 0.533 (date-window BM25; TF-IDF 0.367, BM25 0.500, recency 0.233, PageRank 0.400, rule stance 0.429, zero-shot NLI 0.400); a LODO logistic stack reaches 0.529 without and 0.657 with oracle-validity features (not distinguishable from \sysname{} Full, $p=0.16$; Appendix~\ref{app:external}).
+No training-free external baseline exceeds F1 0.533 (date-window BM25; Appendix~\ref{app:external}); a LODO logistic stack reaches 0.529 without and 0.657 with oracle-validity features (not distinguishable from \sysname{} Full, $p=0.16$).
 
 
 \paragraph{Prompt-label interference.}
@@ -65,18 +65,18 @@ Pooled, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$) while 
 On the 66 stored runs (Appendix~\ref{app:channels}), the support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO (seed-0 F1 0.806$\to$0.841; cluster $\Delta$F1 $+0.038$ $[+0.001,+0.090]$), but it rests on zero-open cited support ($\ge2$ open: $-0.293$; 3 wrong gold-YES abstentions erase it; Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
 
 \paragraph{Pre-registered prospective test: failed replication.}
-A pre-registered single look at Qwen2.5-7B-Instruct (4-bit, seed 0) on a frozen 100-pair, 28-dispute set (30 new authorities; proposed labels) misses all four criteria (mean $\Delta$F1 $-0.0943$, cluster 95\% CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$; gold-YES abstention $25.60\%$ vs.\ ceiling $2\%$; Table~\ref{tab:prospective_result}; Appendix~\ref{app:prospective}); all 81 flips cite only narrowed authorities---partial dismissals whose claims survived (38/81 gold-NO), a status-semantics mismatch (Appendix~\ref{app:prospmech}).
+A pre-registered single look at Qwen2.5-7B-Instruct (4-bit, seed 0) on a frozen 100-pair, 28-dispute set (30 new authorities; proposed labels) misses all four criteria (mean $\Delta$F1 $-0.0943$, cluster 95\% CI $[-0.2136,-0.0124]$; sign-flip $p=0.875$, $D=4$; gold-YES abstention $25.60\%$ vs.\ ceiling $2\%$; Table~\ref{tab:prospective_result}; Appendix~\ref{app:prospective}); all 81 flips cite only narrowed authorities (Appendix~\ref{app:prospmech}).
 
 \subsection{End-to-End Path: Extracted Status and Error Injection}
 \label{sec:e2e}
 
 \paragraph{Extracted-status end-to-end run (open-weight).}
-A pre-registered open-weight pipeline re-extracts treatment edges for 1{,}170 ordered authority pairs from four non-oracle registry fields and runs the classifier on the derived status file (Qwen2.5-7B-Instruct 4-bit, seeds 0--1, $n=200$; Appendix~\ref{app:extracted}).
+A pre-registered open-weight pipeline re-extracts treatment edges for 1{,}170 ordered authority pairs from four non-oracle registry fields (Qwen2.5-7B-Instruct 4-bit, seeds 0--1, $n=200$; Appendix~\ref{app:extracted}).
 The extraction layer fails in both directions (Table~\ref{tab:e2e}a): status accuracy $84/243=0.346$ $[0.289,0.407]$; of 179 oracle-open instances 52 are predicted closed, 68 narrowed and 1 cautionary, and 16 of 21 oracle-closed stay closed (recall 0.762); 251 negative edges are predicted against 12 gold edges.
-End-to-end the matched extracted gate reaches F1 0.793 vs.\ 0.855 (dispute-cluster $\Delta$F1 $-0.0616$, 95\% CI $[-0.1077,-0.0230]$; TOST $p=0.19$ at $\pm0.08$; Mistral-7B neutral, $-0.0056$): with a real extracted layer the gate falls below no gate.
+End-to-end the matched extracted gate reaches F1 0.793 vs.\ 0.855 (dispute-cluster $\Delta$F1 $-0.0616$, 95\% CI $[-0.1077,-0.0230]$; TOST $p=0.19$ at $\pm0.08$; Mistral-7B neutral, $-0.0056$): the gate falls below no gate.
 
 \paragraph{P2-rate error injection and its rate interval.}
-Injecting the measured P2 rates into the released 100 pairs (Table~\ref{tab:e2e}b; Appendix~\ref{app:phase}), the expected matched-gate F1 at the P2 point ($s{=}.796$, $f{=}.045$) is 0.854 ($\delta{=}0$) and 0.830 at $\delta{=}.238$; over the P2 rate Wilson intervals ($s\in[.728,.851]$, $f\in[.022,.090]$; Appendix~\ref{app:p2rate}) it spans 0.807--0.842, every cell below no gate (0.857) and the date filter (0.870).
+Injecting the measured P2 rates into the released 100 pairs (Table~\ref{tab:e2e}b; Appendix~\ref{app:phase}), the expected matched-gate F1 at the P2 point is 0.854 ($\delta{=}0$) and 0.830 at $\delta{=}.238$; over the P2 rate Wilson intervals (Appendix~\ref{app:p2rate}) it spans 0.807--0.842, every cell below no gate (0.857) and the date filter (0.870).
 A prompt-matched gate never overtakes the date filter at any accuracy (max 0.857); the announced prompt crosses only at false closure $\le0.050$ and damage $\le0.266$ ($\alpha^{*}_{\delta=0}=0.29$--$0.39$; error-injected $\alpha^*=0.93$; $\alpha{=}1$; Appendix~\ref{app:phase}).
 Extraction error moves the gate down, not up.
 

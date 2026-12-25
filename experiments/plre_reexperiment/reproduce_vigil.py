@@ -1172,6 +1172,88 @@ def new_analysis_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> N
                (21, 0, 13, 23, 10, 38))
 
 
+def primary_label_sensitivity_checks(rep: Report, exp_dir: Path) -> None:
+    """Label-flip sensitivity of the primary 100-pair benchmark (Appendix L)."""
+    g = "primary_label_sensitivity"
+    p = exp_dir / "outputs" / "primary_label_sensitivity_summary.json"
+    if not p.exists():
+        rep.check(g, "primary label sensitivity summary present", False, f"missing {p}")
+        return
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    keys = ("removal_matched", "gate_prompt", "label_display", "full_vs_nogate", "prompt_only")
+    d = obj["design"]
+    rep.eq(g, "design (pairs, YES, NO, disputes)",
+           (d["n_pairs"], d["n_yes"], d["n_no"], d["n_disputes"]), (100, 30, 70, 27))
+    rep.eq(g, "reviewer-note classes (stale distractor, top narrowed, top cautionary)",
+           (d["note_types"].get("stale_distractor"), d["note_types"].get("top_narrowed"),
+            d["note_types"].get("top_cautionary")), (20, 8, 1))
+    rep.eq(g, "noted / borderline / distractor pair counts",
+           (len(d["noted_29"]), len(d["narrowed_cautionary_9"]), len(d["stale_distractor_20"])),
+           (29, 9, 20))
+    c = obj["contrasts"]
+    rep.eq(g, "baseline dF1 (removal, gate prompt, label, Full, prompt only)",
+           [round(c[k]["baseline"]["dF1"], 4) for k in keys],
+           [-0.0153, 0.0520, -0.1077, -0.0565, -0.0426])
+    rep.eq(g, "baseline cluster CI (removal)",
+           [round(c["removal_matched"]["baseline"][x], 3) for x in ("lo", "hi")], [-0.044, 0.009])
+    rep.eq(g, "baseline sign-flip p / D (removal)",
+           (round(c["removal_matched"]["baseline"]["signflip_p"], 3),
+            c["removal_matched"]["baseline"]["informative_disputes"]), (0.688, 5))
+    rep.eq(g, "baseline b/c and McNemar p (gate prompt)",
+           (c["gate_prompt"]["baseline"]["b"], c["gate_prompt"]["baseline"]["c"],
+            round(c["gate_prompt"]["baseline"]["mcnemar_p"], 4)), (3, 16, 0.0044))
+    rep.eq(g, "baseline fixed/broken (prompt only)",
+           (c["prompt_only"]["baseline"]["fixed"], c["prompt_only"]["baseline"]["broken"]), (1, 4))
+    rep.eq(g, "single-label flips changing the CI status",
+           [c[k]["single_flip"]["n_change_ci_status"] for k in keys], [1, 6, 0, 5, 1])
+    rep.eq(g, "single-flip dF1 range (removal, Full)",
+           (round(c["removal_matched"]["single_flip"]["dF1_min"], 4),
+            round(c["removal_matched"]["single_flip"]["dF1_max"], 4),
+            round(c["full_vs_nogate"]["single_flip"]["dF1_min"], 4),
+            round(c["full_vs_nogate"]["single_flip"]["dF1_max"], 4)),
+           (-0.0244, 0.0101, -0.0833, -0.0284))
+    rep.eq(g, "flip plre_00021 makes matched removal CI exclude zero (negative)",
+           (c["removal_matched"]["single_flip"]["changed_pairs"][0]["pair_id"],
+            c["removal_matched"]["single_flip"]["changed_pairs"][0]["hi"] < 0),
+           ("plre_00021", True))
+    rep.eq(g, "flip all 29 noted: dF1",
+           [round(c[k]["candidate_flips"]["noted_29"]["dF1"], 4) for k in keys],
+           [0.0055, -0.0032, 0.0448, 0.0270, -0.0073])
+    rep.eq(g, "flip all 29 noted: conclusion changed flags",
+           [c[k]["candidate_flips"]["noted_29"]["conclusion_changed"] for k in keys],
+           [False, True, True, True, False])
+    rep.eq(g, "flip 9 narrowed/cautionary: changed flags",
+           [c[k]["candidate_flips"]["narrowed_cautionary_9"]["conclusion_changed"] for k in keys],
+           [False, True, True, False, False])
+    rep.eq(g, "flip 20 distractors: changed flags",
+           [c[k]["candidate_flips"]["stale_distractor_20"]["conclusion_changed"] for k in keys],
+           [False, True, True, True, False])
+    rep.eq(g, "flip all 100: dF1",
+           [round(c[k]["candidate_flips"]["all_100"]["dF1"], 4) for k in keys],
+           [0.0017, -0.0730, 0.1257, 0.0577, 0.0358])
+    rep.eq(g, "flip all 100: changed flags",
+           [c[k]["candidate_flips"]["all_100"]["conclusion_changed"] for k in keys],
+           [False, True, True, True, False])
+    rep.eq(g, "noise breakpoint eps (first rate with <50% held)",
+           [c[k]["noise_breakpoint_eps"] for k in keys], [None, 0.10, 0.20, 0.20, None])
+    rep.eq(g, "noise P(CI status holds) at eps .05/.20 (gate prompt)",
+           (c["gate_prompt"]["random_noise"]["0.05"]["prob_pos_excl"],
+            c["gate_prompt"]["random_noise"]["0.20"]["prob_pos_excl"]), (0.7844, 0.1084))
+    rep.eq(g, "noise P(CI status holds) at eps .20 (label, Full)",
+           (c["label_display"]["random_noise"]["0.20"]["prob_neg_excl"],
+            c["full_vs_nogate"]["random_noise"]["0.20"]["prob_neg_excl"]), (0.392, 0.266))
+    rep.eq(g, "minimal targeted flips k",
+           [c[k]["targeted_flips"]["min_k"] for k in keys], [1, 1, 2, 1, 1])
+    rep.eq(g, "minimal targeted flip pairs",
+           [c[k]["targeted_flips"]["pairs"] for k in keys],
+           [["plre_00021"], ["plre_00017"], ["plre_00073", "plre_00094"],
+            ["plre_00015"], ["plre_00012"]])
+    rows = load_jsonl(exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+    rep.eq(g, "labels unchanged (confirmed 100/100, 30 YES)",
+           (sorted({r["label_status"] for r in rows}),
+            sum(1 for r in rows if r["gold"] == "YES")), (["confirmed"], 30))
+
+
 def novelty_checks(rep: Report, exp_dir: Path) -> None:
     """External baselines, noisy-extraction phase boundary, premature sensitivity,
     prospective failure mechanism, and the reinstatement-boundary theorem."""
@@ -1589,6 +1671,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         gate_sensitivity_checks(rep, exp_dir, ctx["pairs"])
         prospective_checks(rep, exp_dir, ctx["pairs"])
         new_analysis_checks(rep, exp_dir, ctx["pairs"])
+        primary_label_sensitivity_checks(rep, exp_dir)
         novelty_checks(rep, exp_dir)
         r3_checks(rep, exp_dir)
         extracted_status_checks(rep, exp_dir, ctx["pairs"])

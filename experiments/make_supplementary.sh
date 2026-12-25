@@ -95,6 +95,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'dispute_clustered_summary.*' 'support_gate_cv_summary.*' \
              'baselines_primary_summary.*' 'support_gate_sensitivity_summary.*' \
              'equivalence_tost_summary.*' 'prospective_label_sensitivity_summary.*' \
+             'primary_label_sensitivity_summary.*' \
              'gate_error_propagation_summary.*' \
              'external_baselines_summary.*' 'extraction_phase_summary.*' \
              'premature_sensitivity_summary.*' 'prospective_mechanism_summary.*' \

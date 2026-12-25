@@ -6,7 +6,7 @@ VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
 \subsection{Construction and Statistics}
 \label{sec:construction}
 
-The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025, manually screened for AI development, training, or deployment; it spans privacy, publicity, product-liability, and contract theories.
+The dataset compiles CourtListener/RECAP filings and legal-news signals from 2020 to December 2025, manually screened for AI development, training, or deployment.
 Table~\ref{tab:dataset} summarizes the 1{,}247 dockets; the top three defendants account for 41.3\%.
 
 \begin{table}[t]
@@ -35,7 +35,7 @@ Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defend
 
 An automated pre-labeler assigns a triage score from a keyword matrix (Table~\ref{tab:prelabel}, Appendix~\ref{app:triage}).
 Three legal research specialists review a stratified sample of 400 cases under a fixed guideline; the other 847 retain pre-labels (5\% spot-check: 91\% agreement; mean pairwise $\kappa=0.74$, Fleiss' $\kappa=0.72$; Appendix~\ref{app:triage}).
-Dataset-level claims use only the 400 human-adjudicated cases (not independent of the authors' institution) and are limited to small appendix studies (Appendix~\ref{app:triage}); VIGIL-Dataset is not used in the primary \plre{} experiments (\S\ref{sec:plre_recovery}) and is withheld until publication with the guidelines, splits and seeds; citator content is withheld for licensing (Appendix~\ref{app:availability}).
+Dataset-level claims use only the 400 human-adjudicated cases (not independent of the authors' institution) and are limited to small appendix studies (Appendix~\ref{app:triage}); VIGIL-Dataset is not used in the primary \plre{} experiments (\S\ref{sec:plre_recovery}) and is withheld until publication; citator content is withheld for licensing (Appendix~\ref{app:availability}).
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
@@ -50,7 +50,7 @@ The original 372-pair \plre{} file and predictions were lost on a failed disk; T
 \label{sec:audit_matrix}
 
 Table~\ref{tab:audit} separates what this release lets a reader verify from what is withheld or lost; the 100-pair set, its predictions and the 49-authority subgraph are released and re-derived by \texttt{reproduce\_vigil.py}.
-The headline extraction figures (0.80 gold-span, 0.81 citator) are \emph{not independently verifiable from this release}: spans, per-span predictions and citator content are withheld, and no annotator count, guideline or IAA is retained; only aggregate counts and Wilson intervals are released (Appendices~\ref{app:edge}, \ref{app:p2}).
+The headline extraction figures (0.80 gold-span, 0.81 citator) are \emph{not independently verifiable from this release}: spans, per-span predictions and citator content are withheld, and no annotator count, guideline or IAA is retained; only aggregate counts, Wilson intervals and the reconstructed confusion counts are released (Appendices~\ref{app:edge}, \ref{app:p2}).
 
 \begin{table}[t]
 \centering
@@ -62,8 +62,8 @@ The headline extraction figures (0.80 gold-span, 0.81 citator) are \emph{not ind
 Evidence (headline) & Verify & Limit \\
 \midrule
 100-pair set, labels, predictions, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); frozen prospective set & yes & released; re-derived by \texttt{reproduce\_vigil.py} \\
-600 gold spans (0.80): 7-row aggregate summary & no & spans and per-span predictions withheld; no annotator count, guideline or IAA $\Rightarrow$ not independently verifiable \\
-P2 citator (0.81): counts 129/156, 129/162, 7/156 & partial & only aggregate counts and Wilson intervals released; citator content, crosswalk withheld (licence) $\Rightarrow$ not independently verifiable \\
+600 gold spans (0.80): 7-row aggregate summary & no & aggregate P/R only; spans, per-span predictions and label record (annotators, guideline, IAA) withheld $\Rightarrow$ not independently verifiable \\
+P2 citator (0.81): counts 129/156, 129/162, 7/156; reconstructed relation confusion (Table~\ref{tab:p2_confusion}) & partial & aggregate counts, Wilson intervals and reconstructed confusion only; citator content, crosswalk withheld (licence) $\Rightarrow$ not independently verifiable \\
 Global graph (1{,}812/4{,}760), per-edge records; VIGIL-Dataset (1{,}247 dockets), guidelines & no & withheld to publication; only the 49-authority subgraph is released; VIGIL-Dataset not used in primary experiments \\
 372-pair file and predictions & no & lost on a failed disk (non-evidence) \\
 Multi-annotator labels (100-pair packet) & no & blank packet; 0 responses \\

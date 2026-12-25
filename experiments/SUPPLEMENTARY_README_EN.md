@@ -342,6 +342,7 @@ scripts/   run_plre_infer.py  run_b5_plre.py  compute_metrics.py
            analyze_temporal_controls.py  audit_artifact_availability.py
            analyze_baselines_primary.py  analyze_support_gate_sensitivity.py
            analyze_equivalence_tost.py  analyze_gate_error_propagation.py
+           analyze_primary_label_sensitivity.py
            analyze_prospective_label_sensitivity.py
            analyze_prospective_gate.py  build_prospective_candidates.py
            validate_prospective_candidates.py  verify_prospective_courtlistener.py
@@ -383,6 +384,7 @@ python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_se
 python scripts/analyze_equivalence_tost.py           # -> outputs/equivalence_tost_summary.* (post hoc TOST)
 python scripts/analyze_gate_error_propagation.py     # -> outputs/gate_error_propagation_summary.*
 python scripts/analyze_prospective_label_sensitivity.py # -> outputs/prospective_label_sensitivity_summary.*
+python scripts/analyze_primary_label_sensitivity.py     # -> outputs/primary_label_sensitivity_summary.*
 python reproduce_vigil.py --mode full   # verify manifest + all headline numbers (or --generate-derived)
 python reproduce_vigil.py --mode bare   # bare clone: manifest committed rows + data checks
 
@@ -445,6 +447,7 @@ seed, so the numbers can be checked without spending API budget:
 | `equivalence_tost_summary.md` / `.csv` / `.json` | `analyze_equivalence_tost.py`: post hoc TOST on the dispute-cluster bootstrap at declared margins (10,000 resamples, seed 20261224), 90%/95% intervals, smallest supported margin and normal-approximation power |
 | `gate_error_propagation_summary.md` / `.csv` / `.json` | `analyze_gate_error_propagation.py`: model-based P2 extraction-error propagation to the 100-pair gate removal decision (instance-independent and closing-edge-clustered; 10,000 draws) and two extended deterministic comparators (BM25×recency hybrid, date-then-BM25) |
 | `prospective_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_prospective_label_sensitivity.py`: post hoc label-uncertainty sensitivity of the prospective test (no label confirmed): single-label flips, exhaustive 2^12 helpful-subset enumeration and tipping points, most favourable relabeling, random label noise |
+| `primary_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_primary_label_sensitivity.py`: post hoc label-flip sensitivity of the primary 100-pair contrasts (no label changed): single-label flips, the 29 reviewer-note relabelings, uniform label noise and minimal targeted flips |
 | `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |

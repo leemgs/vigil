@@ -108,6 +108,15 @@ support, not legal advice.
   the announced prompt only within ±10 (p = 0.0098; smallest 8.5), the GPT-4o
   label display needs ±16.1 and Full vs. no gate ±9.2; approximate TOST power
   at ±5/±10 is 0.97/1.00, 0.67/1.00, 0.001/0.90 and 0.62/1.00.
+- **Label-flip sensitivity of the primary 100-pair results (Appendix L.10; §5.2).**
+  Post hoc and offline; no label is changed, confirmed or invented. Flipping
+  each of the 100 confirmed labels in turn leaves the matched-removal null
+  intact in 99/100 cases (the single exception, the stale-distractor YES pair
+  plre_00021, makes it significantly negative) and flipping all 29 noted pairs
+  keeps it (+0.005 [−0.014, +0.026]). The three cluster-CI exclusions are
+  conditional on the single-author label set: 5–6 single-label flips, or
+  relabeling the 29 noted pairs, remove them; uniform label-noise breakpoints
+  are 10% (announced prompt) and 20% (label display, Full vs. no gate).
 - **Retrieval-stage comparator audit (Appendix Q; §5.2).** A deterministic,
   model-free audit on the 100-pair candidate passages: the oracle validity
   interval clears 21/21 closed instances with 0 open false drops; the
@@ -264,6 +273,7 @@ python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustere
 python scripts/analyze_equivalence_tost.py      # Appendix K.9: post hoc TOST at declared margins (Table 47)
 python scripts/analyze_gate_error_propagation.py # Appendices D/Q: P2 error propagation + hybrid comparators
 python scripts/analyze_prospective_label_sensitivity.py # Appendix S: prospective label-uncertainty sensitivity
+python scripts/analyze_primary_label_sensitivity.py   # Appendix L.10: primary 100-pair label-flip sensitivity
 python scripts/analyze_external_baselines.py    # Appendix U: external/standard baselines on the 100 pairs
 python scripts/analyze_extraction_phase.py      # Appendix E: noisy-extraction phase boundary (error-injected simulation)
 python scripts/analyze_premature_sensitivity.py # Appendix W: released-vs-dated premature-closure sensitivity

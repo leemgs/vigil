@@ -1,5 +1,40 @@
 \appendix
 
+\section*{Claim--Evidence--Verification Summary}
+
+Table~\ref{tab:claimmap} maps each headline claim of the abstract and \S\ref{sec:introduction} to its evidence, whether it can be re-derived from this anonymous release alone, and the limit that remains.
+``Re-derivable'' means recomputed by \texttt{reproduce\_vigil.py} from the released 100-pair file, the 49-authority subgraph and the stored predictions; figures whose reference record is withheld or licensed are marked \emph{no} even when their aggregate counts are released.
+The verification audit matrix of the main text (Table~\ref{tab:audit}) is the short form of the same statement for the dataset and treatment layer.
+The four negative or null statements (matched removal, the failed pre-registered replication, the degraded extracted-status end-to-end run and the non-evidence 372-pair record) are as much a part of the claim list as the positive ones.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}p{4.3cm}p{3.3cm}p{1.25cm}p{6.5cm}@{}}
+\toprule
+Claim (abstract / \S1) & Evidence & Re-derivable & Limit \\
+\midrule
+Validity is relational: a date filter removes no closed passage; the oracle gate clears 21/21 (full Eq.~\eqref{eq:gate} gate 32/243). & Tables~\ref{tab:controlled}, \ref{tab:algebra_audit}, \ref{tab:fullint_metrics}; App.~\ref{app:algebra}, \ref{app:fullint} & yes & Released 49-authority subgraph at 26 query dates; one premature closure; 11 post-query passages \\
+Treatment extraction: micro-F1 0.80 on 600 gold spans, 0.81 against a citator; errors asymmetric (20.4\% missed, 4.5\% false actions). & Tables~\ref{tab:treatment}, \ref{tab:edge_extraction}, \ref{tab:p2_edge}, \ref{tab:p2_confusion}, \ref{tab:p2_closure}; App.~\ref{app:edge}, \ref{app:p2} & partial & Spans, per-span predictions and citator content withheld; no annotator count, guideline or IAA; only aggregate counts, Wilson intervals and the reconstructed confusion counts are released $\Rightarrow$ headline F1 not independently re-derivable \\
+Matched removal is null: $\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$; prompt-only fixes 1 / breaks 4 ($p=1.00$). & Tables~\ref{tab:controlled}, \ref{tab:inference}, \ref{tab:dispute}, \ref{tab:dc_main}, \ref{tab:label_flip_sensitivity}; App.~\ref{app:controlled}, \ref{app:label_flip} & yes & 100 pairs / 27 disputes; 80\%-power MDE 9--18 points, so ``no detected large gain'', not equivalence; label-robust (99/100 single-label flips and all-29 relabeling keep the null) \\
+Cluster 95\% CIs exclude zero for the announced prompt ($+0.052$), the GPT-4o label display ($-0.108$) and \sysname{} Full vs.\ no gate ($-0.057$); sign-flip $p$ 0.055, 0.094, 0.375; labels shift 16 vs.\ 3 ($p=0.004$). & Tables~\ref{tab:dc_main}, \ref{tab:inference}, \ref{tab:dispute}, \ref{tab:label_flip_sensitivity}; App.~\ref{app:label_flip} & yes & The three CI exclusions do not survive relabeling: 5--6/100 single-label flips or flipping the 29 noted pairs remove them (App.~\ref{app:label_flip}); prompt-bound and model-dependent (Gemini opposite sign) \\
+Pre-registered single-look support-gate test failed all four criteria ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); the post hoc gate ($+0.038$) is exploratory. & Tables~\ref{tab:prospective_result}, \ref{tab:support}; App.~\ref{app:channels}, \ref{app:prospective}, \ref{app:prospmech} & yes & Proposed labels; one 7B 4-bit model, seed 0; no closed distractors; the retrospective gate is in-sample and post hoc \\
+Extracted-status end-to-end: status accuracy 0.346; matched gate 0.793 vs.\ 0.855 ($\Delta$F1 $-0.0616$ $[-0.1077,-0.0230]$); expected F1 0.807--0.842 at P2 rates; a prompt-matched gate never overtakes the date filter. & Tables~\ref{tab:e2e}, \ref{tab:extracted_status}, \ref{tab:phase_boundary}, \ref{tab:p2_rate_bins}; App.~\ref{app:extracted}, \ref{app:phase}, \ref{app:p2rate} & yes & One 7B 4-bit model, seeds 0--1; degenerate extraction (lower bound only); evidence at full-extractor quality remains open \\
+Closure is non-monotonic (reinstatement boundary, Props.~\ref{prop:depth}--\ref{prop:reinst}); 0 reinstatement chains in 1,274 query-state rows; the 32-scenario simulation reinstates 21/21 when all five closing sources close. & Obs.~\ref{obs:nonmonotone}, Props.~\ref{prop:depth}--\ref{prop:reinst}; Tables~\ref{tab:algebra_audit}, \ref{tab:reinst_theory}; App.~\ref{app:algebra}, \ref{app:reinsttheory} & yes & Depth 1 everywhere (no observed chain, analytic); the global 1,812-node graph is withheld \\
+No training-free external baseline exceeds F1 0.533 (best: date-window BM25); a LODO logistic stack reaches 0.529 without and 0.657 with oracle-validity features. & Table~\ref{tab:ext_baselines}; App.~\ref{app:external} & yes & 100 pairs; the oracle-validity feature is not a deployable baseline \\
+The 372-pair pre-loss record is non-evidence (file and predictions lost on a failed disk). & Table~\ref{tab:plre}; App.~\ref{app:preloss} & no (lost) & Cannot be recomputed by any archive; no claim rests on it \\
+VIGIL-Dataset (1{,}247 dockets) and the global graph (1,812 nodes) are not used in the primary claims and are withheld until publication. & Tables~\ref{tab:dataset}, \ref{tab:availability}; App.~\ref{app:triage}, \ref{app:availability} & no (withheld) & Released with the dataset at publication; the primary benchmark reproduces without them \\
+All primary claims rest on 100 pairs, 30 positives and 27 disputes with author-confirmed labels (100/100; one author, 0 changed, 29 notes). & \S\ref{sec:plre_recovery}; App.~\ref{app:scope}, \ref{app:label_flip}, \ref{app:humanprotocol} & yes & Single-author labels; the 100-pair independent packet has 0 human responses (one blind annotator, 50-pair kit only) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Claim--evidence--verification summary: each headline claim, its evidence table, whether it can be re-derived from this anonymous release alone (\texttt{reproduce\_vigil.py}), and the limit that remains. ``Partial'': aggregate counts and the reconstructed confusion counts are released, but the reference record (spans, citator content, IAA) is withheld.}
+\label{tab:claimmap}
+\end{table*}
+
+\clearpage
 \section{Severity Triage and Report Quality}
 \label{app:triage}
 
@@ -192,6 +227,39 @@ Missed actions thus outnumber action-changing false alarms by 33 to 7.
 By relation, \textsc{Overrules} is strongest (gold-span and citator F1 0.85), \textsc{Supersedes} next (0.81 and 0.80), and material \textsc{Narrows} weakest (0.75 and 0.78; recall 0.71 and 0.77), so the lowest recall sits in the relation that only down-weights.
 Action dates err by a median of 18 days (mean 31, 90th percentile 74), and the resulting point-in-time validity accuracy is 0.88 (12\% error), inside the Proposition~\ref{prop:gate} bound evaluated at the P2 rates (20.4\% $+$ 4.5\% $=$ 24.9\%).
 A surface heuristic on the same 600 spans reaches negative-treatment F1 0.52 (P 0.71, R 0.41) against 0.80 for the extractor, recovering explicit \textsc{Overrules}/\textsc{Supersedes} mentions but little material \textsc{Narrows}.
+
+\paragraph{Relation confusion counts (reconstructed from the released aggregates).}
+Table~\ref{tab:p2_confusion} releases the relation-level confusion counts behind Table~\ref{tab:p2_edge} as a rearrangement of the aggregate counts already in \texttt{data/p2\_citator\_summary\_stats.csv} (no citator content, crosswalk or per-edge record is involved).
+The negative-treatment 2$\times$2 follows directly from the released counts: 129 matched of 156 predicted and 162 reference negatives gives 129 true positives, 27 relation-level false positives (156$-$129), 33 misses (162$-$129) and 211 true negatives out of the 400 sampled candidates (400$-$129$-$27$-$33); 7 of the 27 false positives change a closing or down-weighting action and 20 leave it unchanged.
+Per relation, the released recall fixes the missed counts uniquely as integers that sum to the micro total (\textsc{Overrules} 45/54, \textsc{Supersedes} 37/47, material \textsc{Narrows} 47/61; 45$+$37$+$47$=$129$; 9$+$10$+$14$=$33$), and the released precision fixes the predicted counts (52/45/59; false positives 7/8/12, sum 27), which reproduce the micro precision 129/156.
+These are the same numbers as Tables~\ref{tab:p2_edge} and~\ref{tab:p2_closure}, restated so a reader can see which relations the 20.4\% miss rate and the 4.5\% false-action rate come from; the reference record itself remains withheld (Appendix~\ref{app:availability}).
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Reference (citator) & Pred.\ neg. & Pred.\ other & Total & Recall \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(a) Negative-treatment relation, 400 sampled candidates}} \\
+Negative treatment & 129 & 33 & 162 & 0.80 \\
+Other (cautionary $+$ positive/neutral) & 27 & 211 & 238 & --- \\
+Total & 156 & 244 & 400 & \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(b) Per-relation reconstruction (integer back-calculation)}} \\
+\textsc{Overrules} & 45 & 9 & 54 & 0.83 \\
+\textsc{Supersedes} & 37 & 10 & 47 & 0.79 \\
+material \textsc{Narrows} & 47 & 14 & 61 & 0.77 \\
+\midrule
+Negative treatment (sum) & 129 & 33 & 162 & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{P2 confusion counts reconstructed from the released aggregate P/R counts (\texttt{data/p2\_citator\_summary\_stats.csv}); ``Pred.\ neg.'' is a predicted negative-treatment action, ``Pred.\ other'' its complement. The three relation rows sum to the micro row (129/156 predicted, 129/162 reference, 33 missed; predicted 52/45/59 with 7/8/12 relation-level false positives, sum 27). Of the 27 relation-level false positives, 7 change a closing or down-weighting action (4.5\%, 7/156) and 20 leave the action unchanged. No citator content is released.}
+\label{tab:p2_confusion}
+\end{table}
 
 \section{Edge-Error Propagation}
 \label{app:propagation}
@@ -479,6 +547,28 @@ Work over $v \in \mathcal{V}_t$, so $s_v \le t$. If $v$ is closed ($c_v(t)=1$) a
 
 \paragraph{Scope.}
 Both results are elementary and are stated to fix what a date or recency filter can and cannot do and to tie the gate's residual error to extraction recall; they are not learning-theoretic guarantees. They bound the validity of the evidence set, not downstream task accuracy: even a sound gate leaves the decision to the model and the surviving passages, which is why §\ref{sec:controlled} measures the prompt-matched removal contrast separately (including the five-model, four-family API cross-check, Appendix~\ref{app:crossmodel}, which reaches seven models and five families with the two open-weight 7B runs of Appendix~\ref{app:openweight}, and the 39/39 CourtListener bibliographic audit). Stale citations that enter through precedent chaining (\S\ref{sec:rag}) are outside the gate-only bound, which is why Table~\ref{tab:ablation} reports a nonzero rate even with gold edges.
+
+\paragraph{Tightness of the bound at the measured error rates.}
+Table~\ref{tab:propbound_empirical} evaluates the Proposition~\ref{prop:gate} bound $\mu_t+\varphi_t$ at the two measured extraction-error levels: the citator audit of Appendix~\ref{app:p2} (missed negative-treatment actions 33/162, action-changing false actions 7/156) and the open-weight extracted-status layer of Appendix~\ref{app:extracted} (5 of 21 oracle-closed instances not closed, 79 of 222 oracle non-closed instances closed).
+The bound holds in both cases and is roughly a factor of two loose: 24.9\% against an observed point-in-time validity error of 12\% (accuracy 0.88) at the P2 rates, and 59.4\% against a closed-vs.-not error of 84/243 $=$ 34.6\% at the extracted-status layer.
+It is tight only in the regime the oracle gate assumes --- closing-edge recall near 1 and false closures near 0 --- which is why the oracle gate of \S\ref{sec:controlled} is read as an upper bound and the extracted-status end-to-end run as a lower bound.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Error source & $\mu$ & $\varphi$ & Bound $\mu+\varphi$ & Observed error \\
+\midrule
+P2 citator (162 ref.\ neg., 156 pred.) & 33/162 & 7/156 & 24.9\% & 12\% (acc.\ 0.88) \\
+Extracted-status layer (243 instances) & 5/21 & 79/222 & 59.4\% & 84/243 = 34.6\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Proposition~\ref{prop:gate} bound at the measured extraction-error rates. $\mu$ = missed closing edges / missed negative-treatment actions; $\varphi$ = false closures / action-changing false actions. Observed error: point-in-time validity error 0.12 at P2; at the extracted-status layer the closed-vs.-not misclassification count 5 $+$ 79 $=$ 84 of 243 (which is also the 4-way exact agreement count of Table~\ref{tab:extracted_status}). Both bounds hold and are about a factor of two loose.}
+\label{tab:propbound_empirical}
+\end{table}
 
 \section{Stopping Rule, Calibration, and Backbones}
 \label{app:theory}
@@ -1706,6 +1796,77 @@ $r$ & $\Delta$acc & $e$ & $m_{\mathrm{req}}$ & $N_{\mathrm{req}}$ & disputes & c
 \label{tab:power_curve}
 \end{table}
 
+\subsection{Label-flip sensitivity of the primary 100-pair results}
+\label{app:label_flip}
+
+\path{scripts/analyze_primary_label_sensitivity.py} recomputes offline from the confirmed 100-pair file and the stored predictions (\path{outputs/primary_label_sensitivity_summary.md}, \path{.csv}, \path{.json}) how far the five primary contrasts of Table~\ref{tab:dc_main} depend on the author-confirmed labels.
+This is a sensitivity analysis of the existing labels only: no label is changed, confirmed or invented, and all 100 rows remain \texttt{label\_status} $=$ confirmed (30 YES / 70 NO).
+The 29 notes of the confirmation sheet (the \texttt{reviewer\_notes} column of \texttt{label\_review\_sheet.csv}) classify as 20 stale-distractor pairs (the top passage is closed or superseded; 6 YES, 14 NO), 8 pairs whose top passage is narrowed and 1 whose top passage is cautionary (all 9 gold NO).
+The dispute-level sign-flip $p$ and the pair-level exact McNemar $p$ are properties of the A/B predictions (YES/NO discordance) and do not change under relabeling; F1, $\Delta$F1, the cluster bootstrap interval and the gold-relative fixed/broken counts do.
+
+\paragraph{Matched removal is robust; the three cluster-CI exclusions are not.}
+Table~\ref{tab:label_flip_sensitivity} reports, for each contrast, the baseline, the range over the 100 single-label flips, four candidate relabelings (all 29 noted pairs, the 9 narrowed/cautionary pairs, the 20 stale distractors, all 100 labels), the uniform-noise breakpoint and the minimal targeted flips.
+The matched-removal null survives 99 of 100 single-label flips (range $-0.024$ to $+0.010$), flipping all 29 noted pairs ($+0.005$ $[-0.014,+0.026]$), the 9 narrowed/cautionary pairs, the 20 distractors and all 100 labels ($+0.002$ $[-0.017,+0.021]$), and it holds in at least 90\% of uniform label-noise draws at every rate up to 50\%; the single exception is the stale-distractor YES pair \texttt{plre\_00021}, whose flip makes the contrast significantly negative ($-0.024$ $[-0.052,-0.002]$).
+By contrast, the cluster-CI exclusion of the announced prompt ($+0.052$ $[+0.017,+0.093]$), the GPT-4o label display ($-0.108$ $[-0.168,-0.054]$) and \sysname{} Full vs.\ no gate ($-0.057$ $[-0.096,-0.022]$) survives 94/100, 100/100 and 95/100 single-label flips, and disappears when the 29 noted pairs are relabeled ($-0.003$, $+0.045$, $+0.027$; all three intervals include zero).
+Under uniform label noise the announced-prompt interval status holds in 78\% of draws at a 5\% flip rate and in 41\% at 10\%, the label display in 88\% at 10\% and 39\% at 20\%, and Full vs.\ no gate in 64\% at 10\% and 27\% at 20\% (Figure~\ref{fig:label_flip_noise}).
+A targeted worst-case search flips one pair to remove the announced-prompt and Full-vs.-no-gate exclusions (\texttt{plre\_00017}; \texttt{plre\_00015}) and two pairs for the label display (\texttt{plre\_00073}, \texttt{plre\_00094}); flipping all 100 labels reverses the sign of the last three contrasts.
+The prompt-only contrast stays null under every candidate relabeling, although flipping all 100 labels reverses its fixed/broken counts (4/1 against 1/4).
+The paper therefore reports the three cluster-CI exclusions as conditional on this single-author label set, and the matched-removal null as the label-robust result.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Contrast & Baseline $\Delta$F1 [95\% CI] & Single flips: range; \# changed & Flip 29 noted & Flip 9 narrow./caut. & Flip 20 distractors & Flip all 100 & Noise $\varepsilon_{50}$ & Min.\ flips \\
+\midrule
+Removal, matched (API pooled) & $-0.015$ $[-0.044,+0.009]$ & $-0.024$ to $+0.010$; 1/100 & $+0.005$ & $-0.014$ & $+0.006$ & $+0.002$ & $>0.50$ & 1 (\texttt{plre\_00021}) \\
+Gate-only prompt (API pooled) & $+0.052$ $[+0.017,+0.093]$ & $+0.022$ to $+0.072$; 6/100 & $-0.003^{*}$ & $+0.015^{*}$ & $+0.026^{*}$ & $-0.073^{*}$ & 0.10 & 1 (\texttt{plre\_00017}) \\
+Label display, GPT-4o & $-0.108$ $[-0.168,-0.054]$ & $-0.120$ to $-0.078$; 0/100 & $+0.045^{*}$ & $-0.051^{*}$ & $+0.007^{*}$ & $+0.126^{*}$ & 0.20 & 2 (\texttt{plre\_00073}, \texttt{plre\_00094}) \\
+\sysname{} Full vs.\ no gate, GPT-4o & $-0.057$ $[-0.096,-0.022]$ & $-0.083$ to $-0.028$; 5/100 & $+0.027^{*}$ & $-0.036$ & $+0.016^{*}$ & $+0.058^{*}$ & 0.20 & 1 (\texttt{plre\_00015}) \\
+Prompt only, fixed passages (GPT-4o s0) & $-0.043$ $[-0.112,+0.012]$ & $-0.071$ to $-0.013$; 1/100 & $-0.007$ & $-0.010$ & $-0.035$ & $+0.036$ & $>0.50$ & 1 (\texttt{plre\_00012}) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label-flip sensitivity of the primary 100-pair contrasts (\texttt{outputs/primary\_label\_sensitivity\_summary.csv}; 2{,}000 dispute-cluster resamples with the draws of Table~\ref{tab:dc_main}). ``Single flips'': range of $\Delta$F1 and number of the 100 single-label flips whose cluster-CI sign/exclusion status differs from the baseline. Candidate relabelings flip every pair in the set; $^{*}$ = the CI status differs from the baseline (the baseline CI includes zero, excludes zero positively, or excludes zero negatively). ``Noise $\varepsilon_{50}$'': first uniform label-flip rate at which the baseline CI status holds in fewer than half of 10{,}000 draws ($>0.50$ = never). ``Min.\ flips'': smallest number of targeted pair flips that changes the CI status (exhaustive over all 100 single flips and all 4{,}950 two-pair flips; the pair is the one that changes it). Sign-flip $p$ and pair-level McNemar $p$ are label-independent.}
+\label{tab:label_flip_sensitivity}
+\end{table*}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.93\columnwidth, height=5.4cm,
+  xmode=log,
+  xlabel={Uniform label-flip rate $\varepsilon$ (\%)},
+  ylabel={Share of draws keeping the baseline CI status},
+  xmin=0.9, xmax=55, ymin=0, ymax=1.05,
+  xtick={1,2,5,10,20,50}, xticklabels={1,2,5,10,20,50},
+  ytick={0,0.25,0.5,0.75,1},
+  legend style={at={(0.5,-0.46)}, anchor=north, legend columns=2,
+                font=\tiny, draw=none, fill=none, cells={anchor=west}},
+  grid=major, grid style={gray!25},
+  scaled ticks=false, tick label style={font=\tiny}, label style={font=\small},
+]
+\addplot+[mark=*, thick] coordinates {(1,0.989) (2,0.962) (5,0.784) (10,0.407) (20,0.108) (30,0.025) (40,0.004) (50,0.000)};
+\addlegendentry{Announced prompt (CI $>0$)}
+\addplot+[mark=square*, thick] coordinates {(1,1.000) (2,0.999) (5,0.988) (10,0.876) (20,0.392) (30,0.081) (40,0.008) (50,0.000)};
+\addlegendentry{Label display (CI $<0$)}
+\addplot+[mark=triangle*, thick] coordinates {(1,0.985) (2,0.961) (5,0.862) (10,0.637) (20,0.266) (30,0.099) (40,0.035) (50,0.009)};
+\addlegendentry{Full vs.\ no gate (CI $<0$)}
+\addplot+[mark=diamond*, thick] coordinates {(1,0.991) (2,0.978) (5,0.945) (10,0.908) (20,0.901) (30,0.910) (40,0.925) (50,0.940)};
+\addlegendentry{Matched removal (CI includes 0)}
+\addplot+[mark=o, thick] coordinates {(1,0.990) (2,0.981) (5,0.961) (10,0.935) (20,0.913) (30,0.929) (40,0.932) (50,0.938)};
+\addlegendentry{Prompt only (CI includes 0)}
+\addplot[dashed, black, forget plot] coordinates {(0.9,0.5) (55,0.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Uniform label noise: share of the 10{,}000 draws in which each contrast keeps its baseline cluster-CI status (positive exclusion, negative exclusion, or includes zero), against the independent flip rate $\varepsilon$ of the 100 confirmed labels (dashed line: one half). The two null contrasts (matched removal, prompt only) stay near 0.9 at every rate; the three CI-excluding contrasts cross one half at $\varepsilon$ = 10\% (announced prompt) and 20\% (label display, Full vs.\ no gate).}
+\label{fig:label_flip_noise}
+\end{figure}
+
 \subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
 \label{app:weighting}
 
@@ -2424,6 +2585,11 @@ Registry nodes / closed authorities & 49 / 9 \\
 Closing edges / sources / max closing-chain depth & 9 / 5 / 1 \\
 Grounded $=$ interval at the 26 query dates & yes \\
 Reinstatement chains & 0 \\
+Query-state rows ($49\times 26$) / rows with grounded $\ne$ interval & 1{,}274 / 0 \\
+Query-state rows closed at $t_q$ & 183 \\
+Rows whose closing-edge source is closed at $t_q$ & 0 \\
+Closing-edge instances active / inactive at $t_q$ & 183 / 0 \\
+Two-hop closing chains (max depth) & 0 (depth 1) \\
 Reinstatement exposure, partitioned by closer (Oracle/Andersen/Gonzalez/Fox/Intercept) & 21/21 (10/4/3/2/2; sums to 21) \\
 Single-source simulation reinstated (Oracle/Andersen/Gonzalez/Fox/Intercept) & 11/5/4/3/2 (overlapping; each incl.\ the premature instance) \\
 Passage instances / released closed & 243 / 21 \\
@@ -2441,6 +2607,13 @@ Reinstatement simulation ($2^5$ source-closure subsets) & 32 scenarios; 21/21 re
 \caption{Registry audit of the non-monotonic validity algebra (Appendix~\ref{app:algebra}); the 46-run consequence check uses the published predictions.}
 \label{tab:algebra_audit}
 \end{table}
+
+\paragraph{Closing-edge chain count over the 1{,}274 query-state rows.}
+The released 49-authority subgraph gives 49 authorities $\times$ 26 query dates $=$ 1{,}274 query-state rows (\texttt{data/authority\_query\_states.csv}).
+183 of the rows are closed at $t_q$; in all 183 the grounded state $\sigma_t(v)=\mathrm{closed}$ equals the interval closure (0 of 1,274 rows where grounded and interval closure disagree).
+No row has a closing-edge source that is itself closed at $t_q$: the five closing sources are open (or, for \texttt{d\_gonzalez\_2023}, cautionary) at every query date, and the 9 closing edges give 183 active closing-edge instances at $t_q$ and 0 inactive ones.
+The subgraph contains 0 two-hop closing triples $w\to u\to v$, so the maximum closing-chain depth is 1 and the boundary condition of Proposition~\ref{prop:reinst} is met in 0 of the 1,274 rows.
+This row-level count is the empirical side of Observation~\ref{obs:nonmonotone}: the released corpus never exhibits the two-hop chain the algebra is built for, which is why the reinstatement effect is measured only by the 32-scenario counterfactual of Table~\ref{tab:reinst_theory} (21/21 reopened when all five closing sources are closed).
 
 \paragraph{Reading: no actual reinstatement chain, dated closure 242/243.}
 Three facts must be read together. (i)~\emph{The registry has no actual reinstatement chain.} At the 26 query dates no closing-edge source is itself closed, so grounded validity equals the interval on all 243 passage instances and the maximum closing-chain depth is 1 (0 chains). Observation~\ref{obs:nonmonotone} is therefore analytic, and its empirical content is counterfactual: closing all five closing sources would reopen all 21 released-closed instances under grounded validity while the interval gate would keep them closed. The 21 partition by closing source as Oracle 10, Andersen 4, Gonzalez 3, Fox News 2, Intercept 2 (Table~\ref{tab:algebra_edges}; sum 21). In the single-source simulation (Table~\ref{tab:algebra_audit}; each source assumed closed in turn) the reinstated counts are Oracle 11, Andersen 5, Gonzalez 4, Fox News 3, Intercept 2: each adds the one premature instance, which the dated baseline already leaves open, to that source's dated-closed targets (Intercept's 2 $=$ 1 dated-closed target $+$ the premature instance), so these single-source counts overlap on that instance and sum to 25, not 21. (ii)~\emph{The released statuses are ex-post closures.} The undated (ex-post) closure reproduces all 243 released statuses; the dated closure matches 242/243. The single mismatch is one premature closure: \texttt{t\_rawstory\_2024b} in \texttt{plre\_00020} ($t_q=$ 2024-12-01) is released closed although its closing edge (\texttt{t\_intercept\_2025}) is dated 2025-02-20, 81 days after the query. On that pair 65 of the 66 stored runs answer NO (the only YES is GPT-OSS-20B \texttt{vigil\_no\_gate}), including every gated run, so the boundary case changes no decision. (iii)~\emph{Eleven post-query documents.} Eleven passage instances in 11 pairs have $s_v>t_q$ (all open); the full interval indicator $\mathbf{1}[s_v\le t_q<e_v]$ excludes them whereas the released harness does not, so an ex-ante interval gate would exclude 32 of 243 instances (21 closed $+$ 11 post-query) against 21 in the released gate. The date-filter condition removes exactly those 11 passages and agrees with no gate on all 11 pairs at both seeds, so this discrepancy changes no measured decision either.
@@ -3101,7 +3274,7 @@ Oracle validity interval (= gate only) & 21 & 20 & 0 & 0 & 0 & 100.0\% & 0.0\% \
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Retrieval-stage comparators on the 100-pair set (\texttt{outputs/baselines\_primary\_summary.csv}). Stale-elimination is the share of the 21 closed passage instances the selector removes; open false drop is the share of 179 open instances it wrongly removes; top-1 closed counts pairs whose top-ranked kept passage is closed. All selectors are deterministic; no accuracy claim is made here except for the stored conditions of Table~\ref{tab:baselines_stored}. The oracle row uses released registry statuses: 21/21 released-closed instances cleared (20/20 under dated closure, which excludes the one premature ex-post closure; Appendix~\ref{app:algebra}).}
+\caption{Retrieval-stage comparators on the 100-pair set (\texttt{outputs/baselines\_\allowbreak primary\_summary.csv}). Stale-elimination is the share of the 21 closed passage instances removed; open false drop is the share of 179 open instances wrongly removed; top-1 closed counts pairs whose top-ranked kept passage is closed. All selectors are deterministic; no accuracy claim is made here except for the stored conditions of Table~\ref{tab:baselines_stored}. The oracle row uses released registry statuses: 21/21 released-closed instances cleared (20/20 under dated closure, which excludes the one premature ex-post closure; Appendix~\ref{app:algebra}).}
 \label{tab:baselines_full}
 \end{table*}
 
