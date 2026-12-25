@@ -1367,7 +1367,7 @@ VIGIL Full vs.\ no gate, Gemini (2) & 200 & 7/16 & 0.093 & 0.44 [0.15, 1.12] & 1
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Stratified pooled paired tests on the primary 100-pair controlled benchmark (\texttt{outputs/inference\_summary.csv}). Reps: model--seed replications (100 pairs each; the GPT-OSS-20B replication has 39). $b$ = A YES/B NO, $c$ = A NO/B YES discordant pairs; OR $= b/c$ with Clopper--Pearson 95\% CI; fix/brk are gold-relative; $\Delta$F1 $=$ F1(A) $-$ F1(B) with stratified paired-bootstrap 95\% CI (pair-bootstrap, descriptive; primary inference is dispute-clustered, Table~\ref{tab:dc_main}). Contrasts: removal matched $=$ \texttt{gate\_only\_matched} vs.\ \texttt{vigil\_no\_gate}; gate-only prompt $=$ \texttt{gate\_only} vs.\ \texttt{vigil\_no\_gate}; prompt only $=$ \texttt{gate\_only\_matched} vs.\ \texttt{gate\_only}; label display $=$ \texttt{vigil\_full} vs.\ \texttt{gate\_only}.}
+\caption{Stratified pooled paired tests on the primary 100-pair controlled benchmark (\texttt{outputs/inference\_summary.csv}). Reps: model--seed replications (100 pairs each; the GPT-OSS-20B replication has 39). $b$ = A YES/B NO, $c$ = A NO/B YES discordant pairs; OR $= b/c$ with Clopper--Pearson 95\% CI; fix/brk are gold-relative; $\Delta$F1 $=$ F1(A) $-$ F1(B) with stratified paired-bootstrap 95\% CI (pair-bootstrap, descriptive; primary inference is dispute-clustered, Table~\ref{tab:dc_main}). Contrasts: removal matched $=$ \texttt{gate\_only\_matched} vs.\ \texttt{vigil\_no\_gate}; gate-only prompt $=$ \texttt{gate\_only} vs.\ \texttt{vigil\_no\_gate}; prompt only $=$ \texttt{gate\_only\_matched} vs.\ \texttt{gate\_only}; label display $=$ \texttt{vigil\_full} vs.\ \texttt{gate\_only}. Table~\ref{tab:dc_main} gives the dispute-cluster bootstrap on the same contrasts; intervals differ slightly (e.g., matched removal $-0.043$ vs.\ $-0.044$) because it resamples the 27 disputes, not pairs.}
 \label{tab:inference}
 \end{table}
 
@@ -2650,11 +2650,11 @@ Consequently, when no such chain exists, Eq.~\eqref{eq:end} is exact.
 ($\Rightarrow$) If grounded validity and the interval closure differ on $v$, the interval closure marks $v$ closed while the grounded recursion does not (an active closing edge is itself a closing edge with date $\le t$, so the opposite difference is impossible).
 Thus $v$ has an incoming closing edge $(u\to v)$ with date $\le t$, no active closing edge enters $v$, and $\sigma_t(u)=\mathrm{closed}$; hence $u$ has an incoming closing edge $(w\to u)$ with date $\le t$ and $\sigma_t(w)\neq\mathrm{closed}$, giving the two-edge chain with no other active closing edge entering $v$.\hfill$\square$
 
-\paragraph{Corollary 1 (Depth-1 invariant).}
+\paragraph{Corollary O.1 (Depth-1 invariant).}
 If no closing-edge source is itself a target of a closing edge (maximum closing-chain depth 1), grounded and interval closure coincide at every $t$.
 This holds for the released 49-authority subgraph: 9 closing edges from 5 sources, depth 1, 0 two-hop triples, 0 mismatches over the 26 query dates.
 
-\paragraph{Corollary 2 (Additive reinstatement exposure).}
+\paragraph{Corollary O.2 (Additive reinstatement exposure).}
 If each closed instance has a unique closing source, then with a subset $S$ of closing sources assumed closed, the number of reinstated passage instances is $r(S)=r_0+\sum_{u\in S}|D(u)|$, where $D(u)$ are the dated-closed instances closed by edges from $u$ and $r_0$ is the dated-baseline premature count; the effect is additive and monotone in $S$.
 On the released registry $r_0=1$ (\texttt{t\_rawstory\_2024b}), $|D|=$ Oracle 10, Andersen 4, Gonzalez 3, Fox News 2, Intercept 1, and the formula matches all $2^5=32$ scenarios with 0 monotonicity violations (Table~\ref{tab:reinst_theory}).
 
@@ -3026,7 +3026,7 @@ The supplement also commits the frozen prospective set (VIGIL-SUPPORT-GATE-PROSP
 The supplementary material includes the derived \path{data/plre_test_100.extracted_status.jsonl} (committed) and an open-weight 1{,}170-pair per-edge extraction with its derived statuses, Stage B predictions and summaries under \path{outputs/extracted_status/} in the supplement (Appendix~\ref{app:extracted}); this is a new extraction from non-oracle fields, not the withheld global-graph extractor.
 Reproducible boundary, in two parts: (i) the primary benchmark is reproducible from the committed 100-pair confirmed set, the 49-authority subgraph (49 nodes, 9 closing $+$ 3 weakening edges, 1,274 query-state rows, 27 disputes) and the stored predictions; (ii) the prospective set is reproducible from the committed candidate file, 30-authority registry, 28 dispute clusters, freeze manifest and the supplement predictions (Qwen2.5-7B-Instruct seed 0).
 Outside that boundary: VIGIL-Dataset (1{,}247 dockets, 8{,}934 documents), the global treatment graph (1{,}812 nodes, 4{,}760 edges) with per-edge extraction records, splits, annotation guidelines, and the 600 hand-labeled gold citation spans (no span table, annotator count, guideline file or IAA statistic is retained) are withheld at publication; the 372-pair test file and predictions are lost on a failed disk (Table~\ref{tab:plre}, not evidence); P2 citator content is never redistributed.
-\texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables.
+\texttt{reproduce\_vigil.py} is the one-command check: \texttt{--mode full} verifies the manifest hashes and re-derives and asserts every headline number from the stored predictions; \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists the output-backed tables (Table~\ref{tab:repro_scope} partitions what is covered).
 The error-anatomy, mechanism, label, matched-gate, cross-model, five-seed open-weight, channel, support-gate, dispute-clustered and power summaries (Appendices~\ref{app:controlled}--\ref{app:channels}) are re-derivable from the same predictions with the released offline scripts (\texttt{analyze\_*.py}).
 The numbers of Table~\ref{tab:plre} are not re-derivable from any release (\S\ref{sec:plre_recovery}).
 The dataset license and data governance are stated in the Ethical Considerations section; the labels of the 100-pair set are author-reviewed, and one blind annotator completed the 50-pair kit (\S\ref{sec:plre_recovery}, Appendix~\ref{app:blind}).
@@ -3079,6 +3079,28 @@ Commercial citator content (product name omitted for licensing) & never redistri
 \end{adjustbox}
 \caption{Artifact availability. ``committed'': in the git repository; ``supplement'': only in the anonymized supplementary archive (outputs/, git-ignored); ``at publication'': released with VIGIL-Dataset at publication; ``lost'': not recoverable; ``never redistributed'': withheld for licensing.}
 \label{tab:availability}
+\end{table}
+
+Table~\ref{tab:repro_scope} separates the two provenance levels behind the reported numbers: what \texttt{reproduce\_vigil.py --mode full} re-derives and asserts from the stored predictions (468 checks), and what is only SHA-256-checked in the manifest and therefore requires re-running the named offline script on the same predictions.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.64\columnwidth}@{}}
+\toprule
+Scope & What reproduction takes \\
+\midrule
+Re-derived and asserted by \texttt{reproduce\_\allowbreak vigil.py} \texttt{--mode} \texttt{full} (468 checks) from the stored predictions and summaries & primary benchmark (Table~\ref{tab:controlled}), paired and dispute-clustered inference, MDE and TOST (Tables~\ref{tab:inference}, \ref{tab:dc_main}, \ref{tab:mde_design}, \ref{tab:tost}), primary and prospective label-flip sensitivity (Table~\ref{tab:label_flip_sensitivity}; Appendix~\ref{app:prospective}), support gate and sensitivity, generalization (LOAO/LODO), cross-model files, five-seed open-weight runs, extracted-status end-to-end run, prospective single look and failure mechanism, external baselines, phase boundary, premature and full-interval gate, reinstatement theory, data/graph and authority-evidence checks \\
+Hashed in the manifest only; re-run the named offline script on the stored predictions & \texttt{analyze\_\allowbreak power\_\allowbreak curve.py} (Table~\ref{tab:power_curve}); \texttt{analyze\_\allowbreak p2\_\allowbreak rate\_\allowbreak bins.py} (Table~\ref{tab:p2_rate_bins}); \texttt{analyze\_\allowbreak channel\_\allowbreak decomposition.py}, \texttt{analyze\_\allowbreak mechanism.py}, \texttt{analyze\_\allowbreak temporal\_\allowbreak controls.py}, \texttt{analyze\_\allowbreak weighting\_\allowbreak paths.py}, \texttt{analyze\_\allowbreak validity\_\allowbreak algebra.py}, \texttt{analyze\_\allowbreak loao\_\allowbreak instability.py}, \texttt{analyze\_\allowbreak defendant\_\allowbreak complexity.py} \\
+New model condition or seed & re-run the LLM harness (new calls; no stored prediction exists) \\
+Withheld or lost; not re-derivable from any release & 600 gold spans (0.80), P2 citator content (0.81), VIGIL-Dataset (1{,}247 dockets), global graph (1{,}812/4{,}760), 372-pair pre-loss record \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Provenance of the reported analyses: what \texttt{reproduce\_vigil.py} re-derives or asserts from the stored predictions and summaries alone, what requires re-running a released offline script (its summary is SHA-256-checked by the manifest, but its values are not asserted by \texttt{reproduce\_vigil.py}), and what only a new model run or the withheld record could supply.}
+\label{tab:repro_scope}
 \end{table}
 
 \subsection{Release-Package Audit}

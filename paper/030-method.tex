@@ -25,14 +25,13 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 &\cdot w(\mathrm{treat}(v, t_q)).
 \end{aligned}
 \end{equation}
-The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary (weak negative treatment without closure) 0.75, material \textsc{Narrows} 0.50; closed authorities are excluded.
-In the primary experiment (\S\ref{sec:controlled}), $w(\cdot)$ is replaced by prompt-level status labels.
+where $\mathrm{treat}(v,t_q)$ is $v$'s treatment status at $t_q$ (open, cautionary, material \textsc{Narrows}, or closed).
+The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary (weak negative treatment without closure) 0.75, material \textsc{Narrows} 0.50; closed authorities are excluded, and the primary experiment (\S\ref{sec:controlled}) replaces $w(\cdot)$ with prompt-level status labels.
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
 Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded; spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}).
-Neither figure is independently verifiable from this release (spans, per-span predictions and citator content withheld; Table~\ref{tab:audit}).
-Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%), so closing-edge recall dominates interval quality.
+Neither figure is independently verifiable (Table~\ref{tab:audit}); its errors are asymmetric (20.4\% missed, 4.5\% false actions), so closing-edge recall dominates interval quality.
 
 \begin{table}[t]
 \centering
@@ -47,7 +46,9 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in Appendix~\ref{app:edge}). P2 95\% Wilson intervals (156 predicted, 162 reference positives; indicative, stratified sample): P [0.76, 0.88], R [0.73, 0.85]; $^{\dagger}$per-span predictions for the 600 gold spans are withheld, so their interval cannot be recomputed (Appendix~\ref{app:edge}).}
+\par\vspace{1pt}
+{\footnotesize $^{\dagger}$95\% CI not recomputable: per-span predictions for the 600 gold spans are withheld (Appendix~\ref{app:edge}).}
+\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in Appendix~\ref{app:edge}). P2 95\% Wilson intervals (156 predicted, 162 reference positives; indicative, stratified sample): P [0.76, 0.88], R [0.73, 0.85].}
 \label{tab:treatment}
 \end{table}
 
@@ -82,7 +83,7 @@ A prompt label keeps $v$ and adds $\ell(v)$, which reports the graph, not entail
 
 \paragraph{Support gate.}
 Surviving passages can still be narrowed or cautionary.
-Since a positive \plre{} pair needs an operative authority that establishes exposure, with $\hat{S}(x)$ the authorities the decision rule cites,
+Since a positive \plre{} pair needs an operative authority that establishes exposure, with $x$ the input pair (its prompt and surviving passages), $\hat{S}(x)$ the authorities the decision rule cites for $x$, and $\sigma_{t_q}(v)$ the grounded validity at $t_q$ (\S\ref{sec:problem}),
 \begin{equation}
 \label{eq:support}
 \begin{aligned}
