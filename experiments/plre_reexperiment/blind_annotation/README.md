@@ -85,5 +85,4 @@ majority label matches gold, and an exact two-sided dispute-level sign test.
 Blank or invalid labels are skipped and listed in the JSON report.
 
 To ship the kit to an annotator, copy `blind_50_annotator.csv` out of the
-repository (for this round: `/workspace/downloads/vigil-blind-50.csv`). Never
-send `blind_50_key.json`.
+repository. Never send `blind_50_key.json`.
