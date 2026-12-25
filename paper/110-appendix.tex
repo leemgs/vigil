@@ -430,7 +430,7 @@ Termination and the conformal calibration of $\tau$ are in Appendix~\ref{app:the
 \label{sec:agent}
 
 The four specialized agents and the central Goal Checker run until $\mathcal{G}$ holds or $T_{\max}$ is reached (hyperparameters in Appendix~\ref{app:repro}).
-The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to a risk taxonomy (Training Data, Output Reproduction, API Misuse, Model Weights); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
+The Planner decomposes unmet sub-goals into retrieval/analysis sub-tasks; the Retriever reformulates queries via legal entity expansion when $\mathcal{G}_{\mathrm{evidence}}$ is unmet; the Analyzer scores each retrieved document against $P$, clusters evidence, and maps clusters to the benchmark's five risk archetypes (training-data ingestion, output reproduction, model-weight release, deployment/product liability, privacy/publicity); the Goal Checker evaluates $\mathcal{G}(R_t)$ after each pass and returns machine-readable residuals, which the Planner turns into expanded entity/date/theory queries; the Reporter assembles the risk register, per-risk evidence with citations, and mitigation guidance.
 
 \section{Proofs of Propositions~\ref{prop:local} and~\ref{prop:gate}}
 \label{app:prop}
@@ -1932,7 +1932,7 @@ Authority shown & Status & Pairs (top-3 / other) & $b$ top-3 & $c$ top-3 & Pairs
 \subsection{Blind annotation score (50-pair kit)}
 \label{app:blind}
 
-The 50-pair kit is stratified 10 pairs per archetype (3 YES / 7 NO in each; 15 YES / 35 NO overall), with 12 stale-authority distractors and 20 disputes.
+The 50-pair kit is a stratified half of the same 100 pairs (10 pairs per archetype: 3 YES / 7 NO in each; 15 YES / 35 NO overall; 12 stale-authority distractors; 20 disputes), exported separately from the 100-pair packet (Appendix~\ref{app:humanprotocol}).
 The annotator received only the blinded CSV: IDs \texttt{VGL-001}--\texttt{VGL-050}, shuffled precedents relabeled \texttt{[P1]}\dots, and no gold label, rationale, validity status, archetype, dispute or pair id.
 One blind annotator completed all 50 rows; the returned file was scored against the private key with \texttt{blind\_annotation\_kit.py score} (\texttt{blind\_50\_score.json}/\texttt{.md}).
 
@@ -2099,7 +2099,7 @@ On seed 0, Mistral-7B agrees with GPT-4o on 0.57--0.70 of decisions ($\kappa$ 0.
 
 \paragraph{Protocol and provenance.}
 The run is pre-registered in two frozen protocols: an initial protocol for a paid GPT-4o/Gemini extraction (\path{extracted_status_protocol.md}) and the executed open-weight protocol (\path{extracted_status_protocol_openweight.md}; frozen hashes in \path{extracted_status_LOCK_openweight.sha256}).
-Stage A re-extracts treatment relations for all $49\times48-12=1{,}170$ ordered authority pairs with $\mathrm{date}(u)>\mathrm{date}(v)$ from the four non-oracle registry fields only (case name, court, decision date, holding); \texttt{validity\_status}, \texttt{treatment\_note}, \texttt{verification}, the graph, interval and query-state tables, and all passage/query labels are masked.
+Stage A re-extracts treatment relations for all $\binom{49}{2}-6=1{,}170$ ordered authority pairs with $\mathrm{date}(u)>\mathrm{date}(v)$ (49 authorities give 1{,}176 unordered pairs; the 6 pairs that share a decision date are excluded) from the four non-oracle registry fields only (case name, court, decision date, holding); \texttt{validity\_status}, \texttt{treatment\_note}, \texttt{verification}, the graph, interval and query-state tables, and all passage/query labels are masked.
 The primary model is the open-weight \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, free Kaggle T4$\times$2; greedy decoding for extraction; $T{=}0.2$, top-$p{=}0.9$, seeds 0--1 for the classifier); \texttt{Mistral-7B-Instruct-v0.3} (same setting) is the replication; these are the models and decoding of the stored open-weight oracle runs (Appendices~\ref{app:openweight}--\ref{app:openweight_mistral}).
 The paid GPT-4o/Gemini protocol (through OpenRouter) was blocked at authentication (HTTP 401 before any inference; zero spend) and was not executed; the executed open-weight protocol keeps the extraction prompt, masking, derivation rules and hypotheses unchanged. Every result here is \emph{open-weight (non-commercial)}, not GPT-4o and not Gemini.
 The frozen status rule maps \textsc{reverses}/\textsc{vacates}/\textsc{supersedes}/\textsc{not\_followed} to a closing edge, \textsc{narrows} to a narrowing edge and \textsc{distinguishes} to a cautionary edge; the edge date is \texttt{action\_date} when it is a valid date and the source decision date otherwise; a decided target at $t_q$ is closed if any closing edge has date $\le t_q$, else narrowed if any narrowing edge does, else cautionary if any cautionary edge does, else open (an undecided target is open).
@@ -2861,6 +2861,7 @@ Independent multi-annotator labels & absent & requires human responses (packet h
 
 \paragraph{Status.}
 All labels of the primary $100$-pair benchmark were proposed and confirmed by the authors ($100/100$; human-only but author-reviewed, not independent adjudication), and one blind annotator labeled the released $50$-pair kit from the blinded case text alone (accuracy $0.980$, $\kappa=0.953$; App.~\ref{app:blind}).
+The $50$-pair kit is a separate export of a stratified half of the same 100 pairs (10 per archetype, with its own \texttt{VGL-001}--\texttt{VGL-050} IDs); the $100$-pair packet described next is the full export (\texttt{VGL-001}--\texttt{VGL-100}) prepared for independent multi-annotator collection.
 To integrate an independent multi-annotator human evaluation without inventing any result, we prepared and froze a $100$-pair blind adjudication packet (\texttt{VGL-001}--\texttt{VGL-100}) with all response columns empty; the four blank blind files (cases CSV/XLSX, response template, guidelines) are committed under \path{human_eval_packet_100/} and bundled in this anonymous supplement, with the private key excluded.
 At the time of writing \textbf{zero independent human responses have been collected} for this packet: it is pre-registered for collection before camera-ready, and no human accuracy, agreement or adjudicated label from it is reported here.
 The author-confirmed $100/100$ labels and the single $50$-pair blind check are not replaced by, or counted as, the independent multi-annotator adjudication.

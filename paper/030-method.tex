@@ -59,14 +59,14 @@ The graph has 1{,}812 nodes and 4{,}760 edges; low-confidence negative edges go 
 
 Given a product spec $P$ with attributes $\{p_1,\ldots,p_m\}$, a legal-risk theory $T_j$, and a query date $t_q$, \plre{} predicts
 \begin{equation}
-y_{ij} = \mathbf{1}[P, p_i, \mathcal{P}_{t_q} \models T_j].
+y_{ij} = \mathbf{1}[p_i, \mathcal{P}_{t_q} \models T_j].
 \end{equation}
 A pair $(p_i,T_j)$ enters the risk register only when the entailment score exceeds the validation threshold and its top supporting precedents are valid at $t_q$; validity enters either as a retrieval-time gate that removes every $v$ with $t_q \ge e_v(t_q)$ before scoring (Eq.~\ref{eq:gate}), or as a prompt-level label that keeps $v$ and displays its status.
 
 \begin{observation}[Status-label non-identifiability]
 \label{obs:labels}
 Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
-Status is a function of the treatment graph at $t_q$, not of the entailment relation between $P$ and $T_j$: $\ell$ is constant when all surviving passages are open, so a decision change is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
+Status is a function of the treatment graph at $t_q$, not of the entailment relation between $p_i$ and $T_j$: $\ell$ is constant when all surviving passages are open, so a decision change is framing rather than differential evidence; in general $\ell(v)$ reports graph state, not entailment.
 This motivates holding the prompt fixed when measuring removal.
 \end{observation}
 

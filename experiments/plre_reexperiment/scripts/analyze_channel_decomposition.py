@@ -15,7 +15,7 @@ the identity
 
 holds exactly for any statistic phi (the terms telescope).  Each term is a
 ceteris-paribus counterfactual: removal changes only the evidence set under
-the unannounced prompt; announcement changes only the prompt at fixed
+the matched prompt; announcement changes only the prompt at fixed
 passages (removal already applied); label display changes only the label
 tokens and their prompt sentence at fixed passages.  The three terms are
 paired contrasts on the same pairs, so each comes with an exact McNemar test,
@@ -46,7 +46,7 @@ import analyze_inference as ai
 CONDS = ("vigil_full", "gate_only", "gate_only_matched", "vigil_no_gate")
 CHANNELS = (
     ("removal", "gate_only_matched", "vigil_no_gate",
-     "removal, unannounced prompt (closed dropped)"),
+     "removal, matched prompt (closed dropped)"),
     ("announcement", "gate_only", "gate_only_matched",
      "announcement (same passages, no-gate prompt vs. gate-only prompt)"),
     ("label_display", "vigil_full", "gate_only",
