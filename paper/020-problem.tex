@@ -56,8 +56,8 @@ These bounds concern evidence validity, not accuracy: gold-span recall is 0.77 (
 
 \paragraph{Non-monotonic closure.}
 Eq.~\eqref{eq:end} makes closure absorbing.
-Since a closing edge $(u \to v, \tau, r)$ is supplied by a decision $u$ that can itself be closed, call the edge \emph{active at $t$} iff $\tau \le t$ and $u$ is not closed at $t$, and define \emph{grounded} validity $\sigma_t(v) \in \{\mathrm{open}, \mathrm{weakened}, \mathrm{closed}\}$ in decreasing decision-date order: closed iff an active closing edge enters $v$; weakened iff an active weakening edge enters $v$; open otherwise.
-Recursion is well founded (edge dates decrease along a path) and states alternate along a closing chain, so invalidity is not transitive.
+Since a closing edge is supplied by a decision $u$ that can itself be closed, call the edge \emph{active at $t$} iff $\tau \le t$ and $u$ is not closed at $t$, and define \emph{grounded} validity $\sigma_t(v)$ in decreasing decision-date order: closed iff an active closing edge enters $v$, weakened iff an active weakening edge does, open otherwise.
+Recursion is well founded and states alternate along a closing chain, so invalidity is not transitive.
 
 \begin{observation}[Supersession can itself be superseded]
 \label{obs:nonmonotone}

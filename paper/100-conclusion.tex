@@ -1,8 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and can be reopened only when its closer is closed (Observation~\ref{obs:nonmonotone}; Proposition~\ref{prop:reinst}).
-On the 100-pair benchmark (27 disputes, 30 positives, author-confirmed labels), the prompt-matched control detects no large removal gain; the gate-only advantage is not reproduced under the matched prompt (0.853 vs.\ 0.857, seed-0 exact $p=0.50$; at fixed passages 1 fixed / 4 broken, $p=1.00$); \sysname{} Full (0.806) is below no gate (0.857) by the dispute-cluster CI, though not by the dispute sign-flip test (pair $p=0.302$; sign-flip $p=0.375$, $D=5$): a negative result.
-The exploratory support gate ($+0.038$ post hoc; 258 gold-NO flips) failed its pre-registered replication ($\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention) through a status-semantics mismatch (all 81 flips narrowed-only).
-No training-free external baseline exceeds F1 0.533; only the oracle gate clears all 21 released-closed instances with no open false drop (Appendix~\ref{app:external}).
-Validity belongs on the case graph, not a prompt label; the open-weight extracted-status run is degenerate (Appendix~\ref{app:extracted}), leaving paid-model testing open.
+We introduced \plre{} and \sysname{}: a precedent's validity is written later, not in its date, and reopens only when its closer is closed (Observation~\ref{obs:nonmonotone}; Proposition~\ref{prop:reinst}).
+On the 100-pair benchmark, the prompt-matched control detects no large removal gain (matched removal 0.853 vs.\ no gate 0.857; exact $p=0.50$); \sysname{} Full (0.806) is below no gate (0.857) by the dispute-cluster CI but not the sign-flip test ($p=0.375$, $D=5$).
+With an extracted open-weight status layer the matched gate falls below no gate (status accuracy 0.346; $\Delta$F1 $-0.062$).
+Validity belongs on the case graph, not a prompt label.

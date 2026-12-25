@@ -9,7 +9,7 @@
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
 
-\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings); \textbf{embedding} uses a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker (highest Recall@10 on a 200-pair development set: 0.84 vs.\ 0.81 and 0.79; Appendix~\ref{app:ablations}); \textbf{precedent chaining} appends a referenced prior opinion as secondary context and queries the graph for later treatment.
+\textbf{Chunking} splits documents at structural boundaries (claims, ``WHEREFORE'' clauses, headings); \textbf{embedding} uses a hybrid BM25~\citep{robertson2009bm25} + neural re-ranker (best Recall@10 on a 200-pair development set; Appendix~\ref{app:ablations}); \textbf{precedent chaining} appends a referenced prior opinion as secondary context and queries the graph for later treatment.
 
 \subsection{Temporal Precedent Graph}
 \label{sec:temporal}
@@ -25,12 +25,13 @@ Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 &\cdot w(\mathrm{treat}(v, t_q)).
 \end{aligned}
 \end{equation}
-The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary ones (weak negative treatment without closure) 0.75, and material \textsc{Narrows} 0.50; closed authorities are excluded by the indicator.
+The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary (weak negative treatment without closure) 0.75, material \textsc{Narrows} 0.50; closed authorities are excluded.
 In the primary experiment (\S\ref{sec:controlled}), $w(\cdot)$ is replaced by prompt-level status labels.
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
 Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (annotation team, disagreements adjudicated; no annotator count, guideline or IAA is recorded; spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}).
+Neither figure is independently verifiable from this release (spans, per-span predictions and citator content withheld; Table~\ref{tab:audit}).
 Its errors are asymmetric (missed negative actions 20.4\% against false actions 4.5\%), so closing-edge recall dominates interval quality.
 
 \begin{table}[t]

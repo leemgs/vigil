@@ -368,6 +368,35 @@ A prompt-matched validity gate has no extraction-quality threshold at which it s
 The positive channel is prompt announcement; at the measured extractor rates that channel's lead survives only while false-closure damage stays below $\approx0.27$ and the false-closure rate below $\approx0.050$, both close to the measured P2 values (0.238 and 0.0449).
 This remains a calibrated propagation model, not a measurement of an extracted-status end-to-end LLM run; the actual extracted-status end-to-end run is the degenerate open-weight run of Appendix~\ref{app:extracted}.
 
+\subsection{Expected Performance Across the Protocol P2 Error-Rate Interval}
+\label{app:p2rate}
+
+\path{scripts/analyze_p2_rate_bins.py} (\path{outputs/p2_rate_bins_summary.*}) propagates the sampling interval of the measured Protocol~P2 rates through the same exact expected-confusion evaluator (Appendix~\ref{app:noisysens}; no model call, no new annotation).
+The measured counts are 33 missed negative-treatment actions of 162 reference positives (miss rate 20.4\%, Wilson 95\% CI [14.9\%, 27.2\%]; closing recall $s$ 0.796 [0.728, 0.851]) and 7 action-changing false actions of 156 predicted (4.5\% [2.2\%, 9.0\%]).
+The recall interval alone moves the expected F1 at $\delta=0$ from 0.8536 to 0.8541 and at $\delta=0.238$ from 0.8296 to 0.8302, while the false-closure interval moves it at $\delta=0.238$ from 0.8071 to 0.8419 (Table~\ref{tab:p2_rate_bins}).
+Across the 3$\times$3 interval grid every cell stays below no gate (0.857) and the date filter (0.870) at $\delta=0.238$, and a prompt-matched gate never overtakes either.
+With the measured announcement channel ($\Delta_{\mathrm{ann}}=+0.0426$), the announced counterfactual overtakes the date filter in 6/9 cells (all at $f\le0.045$; needed $\alpha^*$ 0.64--0.66 at $f=0.022$, 0.93--0.94 at $f=0.045$, 1.45--1.47 at $f=0.090$) and fails at the upper false-closure bound.
+The reading of Appendix~\ref{app:noisysens} is therefore unchanged inside the P2 sampling interval: the oracle remains the upper bound, and the false-closure rate is the error channel that drives the downward spread.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$f \backslash s$ & .728 & .796 (P2) & .851 \\
+\midrule
+.022 & .8422 & .8419 & .8417 \\
+.045 (P2) & .8302 & .8299 & .8296 \\
+.090 & .8077 & .8073 & .8071 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Exact expected F1 at $\delta=0.238$ over the Wilson 95\% intervals of the Protocol~P2 closing recall $s$ and action-changing false-closure rate $f$ (columns = recall interval low / P2 point / high; rows = false-closure interval low / P2 point / high). Source: \texttt{scripts/analyze\_p2\_rate\_bins.py}; references: no gate 0.8571, date filter 0.8696. Simulation only, not an extracted-status LLM run.}
+\label{tab:p2_rate_bins}
+\end{table}
+
 \section{Agentic-Loop and Retriever Ablations}
 \label{app:ablations}
 
@@ -555,7 +584,10 @@ The controller and Analyzer use GPT-4o (\texttt{gpt-4o-2024-08-06}) at temperatu
 The open-weights run uses Llama-3.1-70B (70B parameters) with \texttt{bge-large}, and the retriever comparison uses LegalBERT fine-tuned on RECAP text.
 Llama-3.3-70B-Instruct was not executed (40\,GB for 4-bit weights, gated repository; only two 15.6\,GB T4 GPUs available).
 Each case takes 2.4 loop iterations on average (at most $T_{\max} = 5$), and test-set evaluations use five runs.
-The package requirements of the supplementary evaluation scripts are listed in their dependency file, and the exact versions used for the primary controlled benchmark runs (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0) are pinned in \texttt{requirements-lock.txt}.
+The package requirements of the supplementary evaluation scripts are listed in their dependency file, and the exact versions used for the primary controlled benchmark runs (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0; runs dated 2026-12-16) are pinned in \texttt{requirements-lock.txt}.
+The offline reproduction environment of the verification run (2026-12-25; Python 3.12.16; numpy 2.5.4, pytest 9.2.0, iniconfig 2.3.1, packaging 26.3, pluggy 1.7.0, Pygments 2.21.0) is recorded from \texttt{pip freeze} in \texttt{verification\_environment.txt}; the offline scripts and tests import only the standard library, numpy and pytest.
+Model identifiers and run dates are recorded as the endpoints reported them: \texttt{gpt-4o-2024-08-06} (primary controlled benchmark, 2026-12-16); \texttt{gemini-3.5-flash-lite}, \texttt{openai/gpt-oss-20b}, \texttt{openai/gpt-oss-120b} and \texttt{qwen/qwen3.8-27b} (cross-model runs, 2026-12-18; no snapshot suffix recorded); the prospective single look (Qwen2.5-7B-Instruct, 2026-12-23) and the extracted-status runs (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3, 2026-12-25).
+The original pipeline's hybrid re-ranker, embedding, LegalBERT and conformal-calibration packages are not in the repository and their versions are not recorded.
 The supplementary archive also ships \texttt{reproduce\_vigil.py}: \texttt{--mode full} verifies every manifest checksum and re-derives and asserts the headline numbers from the stored predictions, while \texttt{--mode bare} verifies the committed manifest and data/graph checks without \texttt{outputs/} and lists which tables need the archive.
 
 \paragraph{Report ratings.}
@@ -1625,6 +1657,47 @@ Mistral-7B (5 seeds) & Label display & 61 & 0.74 & 0.36 ($+0.029$, $+4.4$ pp) & 
 \caption{Plug-in MDE for the observed contrasts: the observed discordant pairs $m$ are fixed and the observed accuracy effect $|e|$ = $|$fixed $-$ broken$|/m$ is shown for reference; pair and cluster MDE $e$ with the mean $\Delta$F1 and $\Delta$accuracy of the simulated replicates at that $e$. $>1.0$: even $e=1$ does not reach 80\% power. The conditional power conditions on the observed $m$ (a plug-in estimate from the same 100 pairs).}
 \label{tab:mde_plug}
 \end{table*}
+
+\paragraph{Required sample size and power curve.}
+\path{scripts/analyze_power_curve.py} (\path{outputs/power_curve_summary.*}) turns the same conditional power calculation into a sample-size question (design only: the released 100-pair file and stored predictions; no model call or annotation).
+It repeats the observed 27-cluster allocation $k$ times ($N=100k$ pairs, $D=27k$ disputes), places $m=\mathrm{round}(rN)$ discordant pairs uniformly at random (same seed rule as Table~\ref{tab:mde_design}), and computes pair-level exact-McNemar power (600 replicates) and dispute-level sign-flip power (400 random sign flips).
+Table~\ref{tab:power_curve} gives the required $N$ at 80\% power by accuracy effect $\Delta\mathrm{acc}=100\,er$ and discordance rate $r$.
+At 20\% discordance a 3/5/8/10/15-point accuracy difference needs about 1{,}800/700/300/200/100 pairs (486/189/81/54/27 disputes, pair-level exact; cluster simulation 2{,}000/700/400/200/100 pairs); at 10\% discordance a 5-point effect needs 400 pairs and at 30\% 1{,}000 pairs.
+The analytic discordant count $m_{\mathrm{req}}$ (exact unconditional power of the two-sided exact McNemar test, no simulation) is 359 at $e=0.15$ (3 points at 20\%), 130 at $e=0.25$, 49 at $e=0.40$ and 15 at $e=0.75$; the conditional and unconditional pair-level powers agree closely, while the cluster test needs the same $N$ or one grid step more.
+The current design ($N=100$, $m=20$) is therefore powered for effects of about 15 points or more, consistent with the design-level MDE of 9--18 points (Table~\ref{tab:mde_design}); detecting a 5-point accuracy difference would require about seven times the present benchmark, and a 3-point difference about 18 times.
+\path{outputs/power_curve_summary.md} also tabulates the full power curve along $N\in\{100,\dots,3{,}000\}$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}ccrcccc@{}}
+\toprule
+$r$ & $\Delta$acc & $e$ & $m_{\mathrm{req}}$ & $N_{\mathrm{req}}$ & disputes & cluster $N_{\mathrm{req}}$ (disputes) \\
+\midrule
+.10 & 3 & .30 & 90 & 900 & 243 & 1{,}000 (270) \\
+.10 & 5 & .50 & 33 & 400 & 108 & 400 (108) \\
+.10 & 8 & .80 & 12 & 200 & 54 & 200 (54) \\
+.10 & 10 & 1.00 & 6 & 100 & 27 & 100 (27) \\
+\midrule
+.20 & 3 & .15 & 359 & 1{,}800 & 486 & 2{,}000 (540) \\
+.20 & 5 & .25 & 130 & 700 & 189 & 700 (189) \\
+.20 & 8 & .40 & 49 & 300 & 81 & 400 (108) \\
+.20 & 10 & .50 & 33 & 200 & 54 & 200 (54) \\
+.20 & 15 & .75 & 15 & 100 & 27 & 100 (27) \\
+\midrule
+.30 & 3 & .10 & 797 & 2{,}700 & 729 & 3{,}000 (810) \\
+.30 & 5 & .17 & 289 & 1{,}000 & 270 & 1{,}000 (270) \\
+.30 & 8 & .27 & 117 & 400 & 108 & 400 (108) \\
+.30 & 10 & .33 & 72 & 300 & 81 & 400 (108) \\
+.30 & 15 & .50 & 33 & 200 & 54 & 200 (54) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Required sample size at 80\% power for the 100-pair / 27-dispute design scaled by $k$ (replicated dispute allocation; no new data): discordance rate $r$, accuracy effect $\Delta\mathrm{acc}$ in points, $e=2P(\text{A correct}\mid\text{discordant})-1$, required discordant pairs $m_{\mathrm{req}}$, pair-level exact $N_{\mathrm{req}}$ and its implied disputes, and the dispute sign-flip simulation $N_{\mathrm{req}}$ on the $N\in\{100,\dots,3{,}000\}$ grid. Two-sided $\alpha=0.05$; cluster simulation 600 replicates, 400 sign flips. Source: \texttt{outputs/power\_curve\_summary.csv}.}
+\label{tab:power_curve}
+\end{table}
 
 \subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
 \label{app:weighting}
@@ -3425,7 +3498,7 @@ B6 & Statistics and splits & Yes (partial) & \S\ref{sec:construction}, \S\ref{se
 C1 & Parameter counts, compute, infrastructure & No (partial) & \S\ref{sec:controlled}, Appendix~\ref{app:theory}, Appendix~\ref{app:repro} (models, compute, software), Appendix~\ref{app:controlled} (cost). Controlled runs: two seeds, 1{,}601 calls, about USD~2.24 at list price; additional runs: 1{,}137 calls (2{,}738 calls, about USD~2.36 list). API usage and GPU time for the remaining experiments are not preserved; only the Llama-3.1-70B parameter count (70B) is recorded. \\
 C2 & Experimental setup and hyperparameters & Yes & \S\ref{sec:setup}, Appendix~\ref{app:repro} (hyperparameters; runs and seeds); thresholds tuned on validation; $w(\cdot)$ is a fixed schedule (set inside the pre-loss loop; Appendix~\ref{app:weighting}). \\
 C3 & Descriptive statistics & Yes (partial) & Limitations (statistical uncertainty and power), \S\ref{sec:controlled}, Appendices~\ref{app:controlled}, \ref{app:dispute_clustered}. The 100-pair benchmark reports paired bootstrap CIs; the 372-pair comparisons are point estimates because the file was lost. \\
-C4 & Packages and configuration & Yes (partial) & Appendix~\ref{app:repro}; \path{requirements.txt} and \path{requirements-lock.txt} (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0). The released 100-pair baselines include their own pure-Python BM25 ($k_1{=}1.5$, $b{=}0.75$) and numpy ridge logistic (Appendix~\ref{app:external}); the original pipeline's hybrid re-ranker, embedding and conformal-calibration packages are not in the repository and their versions are not recorded. \\
+C4 & Packages and configuration & Yes (partial) & Appendix~\ref{app:repro}; \path{requirements.txt} and \path{requirements-lock.txt} (Python 3.12.16; openai 3.69.1, numpy 2.5.5, pytest 9.2.0); offline verification environment in \path{verification_environment.txt} (Python 3.12.16; numpy 2.5.4, pytest 9.2.0; pip freeze, 2026-12-25). The released 100-pair baselines include their own pure-Python BM25 ($k_1{=}1.5$, $b{=}0.75$) and numpy ridge logistic (Appendix~\ref{app:external}); the original pipeline's hybrid re-ranker, embedding and conformal-calibration packages are not in the repository and their versions are not recorded. \\
 D1 & Full instructions for annotators & No & \S\ref{sec:annotation}, Ethical Considerations: the full annotation guidelines will be released with the dataset at publication and are not in the paper. \\
 D2 & Recruitment and compensation & Yes & Ethical Considerations: institutional staff within regular paid duties. \\
 D3 & Consent & Yes & Ethical Considerations: written task description, verbal consent recorded. \\
@@ -3443,6 +3516,6 @@ E1 & Disclosure of AI tool use & Yes & Ethical Considerations (``Use of AI assis
 (C1) GPT-4o and the OpenAI embedding model are accessed through an API and their parameter counts are not disclosed; API calls, tokens, GPU type and GPU hours for the remaining experiments are not preserved in the released repository, so they cannot be reported.
 (B6) The original 372-pair PLRE test file was lost to a hardware failure; the replacement 100-pair set carries an author-reviewed, confirmed label per row (100/100) and is reported as a small, single-author controlled set, and one blind annotator later labeled the released 50-pair kit (49/50, $\kappa=0.953$).
 (C3) The 372-pair tables are point estimates without confidence intervals because that file and its per-instance predictions were lost.
-(C4) The released 100-pair baselines use a documented pure-Python BM25 (Appendix~\ref{app:external}); the original pipeline's hybrid BM25+neural re-ranker, embedding, LegalBERT and conformal-calibration packages are not part of the released scripts and their versions are not recorded in the repository.
+(C4) The released 100-pair baselines use a documented pure-Python BM25 (Appendix~\ref{app:external}); the offline verification environment of the released scripts is recorded from pip freeze (\path{verification_environment.txt}), but the original pipeline's hybrid BM25+neural re-ranker, embedding, LegalBERT and conformal-calibration packages are not part of the released scripts and their versions are not recorded in the repository.
 (D1) The full annotation guidelines, including the task description given to annotators, will be released with the dataset upon publication.
 (D5) Demographic information was not collected: the only participant information recorded was institutional employment status, and the work consisted solely of labeling public court documents; the small groups could be identified by reported characteristics.

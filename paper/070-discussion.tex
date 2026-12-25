@@ -3,12 +3,12 @@
 
 \emph{Supersession is not a date.}
 Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge, not a timestamp on $v$ (Observation~\ref{obs:notadate}); a closing decision can be closed only if a two-hop active closing chain exists (Observation~\ref{obs:nonmonotone}; Proposition~\ref{prop:reinst}).
-No document-local filter can decide it (Proposition~\ref{prop:local}), a date filter admits every closed authority (all 21), and closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
+No document-local filter can decide it (Proposition~\ref{prop:local}), and closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
 
 \emph{Gate-only advantage does not survive the matched prompt.}
-A retrieval-time gate removes closed passages before scoring, but at the oracle its advantage does not survive the matched prompt (0.853 vs.\ 0.857, seed-0 exact $p=0.50$; at fixed passages 1 fixed / 4 broken, $p=1.00$); \sysname{} Full is below no gate by the dispute-cluster CI, though not by the dispute sign-flip test (pair $p=0.302$; sign-flip $p=0.375$, $D=5$). Removal and prompt framing are not separable: the gate result is an oracle upper bound, not a deployable-gate estimate.
-The exploratory post hoc support gate abstains YES answers without open cited support (Eq.~\ref{eq:support}) and failed its pre-registered replication (mean $\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention), a status-semantics mismatch (Appendix~\ref{app:prospmech}).
-Gate results use the oracle closed-status gate (Table~\ref{tab:baselines_full}); the full Eq.~(3) gate gives identical oracle decisions (Appendix~\ref{app:fullint}), and the open-weight extracted-status run (status accuracy 0.35; Appendix~\ref{app:extracted}) is degenerate.
-No training-free external baseline exceeds F1 0.533; a prompt-matched gate never overtakes no gate or the date filter (Appendices~\ref{app:phase}, \ref{app:noisysens}).
-With 100 pairs and 27 disputes (MDE 9--18), this is a feasibility audit.
+At the oracle it does not survive the matched prompt (0.853 vs.\ 0.857, seed-0 exact $p=0.50$; at fixed passages 1 fixed / 4 broken, $p=1.00$); \sysname{} Full is below no gate by the dispute-cluster CI but not the sign-flip test ($p=0.375$, $D=5$).
+Removal and prompt framing are not separable: the gate result is an oracle upper bound, not a deployable-gate estimate.
+The post hoc support gate failed its pre-registered replication (mean $\Delta$F1 $-0.0943$; 25.6\% gold-YES abstention), a status-semantics mismatch (Appendix~\ref{app:prospmech}).
+With an extracted open-weight status layer (accuracy 0.346; 52/179 open passages falsely closed) the matched gate falls below no gate (F1 0.793 vs.\ 0.855; Appendix~\ref{app:extracted}); at P2 rates the expected F1 spans 0.807--0.842 and a prompt-matched gate never overtakes the date filter at any accuracy (Appendices~\ref{app:phase}, \ref{app:p2rate}).
+With 100 pairs and 27 disputes (MDE 9--18 points) this is a feasibility audit.
 Validity belongs in the retrieval operator.
