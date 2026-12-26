@@ -158,6 +158,17 @@ if [[ -d "$ROUNDIR" ]]; then
       done
     done
   fi
+  # Pre-registered W2 improved Stage A extractor v2 (constrained schema,
+  # two-shot examples, abstention/confidence gate; Qwen2.5-7B-Instruct).
+  if [[ -d "$ROUNDIR/w2_v2" ]]; then
+    mkdir -p "$ROOT/outputs/w2_v2"
+    for pat in 'edge_extractions_v2.jsonl' 'edge_extraction_v2_run_meta.json' \
+               'w2_comparison.json' 'vigil-w2-improved-extractor.log'; do
+      for f in "$ROUNDIR"/w2_v2/$pat; do
+        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/w2_v2/"
+      done
+    done
+  fi
   # Open-weight extracted-status run (Stage A records, derived sidecars,
   # Stage B predictions, analysis summaries, run info and deviations).
   if [[ -d "$ROUNDIR/extracted_status" ]]; then

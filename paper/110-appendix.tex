@@ -2519,6 +2519,36 @@ X2 sentence over field & $-0.106$ $[-0.211,+0.001]$ & 0.1484 (10) & --- & $+0.00
 \end{tabular*}
 \end{table*}
 
+
+\subsection{Pre-Registered Improved Stage A Extractor v2: Constrained Schema, Two-Shot Examples and Abstention Gate (W2)}
+\label{app:w2}
+
+\paragraph{Design and frozen protocol.}
+The protocol (\path{w2-improved-extractor-protocol.md}, lock \path{LOCK-W2.sha256}, frozen before any call; prompts in \path{w2_prompt_frozen.json}) re-runs Stage A on the same 1{,}170 pairs, the same four non-oracle registry fields and the same model (Qwen2.5-7B-Instruct 4-bit, greedy, seed 0, max 256 new tokens) with six changes diagnosed from the frozen failure (App.~\ref{app:extracted}): a strict JSON schema with closed enums (invalid $\to$ \textsc{none}, never coerced), two fictional two-shot examples (one negative treatment; one doctrinal-similarity-only $\to$ \textsc{none}), explicit rules against inferring \textsc{narrows}, an evidence type with a verbatim $\ge20$-character quote from $u$'s holding for \textsc{express\_in\_holding}, a confidence field and an abstention flag, and a deterministic post-generation gate (accept iff schema-valid, \texttt{abstain} false, relation $\ne$ \textsc{none}, confidence $\ge0.80$, evidence in \{\textsc{express\_in\_holding}, \textsc{appellate\_or\_docket\_record}, \textsc{well\_known\_treatment}\}, and a grounded quote when required). The frozen baseline ($251$ edges, F1 $0.076$, status $0.346$) is never overwritten and is reproduced as a regression check before the run. Endpoints are fixed: H-W2-a kind-consistent edge F1 $>0.076$ and H-W2-b derived-status accuracy $\ge0.50$, with a pre-registered stop rule that a Stage B follow-up is run only if both are met. The run used free Kaggle T4$\times2$ (\$0; $1{,}170$ calls, $15{,}798$\,s; $1{,}556{,}807$ input and $52{,}904$ output tokens; median $13.0$\,s per call).
+
+\paragraph{Results.}
+All $1{,}170$ pairs completed; $1{,}131$ outputs parse to a valid schema and $39$ fail schema validation (all with a relation outside the enum; gated to \textsc{none}); the model never sets \texttt{abstain} true. Gate reasons: \textsc{relation\_none} $993$, accepted $131$, schema-invalid $39$, quote not grounded $7$. The gated v2 arm predicts $131$ negative edges with $6$ kind-consistent true positives (precision $0.046$ $[0.021,0.096]$, recall $0.500$ $[0.254,0.746]$, F1 $0.0839$; relations: \textsc{narrows} $102$, \textsc{vacates} $25$, \textsc{reverses} $2$, \textsc{supersedes} $1$, \textsc{distinguishes} $1$) against the frozen $251$ edges, $10$ true positives and F1 $0.0760$: $\Delta$F1 $+0.0076$, $v$-cluster bootstrap 95\% CI $[-0.0335,+0.0459]$ ($48$ clusters); the ungated v2 arm predicts $138$ edges with the same $6$ true positives (F1 $0.0800$). H-W2-a is met only nominally ($0.0839>0.076$); the paired exact McNemar over all $1{,}170$ pairs favours v2 on pair-level decision correctness ($b/c=138/27$, $p=3.8\times10^{-19}$; edge presence $23/143$, $p=2.3\times10^{-22}$), mostly by predicting \textsc{none} on non-gold pairs. Derived point-in-time status on the $243$ passage instances reaches $111/243=0.457$ $[0.395,0.520]$ (closed recall $16/21=0.762$; $67$ false closures, $40$ among oracle-open; $83$ predicted-closed instances) against $0.346$ for the baseline: H-W2-b ($\ge0.50$) is not met. The gate is insensitive to $\tau$ over $[0.5,0.9]$ (all $138$ raw predicted edges carry confidence $0.95$; F1 $0.0839$ at every $\tau$); accepted edges split into \textsc{express\_in\_holding} $105$ (4 true positives, precision $0.038$) and \textsc{appellate\_or\_docket\_record} $26$ (2, $0.077$); \textsc{well\_known\_treatment} is never accepted. Table~\ref{tab:w2} puts the baseline and v2 side by side.
+
+\paragraph{Decision.}
+The pre-registered stop rule is not satisfied (H-W2-a met only nominally, H-W2-b not met), so no Stage B follow-up was run and the frozen Stage B evidence (App.~\ref{app:extracted}) stands unchanged. The constrained schema, two-shot examples and confidence gate therefore do not close the four-field extraction gap: this is a second negative result on the open-weight extractor, and the paid GPT-4o/Gemini extractor and the 600-span provenance (W2/W3) remain open.
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered W2 improved Stage A extractor v2 (Qwen2.5-7B-Instruct 4-bit, greedy; same 1{,}170 pairs and four non-oracle registry fields as the frozen baseline). Top: kind-consistent edge detection against the 12 released gold edges (Wilson 95\% CIs; $\Delta$F1 with $v$-cluster bootstrap 95\% CI). Bottom: derived point-in-time status on the 243 passage instances. v2 raw = ungated; v2 gated = constrained schema $+$ two-shot $+$ gate ($\tau{=}0.80$). H-W2-a requires F1 $>0.076$ and H-W2-b requires accuracy $\ge0.50$; the stop rule (both, then Stage B) is not met.}
+\label{tab:w2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{}lccccccccc@{}}
+\toprule
+Arm & Edges & TP & P [95\% CI] & R [95\% CI] & F1 & Acc [95\% CI] & Closed recall & False closures & Pred.\ closed \\
+\midrule
+Baseline (frozen) & 251 & 10 & 0.040 [0.022,0.072] & 0.833 [0.552,0.953] & 0.076 & 0.346 [0.289,0.407] & 0.762 & 79 (52 open) & 95 \\
+v2 raw (ungated) & 138 & 6 & 0.043 [0.020,0.092] & 0.500 [0.254,0.746] & 0.080 & --- & --- & --- & --- \\
+v2 gated ($\tau{=}0.80$) & 131 & 6 & 0.046 [0.021,0.096] & 0.500 [0.254,0.746] & 0.084 & 0.457 [0.395,0.520] & 0.762 & 67 (40 open) & 83 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 

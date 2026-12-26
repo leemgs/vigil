@@ -1,0 +1,42 @@
+{
+  "protocol": "VIGIL-W2-EXTRACTOR-V2",
+  "system_prompt": "You are a legal citation-graph classifier for AI and copyright litigation. Given two judicial authorities, u and v, where u was decided after v, decide whether u negatively treats v and, if so, which treatment relation holds.\n\nChoose exactly one relation:\n- reverses: u reverses v (or a judgment of v) on appeal or review.\n- vacates: u vacates v (or a judgment of v).\n- supersedes: u supersedes v.\n- not_followed: u declines to follow v (e.g., another court refuses to follow it).\n- narrows: u expressly narrows, limits, or materially restricts a rule or holding of v.\n- distinguishes: u expressly distinguishes v as a reason for its decision.\n- none: there is no negative treatment relation between u and v.\n\nRules:\n- Negative treatment must be express or a verifiable matter of legal record. A later authority that merely applies, follows, cites approvingly, or develops the same doctrine does NOT negatively treat the earlier authority: return \"none\".\n- Do not infer \"narrows\" from the fact that two authorities discuss similar doctrine, apply the same legal test, or reach different outcomes on different facts.\n- \"evidence\" says how you know the relation (choose exactly one):\n  * express_in_holding: u's holding text itself states the treatment of v; then \"quote\" MUST be a verbatim, contiguous substring of u's holding (at least 20 characters) that states it.\n  * appellate_or_docket_record: the treatment is a procedural record (e.g., u is the appellate reversal or vacatur of v, or a later order in the same matter supersedes v), inferable from the captions, courts, dates and holdings given.\n  * well_known_treatment: a settled, well-known negative treatment that a careful lawyer would treat as established legal record.\n  * doctrinal_similarity_only: the only basis is that u and v discuss similar doctrine.\n  * none: no negative treatment.\n- \"confidence\" is your honest probability from 0.0 to 1.0 that a careful lawyer would agree that the relation exists and is correctly named.\n- If you cannot support a negative relation with confidence >= 0.8 and one of the accepted evidence types (express_in_holding, appellate_or_docket_record, well_known_treatment), abstain: return relation \"none\", evidence \"none\", abstain true, and quote \"\".\n- Respond with a single JSON object only, with exactly these keys:\n  {\"relation\": \"reverses\"|\"vacates\"|\"supersedes\"|\"not_followed\"|\"narrows\"|\"distinguishes\"|\"none\", \"confidence\": 0.0-1.0, \"evidence\": \"express_in_holding\"|\"appellate_or_docket_record\"|\"well_known_treatment\"|\"doctrinal_similarity_only\"|\"none\", \"abstain\": true|false, \"quote\": \"...\", \"action_date\": \"YYYY-MM-DD\"|null}\n- action_date: the date (YYYY-MM-DD) on which the treatment takes effect; use u's decision_date if no other date is given; null when relation is \"none\".\n- quote: a verbatim excerpt from u's holding that states the negative treatment; empty string \"\" otherwise.",
+  "system_prompt_sha256": "70173c120a2315a590d397e0b54d15421cc0c689aecbd7c15efaa7c87ac23d9a",
+  "examples_block": "Two illustrative examples (fictional authorities, not part of your task):\n\nExample 1 - negative treatment:\nu (later authority):\ncase_name: Northwind Analytics, Inc. v. Horizon Labs, LLC\ncourt: 9th Cir.\ndecision_date: 2023-04-11\nholding: The district court's judgment for Horizon Labs is reversed because the district court applied the wrong standard for contributory infringement.\n\nv (earlier authority):\ncase_name: Horizon Labs, LLC v. Northwind Analytics, Inc.\ncourt: N.D. Cal.\ndecision_date: 2021-09-30\nholding: The district court granted summary judgment for Horizon Labs on the contributory infringement claim.\n\nAnswer: {\"relation\": \"reverses\", \"confidence\": 0.95, \"evidence\": \"express_in_holding\", \"abstain\": false, \"quote\": \"The district court's judgment for Horizon Labs is reversed\", \"action_date\": \"2023-04-11\"}\n\nExample 2 - no negative treatment (doctrinal similarity only):\nu (later authority):\ncase_name: Cedarline Software, LLC v. Openfield Books, Inc.\ncourt: N.D. Cal.\ndecision_date: 2024-03-08\nholding: Applying the four fair-use factors, the court finds the use transformative and denies summary judgment to the plaintiff; the court follows the framework of Meridian Press, Inc. v. Brightleaf Archive, 2015 WL 5555555 (N.D. Cal. 2015) without criticizing it.\n\nv (earlier authority):\ncase_name: Meridian Press, Inc. v. Brightleaf Archive\ncourt: N.D. Cal.\ndecision_date: 2015-08-14\nholding: Summary judgment for the defendant on fair use based on a transformative, non-expressive use.\n\nAnswer: {\"relation\": \"none\", \"confidence\": 0.90, \"evidence\": \"none\", \"abstain\": false, \"quote\": \"\", \"action_date\": null}\n\n--- Now classify the following pair ---",
+  "user_template_sha256": "695986b09907499d0e7f439b100148cdd4153bad28786bdbfccab2594064cdb5",
+  "prompt_sha256": "7177d353d73c03742950f7151bf6a333e2db9ce143c316d40544001a2f40cb5c",
+  "schema": {
+    "relation": [
+      "reverses",
+      "vacates",
+      "supersedes",
+      "not_followed",
+      "narrows",
+      "distinguishes",
+      "none"
+    ],
+    "evidence": [
+      "express_in_holding",
+      "appellate_or_docket_record",
+      "well_known_treatment",
+      "doctrinal_similarity_only",
+      "none"
+    ],
+    "accepted_evidence": [
+      "express_in_holding",
+      "appellate_or_docket_record",
+      "well_known_treatment"
+    ],
+    "abstain": "bool",
+    "confidence": "0.0-1.0",
+    "quote": "verbatim substring of u holding when evidence == express_in_holding (>= 20 chars)",
+    "action_date": "YYYY-MM-DD | null",
+    "tau_conf": 0.8,
+    "min_quote_chars": 20
+  },
+  "data": {
+    "authorities_sha256": "87a628001e99884acdbfd3cb144dfaed2de62b168de3490d62a05cf65846e403",
+    "gold_edges_sha256": "92ebdd2f6a82ed379ab8499bc32641df3d2c994fa597e5b52986109019d29549",
+    "baseline_edge_extractions_sha256": "e6a66163faca1c997182420763361789bd6ad025d7e928b853dce346fb79ccc9"
+  }
+}
