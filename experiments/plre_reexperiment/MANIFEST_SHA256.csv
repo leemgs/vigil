@@ -5,7 +5,7 @@ README.md,repo,32248,91b526ba29c7506be1c46035132fe500563112fefd0823ffa5e75ade281
 assets/vigil-logo.png,repo,730099,5210b15701d49cba100ed497ab07e41e70e39094533196b02f0dff22a14b23f8,
 experiments/.gitignore,repo,67,434b957a83128f352f9eae139c5ad2848bb20e840f74a37f75c8ad73ba1018ab,
 experiments/SUPPLEMENTARY_README_EN.md,repo,42498,02c6ac48c4c7c54c216dcc450aab8775f1a12d9d5b7215700f77f9062b9588b5,
-experiments/make_supplementary.sh,repo,11804,0cb4168255be4e50f0ebee7c82d51f90186477cac09a8df61354d10543fd35da,
+experiments/make_supplementary.sh,repo,12273,3962c2b6a2e7b718cbfbf721f45c114068d05f911f467468ab1ffe8fc956483e,
 experiments/plre_reexperiment/.gitignore,repo,761,d351677204604695fb58bc5e377ec3187bf6eadc01317a8d97b157f362aa6213,
 experiments/plre_reexperiment/DATA_AND_GRAPH_CARD.md,repo-data,21183,33f327f0be255d7a03cd7577a0222642be6db94f10694652fa0103d8e893f96b,
 experiments/plre_reexperiment/README.md,repo,33395,b1c8f4a3794e7582da48dd8e04e2953b96b8a6c50c9a94568c685456887f92ea,
@@ -50,6 +50,9 @@ experiments/plre_reexperiment/data/prospective/prospective_dispute_clusters.csv,
 experiments/plre_reexperiment/data/prospective/prospective_freeze_manifest.json,repo-data,2228,3f7cf03253d00dc306ff729d3ad0d0d3a3c272f3ff8636d063151fe26ef17058,
 experiments/plre_reexperiment/data/support_gate_frozen_rule.json,repo-data,2710,26ed88d31614d17294bc549f45c039f4333d59017cf70c3e41fbd4a3c13274d5,
 experiments/plre_reexperiment/data/triage_test.template.jsonl,repo-data,669,e8fad8e3d0ebaf12fdbe906915623aa51ea6b5992370ef29e981b5536ef504cc,
+experiments/plre_reexperiment/data/w5_factorial/LOCK-W5.sha256,repo-data,1016,63994fdf638b056716e697be228622c0e9878871975a5a9c55e55bfa87e71283,
+experiments/plre_reexperiment/data/w5_factorial/w5-2x2-protocol.md,repo-data,19737,51814ba3066cee712adb0a65bd9a5abb44c3422dc61697a2512002fef7e0b49c,
+experiments/plre_reexperiment/data/w5_factorial/w5_prompts_frozen.json,repo-data,10590,4191cf5416a3fc4022847d69735e26613027a7820085fd84f37342c5deae81f7,
 experiments/plre_reexperiment/extracted_status_LOCK.sha256,repo,1377,f005969dc0dacd6eb0ffdcb7e4f58ff93a9af0cafba6322b673c81c2e3f5e696,
 experiments/plre_reexperiment/extracted_status_LOCK_openweight.sha256,repo,1901,ccf1568d4087fbce315d71ec8b7e642c9925d009b00f8608b61a774b81cac38b,
 experiments/plre_reexperiment/extracted_status_protocol.md,repo,19209,81b7504a020a5a24f66352b36357e1a68a3023b828b920961d3df47f336e053e,
@@ -61,6 +64,7 @@ experiments/plre_reexperiment/human_eval_packet_100/vigil_100_response_template.
 experiments/plre_reexperiment/notebooks/plre_openweight_5seed_kaggle.ipynb,repo-notebook,8037,2ef62d2abffd10408a3a945c37b668db9035c1b2ce607ab061a7c39592f04a95,
 experiments/plre_reexperiment/notebooks/vigil_extracted_status_openweight_kaggle.ipynb,repo-notebook,9689,91b668ba80e917c89537eba98904d30bc1a3d405406b8bc612a3a661424fb0f3,
 experiments/plre_reexperiment/notebooks/vigil_prospective_openweight_kaggle.ipynb,repo-notebook,12672,d0df6a5f46a0d30b7d8b9cb3e542eef3879f3cb215b8895c8b1fcd9c01a6bb72,
+experiments/plre_reexperiment/notebooks/vigil_w5_2x2_factorial_kaggle.ipynb,repo-notebook,101503,69981374f819ac9032f55ed0d50478008b61f46fa55c6970bce39b618512b758,
 experiments/plre_reexperiment/reproduce_vigil.py,repo-code,99911,06db808b229b65282d40b59057eac635b3fef42c0fcb70a997e5d61ea645728a,
 experiments/plre_reexperiment/requirements-lock.txt,repo,587,6313adc74cbea4c73311068f511a4f71c616b93cf16268979d1ee5f83f279b1f,
 experiments/plre_reexperiment/requirements-openweight.txt,repo,390,116f43042f108eb7c366b6013ffc094df24b9ae38ac74bdd1fba069831fd02d6,
@@ -100,6 +104,7 @@ experiments/plre_reexperiment/scripts/analyze_support_gate_operating_condition.p
 experiments/plre_reexperiment/scripts/analyze_support_gate_sensitivity.py,repo-code,25903,e909aab5a2e4eddf0ee61b2a6f2dd8977f114f92cc6553828a83ea47c0b811eb,
 experiments/plre_reexperiment/scripts/analyze_temporal_controls.py,repo-code,9518,ee8fe5e8a4001b2a426949515724a3f472325a4c1fbf7f8829d28dc3fc6fc65c,
 experiments/plre_reexperiment/scripts/analyze_validity_algebra.py,repo-code,35237,ca1432635082e320cbfa9f3373122b6da6a3c7a859631fecac976ea6020bf8ee,
+experiments/plre_reexperiment/scripts/analyze_w5_factorial.py,repo-code,25622,905edf6f26acc535c2625602beb565ab3f13b29a4ad71c7940104cce230d16d4,
 experiments/plre_reexperiment/scripts/analyze_weighting_paths.py,repo-code,24990,c3a6150dc63cb8e01b243f9ac84e9fa95f2c371972aaf24bc93125a449a8f8ee,
 experiments/plre_reexperiment/scripts/apply_label_review.py,repo-code,3052,df047eb20455581bdf4e3c274a74b16e621069c2cd4a277d923a8a283d7818f7,
 experiments/plre_reexperiment/scripts/audit_artifact_availability.py,repo-code,31023,612116ec6258215924122aebb95bae7230a1f6a830b4385eb839b24c4d90ea43,
@@ -131,6 +136,7 @@ experiments/plre_reexperiment/scripts/validate_plre_100.py,repo-code,9365,7bf1ab
 experiments/plre_reexperiment/scripts/validate_prospective_candidates.py,repo-code,14321,3d800582b6a493f08d9e35357749669a1e946e645f605f9bccbd71ae624fbd79,
 experiments/plre_reexperiment/scripts/verify_courtlistener_primary.py,repo-code,9077,58e9aa49d66bd8cd624183c55796f58ada8f2152fd02daee3171b5b5fc950054,
 experiments/plre_reexperiment/scripts/verify_prospective_courtlistener.py,repo-code,6313,bc413d79f257199d500920ff4a77e9155739e8d54c439ace4bce1b2035b81616,
+experiments/plre_reexperiment/scripts/w5_cells.py,repo-code,17569,9735a3101f35a427416dff5a4dc2f6c699571eac1fab54491c735e9eb22cd6ff,
 experiments/plre_reexperiment/tests/test_authority_graph.py,repo-tests,5615,a68b147e485a577483383419685d106b726aa28ae915985f007ef8a16391f73e,
 experiments/plre_reexperiment/tests/test_baselines_primary.py,repo-tests,5131,8320b0c76265cc5e53e15d5d7ce929539bb3eaf28ed8698113b5a901834821b8,
 experiments/plre_reexperiment/tests/test_blind_annotation_kit.py,repo-tests,12217,7f741bf5cfcf1153e32588bdb0e06777ed7bf942a52b46c6e16193f76c809025,
@@ -177,22 +183,23 @@ experiments/plre_reexperiment/tests/test_support_gate_cv.py,repo-tests,5180,bdb0
 experiments/plre_reexperiment/tests/test_support_gate_operating_condition.py,repo-tests,2568,951adaaf9c60a0c7abb9da6f4cec99aeae51adb06d3320b0beca1ca6019338e3,
 experiments/plre_reexperiment/tests/test_support_gate_sensitivity.py,repo-tests,4764,af3f3518c0d4aa7dad0a1d4982fb8e0300936057e9ca1a6a2cc069bbb78ea3fb,
 experiments/plre_reexperiment/tests/test_validity_algebra.py,repo-tests,5149,e737d45b896fc525b077eb6090aba9aef080e6168279b595720eec85cf6804bc,
+experiments/plre_reexperiment/tests/test_w5_factorial_results.py,repo-tests,2238,bfe20901d621f7cffa9a0cf83e2b2098adfeac3f964b7f23ba14b9359caf54e9,
 experiments/plre_reexperiment/tests/test_weighting_paths.py,repo-tests,4506,4b1d863c7360b024c00444730723a7614842ab66e16e352d4f3d8459fb8d658f,
 experiments/plre_reexperiment/verification_environment.txt,repo,646,fb408beb3e388bd3a14edc0063870c59fa506a4c1e282530dd9243b6383bc2bc,
 paper/000-title.tex,repo-paper,166,60311eacf2843e3abdeb9c6b9b0f369e30273ec453bc47de4aace95a3b977594,
 paper/005-abstract.tex,repo-paper,1461,8deb4fdbe45ae490d4758b2ee79feaa8ea103202487a9af29829e7236c12c285,
-paper/010-introduction.tex,repo-paper,4888,90c45f14e9ab491bfef905aa8a4d2eb745ddbd6aceaaa695489b6d1846ad7954,
+paper/010-introduction.tex,repo-paper,4872,5f28fd5679150b80bf2f4a468ec94863de9892187eeeabb1af7309866be983ca,
 paper/015-figure1.tex,repo-paper,4509,fe95543c1f146cc80661642cf23e0996208b412d58d7a13bfe57373c3c910dcf,
 paper/020-problem.tex,repo-paper,5940,7060891bcd7544cd7ac9af766a9f97001a8b63de33f73b1c13a65742c56dfeb7,
-paper/030-method.tex,repo-paper,7166,08beb9408aeded7f734311829f69e57eb5e81a7dc5588021734b79ea297481d4,
-paper/040-dataset.tex,repo-paper,5134,d50678a5f0196b5ea054a20435fa29ad54b95131e17ae9815413d54c6817388c,
-paper/050-experiments.tex,repo-paper,10977,b8879bf611b5cfc35f6466e5c6c15e69be3b75474bda6d24c6e48ebef1237199,
+paper/030-method.tex,repo-paper,7137,ebef68f84f44720dec54bb39074603dd0a932287fb008fd9860e5e28ea446d11,
+paper/040-dataset.tex,repo-paper,5098,76b8955c9c2a17b4a59fa395cb98b6554f130192fd5e6bdd999bf0c89711336c,
+paper/050-experiments.tex,repo-paper,11131,d5a917b540582dca6cd35fc6ee17a6db0ecccb4c15473bc81d36b2d5fd812b6f,
 paper/060-related.tex,repo-paper,2388,1b11761f2d28018a1dcd6da3ac8f274219477b9112b345ee1c91fbcb110a4da6,
-paper/070-discussion.tex,repo-paper,1671,ab17bdb8b6d7a282a28ca447f0a33bc3983e528c6a2744e0637ac1c408ba39d3,
+paper/070-discussion.tex,repo-paper,1564,069e7efac47fa04a25050f011fc9cbaf1a79a9ab9c73276019eb24376b158158,
 paper/085-ethics.tex,repo-paper,5468,cd75af7f0a16f24f350dfd281cbdc2dcc9ae00428d8273366e77da8c45181b79,
 paper/090-limitations.tex,repo-paper,6611,6c6a4c9c040d4a6e6e1ddd266930d4b0b32221518abc0f402597d43c0b5010b8,
 paper/100-conclusion.tex,repo-paper,823,12ae335dd0dcacd90bbd5d292d632cac21153115021ac456148af8ed2d000db7,
-paper/110-appendix.tex,repo-paper,341379,3ff46d5c139f713d20a218cbccbc4a3c8b1958678b8da8b85910263870bb60e5,
+paper/110-appendix.tex,repo-paper,348993,8ffb2ab484aa6ebee66be7a0805f111f8dfa358686a344fb2c5c75bc3af78a29,
 paper/ARR_CHECKLIST.md,repo-paper,94316,4ebf98cf06fde2b2b74e617baf04885dae121b3809419c71dce746b2de643ce2,
 paper/BESTPAPER_ANALYSIS.md,repo-paper,5090,9903414c6f139b872d70d9ccc9f7b704bacaecf373b03e686f7cc07e016b7ea2,
 paper/REVIEWER_ACCEPT_TODO.md,repo-paper,22518,12f5b86393fa0fc4a29963cc08a3a88a7a80893909e78eeca93cd6beda613619,
@@ -202,7 +209,7 @@ paper/acl.sty,repo-paper,11615,19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760c
 paper/acl_natbib.bst,repo-paper,45442,6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e,
 paper/main.bbl,repo-paper,28597,8b2dde22da9a2d2957dfb729298a64a7f4b9e2f4f88f99496d2594e27277e055,
 paper/main.blg,repo-paper,1296,d725ececeb40cea64258af632343fdf5c3141bb31d60a7e3685463b84bdb0a44,
-paper/main.pdf,repo-paper,842776,45e69f0851e3eda382d6d4166cb0bdf6b1d9c758a3f53198c6294678202ec5ca,
+paper/main.pdf,repo-paper,853375,99550d3540d3225033c76dfead461f8152a467c12a77fd769461c9e0adf729f6,
 paper/main.tex,repo-paper,2394,d2824c8e1ce1479d6dbb68762d9fbd3e7cbc4e79961922c9d976fd5a2a894e0f,
 paper/references.bib,repo-paper,33917,5694a2eb0ef1090b655bab20b2b895d39d93471ae30e333e6e32ae440704fb30,
 paper/run.sh,repo-paper,188,b6b57b1734d4661e48f795399e14d1420193357ade199192d2db40fcbfd6200f,
@@ -410,6 +417,24 @@ experiments/plre_reexperiment/outputs/temporal_controls_summary.csv,"supplement-
 experiments/plre_reexperiment/outputs/temporal_controls_summary.md,"supplement-only (outputs/, not in git)",1547,bf19a0b942f0b1f5681bbb19efcbafb768c8744a6944559990f48ae1eee7c670,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/validity_algebra_summary.csv,"supplement-only (outputs/, not in git)",1355,323fbb0f2f922558f936864894471426aaca5a3903cd8e8f42faf79993471e6a,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/validity_algebra_summary.md,"supplement-only (outputs/, not in git)",8699,73bf19fa467bb77001f1bc2a41ad560b1fcdf60dc409c26e3c1089f35c84adc3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A0B0.jsonl,"supplement-only (outputs/, not in git)",113888,0cfd0f68788076aa570e7d5036899cbd8d64255ef758674fbf15381ae88a8d41,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A0B1.jsonl,"supplement-only (outputs/, not in git)",99209,b79c3c28d302e3df32a71424c5e915b0e3923957712e98162a4af809fc65266f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A0F.jsonl,"supplement-only (outputs/, not in git)",108218,8302bb0cbc0ad2eeb7017a3ef81bd4cb496e28d39aea8b6aeffc949701452eb8,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A1B0.jsonl,"supplement-only (outputs/, not in git)",112810,b63671f0dd1682933b305e7ee2289eabf62c51b6d7bb5ad738eb6f43ab0e1833,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A1B1.jsonl,"supplement-only (outputs/, not in git)",101231,b7ba6d8de9a4323de574a0e539afe44d3fae63c1948415513edc5c1a95d823c1,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_mistral-7b-instruct-v0.3__A1F.jsonl,"supplement-only (outputs/, not in git)",108265,d9c2ecd896adf9e25717e76e5680e7560c67654ec120e0528b26999d0e6c5bdb,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A0B0.jsonl,"supplement-only (outputs/, not in git)",113797,08c5b98ed16fb78b0c739a3e511322807519fdca5eaad6507be748f1567a079f,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A0B0_T0.2_s0.jsonl,"supplement-only (outputs/, not in git)",112910,54e21302c38570e55b3ed1635fe1c7e1e569d05bec0c58c07d857ef55c8df22a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A0B0_T0.2_s1.jsonl,"supplement-only (outputs/, not in git)",117338,9e23de816cf08cdf3b6385ca6139474c4e43e6fa2f65d0a8c5cb85f9e79d384b,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A0B1.jsonl,"supplement-only (outputs/, not in git)",115032,0844f1516ac43a49bbd3984dfa4bd787dc4581e64c199c3fb413ad176588a27d,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A0F.jsonl,"supplement-only (outputs/, not in git)",114816,693a7113394c3bc879b18c7194f7ee3dc606f25cd41c02dde3dc0198d3c5795a,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A1B0.jsonl,"supplement-only (outputs/, not in git)",115352,76d8a1b6f6140e8e1c632a242f8a14e020efcef3ae18aa4c3cebd9c2895af976,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A1B1.jsonl,"supplement-only (outputs/, not in git)",116455,f32d7776af4fe93104172d207b25f8ecadfa39fb839053037e5e812be219a299,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/preds_qwen2.5-7b-instruct__A1F.jsonl,"supplement-only (outputs/, not in git)",115456,1158fb74b00c28d4f2e16e5d77e3fd6a95f7daa966c3df8d908143b790df0ce5,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/run_meta.json,"supplement-only (outputs/, not in git)",1714,35fc0518809d4c662769eecaa1e9076122d86dcb0a440b5c6f1e02f89a145ce3,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/w5_mde_design.json,"supplement-only (outputs/, not in git)",6790,ca4072d5504a5d187d8cad83f4e5df9c73cca6655f521d6202eb7af53881ac0b,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/w5_summary.json,"supplement-only (outputs/, not in git)",28892,3b2ce0027bdd8c619ac32434d1d94a1bacc1624c81188116452766c6feffcd18,staged into the anonymous supplement by experiments/make_supplementary.sh
+experiments/plre_reexperiment/outputs/w5_factorial/w5_summary.md,"supplement-only (outputs/, not in git)",4576,dd4a3a26d37021bbd206e3db830d31f9be8a321b9113be6fff03c9932bdc9921,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/weighting_paths_summary.csv,"supplement-only (outputs/, not in git)",3032,6797c39fd13bc2768a6d258afc447497664dd7036ffdd2beac54474000ba5009,staged into the anonymous supplement by experiments/make_supplementary.sh
 experiments/plre_reexperiment/outputs/weighting_paths_summary.md,"supplement-only (outputs/, not in git)",8759,c638ee5181b03280bf1c337fb6892b557bca48d44ab698c5754273415aa977e3,staged into the anonymous supplement by experiments/make_supplementary.sh
 372-pair held-out PLRE test file (data/plre_test.jsonl),lost,,,"Lost on a failed disk; no copy exists in git, the tool zips, or the supplement (372 rows; same schema as data/plre_test.template.jsonl; SHA-256 unavailable). The 372 records in tool/plre_test_shells_372.zip are blank shells (no label, no passage text); they are not the lost set."

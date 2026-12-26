@@ -1,0 +1,230 @@
+{
+  "protocol": "VIGIL-W5-2X2-FACTORIAL-v1",
+  "data_file": "experiments/plre_reexperiment/data/plre_test_100.confirmed.jsonl",
+  "data_sha256": "f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6",
+  "core_system_prompt_sha256": "1cf053d4335e95fe14968ad7666d3454649fffbe3042ddc9b30180dc950b7e30",
+  "cue_sentence_sha256": "b102c829b21a4d297b97da8f89833d3250787a8846dc0f7a33f0d4353309ea4c",
+  "cue_on_system_prompt_sha256": "ed9cb698466e0ffba6769fc8501390fbef56a23ca66267fb988016aec687cf0b",
+  "cells": {
+    "A0B0": {
+      "arm": "primary",
+      "removal": false,
+      "cue": false,
+      "include_validity": false,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "1cf053d4335e95fe14968ad7666d3454649fffbe3042ddc9b30180dc950b7e30",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "5eff219c743022c4fa06e9246db50359cfe4abaa35b28f5503c24e31a8833d46",
+      "n_pairs": 100,
+      "n_passages_total": 243,
+      "n_pairs_with_dropped": 0
+    },
+    "A1B0": {
+      "arm": "primary",
+      "removal": true,
+      "cue": false,
+      "include_validity": false,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "1cf053d4335e95fe14968ad7666d3454649fffbe3042ddc9b30180dc950b7e30",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "75d81cbe4a7e039da5145ce8dbd603583d67f3a394dcc4d4d102fb31386af6f1",
+      "n_pairs": 100,
+      "n_passages_total": 222,
+      "n_pairs_with_dropped": 20
+    },
+    "A0B1": {
+      "arm": "primary",
+      "removal": false,
+      "cue": true,
+      "include_validity": true,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nEach passage header carries a validity= label from a treatment graph at query_date: open (fully operative), narrowed (materially narrowed; weaker support), cautionary (distinguished or weakly questioned; weaker support), closed (overruled, vacated, superseded, or not followed; no longer operative at query_date).\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "ed9cb698466e0ffba6769fc8501390fbef56a23ca66267fb988016aec687cf0b",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> validity=<validity_status> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "8a801e7e0cc0fdba9326b53efe541f18cc3c57c4c025dc6f0d07bf3f56e58a0c",
+      "n_pairs": 100,
+      "n_passages_total": 243,
+      "n_pairs_with_dropped": 0
+    },
+    "A1B1": {
+      "arm": "primary",
+      "removal": true,
+      "cue": true,
+      "include_validity": true,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nEach passage header carries a validity= label from a treatment graph at query_date: open (fully operative), narrowed (materially narrowed; weaker support), cautionary (distinguished or weakly questioned; weaker support), closed (overruled, vacated, superseded, or not followed; no longer operative at query_date).\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "ed9cb698466e0ffba6769fc8501390fbef56a23ca66267fb988016aec687cf0b",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> validity=<validity_status> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "584250ddb83354cf4a0ab1a951792bb3cbead2a7651129fa456a1c919633cd6a",
+      "n_pairs": 100,
+      "n_passages_total": 222,
+      "n_pairs_with_dropped": 20
+    },
+    "A0F": {
+      "arm": "field",
+      "removal": false,
+      "cue": false,
+      "include_validity": true,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "1cf053d4335e95fe14968ad7666d3454649fffbe3042ddc9b30180dc950b7e30",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> validity=<validity_status> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "ec767d944b5f494cfcc860a29f1dc3f1eb438e4b97f0d0b3ff83cd455ba3357f",
+      "n_pairs": 100,
+      "n_passages_total": 243,
+      "n_pairs_with_dropped": 0
+    },
+    "A1F": {
+      "arm": "field",
+      "removal": true,
+      "cue": false,
+      "include_validity": true,
+      "system_prompt": "You are a legal-risk entailment classifier for AI products.\n\nDecide whether a product_attribute entails exposure to a risk_theory at query_date,\nusing the retrieved passages.\nIf evidence is insufficient, answer NO.\n\nRespond with a single JSON object only:\n{\"label\": \"YES\"|\"NO\", \"confidence\": 0.0-1.0, \"supporting_doc_ids\": [\"...\"]}\nsupporting_doc_ids lists every passage doc_id your decision relies on.\n",
+      "system_prompt_sha256": "1cf053d4335e95fe14968ad7666d3454649fffbe3042ddc9b30180dc950b7e30",
+      "user_template": "product_attribute/risk_theory/query_date + passages; header = [i] doc_id=<id> date=<date> validity=<validity_status> ; text truncated to 2000 chars",
+      "cell_digest_sha256": "6cb67a03c1270a623aa5e3508b40ab3d101c4b0ca8fff892c53ef1e486f8796b",
+      "n_pairs": 100,
+      "n_passages_total": 222,
+      "n_pairs_with_dropped": 20
+    }
+  },
+  "runs": [
+    {
+      "run_id": "qwen2.5-7b-instruct__A0B0",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A0B0",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A1B0",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A1B0",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A0B1",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A0B1",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A1B1",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A1B1",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A0F",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A0F",
+      "arm": "field",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A1F",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A1F",
+      "arm": "field",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A0B0",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A0B0",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A1B0",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A1B0",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A0B1",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A0B1",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A1B1",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A1B1",
+      "arm": "primary",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A0F",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A0F",
+      "arm": "field",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "mistral-7b-instruct-v0.3__A1F",
+      "model_key": "mistral-7b-instruct-v0.3",
+      "cell": "A1F",
+      "arm": "field",
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A0B0_T0.2_s0",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A0B0",
+      "arm": "noise",
+      "do_sample": true,
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 0
+    },
+    {
+      "run_id": "qwen2.5-7b-instruct__A0B0_T0.2_s1",
+      "model_key": "qwen2.5-7b-instruct",
+      "cell": "A0B0",
+      "arm": "noise",
+      "do_sample": true,
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "seed": 1
+    }
+  ]
+}

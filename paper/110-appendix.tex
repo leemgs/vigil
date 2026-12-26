@@ -2452,6 +2452,73 @@ Pre-registered decisions: H1 (E1 TOST/equivalence) is \emph{not passed} and the 
 Read as a lower bound: a free 7B open-weight extractor seeing only four registry fields does not reproduce the curated validity layer (it predicts 251 negative edges for 12 released gold edges) and its gate loses F1 on Qwen2.5-7B while being neutral on Mistral.
 This does not evaluate the paid GPT-4o/Gemini extractor (not executed; authentication blocked) or the full-text P2 pipeline (0.88 accuracy; Appendix~\ref{app:p2}); the oracle gate remains the upper bound (Appendix~\ref{app:propagation}), and extracted-status evidence at full-extractor quality remains open.
 
+
+\subsection{Pre-Registered $2\times2$ Factorial: Passage Removal $\times$ Validity Cue (Open-Weight)}
+\label{app:w5}
+
+\paragraph{Design and frozen protocol.}
+The protocol (\path{w5-2x2-protocol.md}, lock \path{LOCK-W5.sha256}, frozen before any call; prompts in \path{w5_prompts_frozen.json}) crosses Factor A, passage removal (A0: all passages shown; A1: the oracle-closed passages dropped, 21 instances in 20 pairs, 222 shown), with Factor B, a validity cue (B0: no \texttt{validity=} header and no cue sentence; B1: a \texttt{validity=<status>} header on every shown passage plus one neutral cue sentence inserted into the system prompt). The rest of the system prompt is byte-identical to the no-gate prompt of the stored protocol in every cell, and the primary cells use greedy decoding (temperature $0$), so a decision difference between two primary cells is caused by the manipulated factor. The four primary cells are A0B0 (no gate), A1B0 (matched-prompt removal), A0B1 (label-only, identical passages) and A1B1 (removal plus cue). Two exploratory field-only cells (A0F, A1F: \texttt{validity=} header without the cue sentence) answer the field-only alternative, and a decoding-noise arm repeats A0B0 at the stored temperature $T{=}0.2$ (seeds 0--1) on Qwen only. Data are the confirmed $100$-pair / $27$-dispute file ($30$ YES / $70$ NO; $243$ passage instances); the primary model is Qwen2.5-7B-Instruct 4-bit and Mistral-7B-Instruct-v0.3 4-bit is the replication (free Kaggle T4$\times2$, $1{,}400$ calls, \$0). The pre-registered primary family is the main effect of removal (P1), the main effect of the cue (P2) and their interaction (P3), with dispute-cluster bootstrap CIs ($27$ disputes, $10{,}000$ resamples, seed $20261226$) and dispute-level sign-flip tests, Holm-adjusted within the family; a contrast is supported only if Holm $p<0.05$ and the 95\% CI excludes zero in the same direction. The design-level 80\%-power MDE on this file is $12$--$19$ F1 points at the cluster level.
+
+\paragraph{Results.}
+No primary contrast is supported on either model (Tables~\ref{tab:w5_cells} and~\ref{tab:w5_contrasts}). On Qwen, cell F1 is $0.877$ (A0B0), $0.877$ (A1B0), $0.750$ (A0B1) and $0.772$ (A1B1) with accuracy $0.930/0.930/0.860/0.870$: P1 removal $\Delta$F1 $+0.011$ $[-0.027,+0.055]$, sign-flip $p=1.000$ (Holm $1.000$); P2 cue $\Delta$F1 $-0.116$ $[-0.211,-0.023]$, sign-flip $p=0.0625$ ($D=10$), Holm $0.1875$; P3 interaction $\Delta$F1 $+0.022$ $[-0.054,+0.111]$, Holm $1.000$. The cue point estimate is negative on Qwen (the label-only cell A0B1 has the lowest F1; simple effect S3 cue at A0 $\Delta$F1 $-0.127$ $[-0.229,-0.034]$, exact McNemar $p=0.039$, sign-flip $p=0.0625$, Holm $0.250$; S4 cue at A1 $-0.105$ $[-0.210,+0.004]$, Holm $0.445$), but neither the adjusted test nor the CI meets the pre-registered support rule. On Mistral all cells are flat (F1 $0.596$--$0.617$, accuracy $0.620$--$0.640$): P1 $+0.012$, P2 $+0.003$, P3 $-0.019$, all Holm $1.000$. The field-only cells are also null (Qwen A0F/A1F F1 $0.867/0.867$; exploratory field main effect $-0.011$ $[-0.069,+0.036]$; sentence increment $-0.106$ $[-0.211,+0.001]$). The decoding-noise arm flips $3/100$ answers between $T{=}0.2$ seeds 0 and 1 ($\Delta$F1 $+0.044$ $[0.000,+0.107]$, $\Delta$Acc $+0.030$; $b/c=0/3$; flip rate $0.03$), and greedy equals $T{=}0.2$ seed 0 on all $100$ pairs (0 flips); greedy versus seed 1 equals the seed-0-versus-seed-1 contrast.
+
+\paragraph{Reading.}
+With a fixed system prompt and greedy decoding the $2\times2$ factorial detects neither a passage-removal effect, nor a validity-cue effect, nor an interaction in a design powered for the measured MDE ($12$--$19$ points); this does not establish equivalence. It narrows the earlier framing-cue reading (\S\ref{sec:controlled}) to the stored confounded prompts of the GPT-4o runs: on these two open-weight families the cue is null or negative (Qwen) and passage removal is null on both, in line with the matched-removal null of the stored protocol. The W5 cells are not pooled with the stored $T{=}0.2$ five-seed tables (the primary cells use greedy decoding; a self-contained design).
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered $2\times2$ factorial (W5; confirmed 100 pairs / 27 disputes, $n=100$ per cell, greedy decoding; Qwen2.5-7B-Instruct 4-bit primary and Mistral-7B-Instruct-v0.3 4-bit replication). Factor A: passage removal (A0 all passages; A1 oracle-closed removed, 21 instances in 20 pairs, 222 shown); Factor B: validity cue (B0 no \texttt{validity=} header and no cue sentence; B1 header plus one neutral cue sentence); F cells: \texttt{validity=} header only, no cue sentence (exploratory). P, R and F1 are \plre{} scores; Acc is pair accuracy; \#YES is predicted positives (30 gold YES).}
+\label{tab:w5_cells}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{}llcccccc@{}}
+\toprule
+Model & Cell & P & R & F1 & Acc & \#YES \\
+\midrule
+Qwen2.5-7B & A0B0 & 0.926 & 0.833 & 0.877 & 0.930 & 27 \\
+ & A1B0 & 0.926 & 0.833 & 0.877 & 0.930 & 27 \\
+ & A0B1 & 0.808 & 0.700 & 0.750 & 0.860 & 26 \\
+ & A1B1 & 0.815 & 0.733 & 0.772 & 0.870 & 27 \\
+ & A0F & 0.867 & 0.867 & 0.867 & 0.920 & 30 \\
+ & A1F & 0.867 & 0.867 & 0.867 & 0.920 & 30 \\
+\midrule
+Mistral-7B & A0B0 & 0.438 & 0.933 & 0.596 & 0.620 & 64 \\
+ & A1B0 & 0.453 & 0.967 & 0.617 & 0.640 & 64 \\
+ & A0B1 & 0.452 & 0.933 & 0.609 & 0.640 & 62 \\
+ & A1B1 & 0.446 & 0.967 & 0.611 & 0.630 & 65 \\
+ & A0F & 0.444 & 0.933 & 0.602 & 0.630 & 63 \\
+ & A1F & 0.446 & 0.967 & 0.611 & 0.630 & 65 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered W5 contrasts (dispute-cluster bootstrap 95\% CI over 27 disputes, 10,000 resamples; dispute-level sign-flip $p$ with $D$ informative disputes; Holm-adjusted $p$ within the primary family P1--P3 and the secondary family S1--S4). A contrast is supported only if Holm $p<0.05$ and the 95\% CI excludes zero in the same direction; no primary contrast is supported on either model. Exploratory contrasts (X1, X2) carry no multiplicity claim.}
+\label{tab:w5_contrasts}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-7B-Instruct} & \multicolumn{3}{c}{Mistral-7B-Instruct-v0.3} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Contrast & $\Delta$F1 [95\% CI] & sign-flip $p$ ($D$) & Holm $p$ & $\Delta$F1 [95\% CI] & sign-flip $p$ ($D$) & Holm $p$ \\
+\midrule
+P1 removal main & $+0.011$ $[-0.027,+0.055]$ & 1.0000 (3) & 1.0000 & $+0.012$ $[-0.008,+0.048]$ & 1.0000 (2) & 1.0000 \\
+P2 cue main & $-0.116$ $[-0.211,-0.023]$ & 0.0625 (10) & 0.1875 & $+0.003$ $[-0.017,+0.028]$ & 1.0000 (4) & 1.0000 \\
+P3 interaction & $+0.022$ $[-0.054,+0.111]$ & 1.0000 (3) & 1.0000 & $-0.019$ $[-0.062,+0.000]$ & 1.0000 (1) & 1.0000 \\
+\midrule
+S1 removal at B0 & $+0.000$ $[+0.000,+0.000]$ & 1.0000 (0) & 1.0000 & $+0.021$ $[+0.000,+0.058]$ & 0.5000 (2) & 1.0000 \\
+S2 removal at B1 & $+0.022$ $[-0.054,+0.111]$ & 1.0000 (3) & 1.0000 & $+0.002$ $[-0.035,+0.043]$ & 1.0000 (2) & 1.0000 \\
+S3 cue at A0 & $-0.127$ $[-0.229,-0.034]$ & 0.0625 (8) & 0.2500 & $+0.013$ $[-0.011,+0.039]$ & 0.6250 (4) & 1.0000 \\
+S4 cue at A1 & $-0.105$ $[-0.210,+0.004]$ & 0.1484 (9) & 0.4453 & $-0.006$ $[-0.039,+0.026]$ & 1.0000 (4) & 1.0000 \\
+\midrule
+X1 field main & $-0.011$ $[-0.069,+0.036]$ & 0.7500 (4) & --- & $-0.000$ $[-0.027,+0.035]$ & 1.0000 (3) & --- \\
+X2 sentence over field & $-0.106$ $[-0.211,+0.001]$ & 0.1484 (10) & --- & $+0.003$ $[-0.022,+0.030]$ & 1.0000 (5) & --- \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
 \section{CourtListener Audit of the Authority Registry}
 \label{app:audit}
 

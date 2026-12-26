@@ -148,6 +148,16 @@ if [[ -d "$ROUNDIR" ]]; then
       done
     done
   fi
+  # Pre-registered W5 2x2 factorial (passage removal x validity cue;
+  # Qwen2.5-7B-Instruct primary, Mistral-7B-Instruct-v0.3 replication).
+  if [[ -d "$ROUNDIR/w5_factorial" ]]; then
+    mkdir -p "$ROOT/outputs/w5_factorial"
+    for pat in 'preds_*.jsonl' 'w5_summary.md' 'w5_summary.json' 'w5_mde_design.json' 'run_meta.json'; do
+      for f in "$ROUNDIR"/w5_factorial/$pat; do
+        [[ -e "$f" ]] && cp "$f" "$ROOT/outputs/w5_factorial/"
+      done
+    done
+  fi
   # Open-weight extracted-status run (Stage A records, derived sidecars,
   # Stage B predictions, analysis summaries, run info and deviations).
   if [[ -d "$ROUNDIR/extracted_status" ]]; then
