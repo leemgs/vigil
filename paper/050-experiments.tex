@@ -17,41 +17,41 @@ One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-0
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal (``announced prompt''), matched uses the no-gate prompt with closed passages dropped (``matched prompt''), and the post-hoc regeneration filter re-runs once if a cited passage is closed (Appendix~\ref{app:matched}).
 Gate conditions remove released-registry closed passages (oracle gate; Table~\ref{tab:baselines_full}); the full Eq.~\eqref{eq:gate} gate excludes 11 post-query passages (32/243; Appendix~\ref{app:fullint}).
 The released layer reaches 0.88 validity accuracy (Appendix~\ref{app:p2}); weighting is prompt-level labels, not $w(\cdot)$.
-Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}); pooled over API replications, cluster 95\% CIs exclude zero for gate only $-$ no gate ($+0.052$; announced prompt; GPT-4o s0 $+$ Gemini s0--s1), \sysname{} Full $-$ gate only ($-0.108$; GPT-4o label display, s0--s1) and \sysname{} Full $-$ no gate ($-0.057$; GPT-4o s0--s1), sign-flip $p=0.055/0.094/0.375$ ($D=8/7/5$), while matched removal (gate only, matched prompt $-$ no gate; four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0, 39 pairs) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$). Powered only for large effects (80\%-power MDE 9--18 points; Table~\ref{tab:mde_design}), it gives ``no detected large gain'', not equivalence; TOST ($\pm5$ matched, $\pm10$ announced) is descriptive (Table~\ref{tab:tost}).
+Contrasts use the dispute (27 clusters) as the primary unit (Table~\ref{tab:dc_main}); pooled over API replications, cluster 95\% CIs exclude zero for gate only $-$ no gate ($+0.052$; announced prompt; GPT-4o s0 $+$ Gemini s0--s1), \sysname{} Full $-$ gate only ($-0.108$; GPT-4o label display, s0--s1) and \sysname{} Full $-$ no gate ($-0.057$; GPT-4o s0--s1), sign-flip $p=0.055/0.094/0.375$ ($D=8/7/5$), while matched removal (matched prompt vs.\ no gate; four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0, 39 pairs) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, sign-flip $p=0.688$, $D=5$). Powered only for large effects (80\%-power MDE 9--18 points; Table~\ref{tab:mde_design}), it gives ``no detected large gain'', not equivalence; TOST ($\pm5$/$\pm10$) is descriptive (Table~\ref{tab:tost}).
 
 \begin{table*}[t]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Condition & P & R & F1 & Stale & $\Delta$F1 vs.\ Full \\
+Condition & P & R & F1 & YES (TP/FP) & Stale & $\Delta$F1 vs.\ Full \\
 \midrule
-\sysname{} Full (gate $+$ labels) & 0.690 & 0.967 & 0.806 & 0.00 & --- \\
-Closed-status gate only (21/243) / full Eq.~\eqref{eq:gate} gate (32/243) & 0.811 & 1.000 & \textbf{0.896} & 0.00 & $+0.090$ $[+0.023, +0.174]$ \\
-Gate only, matched prompt & 0.763 & 0.967 & 0.853 & 0.00 & $+0.047$ $[+0.000, +0.110]$ \\
-No gate & 0.750 & 1.000 & 0.857 & 0.93 & $+0.052$ $[-0.012, +0.127]$ \\
-Date filter only & 0.769 & 1.000 & 0.870 & 0.85 & $+0.064$ $[+0.003, +0.136]$ \\
-Post-hoc regeneration filter & 0.769 & 1.000 & 0.870 & 0.00 & $+0.064$ $[+0.005, +0.136]$ \\
-B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 1.41 & $+0.090$ $[+0.032, +0.164]$ \\
+\sysname{} Full (gate $+$ labels) & 0.690 & 0.967 & 0.806 & 42 (29/13) & 0.00 & --- \\
+Closed-status gate only (21/243) / full Eq.~\eqref{eq:gate} gate (32/243) & 0.811 & 1.000 & \textbf{0.896} & 37 (30/7) & 0.00 & $+0.090$ $[+0.023, +0.174]$ \\
+Gate only, matched prompt & 0.763 & 0.967 & 0.853 & 38 (29/9) & 0.00 & $+0.047$ $[+0.000, +0.110]$ \\
+No gate & 0.750 & 1.000 & 0.857 & 40 (30/10) & 0.93 & $+0.052$ $[-0.012, +0.127]$ \\
+Date filter only & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.85 & $+0.064$ $[+0.003, +0.136]$ \\
+Post-hoc regeneration filter & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.00 & $+0.064$ $[+0.005, +0.136]$ \\
+B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 37 (30/7) & 1.41 & $+0.090$ $[+0.032, +0.164]$ \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark (100-pair prompt-matched set; author-confirmed labels; seed 0 shown, seed 1 in Appendix~\ref{app:controlled}; seeds 0--1 mean F1: gate only $0.902 \pm 0.007$, no gate $0.851 \pm 0.006$): P, R, \plre{} F1, stale rate (\%). Gate rows (\sysname{} Full, gate only, matched) exclude the 21/243 released-registry closed instances; the full Eq.~\eqref{eq:gate} gate adds 11 post-query instances (32/243; 31/243 dated) with identical decisions; the date filter removes only those 11; B5 is ungated. ``Matched prompt'': no-gate prompt with closed passages dropped. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive; primary inference: pooled dispute-cluster CIs, Table~\ref{tab:dc_main}, whose $+0.052$ is gate only vs.\ no gate). One of the 21 closed instances is a premature ex-post closure (dated closure 20; dated full gate 31/243, same F1; Appendix~\ref{app:algebra}).}
+\caption{Primary controlled benchmark (100-pair prompt-matched set; author-confirmed labels; seed 0 shown, seed 1 in Appendix~\ref{app:controlled}; seeds 0--1 mean F1: gate only $0.902 \pm 0.007$, no gate $0.851 \pm 0.006$): P, R, \plre{} F1, stale rate (\%). Gate rows (\sysname{} Full, gate only, matched) exclude the 21/243 released-registry closed instances; the full Eq.~\eqref{eq:gate} gate adds 11 post-query instances (32/243; 31/243 dated) with identical decisions; the date filter removes only those 11; B5 is ungated. ``Matched prompt'': no-gate prompt with closed passages dropped. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive; primary inference: pooled dispute-cluster CIs, Table~\ref{tab:dc_main}, whose $+0.052$ is gate only vs.\ no gate). One of the 21 closed instances is a premature ex-post closure (dated closure 20; dated full gate 31/243, same F1; Appendix~\ref{app:algebra}). YES (TP/FP) are condition totals, not paired discordants; paired $b/c$: gate only vs.\ matched 3/2 ($p=1.00$; Table~\ref{tab:matched}), gate only vs.\ no gate (pooled) 3/16 and Full vs.\ gate only (GPT-4o s0--s1) 16/3 (both $p=0.004$; Table~\ref{tab:inference}).}
 \label{tab:controlled}
 \end{table*}
 
 \paragraph{Removal versus prompt wording.}
 Matched removal is null for F1 (pooled; Table~\ref{tab:dc_main}). At seed 0, no gate vs.\ \sysname{} Full (0.857 vs.\ 0.806) has pair-bootstrap $\Delta$F1 $+0.052$ $[-0.012,+0.127]$ (Table~\ref{tab:controlled}); pooled seeds 0--1, the dispute-cluster CI excludes zero for Full vs.\ no gate ($-0.057$) but the sign-flip test does not ($p=0.375$; Table~\ref{tab:dc_main}): no confirmatory evidence.
-Gate only (0.896) announces removal; matched-prompt F1 0.853 (0/80 identical-input); prompt-only is $b/c=3/2$ (matched YES/announced NO vs.\ reverse, exact McNemar $p=1.00$) and 1 fixed / 4 broken vs.\ gold ($p=0.375$): prompt framing plus decoding noise.
-Pooled, matched removal corrects 3, breaks 6 ($p=0.51$), the announced prompt 16 vs.\ 3 ($p=0.004$; Table~\ref{tab:inference}).
+Gate only (0.896) announces removal; matched-prompt F1 0.853 (0/80 identical-input); prompt-only (gate only vs.\ matched prompt, GPT-4o s0) is $b/c=3/2$ (matched YES/announced NO vs.\ reverse, exact McNemar $p=1.00$) and 1 fixed / 4 broken vs.\ gold ($p=0.375$; Table~\ref{tab:matched}): prompt framing plus decoding noise.
+Pooled, matched removal (matched vs.\ no gate; 4 replications) corrects 3, breaks 6 ($b/c=3/6$, $p=0.51$); gate only vs.\ no gate (announced prompt; GPT-4o s0 $+$ Gemini s0--s1, $n=300$) corrects 16, breaks 3 ($b/c=3/16$, $p=0.004$; Table~\ref{tab:inference}).
 In a pre-registered $2\times2$ factorial on two open-weight 7B models no contrast is supported (Holm $p\ge0.1875$; MDE 12--19, not equivalence; App.~\ref{app:w5}).
 Relabeling the 29 noted pairs keeps the matched-removal null ($+0.005$ $[-0.014,+0.026]$) but voids the three cluster-CI exclusions ($-0.003$, $+0.045$, $+0.027$); 99/100 single-label flips keep the null (Appendix~\ref{app:label_flip}).
 No training-free external baseline exceeds F1 0.533 (date-window BM25; App.~\ref{app:external}); a LODO logistic stack reaches 0.529/0.657 without/with oracle-validity features ($p=0.16$ vs.\ \sysname{} Full).
 
 \paragraph{Prompt-label interference.}
-\sysname{} Full and gate only see the same passages, differing only in the \texttt{validity=} field/sentence: false positives are 13 vs.\ 7 (seed 0) and 15 vs.\ 6 (seed 1), no added true positive (Table~\ref{tab:label_buckets}); pooled, GPT-4o labels shift 16 decisions toward YES against 3 ($p=0.004$), Gemini null (Table~\ref{tab:label_anatomy}): an unreliable framing cue (Observation~\ref{obs:labels}).
+\sysname{} Full and gate only see the same passages, differing only in the \texttt{validity=} field/sentence: false positives are 13 vs.\ 7 (seed 0) and 15 vs.\ 6 (seed 1), no added true positive (Table~\ref{tab:label_buckets}); pooled GPT-4o s0--s1 ($n=200$), labels (\sysname{} Full vs.\ gate only) shift 16 decisions toward YES against 3 ($b/c=16/3$, exact McNemar $p=0.004$; 1 fixed / 18 broken; Table~\ref{tab:inference}), Gemini null ($b/c=9/8$, $p=1.00$; Table~\ref{tab:label_anatomy}): an unreliable framing cue (Observation~\ref{obs:labels}).
 
 \paragraph{Exploratory post hoc support gate (not prompt-matched).}
 On the 66 stored runs (Appendix~\ref{app:channels}), the post hoc support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO: seed-0 \sysname{} Full $0.806\to0.841$ ($\Delta$F1 $+0.035$, Table~\ref{tab:support}), mean $\Delta$F1 $+0.038$ over 61 full runs; in-sample, zero-open cited support; 3 wrong gold-YES abstentions erase it (Appendices~\ref{app:channels}, \ref{app:gate_sensitivity}).
@@ -109,4 +109,4 @@ Measured damage $\hat\delta=10/111$; App.~E F1 at L.17 rates: $\delta{=}.238$ / 
 \label{sec:rq1}
 \label{sec:rq2}
 
-\plre{} pairs five archetypes of product-attribute and theory cards across 312 cases (1{,}856 pairs); the 372-pair file was lost on a failed disk, so Table~\ref{tab:plre} (Appendix~\ref{app:preloss}) is non-evidence only.
+\plre{} pairs five archetypes of product-attribute and theory cards across 312 cases (1{,}856 pairs); the 372-pair file was lost on a failed disk, so Table~\ref{tab:plre} (Appendix~\ref{app:preloss}) is non-evidence.
