@@ -1,0 +1,50 @@
+doc_id,case_name,start_date,end_date_exclusive,end_rule,validity_status,closing_source,closing_relation,n_query_dates_decided,n_query_dates_closed,first_query_date_decided,first_query_date_closed,last_query_date_closed,n_passage_instances,n_closed_instances,n_post_query_instances,premature_closure_instances
+d_garcia_2025,"Garcia v. Character Technologies, Inc.",2025-05-21,,open,open,,,5,0,2025-06-01,,,8,0,0,0
+d_gonzalez_2021,Gonzalez v. Google LLC,2021-06-22,2023-05-18,closing_edge,closed,d_gonzalez_2023,vacates,25,25,2023-06-01,2023-06-01,2025-09-01,2,2,0,0
+d_gonzalez_2021b,Gonzalez v. Google LLC,2021-06-22,2023-05-18,closing_edge,closed,d_gonzalez_2023,vacates,25,25,2023-06-01,2023-06-01,2025-09-01,1,1,0,0
+d_gonzalez_2023,Gonzalez v. Google LLC,2023-05-18,,open,cautionary,,,25,0,2023-06-01,,,3,0,0,0
+d_itutor_2023,"Equal Employment Opportunity Commission v. iTutorGroup, Inc.",2023-09-08,,open,open,,,24,0,2023-10-01,,,5,0,0,0
+d_mata_2023,"Mata v. Avianca, Inc.",2023-06-22,,open,open,,,24,0,2023-10-01,,,2,0,0,0
+d_mobley_2024,"Mobley v. Workday, Inc.",2024-07-12,,open,open,,,16,0,2024-08-01,,,6,0,2,0
+d_moffatt_2024,Moffatt v. Air Canada,2024-02-14,,open,cautionary,,,21,0,2024-03-01,,,4,0,0,0
+d_park_2024,Park v. Kim,2024-01-30,,open,open,,,22,0,2024-02-01,,,2,0,0,0
+d_walters_2025,"Walters v. OpenAI, L.L.C.",2025-05-19,,open,open,,,5,0,2025-06-01,,,10,0,1,0
+p_clearview_2025,"In re Clearview AI, Inc., Consumer Privacy Litigation",2025-03-20,,open,open,,,7,0,2025-04-01,,,3,0,1,0
+p_cothron_2023,"Cothron v. White Castle System, Inc.",2023-02-17,,open,open,,,25,0,2023-06-01,,,1,0,0,0
+p_dinerstein_2023,"Dinerstein v. Google, LLC",2023-07-11,,open,open,,,24,0,2023-10-01,,,3,0,0,0
+p_lehrman_2025,"Lehrman v. Lovo, Inc.",2025-07-10,,open,open,,,3,0,2025-07-15,,,4,0,0,0
+p_maloney_2017,"Maloney v. T3Media, Inc.",2017-04-05,,open,open,,,26,0,2020-06-01,,,11,0,0,0
+p_patel_2019,"Patel v. Facebook, Inc.",2019-08-08,,open,open,,,26,0,2020-06-01,,,6,0,0,0
+p_rosenbach_2019,Rosenbach v. Six Flags Entertainment Corp.,2019-01-25,,open,open,,,26,0,2020-06-01,,,4,0,0,0
+p_young_2024,"Young v. NeoCortext, Inc.",2024-12-05,,open,open,,,11,0,2025-01-01,,,8,0,3,0
+t_andersen_2023,Andersen v. Stability AI Ltd.,2023-10-30,2024-08-12,closing_edge,closed,t_andersen_2024,supersedes,23,15,2024-01-01,2024-09-01,2025-09-01,4,4,0,0
+t_andersen_2024,Andersen v. Stability AI Ltd.,2024-08-12,,open,open,,,15,0,2024-09-01,,,12,0,0,0
+t_bartz_2025,Bartz v. Anthropic PBC,2025-06-23,,open,open,,,4,0,2025-07-01,,,9,0,0,0
+t_concord_2025,"Concord Music Group, Inc. v. Anthropic PBC",2025-03-25,,open,open,,,7,0,2025-04-01,,,2,0,0,0
+t_dailynews_2025,"Daily News, L.P. v. Microsoft Corp.",2025-04-04,,open,open,,,6,0,2025-05-01,,,1,0,0,0
+t_doe_github_2024,"Doe 1 v. GitHub, Inc.",2024-01-22,,open,narrowed,,,22,0,2024-02-01,,,12,0,0,0
+t_fox_2015,"Fox News Network, LLC v. TVEyes, Inc.",2015-08-25,2018-02-27,closing_edge,closed,t_fox_2018,reverses,26,26,2020-06-01,2020-06-01,2025-09-01,1,1,0,0
+t_fox_2015b,"Fox News Network, LLC v. TVEyes, Inc.",2015-08-25,2018-02-27,closing_edge,closed,t_fox_2018,reverses,26,26,2020-06-01,2020-06-01,2025-09-01,1,1,0,0
+t_fox_2018,"Fox News Network, LLC v. TVEyes, Inc.",2018-02-27,,open,open,,,26,0,2020-06-01,,,1,0,0,0
+t_goldman_2018,"Goldman v. Breitbart News Network, LLC",2018-02-15,,open,open,,,26,0,2020-06-01,,,1,0,0,0
+t_google_books_2015,"Authors Guild v. Google, Inc.",2015-10-16,,open,narrowed,,,26,0,2020-06-01,,,20,0,0,0
+t_hachette_2023,"Hachette Book Group, Inc. v. Internet Archive",2023-03-24,,open,open,,,25,0,2023-06-01,,,9,0,0,0
+t_hachette_ca2_2024,"Hachette Book Group, Inc. v. Internet Archive",2024-09-04,,open,open,,,14,0,2024-10-01,,,3,0,0,0
+t_harper_row_1985,"Harper & Row, Publishers, Inc. v. Nation Enterprises",1985-05-20,,open,open,,,26,0,2020-06-01,,,11,0,0,0
+t_hathitrust_2014,Authors Guild v. HathiTrust,2014-06-10,,open,narrowed,,,26,0,2020-06-01,,,1,0,0,0
+t_intercept_2025,"The Intercept Media, Inc. v. OpenAI, Inc.",2025-02-20,,open,open,,,8,0,2025-03-01,,,1,0,0,0
+t_kadrey_2025,"Kadrey v. Meta Platforms, Inc.",2025-06-25,,open,open,,,4,0,2025-07-01,,,9,0,4,0
+t_meta_brightdata_2024,"Meta Platforms, Inc. v. Bright Data Ltd.",2024-01-23,,open,open,,,22,0,2024-02-01,,,2,0,0,0
+t_nyt_2025,The New York Times Co. v. Microsoft Corp.,2025-04-04,,open,open,,,6,0,2025-05-01,,,1,0,0,0
+t_oracle_fedcir_2018,"Oracle America, Inc. v. Google LLC",2018-03-27,2021-04-05,closing_edge,closed,t_oracle_scotus_2021,reverses,26,25,2020-06-01,2023-06-01,2025-09-01,5,5,0,0
+t_oracle_fedcir_2018b,"Oracle America, Inc. v. Google LLC",2018-03-27,2021-04-05,closing_edge,closed,t_oracle_scotus_2021,reverses,26,25,2020-06-01,2023-06-01,2025-09-01,5,5,0,0
+t_oracle_scotus_2021,"Google LLC v. Oracle America, Inc.",2021-04-05,,open,open,,,25,0,2023-06-01,,,8,0,0,0
+t_perfect10_2007,"Perfect 10, Inc. v. Amazon.com, Inc.",2007-05-16,,open,narrowed,,,26,0,2020-06-01,,,1,0,0,0
+t_rawstory_2024,"Raw Story Media, Inc. v. OpenAI, Inc.",2024-11-07,2025-02-20,closing_edge,closed,t_intercept_2025,not followed,12,8,2024-12-01,2025-03-01,2025-09-01,1,1,0,0
+t_rawstory_2024b,"Raw Story Media, Inc. v. OpenAI, Inc.",2024-11-07,2025-02-20,closing_edge,closed,t_intercept_2025,not followed,12,8,2024-12-01,2025-03-01,2025-09-01,1,1,0,1
+t_ross_2025,Thomson Reuters Enterprise Centre GmbH v. ROSS Intelligence Inc.,2025-02-11,,open,open,,,8,0,2025-03-01,,,8,0,0,0
+t_sega_1992,"Sega Enterprises Ltd. v. Accolade, Inc.",1992-10-20,,open,narrowed,,,26,0,2020-06-01,,,1,0,0,0
+t_sony_2000,"Sony Computer Entertainment, Inc. v. Connectix Corp.",2000-02-10,,open,narrowed,,,26,0,2020-06-01,,,1,0,0,0
+t_tremblay_2024,"Tremblay v. OpenAI, Inc.",2024-02-12,,open,open,,,21,0,2024-03-01,,,1,0,0,0
+t_warhol_2023,"Andy Warhol Foundation for the Visual Arts, Inc. v. Goldsmith",2023-05-18,,open,open,,,25,0,2023-06-01,,,11,0,0,0
+w_kadrey_2023,"Kadrey v. Meta Platforms, Inc.",2023-11-20,,open,open,,,23,0,2024-01-01,,,16,0,0,0

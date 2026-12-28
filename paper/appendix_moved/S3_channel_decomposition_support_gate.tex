@@ -1,0 +1,234 @@
+\section{Channel Decomposition and the Support Gate: Results}
+\label{app:channels}
+
+\paragraph{Exact channel identity.}
+With the four conditions of \S\ref{sec:controlled}---none (all passages, no-gate prompt), matched (closed removed, no-gate prompt), gate only (closed removed, announced prompt) and Full (labels shown on the same passages as gate only)---any statistic $\phi$ satisfies
+\[
+\begin{aligned}
+&\phi(\mathrm{Full})-\phi(\mathrm{none}) \\
+&\quad= [\phi(\mathrm{matched})-\phi(\mathrm{none})] \\
+&\quad\quad+ [\phi(\mathrm{gate\ only})-\phi(\mathrm{matched})] \\
+&\quad\quad+ [\phi(\mathrm{Full})-\phi(\mathrm{gate\ only})],
+\end{aligned}
+\]
+by telescoping.
+The three terms change one factor each: the \emph{evidence} channel removes closed passages with the prompt fixed, the \emph{instruction} channel exchanges the no-gate prompt for the announced gate-only prompt at fixed passages, and the \emph{cue} channel adds the validity labels and their prompt sentence at fixed passages.
+Table~\ref{tab:channels} gives condition F1 and the three terms for each replication; Table~\ref{tab:channels_pooled} pools the 13 full four-condition replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4; 1{,}300 pair-replications) with stratified paired-bootstrap 95\% CIs, exact McNemar $p$, and unweighted family means.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Stratum & no gate & matched & gate only & Full & $\Delta$rem & $\Delta$ann & $\Delta$label & $\Delta$total \\
+\midrule
+GPT-4o s0 & 0.857 & 0.853 & 0.896 & 0.806 & $-0.004$ & $+0.043$ & $-0.090$ & $-0.052$ \\
+Gemini s0 & 0.761 & 0.743 & 0.800 & 0.857 & $-0.018$ & $+0.057$ & $+0.057$ & $+0.097$ \\
+Gemini s1 & 0.735 & 0.706 & 0.812 & 0.806 & $-0.029$ & $+0.107$ & $-0.007$ & $+0.071$ \\
+Qwen s0 & 0.877 & 0.877 & 0.862 & 0.786 & $+0.000$ & $-0.016$ & $-0.076$ & $-0.091$ \\
+Qwen s1 & 0.833 & 0.847 & 0.866 & 0.839 & $+0.014$ & $+0.018$ & $-0.027$ & $+0.005$ \\
+Qwen s2 & 0.877 & 0.877 & 0.879 & 0.780 & $+0.000$ & $+0.002$ & $-0.099$ & $-0.098$ \\
+Qwen s3 & 0.877 & 0.877 & 0.862 & 0.793 & $+0.000$ & $-0.016$ & $-0.068$ & $-0.084$ \\
+Qwen s4 & 0.877 & 0.877 & 0.862 & 0.786 & $+0.000$ & $-0.016$ & $-0.076$ & $-0.091$ \\
+Mistral s0 & 0.596 & 0.617 & 0.547 & 0.596 & $+0.021$ & $-0.070$ & $+0.049$ & $+0.000$ \\
+Mistral s1 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
+Mistral s2 & 0.604 & 0.611 & 0.542 & 0.596 & $+0.006$ & $-0.068$ & $+0.054$ & $-0.008$ \\
+Mistral s3 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
+Mistral s4 & 0.596 & 0.617 & 0.558 & 0.596 & $+0.021$ & $-0.059$ & $+0.038$ & $+0.000$ \\
+\midrule
+GPT-4o s1 (20 distr.) & 0.800 & 0.833 & 0.923 & 0.667 & $+0.033$ & $+0.090$ & $-0.256$ & $-0.133$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Exact three-channel decomposition of the validity intervention per replication: F1 of the four conditions and the three telescoping terms (removal $=$ matched $-$ no gate, announcement $=$ gate only $-$ matched, label display $=$ Full $-$ gate only) with the total. Qwen: Qwen2.5-7B-Instruct, seeds 0--4; Mistral: Mistral-7B-Instruct-v0.3, seeds 0--4. The last row is the 20-pair seed-1 distractor replication (partial).}
+\label{tab:channels}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Channel & $\Delta$F1 & 95\% CI & fix/break & b/c & McNemar $p$ \\
+\midrule
+removal & $+0.006$ & $[-0.008,+0.020]$ & 21/14 & 15/20 & 0.50 \\
+announcement & $-0.021$ & $[-0.038,-0.003]$ & 39/84 & 104/19 & $<10^{-4}$ \\
+label display & $+0.001$ & $[-0.019,+0.020]$ & 75/49 & 19/105 & $<10^{-4}$ \\
+total & $-0.014$ & $[-0.036,+0.008]$ & 57/69 & 60/66 & 0.66 \\
+\midrule
+family mean & removal & announcement & label display & total & \\
+GPT-4o & $-0.004$ & $+0.043$ & $-0.090$ & $-0.052$ & \\
+Gemini 3.5 FL & $-0.024$ & $+0.082$ & $+0.025$ & $+0.084$ & \\
+Qwen2.5-7B & $+0.003$ & $-0.005$ & $-0.069$ & $-0.072$ & \\
+Mistral-7B & $+0.018$ & $-0.063$ & $+0.043$ & $-0.002$ & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Channel decomposition pooled over the 13 full four-condition replications (1{,}300 pair-replications; stratified paired bootstrap, 10{,}000 resamples) and unweighted family means of $\Delta$F1. b/c: discordant decisions of the first/second condition; fix/break: gold-relative.}
+\label{tab:channels_pooled}
+\end{table}
+
+\paragraph{Family-equal weighting.} The pooled row weights each pair-replication equally, so the two 7B families supply ten of the 13 replications (Qwen2.5-7B and Mistral-7B 5 each; GPT-4o 1, Gemini 3.5 Flash-Lite 2). Giving each of the four model families equal weight leaves the channel ordering: removal $-0.002$, announcement $+0.014$, label display $-0.023$ and total $-0.010$ $\Delta$F1. Within-family discordant counts ($b/c$: first-condition YES with second NO / first NO with second YES): removal $0/2$ (GPT-4o), $1/2$ (Gemini), $10/11$ (Qwen), $4/5$ (Mistral); announcement $2/3$, $2/11$, $41/0$, $59/5$; label display $7/2$, $9/8$, $0/37$, $3/58$. Both channels are family-specific: the announcement channel is positive on GPT-4o ($+0.043$) and Gemini ($+0.082$) but negative on Qwen ($-0.005$) and Mistral ($-0.063$); the label-display channel moves decisions toward YES on GPT-4o (7 toward YES, 2 toward NO), is null on Gemini ($9/8$), and moves decisions toward NO on Qwen ($0/37$) and Mistral ($3/58$). The pooled rows are therefore not model-independent constants: they sum family-specific shifts of opposite sign.
+
+\paragraph{The support gate is an exploratory post hoc, one-directional safeguard.} Eq.~\eqref{eq:support} was formulated after inspecting the label-effect records and is evaluated offline on the 66 stored runs (61 full 100-pair runs and 5 partial): it reads only the pair's released passage statuses and the model's own \texttt{supporting\_doc\_ids}, makes no model call, and every rate in Table~\ref{tab:support} is an in-sample rate on the 100 pairs. It can only turn a YES into NO; a NO answer, right or wrong, is returned unchanged, so it cannot repair a false negative, and a YES is abstained rather than regenerated. Three boundaries delimit the 258 flips. (i)~An empty citation set is left unchanged: 11 stored YES answers (all on gold-YES \texttt{plre\_00045}, GPT-4o) cite nothing and are kept. (ii)~A cited id that is not among the pair's released passages is also left unchanged (14 YES answers: 8 gold NO, 6 gold YES). (iii)~All 30 gold-YES pairs contain at least one open authority, and the two pairs with no open authority (\texttt{plre\_00012}, \texttt{plre\_00035}) are gold NO, so no gold-YES answer can be abstained on this set; a future gold YES resting only on a weakened authority would be lost. The 258 flips occur in 15 pairs whose cited support holds no open authority: narrowed authorities (e.g.\ \texttt{plre\_00012}, \texttt{plre\_00027}, \texttt{plre\_00036}, \texttt{plre\_00016}, \texttt{plre\_00018}, \texttt{plre\_00040}), the cautionary \texttt{d\_moffatt\_2024} (\texttt{plre\_00071}, \texttt{plre\_00072}, \texttt{plre\_00078}) and closed distractors cited where they are shown; every flip is gold NO (258/258, one-sided 95\% Clopper--Pearson lower bound 0.989).
+
+\paragraph{What applying the support gate to ``no gate'' means.} In the no-gate condition the model never sees a validity status; the support gate supplies the same published registry statuses externally at the decision layer. ``No gate $+$ support gate'' is therefore not the no-gate prompt with a gate in the loop but a post-hoc citation check with oracle-status input (marked $^\dagger$ in Table~\ref{tab:support})---the ceiling of what a deployment holding the registry could recover from a model's own citations alone without filtering retrieval. The F1 gain in that condition is $+0.018$ (Qwen2.5-7B), $+0.025$ at GPT-4o seed 0 ($+0.031$ over its two seeds), $+0.046$ (Gemini) and $+0.055$ (Mistral-7B; Table~\ref{tab:support}); in the gate conditions the same rule is additive on top of retrieval filtering. Because the statuses come from the same registry and the same pairs, this is a mechanism ablation, not an out-of-sample estimate.
+
+\paragraph{Support gate.} Eq.~\eqref{eq:support} is evaluated as an exploratory post hoc safeguard on the 66 stored prediction runs (61 full 100-pair runs and 5 partial runs: GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3 seeds 0--4, GPT-OSS-20B on 39 pairs, GPT-OSS-120B on 64 pairs, Qwen 3.8-27B on 75 pairs). The rule reads only the released passage statuses of the pair and the model's own \texttt{supporting\_doc\_ids}; no model call was made. It changes 258 YES answers in 62 of the 66 runs, all of them gold-NO pairs, and changes no gold-YES answer. The 15 changed pairs cite a single non-open authority or a mixture with none open: narrowed-only support \texttt{plre\_00012} (3), \texttt{plre\_00014} (10), \texttt{plre\_00027} (7), \texttt{plre\_00034} (4), \texttt{plre\_00036} (11), \texttt{plre\_00038} (5), \texttt{plre\_00040} (20), \texttt{plre\_00035} (5); narrowed with closed \texttt{plre\_00015} (10), \texttt{plre\_00016} (20), \texttt{plre\_00018} (20); the cautionary \texttt{d\_moffatt\_2024} \texttt{plre\_00071} (52), \texttt{plre\_00072} (46), \texttt{plre\_00078} (44); and one cautionary-supported \texttt{plre\_00069} (1). An empty citation set is left unchanged: GPT-4o answers \texttt{plre\_00045} YES without citations, and that pair is gold YES. Table~\ref{tab:support} gives F1 before and after by condition (GPT-4o seed 0) and seed-averaged by model family.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+GPT-4o seed 0 condition & F1 & F1 $+$ support gate & $\Delta$F1 & flips \\
+\midrule
+\sysname{} Full & 0.806 & 0.841 & $+0.035$ & 3 \\
+gate only & 0.896 & 0.938 & $+0.042$ & 3 \\
+gate only, matched & 0.853 & 0.879 & $+0.026$ & 2 \\
+no gate$^\dagger$ & 0.857 & 0.882 & $+0.025$ & 2 \\
+date filter & 0.870 & 0.909 & $+0.040$ & 3 \\
+post-hoc regeneration filter & 0.870 & 0.896 & $+0.026$ & 2 \\
+B5 & 0.896 & 0.923 & $+0.028$ & 2 \\
+\midrule
+Family $\times$ condition & seeds & F1 & F1 $+$ gate & flips \\
+\midrule
+GPT-4o, gate only & 2 & 0.902 & 0.938 & 5 \\
+GPT-4o, \sysname{} Full & 2 & 0.795 & 0.835 & 7 \\
+Gemini 3.5 FL, gate only & 2 & 0.806 & 0.846 & 6 \\
+Gemini 3.5 FL, gate only, matched & 2 & 0.724 & 0.769 & 8 \\
+Qwen2.5-7B, gate only & 5 & 0.866 & 0.907 & 15 \\
+Qwen2.5-7B, \sysname{} Full & 5 & 0.797 & 0.825 & 10 \\
+Qwen2.5-7B, gate only, matched & 5 & 0.871 & 0.887 & 5 \\
+Mistral-7B, gate only & 5 & 0.552 & 0.617 & 55 \\
+Mistral-7B, \sysname{} Full & 5 & 0.596 & 0.644 & 35 \\
+Mistral-7B, gate only, matched & 5 & 0.616 & 0.665 & 35 \\
+Mistral-7B, no gate$^\dagger$ & 5 & 0.597 & 0.653 & 40 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Support gate (validity-consistent abstention, Eq.~\eqref{eq:support}) on the stored runs: F1 and number of flips for GPT-4o seed 0 by condition (top) and seed-averaged by model family (bottom). All flips are gold NO; no gold-YES answer is changed. $^\dagger$Oracle-status input: the rule supplies the published registry statuses externally to the no-gate condition, which never shows them; separated from the prompt-matched comparison of Table~\ref{tab:controlled} and \S\ref{sec:controlled}.}
+\label{tab:support}
+\end{table}
+
+\paragraph{Reading.}
+The support gate raises F1 in every run in which it fires without a single true-positive loss, but it is a decision-level rule evaluated on stored outputs: it is not a model re-run, and it was formulated after inspection of the label-effect records, so its effect size on unseen pairs is not estimated.
+The channel decomposition shows why the retrieval-time gain is hard to see on 100 pairs: the evidence channel is $0\pm0.02$ in every replication while the instruction and cue channels move 104 vs.\ 19 and 19 vs.\ 105 YES decisions, respectively.
+
+\paragraph{Dispute-level validation.} With the rule fixed (no fitted parameter), three cluster-level checks evaluate it out of fold on the 66 runs; each run is identified by family, condition, seed and file, because the API and open-weight runs share prediction file names. A dispute-cluster bootstrap (2{,}000 resamples of the 27 disputes with replacement, seed 20261221) gives mean $\Delta$F1 $+0.038$ (bootstrap mean $+0.038$) over the 61 full 100-pair runs, 95\% CI $[+0.001,+0.090]$, positive in 99.7\% of resamples (the seed-0 GPT-4o \sysname{} Full run alone is $0.806\to0.841$, $\Delta$F1 $+0.035$, Table~\ref{tab:support}; the $+0.038$ is the multi-run mean, not the seed-0 change). Dispute-blocked 2-fold cross-validation (200 random splits of disputes; the same rule applied on held-out disputes) gives held-out mean $\Delta$F1 $+0.040$ (range $0.000$ to $+0.089$), mean held-out flips 143.6, and 0 gold-YES flips on either half; 197 of 200 splits contain at least one held-out flip. Leave-one-dispute-out (27 folds) keeps 0 gold-YES flips and $\Delta$F1 $+0.015$ to $+0.042$; flips occur in five disputes (\texttt{d\_doe\_github}, \texttt{d\_gonzalez}, \texttt{d\_google\_books}, \texttt{d\_oracle}, \texttt{d\_walters}). Flip purity is 258/258 gold NO (one-sided 95\% Clopper--Pearson lower bound 0.989). No parameter is fitted, but the rule was still formulated after viewing the label-effect records, so these checks measure stability rather than confirm a prospective gain.
+
+\paragraph{Retrospective cross-validation of the frozen rule and gold-YES weakened-authority risk.}
+\texttt{analyze\_support\_gate\_cv.py} re-evaluates the frozen Eq.~\eqref{eq:support} on held-out folds of the existing stored runs (\path{outputs/support_gate_cv_summary.md}, \path{.csv}); no new model call, model output or annotation is made, and because the rule was formulated after viewing the label-effect records this is retrospective cross-validation, not a prospective test.
+Leave-one-archetype-out (5 folds) shows that the rule fires only in the three archetypes that contain weakened-authority pairs: deployment/product liability (142 flips, fold $\Delta$F1 $+0.092$), output reproduction (52 flips, $+0.044$) and training-data ingestion (63 flips, $+0.050$); model-weight release and privacy/publicity have zero flips ($\Delta$F1 $0.000$).
+Excluding any one archetype keeps the mean $\Delta$F1 positive ($+0.018$ to $+0.051$).
+Leave-one-dispute-out (27 folds) gives $\Delta$F1 $+0.015$ to $+0.042$ with no gold-YES flip in any fold; excluding \texttt{d\_walters} removes most of the gain ($+0.015$; 116 of 257 full-run flips), followed by \texttt{d\_oracle} ($+0.031$) and \texttt{d\_google\_books} ($+0.033$).
+The gain is, however, fragile to gold-YES false abstentions.
+All 30 gold-YES pairs contain at least one open authority, but three (\texttt{plre\_00061}--\texttt{00063}) have a single open authority (\texttt{d\_garcia\_2025}), and 1{,}104 of the 1{,}742 gold-YES YES answers across the 66 stored runs (1{,}064 of 1{,}674 in the 61 full runs; median 18 per full run) cite exactly one open authority; the authorities most often cited as the sole open support are \texttt{t\_bartz\_2025} (160), \texttt{d\_garcia\_2025} (158) and \texttt{t\_ross\_2025} (132) of 18 authorities.
+In a counterfactual that reclassifies \texttt{d\_garcia\_2025} as narrowed for the three single-open gold-YES pairs, 145 gold-YES answers in the 61 full runs (158 across all 66 runs) would be abstained and the mean $\Delta$F1 falls from $+0.038$ to $-0.004$ (range $-0.044$ to $+0.029$; 36/61 runs negative); reclassifying it wherever it appears (8 pairs: 3 gold YES, 5 gold NO) gives $+0.013$ (15/61 runs negative).
+In every full run, wrongly abstaining $k=1$--5 currently-correct gold-YES answers (median 3) would erase the gate's F1 gain (distribution $1{:}11$, $2{:}14$, $3{:}21$, $4{:}11$, $5{:}4$).
+The reported $+0.038$ gain therefore assumes a registry free of a single false weakening on the gold-YES support; a gold YES resting only on a weakened authority is absent from the 100 pairs but would be lost.
+
+\paragraph{Temporal controls: date filter and recency-decay reranker.} Two comparators are audited offline on the released candidate passages (\texttt{scripts/\allowbreak analyze\_temporal\_controls.py}; \texttt{outputs/\allowbreak temporal\_controls\_\allowbreak summary.md}). The stored document-date filter removes no closed passage (all closed passages pre-date their query) and has F1 0.870 at both GPT-4o seeds. A recency-decay reranker scores each released passage as $\mathrm{relevance}\cdot e^{-\lambda\,\mathrm{age\ in\ years}}$ and keeps the top $k$ passages, where $k$ is the number of open passages in the pair (the validity gate's output size). At $\lambda=1$: it clears the closed passage in 16/20 pairs but still shows one in 4/20; it wrongly drops an open authority in 13/100 pairs (in 1 pair while also clearing the closed passage); its top-1 is a closed passage in 1/100 pairs; its selection equals the validity gate's open set in 87/100 pairs (mean Jaccard 0.890). Without decay ($\lambda=0$, pure relevance) it clears only 1/20 closed pairs (2/21 closed instances) and picks a closed top-1 in 19/100 pairs. These are retrieval-composition audits without model calls; the validity gate is exact by construction on this corpus (20/20 closed pairs cleared, no open passage dropped).
+
+\paragraph{Two-stage online pipeline.} Deployment has two stages: stage~1 (retrieval) removes or down-weights passages whose validity state is not open at $t_q$ (Eq.~\eqref{eq:gate}); stage~2 (decision) applies Eq.~\eqref{eq:support} to the model's own cited support and abstains a YES whose non-empty citation set holds no open authority (empty or out-of-pair citations unchanged, one-directional YES$\to$NO). On the stored runs both stages are evaluated post hoc: stage~1 is exact on the released candidate lists (20/20 closed pairs cleared, no open passage dropped), and stage~2 adds F1 in every affected family and condition (Table~\ref{tab:support}). A prospective evaluation would re-run a second pass in which the model's citations condition an open-authority-constrained re-evaluation; the oracle-status ablation of ``no gate $+$ support gate'' ($+0.018$ to $+0.055$ F1) bounds what stage~2 can add where stage~1 is absent, and the one-directional rule cannot recover a false negative.
+
+
+\subsection{Support-Gate Operating Condition and Out-of-Sample Verification}
+\label{app:sgopcond}
+
+\path{scripts/analyze_support_gate_operating_condition.py} (\path{outputs/support_gate_operating_condition_summary.*}) derives the exact condition under which the support gate (Eq.~\eqref{eq:support}) helps, and verifies it without a fitted parameter on the 66 stored primary runs and on the 4 held-out prospective runs (proposed labels).
+No model call and no new annotation.
+
+\paragraph{Exact operating condition.}
+Let a base run have TP, FP, FN with $D=2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}$, and let the gate change $k_N$ gold-NO answers from YES to NO (false-positive corrections) and $k_Y$ gold-YES answers from YES to NO (true-positive losses).
+Then $F1_{\mathrm{gated}}=2(\mathrm{TP}-k_Y)/(D-k_Y-k_N)$, so
+\[
+\begin{aligned}
+&\Delta F1>0 \iff k_N/k_Y>1+R\\
+&\iff p>p^*,\quad p^*=(1+R)/(2+R),
+\end{aligned}
+\]
+where $R=(\mathrm{FP}+\mathrm{FN})/\mathrm{TP}$ and $p=k_N/(k_N+k_Y)$; the break-even number of gold-YES losses is $k_Y^*=k_N/(1+R)$.
+This is an identity with no fitted parameter; it holds exactly on all 61 full in-sample runs and on all 4 prospective runs, and predicts the sign of $\Delta$F1 in every run with flips (70/70).
+In sample every full run has $p=1.000$ (257/257 flips in the 61 full runs; 258/258 over all 66 stored runs) against $p^*\in[0.545,0.729]$; the smallest integer $k_Y$ erasing the gain ranges from 1 to 5 (median 3), while the prospective runs supply 8--12.
+Prospectively $p=0.469$ lies below every $p^*\in[0.624,0.667]$ (Table~\ref{tab:sgopcond_prosp}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Prospective system & F1 base & F1 gated & $\Delta$F1 & $k_N$ & $k_Y$ & $p$ & $p^*$ & $k_Y^*$ \\
+\midrule
+\sysname{} Full & .7529 & .6486 & $-.1043$ & 3 & 8 & .273 & .624 & 1.81 \\
+Gate only & .6923 & .6098 & $-.0826$ & 11 & 11 & .500 & .654 & 5.82 \\
+Gate only matched & .6667 & .5714 & $-.0952$ & 12 & 12 & .500 & .667 & 6.00 \\
+No gate & .6667 & .5714 & $-.0952$ & 12 & 12 & .500 & .667 & 6.00 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Frozen VIGIL-SUPPORT-GATE-v1 on the 4 prospective runs: $k_N$ gold-NO corrections, $k_Y$ gold-YES losses, purity $p$, threshold $p^*=(1+R)/(2+R)$ and continuous break-even $k_Y^*=k_N/(1+R)$. Mean $\Delta$F1 $-0.0943$; the identity is exact on all four runs.}
+\label{tab:sgopcond_prosp}
+\end{table}
+
+\paragraph{Leave-one-dispute-out cross-validation (zero peeking).}
+On each of the 27 primary disputes held out in turn, the sign on the held-out dispute is predicted from the 26 training disputes only (harmful iff $p_{\mathrm{train}}<p^*_{\mathrm{train}}$).
+A fold is evaluated only when the 26 training disputes contain at least one firing of the rule in that run; the 61 full runs give 61$\times$27 $=$ 1{,}647 run--dispute folds, of which 31 have no training firing for the frozen rule and 1{,}616 are evaluated (1{,}517 of 1{,}647 have no closed-only firing and 1{,}439 no pair no-open firing, leaving 130 and 208 folds for the two label-free guards below).
+All 1{,}616 evaluated folds are classified correctly (accuracy 1.000; 0 folds predicted harmful, 0 observed harmful), and likewise for the guards (130 and 208 folds, accuracy 1.000; Table~\ref{tab:sgopcond_cv}).
+Applied to the held-out prospective set, the same in-sample-calibrated rule predicts ``safe'' (purity $1.000>$ every $p^*$) while 4/4 prospective runs are harmful: in-sample calibration cannot anticipate the collapse because the firing stratum has zero purity variance (258/258 gold NO).
+
+\paragraph{Diagnostic rule.}
+Apply the gate only when the firing stratum's abstention precision, estimated with a lower confidence bound on held-out disputes, exceeds $p^*$.
+The in-sample stratum passes (purity 1.000, one-sided Clopper--Pearson lower bound 0.9884 $>$ 0.729); the prospective stratum fails (purity 0.469, Wilson 95\% CI $[0.364,0.577]$, upper bound below every $p^*$).
+
+\paragraph{Pre-specified label-free structural guards.}
+Three rules fixed by status semantics (no label fitting) are scored in sample and out of sample (Table~\ref{tab:sgopcond_guards}).
+The closed-only guard (fire only when every cited in-pair authority is closed) keeps 15 gold-NO flips in sample (mean $\Delta$F1 $+0.0016$, vs.\ $+0.0377$ for the frozen rule) and zero flips prospectively ($\Delta$F1 $0.0000$).
+The pair-level no-open guard keeps 8 in sample ($+0.0011$) and 10 gold-NO flips prospectively ($+0.0169$).
+Both avoid the prospective collapse and neither recovers the in-sample gain; they are exploratory and need a new pre-registered test.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & folds & correct & accuracy & predicted harmful \\
+\midrule
+Frozen (open required) & 1{,}616 & 1{,}616 & 1.000 & 0 \\
+Closed-only guard & 130 & 130 & 1.000 & 0 \\
+Pair no-open guard & 208 & 208 & 1.000 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Leave-one-dispute-out cross-validation (27 primary disputes; 61 full runs; 61$\times$27 $=$ 1{,}647 possible run--dispute folds): the held-out dispute's sign is predicted from the 26 training disputes only; a fold is evaluated when the 26 training disputes contain at least one firing of the rule in that run (frozen rule: 1{,}616 of 1{,}647; closed-only guard: 130; pair no-open guard: 208).}
+\label{tab:sgopcond_cv}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Rule & in-sample $\Delta$F1 & in-sample flips (GY) & prospective $\Delta$F1 & prospective flips (GY) \\
+\midrule
+Frozen (open required) & $+.0377$ & 257 (0) & $-.0943$ & 81 (43) \\
+Closed-only guard & $+.0016$ & 15 (0) & $+.0000$ & 0 (0) \\
+Pair no-open guard & $+.0011$ & 8 (0) & $+.0169$ & 10 (0) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Label-free structural guards: in-sample means over the 61 full stored runs and the held-out prospective runs (4 runs, seed 0). GY = gold-YES flips.}
+\label{tab:sgopcond_guards}
+\end{table}

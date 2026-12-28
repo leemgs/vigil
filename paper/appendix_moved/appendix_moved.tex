@@ -1,0 +1,121 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ACL 2027 (via ARR) anonymous submission, built on the official ACL style files
+% Change "review" to "final" for the camera-ready version.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+
+% Standard package includes (from the ACL template)
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+% \usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{adjustbox} % shrink over-wide floats to the column
+\usepackage{xurl}      % allow line breaks anywhere in long reference URLs
+\usepackage[normalem]{ulem}
+
+% Algorithms
+% \usepackage{algorithm}
+% \usepackage{algorithmic}
+
+% Better-looking tables
+\usepackage{booktabs}
+\usepackage{tabularx} % Appendix Guide table (R19)
+
+% Vector figures
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Project-specific packages/macros
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{textcomp}
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{observation}{Observation}
+\newtheorem{corollary}{Corollary}
+
+\DeclareMathOperator{\E}{\mathbb{E}}
+\newcommand{\given}{\;\vert\;}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+% System name
+\newcommand{\sysname}{VIGIL\xspace}
+\newcommand{\plre}{PLRE\xspace}
+
+% Reference URL helper
+\newcommand{\refurl}[1]{\url{#1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% document %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Supplementary Appendix (moved appendices of the VIGIL submission)}
+\author{Anonymous ACL Submission}
+\begin{document}
+\maketitle
+
+% Cross-reference bridge (prints nothing): labels of items kept in the main
+% paper, with their (unchanged) numbers, so refs from the moved appendices resolve.
+\makeatletter
+\begingroup
+\phantomsection\def\@currentlabel{N}\label{app:algebra}%
+\phantomsection\def\@currentlabel{S}\label{app:humanprotocol}%
+\phantomsection\def\@currentlabel{C}\label{app:p2}%
+\phantomsection\def\@currentlabel{D}\label{app:propagation}%
+\phantomsection\def\@currentlabel{1}\label{cor:asymmetry}%
+\phantomsection\def\@currentlabel{3}\label{eq:gate}%
+\phantomsection\def\@currentlabel{5}\label{eq:support}%
+\phantomsection\def\@currentlabel{5.2}\label{sec:controlled}%
+\phantomsection\def\@currentlabel{8}\label{sec:limitations}%
+\phantomsection\def\@currentlabel{3.4}\label{sec:plre}%
+\phantomsection\def\@currentlabel{4.3}\label{sec:plre_recovery}%
+\phantomsection\def\@currentlabel{103}\label{tab:ablation}%
+\phantomsection\def\@currentlabel{3}\label{tab:audit}%
+\phantomsection\def\@currentlabel{4}\label{tab:controlled}%
+\phantomsection\def\@currentlabel{5}\label{tab:e2e}%
+\phantomsection\def\@currentlabel{Y}\label{app:prospmech}%
+\phantomsection\def\@currentlabel{103}\label{tab:plre}%
+\endgroup
+\makeatother
+
+\noindent\emph{Supplementary appendix of the VIGIL submission.} This file contains the appendices of the paper that are stored in the folder \texttt{appendix\_moved/}. They are printed with the same appendix letters and table numbers as the full-length appendix (Tables~1--115); a letter or number that is not in the main PDF is here. The source files of this appendix are \texttt{S1}--\texttt{S6} next to this file.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{App.~E} --- Noisy-Extraction Phase Boundary and Error-Injected Simulation (\texttt{S1\_\allowbreak noisy\_\allowbreak extraction\_\allowbreak phase\_\allowbreak boundary.tex}): Error-injected simulation with the measured Protocol P2 extraction-error rates (explicitly not an extracted-status LLM run): retrieval-stage Pareto phase boundary, error-injected degradation curve, noisy-status sensitivity sweep and P2-rate bins.
+  \item \textbf{App.~L} --- Primary Controlled Benchmark (100-Pair Prompt-Matched Set): Full Results (\texttt{S2\_\allowbreak primary\_\allowbreak 100pair\_\allowbreak full\_\allowbreak results.tex}): Full results of the primary 100-pair prompt-matched benchmark (58 tables): both seeds, non-distractor subset, label-flip sensitivity, cross-model check, prompt-matched gate control, date reach and input matching, error anatomy, paired inference and per-archetype errors, leave-one-archetype-out, disputes and defendants, dispute-clustered inference, weighting paths, LOAO instability, defendant concentration, blind annotation score, open-weight five-seed checks (Qwen2.5-7B, Mistral-7B), extracted-status run, pre-registered W5 factorial and W2 extractor v2.
+  \item \textbf{App.~Q} --- Channel Decomposition and the Support Gate: Results (\texttt{S3\_\allowbreak channel\_\allowbreak decomposition\_\allowbreak support\_\allowbreak gate.tex}): Exact channel identity (evidence, instruction, cue) across the full four-condition replications; support-gate tables, operating condition and out-of-sample verification.
+  \item \textbf{App.~U} --- Retrieval-Stage Comparator Audit (Primary 100-Pair Benchmark, Offline) (\texttt{S4\_\allowbreak retrieval\_\allowbreak stage\_\allowbreak comparator\_\allowbreak audit.tex}): Offline retrieval-stage comparator audit on the 100-pair benchmark (exact-date filter, BM25 top-k, recency hybrids) with the comparator table.
+  \item \textbf{App.~V} --- External and Standard Baselines on the 100-Pair Benchmark (\texttt{S5\_\allowbreak external\_\allowbreak baselines.tex}): External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features).
+  \item \textbf{App.~W} --- Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability (\texttt{S6\_\allowbreak support\_\allowbreak gate\_\allowbreak sensitivity.tex}): Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample).
+\end{itemize}
+
+\appendix
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{4}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{13}\fi\ifcsname c@figure\endcsname\setcounter{figure}{1}\fi\ifcsname c@equation\endcsname\setcounter{equation}{5}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{3}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S1_noisy_extraction_phase_boundary}
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{11}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{25}\fi\ifcsname c@figure\endcsname\setcounter{figure}{1}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S2_primary_100pair_full_results}
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{16}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{1}\fi\ifcsname c@table\endcsname\setcounter{table}{91}\fi\ifcsname c@figure\endcsname\setcounter{figure}{2}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S3_channel_decomposition_support_gate}
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{20}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{105}\fi\ifcsname c@figure\endcsname\setcounter{figure}{2}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S4_retrieval_stage_comparator_audit}
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{21}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{108}\fi\ifcsname c@figure\endcsname\setcounter{figure}{2}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S5_external_baselines}
+\makeatletter\ifcsname c@section\endcsname\setcounter{section}{22}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{109}\fi\ifcsname c@figure\endcsname\setcounter{figure}{2}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
+\input{S6_support_gate_sensitivity}
+
+\end{document}

@@ -1,0 +1,93 @@
+\section{Method: The VIGIL Framework}
+\label{sec:method}
+
+\subsection{Overview}
+\label{sec:overview}
+
+\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with a retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{} (agentic loop: Appendix~\ref{app:agent}).
+
+\subsection{LegalRisk-RAG}
+\label{sec:rag}
+
+\textbf{Chunking} splits at structural boundaries (claims, ``WHEREFORE'' clauses, headings); \textbf{embedding} uses BM25~\citep{robertson2009bm25} + a neural re-ranker (best Recall@10 on 200 development pairs; Appendix~\ref{app:ablations}); \textbf{precedent chaining} appends a cited prior opinion as secondary context and queries the graph for later treatment.
+
+\subsection{Temporal Precedent Graph}
+\label{sec:temporal}
+
+The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
+Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$.
+The endpoint $e_v(t)$ is computed from closing edges (Eq.~\eqref{eq:end}), not stored on $v$; material narrowing lowers treatment weight.
+Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
+\begin{equation}
+\label{eq:gate}
+\begin{aligned}
+\mathrm{score}(v, q, t_q) ={}& \mathrm{sim}(v, q) \cdot \mathbf{1}[s_v \le t_q < e_v] \\
+&\cdot w(\mathrm{treat}(v, t_q)).
+\end{aligned}
+\end{equation}
+where $\mathrm{treat}(v,t_q)$ is $v$'s treatment status at $t_q$ (open, cautionary, material \textsc{Narrows}, or closed).
+The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, material \textsc{Narrows} 0.50; closed authorities are excluded, and the primary experiment (\S\ref{sec:controlled}) replaces $w(\cdot)$ with prompt-level status labels.
+
+\paragraph{Why not a date filter?}
+Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}); neither is independently verifiable; errors are asymmetric (20.4\% missed, 4.5\% false actions).
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+Reference & P & R & F1 & 95\% CI (P/R) \\
+\midrule
+Gold spans ($n = 600$) & 0.84 & 0.77 & 0.80 & ---$^{\dagger}$ \\
+Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{1pt}
+{\footnotesize $^{\dagger}$95\% CI not recomputable: per-span predictions for the 600 gold spans are withheld (Appendix~\ref{app:edge}).}
+\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in Appendix~\ref{app:edge}). P2 95\% Wilson intervals (156 predicted, 162 reference positives; indicative, stratified sample): P [0.76, 0.88], R [0.73, 0.85].}
+\label{tab:treatment}
+\end{table}
+
+\paragraph{Graph construction.}
+Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source: a confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$, and material \textsc{Narrows} sets $w=0.50$.
+The graph has 1{,}812 nodes and 4{,}760 edges.
+
+\subsection{PLRE Decision Procedure}
+\label{sec:plre}
+
+Given a product spec $P$ with attributes $\{p_1,\ldots,p_m\}$, a legal-risk theory $T_j$, and a query date $t_q$, \plre{} predicts
+\begin{equation}
+y_{ij} = \mathbf{1}[p_i, \mathcal{P}_{t_q} \models T_j].
+\end{equation}
+A pair $(p_i,T_j)$ enters the risk register only when the entailment score exceeds the validation threshold and its top supporting precedents are valid at $t_q$; validity enters either as a retrieval-time gate that removes every $v$ with $t_q \ge e_v(t_q)$ before scoring (Eq.~\ref{eq:gate}), or as a prompt-level label that keeps $v$ and displays its status.
+
+\begin{observation}[Status-label non-identifiability]
+\label{obs:labels}
+Let $S(t_q)$ be the passages surviving the gate and $\ell(v)$ the status displayed for $v \in S(t_q)$.
+Status is a function of the treatment graph at $t_q$, not of entailment: $\ell$ is constant when all surviving passages are open, so a decision change is framing, not differential evidence; $\ell(v)$ reports graph state, not entailment.
+This motivates holding the prompt fixed when measuring removal.
+\end{observation}
+
+Gold labels use anonymized product-attribute cards and docket-grounded theory cards authored under a fixed guideline.
+A pair is positive only when attribute, theory, query date, and a valid supporting authority jointly establish exposure; negatives are mismatches and stale distractors.
+
+\begin{corollary}[Gate--label asymmetry]
+\label{cor:asymmetry}
+A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
+A prompt label keeps $v$ and adds $\ell(v)$, which reports graph state, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence.
+\end{corollary}
+
+\paragraph{Support gate.}
+Surviving passages can still be narrowed or cautionary: a positive \plre{} pair needs an operative authority that establishes exposure. With $x$ the input pair (its prompt and surviving passages), $\hat{S}(x)$ the authorities the decision rule cites, and $\sigma_{t_q}(v)$ the grounded validity at $t_q$ (\S\ref{sec:problem}),
+\begin{equation}
+\label{eq:support}
+\begin{aligned}
+y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
+&\exists v \in \hat{S}(x): \sigma_{t_q}(v)=\mathrm{open}\big].
+\end{aligned}
+\end{equation}
+A YES whose non-empty cited support contains no open authority is abstained to NO; an empty citation set is unchanged.
+The rule is one-directional (YES$\to$NO), exploratory and in-sample; its pre-registered single-look test failed replication (Appendices~\ref{app:channels}, \ref{app:prospective}).

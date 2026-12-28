@@ -1,0 +1,62 @@
+\section{External and Standard Baselines on the 100-Pair Benchmark}
+\label{app:external}
+
+The primary 100-pair benchmark covers \sysname{} variants only.
+This audit evaluates external and standard baselines as YES/NO classifiers on the same 100 pairs (30 YES / 70 NO, 27 disputes, same author-confirmed labels): lexical (TF-IDF product--theory and passage--theory cosine), retrieval (BM25), temporal (recency-decay reranker, $\lambda$ sweep), citation-graph (PageRank over the released 49-authority treatment graph), rule-based lexical outcome stance, a zero-shot pretrained NLI cross-encoder, two oracle-validity hybrids, and a leave-one-dispute-out (LODO) calibrated logistic stack (\path{scripts/analyze_external_baselines.py}; \path{outputs/external_baselines_summary.*}).
+No LLM/API call and no new annotation; all inputs are released.
+All BM25 variants (here and in Appendix~\ref{app:baselines}) use one pure-Python implementation with $k_1=1.5$, $b=0.75$ and a lowercase alphanumeric tokenizer with stopword removal over the 243 released passages (\path{scripts/analyze_baselines_primary.py}; \path{scripts/analyze_external_baselines.py}); the ridge logistic stack is implemented in numpy, and the pinned environment (Python 3.12.16, numpy 2.5.5) is \path{requirements-lock.txt}.
+
+\paragraph{Decision rule and uncertainty.}
+Score-based baselines predict YES for the 30 highest-scoring pairs (prevalence-matched top-30 cut, label-free; ties by pair\_id); AUROC is reported alongside so ranking can be read without a threshold.
+The rule-stance heuristic is also reported at its natural threshold (score$>0$).
+Uncertainty: dispute-cluster bootstrap 95\% CI for F1 (27 disputes resampled with replacement, 10{,}000 draws, seed 20261224), Wilson 95\% CI for accuracy, and paired exact McNemar tests against the stored GPT-4o seed-0 conditions.
+The LODO stack is trained on 26 disputes and tested on the held-out dispute (ridge logistic, $\alpha=1.0$, balanced class weights, immediately standardized features, no feature selection): 13 pre-declared features without validity and 14 with oracle-validity features.
+The pretrained NLI scores are zero-shot outputs of \texttt{cross-encoder/nli-MiniLM2-L6-H768} (6 layers, CPU; not LegalBERT and not fine-tuned on any PLRE label) committed in \path{data/external_baseline_nli_scores.csv} (729 rows = 243 passages $\times$ 3 templates); templates P1H2/P1H3/P2H1 are defined in \path{scripts/compute_nli_baseline_scores.py}.
+An LLM RAG-only baseline requires a model call and was not run; no claim against prior methods is made.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Baseline & Family & YES & P & R & F1 & Acc & F1 95\% CI & Acc Wilson & AUROC \\
+\midrule
+Majority (all NO) & reference & 0 & .000 & .000 & .000 & .700 & [.000,.000] & [.604,.781] & --- \\
+TF-IDF product--theory & lexical & 30 & .333 & .333 & .333 & .600 & [.167,.472] & [.502,.691] & .527 \\
+TF-IDF passage--theory & lexical & 30 & .367 & .367 & .367 & .620 & [.167,.528] & [.522,.709] & .556 \\
+BM25 relevance & retrieval & 30 & .500 & .500 & .500 & .700 & [.292,.676] & [.604,.781] & .682 \\
+Recency-decay $\lambda{=}1$ & temporal & 30 & .233 & .233 & .233 & .540 & [.073,.377] & [.443,.634] & .561 \\
+Citation-graph PageRank & graph & 30 & .400 & .400 & .400 & .640 & [.208,.582] & [.542,.727] & .540 \\
+Rule stance (sign$>0$) & stance & 26 & .462 & .400 & .429 & .680 & [.204,.632] & [.583,.763] & .689 \\
+Rule stance (top-30) & stance & 30 & .433 & .433 & .433 & .660 & [.233,.612] & [.563,.745] & .689 \\
+BM25 attribute only & retrieval & 30 & .500 & .500 & .500 & .700 & [.305,.657] & [.604,.781] & .659 \\
+BM25 theory only & retrieval & 30 & .400 & .400 & .400 & .640 & [.197,.590] & [.542,.727] & .609 \\
+Date-window BM25 1y & temporal & 30 & .467 & .467 & .467 & .680 & [.259,.650] & [.583,.763] & .648 \\
+Date-window BM25 3y & temporal & 30 & .533 & .533 & .533 & .720 & [.302,.724] & [.625,.799] & .667 \\
+Date-window BM25 5y & temporal & 30 & .533 & .533 & .533 & .720 & [.311,.727] & [.625,.799] & .691 \\
+Citation in-degree (BM25-w.) & graph & 30 & .367 & .367 & .367 & .620 & [.188,.552] & [.522,.709] & .490 \\
+Zero-shot NLI (MiniLM) & neural-NLI & 30 & .400 & .400 & .400 & .640 & [.245,.540] & [.542,.727] & .667 \\
+BM25 $\times$ oracle interval & validity-hybrid & 30 & .500 & .500 & .500 & .700 & [.292,.676] & [.604,.781] & .683 \\
+NLI $\times$ oracle interval & validity-hybrid & 30 & .433 & .433 & .433 & .660 & [.286,.567] & [.563,.745] & .691 \\
+LODO stack (no validity) & CV-stack & 38 & .474 & .600 & .529 & .680 & [.324,.720] & [.583,.763] & .705 \\
+LODO stack ($+$validity) & CV-stack & 37 & .595 & .733 & .657 & .770 & [.488,.805] & [.678,.842] & .845 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{External and standard baselines on the reproducible 100-pair benchmark (top-30 prior-matched cut; AUROC threshold-free). Stored GPT-4o seed-0 references on the same pairs: no gate 0.857, date filter 0.870, gate only 0.896, gate only matched 0.853, \sysname{} Full 0.806, B5 0.896. No training-free baseline exceeds F1 0.533 (date-window BM25 3y/5y); the best external baseline (LODO stack with oracle validity, 0.657) does not differ from \sysname{} Full (paired exact McNemar 12/21, $p=0.16$).}
+\label{tab:ext_baselines}
+\end{table*}
+
+\paragraph{Paired comparisons.}
+Every training-free baseline is significantly below \sysname{} Full, no gate and the oracle gate on paired exact McNemar tests (all $p<0.03$; the date-window BM25 at 3y/5y reaches $p=0.024$ against \sysname{} Full).
+The added baselines cover BM25 on one query field, date-window BM25 restricting the BM25 maximum to passages decided within 1, 2, 3, 5 or 10 years of the query date (best F1 0.533 at 3y/5y, AUROC 0.667/0.691; stale top-1 0), and citation-graph in-degree (F1 0.367 BM25-weighted, AUROC 0.490; stale 46.7\%), so neither recency windows nor authority degree overcome the task.
+The LODO stack with oracle validity is below no gate (8/21, $p=0.024$), date filter (7/21, $p=0.013$) and gate only (6/22, $p=0.004$), and is not distinguishable from \sysname{} Full (12/21, $p=0.16$).
+The LODO stack without validity is below all stored conditions (e.g.\ no gate 5/27, $p=0.0001$).
+Recency-decay as a classifier peaks at $\lambda=0.1$ with F1 0.367 (AUROC 0.596) and falls to 0.233 at $\lambda=1$ (AUROC 0.561); the NLI template variants span F1 0.333--0.500 and AUROC 0.575--0.691.
+
+\paragraph{Reading.}
+The released baselines show that the benchmark is not solvable by surface retrieval, lexical stance, date windows, authority degree or a small zero-shot NLI model alone (best training-free F1 0.533, best CV stack 0.657 against 0.806--0.896 for the stored LLM conditions).
+This provides the external-baseline evidence for the primary set; because the pre-loss 372-pair baselines remain non-evidence and an LLM RAG-only baseline was not run, no claim that \sysname{} outperforms prior methods is made.
+The citation-graph PageRank baseline also illustrates why authority prominence is not validity: its stale top-1 rate is 30\% (the graph's central targets include closed authorities), whereas the oracle-validity hybrids drop closed passages by construction.

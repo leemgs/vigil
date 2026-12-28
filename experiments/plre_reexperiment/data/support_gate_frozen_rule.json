@@ -1,0 +1,38 @@
+{
+  "frozen_rule": {
+    "abstain_iff": "no cited passage has validity_status == open at query date t_q",
+    "applies_when": "pred == YES AND len(supporting_doc_ids) > 0 AND every cited doc_id is one of the pair's released passages",
+    "direction": "YES->NO only (one-directional)",
+    "layer": "decision-layer post-generation abstention; no model call, no re-generation",
+    "rule_equation": "y_hat = YES iff score > tau AND exists v in S_hat(x): sigma_tq(v) == open",
+    "rule_id": "VIGIL-SUPPORT-GATE-v1",
+    "status_source": "released registry validity_status of the pair's passage (grounded validity at t_q; interval == grounded on the 49-authority registry)",
+    "statuses": [
+      "open",
+      "narrowed",
+      "cautionary",
+      "closed"
+    ],
+    "unchanged": "pred == NO; empty supporting_doc_ids; non-empty citation set with any cited id outside the pair's released passages"
+  },
+  "frozen_rule_sha256": "4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582",
+  "hash_definition": "sha256 of the UTF-8 canonical JSON (sorted keys, separators ',' and ':', ensure_ascii=True) of the object only",
+  "prospective_protocol": {
+    "acceptance_criteria": [
+      "dispute-cluster bootstrap 95% CI lower bound > 0",
+      "dispute-level sign-flip p < 0.05 with D >= 8 informative disputes",
+      "gold-YES false-abstention rate <= 2% (and zero on the pre-registered calibration split)",
+      "registry validity statuses frozen before the runs are scored"
+    ],
+    "hypothesis": "applying the frozen support gate (VIGIL-SUPPORT-GATE-v1) to held-out model runs raises F1 without truth loss on gold-YES answers",
+    "power_design": "100 new pairs from 27 independent disputes: 80% power needs a 9-15 pp accuracy difference (pair) / 9-18 pp (dispute) at 10-30% discordance (Table mde_design); 200 pairs/54 disputes: 6-12 pp / 7-12 pp; 400 pairs/108 disputes: 5-9 pp",
+    "primary_endpoint": "dispute-cluster bootstrap 95% CI of mean dF1 (gated - ungated) over held-out runs; dispute-level sign-flip p",
+    "protocol_id": "VIGIL-SUPPORT-GATE-PROSPECTIVE-v1",
+    "reporting": "report as a failed replication if criteria are not met; report every pre-registered run regardless of outcome",
+    "rule_hash": "4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582",
+    "status": "pre-registered; ZERO prospective runs/pairs collected to date",
+    "stopping_rule": "single pre-registered look after all runs complete; no interim peeking, no rule modification after outcomes",
+    "unit_of_inference": "dispute cluster (all pairs of one dispute enter together)"
+  },
+  "prospective_protocol_sha256": "d19641de9e8f88b2b82e96baf783d3ad043e321a04c635afba96f6bd578e4130"
+}

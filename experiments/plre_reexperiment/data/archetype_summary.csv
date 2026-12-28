@@ -1,0 +1,6 @@
+product_archetype,n_pairs,gold_yes,gold_no,n_stale_distractors,n_disputes,n_authorities,n_passage_instances,n_open_instances,n_narrowed_instances,n_cautionary_instances,n_closed_instances,n_pairs_with_closed_passage,passages_per_pair_min,passages_per_pair_max
+training-data ingestion,20,6,14,7,8,20,60,33,19,0,8,7,2,4
+output reproduction,20,6,14,7,10,19,51,30,14,0,7,7,2,3
+model-weight release,20,6,14,3,6,13,47,42,2,0,3,3,2,3
+deployment / product liability,20,6,14,3,6,10,43,33,0,7,3,3,2,3
+privacy / publicity,20,6,14,0,7,10,42,41,1,0,0,0,2,3

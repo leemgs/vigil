@@ -1,0 +1,72 @@
+\section{Dataset}
+\label{sec:dataset}
+
+VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
+
+\subsection{Construction and Statistics}
+\label{sec:construction}
+
+The dataset compiles CourtListener/RECAP filings and legal-news signals (2020--December 2025), screened for AI development, training, or deployment; Table~\ref{tab:dataset} summarizes the 1{,}247 dockets (top three defendants 41.3\%).
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lclc@{}}
+\toprule
+Statistic & Value & Statistic & Value \\
+\midrule
+Total cases & 1{,}247 & Total documents & 8{,}934 \\
+Coverage period & 2020--2025 & Unique defendants & 43 \\
+Risk labels & 3 (High/Med/Low) & Product-mapping GT cases & 312 \\
+Status: Initial & 298 & Status: Active & 695 \\
+Status: Settled & 148 & Status: Dismissed & 106 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{VIGIL-Dataset summary statistics.
+Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defendant-side organisations; top three $=$ 41.3\% of cases.}
+\label{tab:dataset}
+\end{table}
+
+\subsection{Annotation and Availability}
+\label{sec:annotation}
+
+An automated pre-labeler assigns a triage score from a keyword matrix (Table~\ref{tab:prelabel}); three legal research specialists review a stratified sample of 400 cases under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$; Appendix~\ref{app:triage}).
+Dataset-level claims use only the 400 human-adjudicated cases (small appendix studies); VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (Appendix~\ref{app:availability}).
+
+\subsection{The Primary 100-Pair Controlled Benchmark}
+\label{sec:plre_recovery}
+
+Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, two to four passages per pair.
+The released subgraph covers only these 49 authorities: 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters (Appendix~\ref{app:availability}).
+Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (Appendix~\ref{app:blind}); one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendix~\ref{app:human100}).
+The frozen prospective set (100 new pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint (Appendix~\ref{app:prospective}); the 600 gold spans are withheld (Appendix~\ref{app:edge}).
+The 372-pair file and predictions were lost on a failed disk (Table~\ref{tab:plre}).
+
+\subsection{Verification Audit Matrix}
+\label{sec:audit_matrix}
+
+Table~\ref{tab:audit} separates verified from withheld evidence: the 100-pair set, predictions and 49-authority subgraph are re-derived by \texttt{reproduce\_vigil.py}; the extraction figures (0.80, 0.81) are not independently verifiable (spans, predictions, citator withheld; no IAA; Appendices~\ref{app:edge}, \ref{app:p2}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}p{3.2cm}p{0.8cm}p{4.6cm}@{}}
+\toprule
+Evidence (headline) & Verify & Limit \\
+\midrule
+100-pair set, labels, predictions, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); frozen prospective set & yes & released; re-derived by \texttt{reproduce\_vigil.py} \\
+600 gold spans (0.80): 7-row aggregate summary & no & aggregate P/R; spans, per-span predictions, label record (annotators, guideline, IAA) withheld $\Rightarrow$ not independently verifiable \\
+P2 citator (0.81): counts 129/156, 129/162, 7/156; reconstructed confusion (Table~\ref{tab:p2_confusion}) & partial & counts, Wilson intervals, reconstructed confusion; citator content, crosswalk withheld (licence) $\Rightarrow$ not independently verifiable \\
+Global graph (1{,}812/4{,}760), per-edge records; VIGIL-Dataset (1{,}247 dockets), guidelines & no & withheld to publication; only the 49-authority subgraph is released; not used in primary experiments \\
+372-pair file and predictions & no & lost on a failed disk (non-evidence) \\
+Non-author labels (100-pair packet) & partial & one single-rater return, no IAA \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Verification audit matrix. ``Verify'': can the evidence be re-derived from this anonymous release alone (the released rows are re-derived by \texttt{reproduce\_vigil.py}); ``not independently verifiable'' marks headline figures whose reference record is withheld or licensed (Appendices~\ref{app:edge}, \ref{app:p2}).}
+\label{tab:audit}
+\end{table}

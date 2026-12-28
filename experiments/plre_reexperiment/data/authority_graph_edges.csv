@@ -1,0 +1,13 @@
+edge_id,kind,relation,source_doc_id,target_doc_id,edge_date,source_status,target_status,target_passage_instances,quote
+E01,closing,reverses,t_oracle_scotus_2021,t_oracle_fedcir_2018,2021-04-05,open,closed,5,"Reversed by Google LLC v. Oracle America, 593 U.S. 1 (2021-04-05)."
+E02,closing,reverses,t_oracle_scotus_2021,t_oracle_fedcir_2018b,2021-04-05,open,closed,5,"Reversed by Google LLC v. Oracle America, 593 U.S. 1 (2021-04-05)."
+E03,closing,reverses,t_fox_2018,t_fox_2015,2018-02-27,open,closed,1,Reversed as to the core clipping service by the Second Circuit (2018-02-27)
+E04,closing,reverses,t_fox_2018,t_fox_2015b,2018-02-27,open,closed,1,Reversed as to the core clipping service by the Second Circuit (2018-02-27).
+E05,closing,vacates,d_gonzalez_2023,d_gonzalez_2021,2023-05-18,cautionary,closed,2,"Vacated and remanded by Gonzalez v. Google LLC, 598 U.S. 617 (2023-05-18)"
+E06,closing,vacates,d_gonzalez_2023,d_gonzalez_2021b,2023-05-18,cautionary,closed,1,"Vacated and remanded by Gonzalez v. Google LLC, 598 U.S. 617 (2023-05-18)."
+E07,closing,supersedes,t_andersen_2024,t_andersen_2023,2024-08-12,open,closed,4,Superseded as to the DMCA claims by the order of 2024-08-12
+E08,closing,not followed,t_intercept_2025,t_rawstory_2024,2025-02-20,open,closed,1,Not followed in the same district by The Intercept (2025-02-20)
+E09,closing,not followed,t_intercept_2025,t_rawstory_2024b,2025-02-20,open,closed,1,Not followed in the same district by The Intercept (2025-02-20).
+E10,weakening,narrows,t_warhol_2023,t_google_books_2015,2023-05-18,open,narrowed,20,Warhol (2023) narrowed the transformative-use inquiry
+E11,weakening,narrows,t_warhol_2023,t_sony_2000,2023-05-18,open,narrowed,1,distinguished for commercial corpus copying after Warhol (2023)
+E12,weakening,distinguishes,t_goldman_2018,t_perfect10_2007,2018-02-15,open,narrowed,1,the Second Circuit declined to follow it in Goldman v. Breitbart (2018)

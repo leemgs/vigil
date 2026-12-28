@@ -1,0 +1,14 @@
+# VIGIL-W2-EXTRACTOR-V2 frozen artifact hashes (registered 2026-12-25 KST, before any W2 v2 GPU call)
+# paths relative to this directory (vigil-40plus/); experiments/... is the read-only source path inside the released repository (commit a8efae4)
+
+92a3a89355328cc1e2d167ac78b80c1dc48765f66775cd5b63f13c1c19f766a6  w2-improved-extractor-protocol.md
+2de6ffc05b02e1fb22b195968c1d7afdb6c8e8b1dfc22557afb9304a90031834  code/w2_prompt.py
+7d5787b7b34f5d326fc40d5ac28ca50725f14922097d9ce2c9feab49e8abd5b7  code/w2_analysis.py
+237a5ae78154d3c089ab9609629eeb7ad1627a99f713b96b24d7ef664a207efc  frozen/w2_prompt_frozen.json
+c3dcae7b31b9f8ae0a67b5e5640c6481b77acf76957512f72a03e7d823ce0123  tests/test_w2_offline.py
+abbd55ece6ea6219f2d301a941ca058f22bfa5926825cb14419a1478741d23e4  tests/_nbutil.py
+14202b126dbef056fafad6e5cf9b5d794a3da47aa9ca959bc357d438d197a6eb  notebooks/vigil_w2_improved_extractor_kaggle.ipynb
+87a628001e99884acdbfd3cb144dfaed2de62b168de3490d62a05cf65846e403  experiments/plre_reexperiment/data/authorities_2020_2025.csv
+92ebdd2f6a82ed379ab8499bc32641df3d2c994fa597e5b52986109019d29549  experiments/plre_reexperiment/data/authority_graph_edges.csv
+f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6  experiments/plre_reexperiment/data/plre_test_100.confirmed.jsonl
+e6a66163faca1c997182420763361789bd6ad025d7e928b853dce346fb79ccc9  experiments/plre_reexperiment/outputs/extracted_status/edge_extractions.jsonl

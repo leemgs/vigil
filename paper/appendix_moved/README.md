@@ -1,0 +1,30 @@
+# VIGIL --- appendix_moved (appendices moved out of the ACL PDF)
+
+R19 slim submission. The appendices below are stored verbatim, one file per appendix, and are
+printed with the same appendix letters and table numbers as the full-length appendix (Tables 1--117).
+The compiled file is `appendix_moved.pdf`.
+
+| App. | File | Contents | Tables |
+|---|---|---|---|
+| E | `S1_noisy_extraction_phase_boundary.tex` | Error-injected simulation with the measured Protocol P2 extraction-error rates (explicitly not an extracted-status LLM run): retrieval-stage Pareto phase boundary, error-injected degradation curve, noisy-status sensitivity sweep and P2-rate bins. | 14--18 |
+| L | `S2_primary_100pair_full_results.tex` | Full results of the primary 100-pair prompt-matched benchmark (58 tables): both seeds, non-distractor subset, label-flip sensitivity, cross-model check, prompt-matched gate control, date reach and input matching, error anatomy, paired inference and per-archetype errors, leave-one-archetype-out, disputes and defendants, dispute-clustered inference, weighting paths, LOAO instability, defendant concentration, blind annotation score, open-weight five-seed checks (Qwen2.5-7B, Mistral-7B), extracted-status run, pre-registered W5 factorial and W2 extractor v2. | 26--83 |
+| Q | `S3_channel_decomposition_support_gate.tex` | Exact channel identity (evidence, instruction, cue) across the full four-condition replications; support-gate tables, operating condition and out-of-sample verification. | 92--97 |
+| U | `S4_retrieval_stage_comparator_audit.tex` | Offline retrieval-stage comparator audit on the 100-pair benchmark (exact-date filter, BM25 top-k, recency hybrids) with the comparator table. | 106--108 |
+| V | `S5_external_baselines.tex` | External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features). | 109 |
+| W | `S6_support_gate_sensitivity.tex` | Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample). | 110--112 |
+
+## Files
+
+- `S1_*.tex` ... `S6_*.tex` --- the moved appendix sections (verbatim; one file per appendix).
+- `appendix_moved.tex` --- master file that inputs them with counters restored (same letters/numbers).
+- `appendix_moved.pdf` --- compiled supplementary appendix.
+- `guide.tex` --- the Appendix Guide printed in the main ACL PDF (kept/moved map and label bridge).
+- `manifest.json` --- moved titles and the counter resets read by `paper/make_slim_appendix.py`.
+- `acl.sty`, `acl_natbib.bst`, `references.bib` --- copies so this folder builds on its own.
+
+## Rebuild
+
+```
+cd paper/appendix_moved
+pdflatex appendix_moved && bibtex appendix_moved && pdflatex appendix_moved && pdflatex appendix_moved
+```

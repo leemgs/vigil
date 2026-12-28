@@ -1,0 +1,87 @@
+\section{Retrieval-Stage Comparator Audit (Primary 100-Pair Benchmark, Offline)}
+\label{app:baselines}
+
+\path{scripts/analyze_baselines_primary.py} computes, offline, from the confirmed 100-pair file, the released 49-authority registry and query-state table (1{,}274 rows) and the public CourtListener primary verification (\path{outputs/baselines_primary_summary.md}, \path{.csv}) how deterministic selectors behave on the released candidate passages (243 passage instances: 179 open, 36 narrowed, 21 closed, 7 cautionary; 20 pairs carry at least one closed passage).
+No model call and no new annotation are made.
+The selectors are: no filter; exact-date filter (\texttt{decision\_date} $\le$ \texttt{query\_date}); BM25 top-$k$ ($k_1{=}1.5$, $b{=}0.75$, corpus $=$ the 243 released passages, query $=$ product attribute $+$ risk theory, $k=$ the number of open passages of the pair, the gate's output size); the recency-decay reranker $\mathrm{score}\cdot e^{-\lambda\,\mathrm{age}}$ with top-$k$ over a $\lambda$ grid and a threshold sweep at $\lambda{=}1$ (keep a passage iff its decayed score is $\ge \tau\cdot$ the pair maximum); citation-only without validity (drop a passage only when CourtListener's public citation graph holds the closing record: 1 of 5 closed decisions, \texttt{t\_oracle\_fedcir\_2018} and \texttt{t\_oracle\_fedcir\_2018b}); and the oracle validity interval (registry \texttt{validity\_status} at $t_q$).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Selector & Closed inst.\ cleared /21 & Closed pairs cleared /20 & Open inst.\ dropped /179 & Open pairs dropped /100 & Top-1 closed /100 & Stale-elim.\ (inst.) & Open false drop (inst.) \\
+\midrule
+No filter (all candidates) & 0 & 0 & 0 & 0 & 20 & 0.0\% & 0.0\% \\
+Exact-date filter & 0 & 0 & 11 & 11 & 20 & 0.0\% & 6.1\% \\
+BM25 top-$k$ & 10 & 9 & 29 & 29 & 6 & 47.6\% & 16.2\% \\
+Recency-decay ($\lambda{=}1$, top-$k$) & 17 & 16 & 13 & 13 & 1 & 81.0\% & 7.3\% \\
+Citation-only (no validity) & 10 & 10 & 0 & 0 & 10 & 47.6\% & 0.0\% \\
+Oracle validity interval (= gate only) & 21 & 20 & 0 & 0 & 0 & 100.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Retrieval-stage comparators on the 100-pair set (\texttt{outputs/baselines\_\allowbreak primary\_summary.csv}). Stale-elimination is the share of the 21 closed passage instances removed; open false drop is the share of 179 open instances wrongly removed; top-1 closed counts pairs whose top-ranked kept passage is closed. All selectors are deterministic; no accuracy claim is made here except for the stored conditions of Table~\ref{tab:baselines_stored}. The oracle row uses released registry statuses: 21/21 released-closed instances cleared (20/20 under dated closure, which excludes the one premature ex-post closure; Appendix~\ref{app:algebra}).}
+\label{tab:baselines_full}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Recency-decay $\lambda$ sweep, top-$k=$ \#open passages}} \\
+\midrule
+$\lambda$ & 0.0 & 0.1 & 0.25 & 0.5 & 1.0 & 5.0 \\
+closed inst.\ cleared /21 & 2 & 16 & 16 & 17 & 17 & 18 \\
+closed pairs cleared /20 & 1 & 15 & 15 & 16 & 16 & 17 \\
+open inst.\ dropped /179 & 28 & 13 & 13 & 13 & 13 & 12 \\
+open pairs dropped /100 & 28 & 13 & 13 & 13 & 13 & 12 \\
+top-1 closed /100 & 19 & 2 & 1 & 1 & 1 & 1 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Recency-decay threshold sweep at $\lambda{=}1$: keep score $\ge \tau\cdot$ pair max}} \\
+\midrule
+$\tau$ & 0.50 & 0.60 & 0.70 & 0.80 & 0.90 & 0.95 \\
+closed inst.\ cleared /21 & 19 & 19 & 19 & 20 & 20 & 20 \\
+closed pairs cleared /20 & 18 & 18 & 18 & 19 & 19 & 19 \\
+open inst.\ dropped /179 & 67 & 72 & 76 & 77 & 79 & 88 \\
+open pairs dropped /100 & 60 & 65 & 67 & 68 & 70 & 77 \\
+top-1 closed /100 & 1 & 1 & 1 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Recency-decay reranker sweeps (\texttt{outputs/baselines\_primary\_summary.csv}). Raising $\tau$ trades open-authority false drops for closed-passage removal and never clears all 20 closed-carrying pairs without dropping many open authorities; no $\lambda$ or $\tau$ makes a document-local filter exact.}
+\label{tab:baselines_sweep}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{} }
+\toprule
+Stored condition & seed-0 F1 & mean F1 & stale & calls/pair \\
+\midrule
+No gate & 0.857 & 0.851 & 0.93\% & 1 (1.0$\times$) \\
+Exact-date filter & 0.870 & 0.870 & 0.85\% & 1 (1.0$\times$) \\
+Post-hoc regeneration filter & 0.870 & 0.863 & 0.00\% & 2 (2.0$\times$) \\
+Gate only (= oracle interval) & 0.896 & 0.902 & 0.00\% & 1 (1.0$\times$) \\
+Gate only, matched prompt & 0.853 & 0.853 & 0.00\% & 1 (1.0$\times$) \\
+\sysname{} Full & 0.806 & 0.795 & 0.00\% & 1 (1.0$\times$) \\
+B5 (three iterations) & 0.896 & 0.889 & 1.41\% & 3 (3.0$\times$) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Stored-prediction accuracy and cost (accuracy claims live only here; seeds 0--1 where both exist, seed 0 only for the matched control). Stale is the seed-0 stale-citation rate. BM25 and recency-decay/citation-only selectors were not run through the LLM harness and have no accuracy row.}
+\label{tab:baselines_stored}
+\end{table}
+
+\paragraph{Reading.} Accuracy and cost are separate claims. On retrieval mechanics the oracle validity interval (released registry statuses; identical to gate only) is exact by construction (21/21 closed instances, 0 open false drops) while no document-local or lexical substitute is: the date filter clears nothing, BM25 wrongly drops 29 open passages, the recency reranker leaves three closed instances and drops 13 open passages even at $\lambda=1$, and the public citation graph recovers only 10/21 closed instances (1 of 5 closing decisions). On accuracy, only stored runs make a claim: gate only and B5 tie at seed-0 F1 0.896, so the gate's advantage over B5 is 3$\times$ fewer calls (1 vs.\ 3 per pair) and fewer stale citations (0.00\% vs.\ 1.41\%), not better F1; the post-hoc regeneration filter costs 2 calls/pair at F1 0.870.
+Two additional deterministic selectors (\path{scripts/analyze_gate_error_propagation.py}; \path{outputs/gate_error_propagation_summary.csv}) do not close the gap: a BM25$\times$recency hybrid (score $\times e^{-\lambda\,\mathrm{age}}$, top-$k$) clears at most 13/21 closed instances while dropping 23/179 open passages ($\lambda\in[0.25,2]$), and a date-then-BM25 selector clears 10/21 and drops 38/179.
+The oracle row uses the released registry statuses: one of the 21 closed instances is a premature ex-post closure, so dated closure leaves 20 closed instances and the oracles clear 20/20 (Appendix~\ref{app:algebra}).
+These are deterministic retrieval-stage comparators, not external baselines; the external baselines of Table~\ref{tab:plre} (cosine, LegalBERT NLI, COLIEE-style, RAG-only) exist only in the lost pre-loss 372-pair record and were not run on the reproducible 100-pair set.

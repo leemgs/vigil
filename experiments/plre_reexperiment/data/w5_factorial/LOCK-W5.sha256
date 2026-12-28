@@ -1,0 +1,11 @@
+# VIGIL-W5-2X2-FACTORIAL-v1 frozen artifact hashes (registered 2026-12-25 KST, before any W5 GPU call)
+# paths relative to this directory (vigil-40plus/); experiments/... is the read-only source path inside the released repository (commit a8efae4)
+
+7698996bc051488b840a472675c305490df749c8ddc1cfae98932b9733188018  w5-2x2-protocol.md
+ad3ef587977fc41cd090210eab7d570a20660d1bbf5fb51a48b0cd5044a461a4  code/w5_cells.py
+905edf6f26acc535c2625602beb565ab3f13b29a4ad71c7940104cce230d16d4  code/w5_analysis.py
+4191cf5416a3fc4022847d69735e26613027a7820085fd84f37342c5deae81f7  frozen/w5_prompts_frozen.json
+820b36773c9de2b48d521c5611606ac281c13074d1e47d16a8e64bcbb744ff70  tests/test_w5_offline.py
+abbd55ece6ea6219f2d301a941ca058f22bfa5926825cb14419a1478741d23e4  tests/_nbutil.py
+8dc57831b64067a61b2c12ea17b5d2fce0c12c011763b0b53261bcccfa1d6157  notebooks/vigil_w5_2x2_factorial_kaggle.ipynb
+f642fd29879ac2768bfd2359312b64f48c73ed4dca686bc005b18cec7e8de6c6  experiments/plre_reexperiment/data/plre_test_100.confirmed.jsonl

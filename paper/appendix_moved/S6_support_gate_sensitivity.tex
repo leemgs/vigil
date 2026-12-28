@@ -1,0 +1,93 @@
+\section{Support-Gate Sensitivity, Abstention-Risk Calibration, and Stability}
+\label{app:gate_sensitivity}
+
+\path{scripts/analyze_support_gate_sensitivity.py} re-evaluates the frozen support gate offline on the 66 stored runs (61 full 100-pair runs and 5 partial; \path{outputs/support_gate_sensitivity_summary.md}, \path{.csv}).
+No model call, no new annotation; all numbers are exploratory post hoc, retrospective and in-sample.
+
+\paragraph{Threshold / policy sweep.}
+Table~\ref{tab:gate_policy} varies the rule from the frozen version (abstain iff in-pair cited support has no open authority, $o=0$) to stricter thresholds: requiring two or more open cited authorities ($o<2$), requiring an open share $o/n\ge 2/3$ or $o=n$, or abstaining when a single open authority is accompanied by a closed or weakened one.
+The gain lives entirely on the zero-open region: the frozen rule flips 257 full-run YES answers, all gold-NO, mean $\Delta$F1 $+0.0377$, 0/61 runs negative; requiring $o\ge 2$ flips 2{,}009 answers with 1{,}064 gold-YES false abstentions (mean $\Delta$F1 $-0.293$, 61/61 runs negative).
+A conservative extension that also abstains single-open-plus-closed support stays pure on this set (262 flips, 0 gold-YES, $+0.0388$) but its extra five flips are in-sample only.
+The 257 flips in Table~\ref{tab:gate_policy} count the 61 full runs; the five partial runs add one more flip, giving the 258 across the 66 stored runs in Table~\ref{tab:support} and the $o=0$ row of Table~\ref{tab:gate_calibration}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy & flips & gold-NO & gold-YES & purity & mean $\Delta$F1 & runs $<0$ \\
+\midrule
+No gate & 0 & 0 & 0 & --- & 0.0000 & 0 \\
+Frozen rule ($o=0$) & 257 & 257 & 0 & 1.000 & $+0.0377$ & 0 \\
+$+$ single-open and closed & 262 & 262 & 0 & 1.000 & $+0.0388$ & 0 \\
+$+$ single-open and weakened & 329 & 275 & 54 & 0.836 & $+0.0238$ & 16 \\
+open share $o/n<2/3$ & 334 & 280 & 54 & 0.838 & $+0.0249$ & 14 \\
+any cited not open ($o<n$) & 335 & 280 & 55 & 0.836 & $+0.0246$ & 14 \\
+require $o\ge 2$ & 2{,}009 & 945 & 1{,}064 & 0.470 & $-0.2927$ & 61 \\
+require $o\ge 3$ & 2{,}676 & 1{,}057 & 1{,}619 & 0.395 & $-0.7020$ & 61 \\
+empty citation abstained & 280 & 264 & 16 & 0.943 & $+0.0347$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Support-gate policy/threshold sweep over the 61 full runs (flips and gold counts); purity $=$ gold-NO share of flips. Frozen rule is Eq.~\eqref{eq:support}. ``$+$ single-open and closed'': abstain if $o=0$ or ($o=1$ and a closed authority is also cited).}
+\label{tab:gate_policy}
+\end{table}
+
+\paragraph{Abstention-risk (calibration) curve.}
+Among YES answers with non-empty in-pair citations across the 66 runs, abstention precision (share that are gold NO) is 1.000 at $o=0$ (258/258), 0.385 at $o=1$ (692 gold NO vs.\ 1{,}104 gold YES), 0.166 at $o=2$ (115 vs.\ 577) and 0.022 at $o=3$ (1 vs.\ 44); for $o=1$ with a weakened or closed authority also cited it is 0.308 (24 vs.\ 54; Table~\ref{tab:gate_calibration}).
+The single-open region ($o=1$) is therefore the risk zone: it contains 1{,}104 of the 1{,}725 gold-YES answers, and tightening the threshold into it loses far more true positives than it removes false positives.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stratum & $n$ & gold YES & gold NO & $P(\mathrm{gold\ NO})$ \\
+\midrule
+$o=0$ & 258 & 0 & 258 & 1.000 \\
+$o=1$ & 1{,}796 & 1{,}104 & 692 & 0.385 \\
+$o=2$ & 692 & 577 & 115 & 0.166 \\
+$o=3$ & 45 & 44 & 1 & 0.022 \\
+$o=1$ + weak./closed & 78 & 54 & 24 & 0.308 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Abstention-risk (calibration) curve: YES answers with non-empty in-pair citations across the 66 stored runs, by the number $o$ of cited open authorities. $P(\mathrm{gold\ NO})$ is the abstention precision if the rule abstained at that stratum.}
+\label{tab:gate_calibration}
+\end{table}
+
+\paragraph{Stability: leave-one-dispute-out, leave-one-authority-out, and single-authority weakening.}
+Leave-one-dispute-out (27 folds) gives mean $\Delta$F1 $+0.0146$ (\texttt{d\_walters}) to $+0.0417$ (\texttt{d\_bartz}) with zero gold-YES flips over all folds.
+Leave-one-authority-out by pair exclusion (49 authorities) spans $+0.0140$ (excluding \texttt{d\_moffatt\_2024}, 4 pairs) to $+0.0444$ (excluding \texttt{p\_maloney\_2017}, 11 pairs); no fold turns negative.
+Reclassifying one of the 32 open authorities as narrowed everywhere (single-authority weakening sweep) is the sharper stress: \texttt{t\_bartz\_2025} alone turns mean $\Delta$F1 negative ($-0.0054$, 155 gold-YES flips), followed by \texttt{t\_ross\_2025} ($+0.0025$, 125), \texttt{p\_lehrman\_2025} ($+0.0109$, 98), \texttt{d\_garcia\_2025} ($+0.0132$, 145) and \texttt{p\_young\_2024} ($+0.0168$, 117); 1 of 32 authorities is negative (Table~\ref{tab:gate_weakening}).
+The gain therefore depends on the registry being free of a single false weakening of the most-cited open authorities.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Authority (open$\to$narrowed) & mean $\Delta$F1 & flips & gold-YES & gold-NO \\
+\midrule
+\texttt{t\_bartz\_2025} & $-0.0054$ & 424 & 155 & 269 \\
+\texttt{t\_ross\_2025} & $+0.0025$ & 382 & 125 & 257 \\
+\texttt{p\_lehrman\_2025} & $+0.0109$ & 372 & 98 & 274 \\
+\texttt{d\_garcia\_2025} & $+0.0132$ & 511 & 145 & 366 \\
+\texttt{p\_young\_2024} & $+0.0168$ & 467 & 117 & 350 \\
+\texttt{t\_andersen\_2024} & $+0.0185$ & 321 & 64 & 257 \\
+\texttt{t\_harper\_row\_1985} & $+0.0195$ & 322 & 64 & 258 \\
+\texttt{d\_itutor\_2023} & $+0.0252$ & 329 & 52 & 277 \\
+\texttt{t\_hachette\_2023} & $+0.0253$ & 329 & 52 & 277 \\
+\texttt{t\_fox\_2018} & $+0.0259$ & 299 & 42 & 257 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Single-authority weakening sweep (open $\to$ narrowed in every pair showing the authority; 10 of 32 authorities with the lowest mean $\Delta$F1 shown; full list in the released summary CSV). All other 22 authorities keep mean $\Delta$F1 $\ge +0.026$; 1 of 32 is negative.}
+\label{tab:gate_weakening}
+\end{table}

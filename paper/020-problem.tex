@@ -1,0 +1,78 @@
+\section{Problem Formulation}
+\label{sec:problem}
+
+Let $\mathcal{D} = \{d_1, \ldots, d_n\}$ be public litigation documents and $P$ a product specification (architecture, data provenance, modality, deployment context).
+Each authority $v \in \mathcal{D}$ has decision date $d_v = s_v$.
+Let $\mathcal{P}_t = (V, E_t)$ be the treatment graph at query date $t$: a typed edge $(u \to v, \tau, r) \in E_t$ records that document $u$, decided at $\tau \le t$, has relation $r$ to $v$, where $r$ is one of \textsc{Cites}, \textsc{Distinguishes}, \textsc{Narrows}, \textsc{Overrules}, or \textsc{Supersedes}.
+The graph induces the right endpoint of $v$'s validity interval $[s_v, e_v(t))$,
+\begin{equation}
+\label{eq:end}
+\begin{split}
+e_v(t) = \min\big(&\{\tau \le t : \exists u,\ (u \to v, \tau) \in E_t^{\mathrm{close}}\}\\
+&\cup \{\infty\}\big),
+\end{split}
+\end{equation}
+where $E_t^{\mathrm{close}}$ contains the \textsc{Overrules} and \textsc{Supersedes} edges.
+For $v \in \mathcal{V}_t := \{v : s_v \le t\}$, we call $v$ \emph{operative} at $t$ iff $s_v \le t < e_v(t)$, and \emph{closed} otherwise.
+The endpoint is relational: it is fixed by a later document, not by $v$'s own text or decision date.
+
+\begin{observation}[Supersession is not a date]
+\label{obs:notadate}
+For $v$ with $t_q \ge e_v(t_q)$, the document-date filter $\mathbf{1}[d_v \le t_q]$ admits $v$, whereas the validity gate $\mathbf{1}[s_v \le t_q < e_v(t_q)]$ excludes it.
+Because $e_v$ is fixed by a document decided after $d_v$, corpora identical in content and dates but differing in one closing edge require different decisions at $t_q$, indistinguishable to any document-local filter or recency reranker.
+\end{observation}
+
+\begin{proposition}[Local filters cannot see closure]
+\label{prop:local}
+Let $m_v$ be any function of $v$'s own text and metadata (including $d_v$, citations inside $v$, and an embedding of $v$), let $c_v(t) = \mathbf{1}[t \ge e_v(t)]$ indicate closure, and let $p_v(t) = \Pr(c_v(t) = 1 \mid m_v, t)$ over $v \in \mathcal{V}_t$.
+Every document-local filter $\phi(m_v, t)$ satisfies
+\[
+\begin{aligned}
+&\Pr\big[\phi(m_v, t) \neq c_v(t)\big]\\
+&\quad\ge\; \mathbb{E}_{v \in \mathcal{V}_t}\big[\min(p_v(t), 1 - p_v(t))\big].
+\end{aligned}
+\]
+If $0 < p_v(t) < 1$ on a set of positive probability, no document-local filter is exact; in particular the date filter admits every closed $v \in \mathcal{V}_t$.
+\end{proposition}
+
+\begin{proposition}[Soundness and completeness of the interval gate]
+\label{prop:gate}
+Let $\hat{E}_t$ be an extracted treatment graph, let $\hat{e}_v(t)$ be computed by Eq.~\eqref{eq:end} from $\hat{E}_t$, and let $\hat{g}_t(v) = \mathbf{1}[s_v \le t < \hat{e}_v(t)]$.
+Define effective closing-edge recall $\rho_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 1)$, miss rate $\mu_t = 1 - \rho_t$, and false-closure rate $\varphi_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 0)$ over $v \in \mathcal{V}_t$.
+Then
+\begin{equation}
+\label{eq:gatebound}
+\begin{aligned}
+\Pr[\hat{g}_t(v) = 1 \mid c_v(t) = 1] & \le \mu_t,\\
+\Pr[\hat{g}_t(v) = 0 \mid c_v(t) = 0] & \le \varphi_t,\\
+\Pr\big[\hat{g}_t(v) \neq \mathbf{1}[c_v(t) = 0]\big] & \le \mu_t + \varphi_t.
+\end{aligned}
+\end{equation}
+If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
+\end{proposition}
+
+The proof is elementary (Appendix~\ref{app:prop}).
+These bounds concern evidence validity, not accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$); the citator-audit rates (Protocol~P2; Appendix~\ref{app:p2}) give $\mu+\varphi=24.9\%$ against the observed 12\% validity error (accuracy 0.88) and come from a withheld citator reference (Table~\ref{tab:audit}).
+
+\paragraph{Non-monotonic closure.}
+Eq.~\eqref{eq:end} makes closure absorbing.
+Since a closing edge is supplied by a decision $u$ that can itself be closed, call the edge \emph{active at $t$} iff $\tau \le t$ and $u$ is not closed at $t$, and define \emph{grounded} validity $\sigma_t(v)$ in decreasing decision-date order: closed iff an active closing edge enters $v$, weakened iff an active weakening edge does, open otherwise.
+Recursion is well founded and states alternate along a closing chain.
+
+\begin{observation}[Supersession can itself be superseded]
+\label{obs:nonmonotone}
+Adding a closing edge into $u$ reopens every $v$ closed only by $u$ ($w \to u \to v$: $v$ is closed on $[\tau_1,\tau_2)$, operative after $\tau_2$).
+Validity is a sequence of intervals; Eq.~\eqref{eq:end} is its depth-1 fragment.
+The registry has 0 reinstatement chains at the 26 query dates (depth 1; 0 of 1,274 query-state rows, Appendix~\ref{app:algebra}), so this is analytic; its only empirical support is a 32-scenario simulation (Table~\ref{tab:reinst_theory}).
+\end{observation}
+
+\begin{proposition}[Depth-1 fragment and reinstatement error]
+\label{prop:depth}
+If no closing-edge source is closed at $t$, grounded validity equals Eq.~\eqref{eq:end} ($\sigma_t(v)=\mathrm{closed} \iff t \ge e_v(t)$); if the derivation of $\sigma_t(v)$ runs through $m_v$ closing edges, the grounded gate errs on $v$ with probability at most $m_v(\mu_t+\varphi_t)$ (Appendix~\ref{app:algebra}).
+\end{proposition}
+
+\begin{proposition}[Reinstatement boundary]
+\label{prop:reinst}
+Grounded validity differs from the depth-1 interval closure on $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$ and no other active closing edge enters $v$; otherwise grounded and interval closure agree on $v$.
+When each closed instance has a unique closer, assuming a subset $S$ of closing sources closed reinstates $r(S)=r_0+\sum_{u\in S}|D(u)|$ instances (additive, monotone; verified on all 32 scenarios; Appendix~\ref{app:reinsttheory}).
+\end{proposition}

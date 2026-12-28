@@ -1,0 +1,541 @@
+{
+ "analysis": "false_closure_crossval",
+ "inputs_sha256": {
+  "data/plre_test_100.extracted_status.jsonl": "663c3132c713bf215e2b5ba32fc8fd9a0724ae056edfbd617a3bc808ce7c65e3",
+  "data/authority_graph_edges.csv": "92ebdd2f6a82ed379ab8499bc32641df3d2c994fa597e5b52986109019d29549",
+  "data/authorities_2020_2025.csv": "87a628001e99884acdbfd3cb144dfaed2de62b168de3490d62a05cf65846e403",
+  "data/authority_validity_intervals.csv": "4575bcce1baa2103e905ae90bcef33efd62b60abe5cff5e663fee07a972cfbf9",
+  "data/p2_citator_summary_stats.csv": "7690c13811c0b426b1cac0385a00747481ee95046c701d807b3e8347959082c0",
+  "outputs/extracted_status/extracted_status_instances.csv": "478850c5c2f95cc837682f9e9d132425ed691475bcc83972b2cc090dfc2c4fd8",
+  "outputs/extracted_status/extracted_edges.csv": "90ca4c1e32c661574ff7393af7503f8dc0e22c8e2df105e3dcb9a00b897e117f",
+  "outputs/extracted_status/edge_extractions.jsonl": "e6a66163faca1c997182420763361789bd6ad025d7e928b853dce346fb79ccc9"
+ },
+ "scope": {
+  "instance_layer": true,
+  "edge_level_available": true,
+  "stage_b_available": true,
+  "appendix_e_evaluator_available": true
+ },
+ "instance_layer": {
+  "n_instances": 243,
+  "confusion_4x4": {
+   "open": {
+    "open": 58,
+    "narrowed": 68,
+    "cautionary": 1,
+    "closed": 52
+   },
+   "narrowed": {
+    "open": 2,
+    "narrowed": 10,
+    "cautionary": 0,
+    "closed": 24
+   },
+   "cautionary": {
+    "open": 0,
+    "narrowed": 4,
+    "cautionary": 0,
+    "closed": 3
+   },
+   "closed": {
+    "open": 1,
+    "narrowed": 4,
+    "cautionary": 0,
+    "closed": 16
+   }
+  },
+  "confusion_4x4_axes": "rows = oracle status, columns = extracted status",
+  "binary_closed_vs_not": {
+   "tp": 16,
+   "fp": 79,
+   "fn": 5,
+   "tn": 143,
+   "n_oracle_open": 179,
+   "n_oracle_nonclosed": 222,
+   "exact_4class": 84,
+   "exact_4class_accuracy": 0.3457,
+   "binary_accuracy": 0.6543,
+   "closed_precision": 0.1684,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.2759,
+   "closed_precision_wilson95": [
+    0.1064,
+    0.2562
+   ],
+   "closed_recall_wilson95": [
+    0.5491,
+    0.8937
+   ],
+   "false_closure_rate_over_oracle_open": {
+    "numerator": 52,
+    "denominator": 179,
+    "rate": 0.2905,
+    "wilson95": [
+     0.229,
+     0.3609
+    ]
+   },
+   "false_closure_rate_over_nonclosed": {
+    "numerator": 79,
+    "denominator": 222,
+    "rate": 0.3559,
+    "wilson95": [
+     0.2958,
+     0.4208
+    ]
+   }
+  },
+  "false_closures_by_oracle_status": {
+   "open": 52,
+   "narrowed": 24,
+   "cautionary": 3
+  },
+  "missed_closures": {
+   "n": 5,
+   "doc_ids": {
+    "t_andersen_2023": 4,
+    "t_rawstory_2024b": 1
+   },
+   "causes": {
+    "closing_edge_read_as_narrowing": 4,
+    "premature_ex_post_closure_extracted_open_temporally_correct": 1
+   },
+   "premature_instances": [
+    {
+     "pair_id": "plre_00020",
+     "doc_id": "t_rawstory_2024b",
+     "query_date": "2024-12-01"
+    }
+   ],
+   "dated_closure_adjusted": {
+    "n_dated_closed": 20,
+    "closed_recall_dated": 0.8,
+    "note": "One of the 21 released-closed instances is a premature ex-post closure (closing edge after t_q); dated closure leaves 20 closed instances and the extracted layer recovers 16 of them."
+   }
+  }
+ },
+ "false_closure_taxonomy": {
+  "available": true,
+  "n_false_closures": 79,
+  "n_distinct_pairs_with_false_closure": 60,
+  "by_trigger_relation": {
+   "vacates": 77,
+   "supersedes": 1,
+   "reverses": 1
+  },
+  "by_source_authority": {
+   "d_gonzalez_2023": 74,
+   "t_andersen_2023": 3,
+   "t_dailynews_2025": 1,
+   "d_walters_2025": 1
+  },
+  "by_oracle_status": {
+   "cautionary": 3,
+   "narrowed": 24,
+   "open": 52
+  },
+  "trigger_edge_in_gold_registry": 0,
+  "types": [
+   {
+    "type_id": "T1",
+    "name": "multi_target_blanket_vacatur",
+    "description": "One source (d_gonzalez_2023) emits vacates edges to 18 non-gold targets; the 'declined to resolve' passage of Gonzalez v. Google is applied as a closing vacatur to 13 authorities with passage instances (74 instances).",
+    "n_instances": 74,
+    "share_of_false_closures": 0.9367,
+    "n_pairs": 55,
+    "n_edges": 13,
+    "sources": [
+     "d_gonzalez_2023"
+    ],
+    "n_target_authorities": 13,
+    "target_authorities": [
+     "p_cothron_2023",
+     "p_maloney_2017",
+     "p_patel_2019",
+     "p_rosenbach_2019",
+     "t_goldman_2018",
+     "t_google_books_2015",
+     "t_hachette_2023",
+     "t_harper_row_1985",
+     "t_hathitrust_2014",
+     "t_oracle_scotus_2021",
+     "t_perfect10_2007",
+     "t_sega_1992",
+     "t_sony_2000"
+    ],
+    "relations": {
+     "vacates": 74
+    },
+    "oracle_status_of_target": {
+     "narrowed": 24,
+     "open": 50
+    },
+    "share_of_all_instances": 0.3045,
+    "precision_if_removed_observed_fp": 0.7619
+   },
+   {
+    "type_id": "T2",
+    "name": "hierarchy_inversion_vacatur",
+    "description": "A lower court (t_andersen_2023, N.D. Cal.) is predicted to vacate a U.S. Supreme Court decision (d_gonzalez_2023) (3 instances).",
+    "n_instances": 3,
+    "share_of_false_closures": 0.038,
+    "n_pairs": 3,
+    "n_edges": 1,
+    "sources": [
+     "t_andersen_2023"
+    ],
+    "n_target_authorities": 1,
+    "target_authorities": [
+     "d_gonzalez_2023"
+    ],
+    "relations": {
+     "vacates": 3
+    },
+    "oracle_status_of_target": {
+     "cautionary": 3
+    },
+    "share_of_all_instances": 0.0123,
+    "precision_if_removed_observed_fp": 0.1739
+   },
+   {
+    "type_id": "T3",
+    "name": "lateral_supersede_or_reverse",
+    "description": "A coordinate or different-sovereign court is predicted to supersede or reverse another trial-level decision (Daily News -> Tremblay; Walters -> Daily News) (2 instances).",
+    "n_instances": 2,
+    "share_of_false_closures": 0.0253,
+    "n_pairs": 2,
+    "n_edges": 2,
+    "sources": [
+     "d_walters_2025",
+     "t_dailynews_2025"
+    ],
+    "n_target_authorities": 2,
+    "target_authorities": [
+     "t_dailynews_2025",
+     "t_tremblay_2024"
+    ],
+    "relations": {
+     "supersedes": 1,
+     "reverses": 1
+    },
+    "oracle_status_of_target": {
+     "open": 2
+    },
+    "share_of_all_instances": 0.0082,
+    "precision_if_removed_observed_fp": 0.172
+   }
+  ],
+  "quote_content_of_trigger_edges": {
+   "declined_to_resolve_quote": 72,
+   "empty_quote": 6,
+   "other_quote": 1
+  },
+  "checked_and_absent": {
+   "timing_error_edge_dated_after_query": 0,
+   "narrowing_relation_cannot_close_under_frozen_rule": 0,
+   "gold_edge_with_wrong_kind_causing_false_closure": 0,
+   "note": "All 79 false closures are triggered by non-gold closing edges dated on or before t_q; no false closure arises from an action-date error, from a 'narrows' relation, or from a gold edge with the wrong kind."
+  }
+ },
+ "edge_layer": {
+  "available": true,
+  "n_predicted_negative_edges": 251,
+  "n_predicted_closing_edges": 34,
+  "predicted_relation_counts": {
+   "narrows": 193,
+   "distinguishes": 24,
+   "reverses": 8,
+   "vacates": 24,
+   "supersedes": 2
+  },
+  "n_gold_edges": 12,
+  "n_gold_closing_edges": 9,
+  "n_spurious_closing_edges": 27,
+  "spurious_closing_edges_non_realization": {
+   "realized_false_closure": 16,
+   "target_already_oracle_closed": 4,
+   "no_eligible_instance_after_edge_date": 2,
+   "shadowed_by_earlier_closing_edge": 5
+  },
+  "false_closing_edge_share_of_predicted_closing": 0.7941,
+  "false_closing_edge_share_of_predicted_negative": 0.1076,
+  "gold_edge_pairs_predicted": 11
+ },
+ "counterfactual_status_recompute": {
+  "available": true,
+  "method": "deterministic re-derivation with one type's spurious closing edges removed",
+  "note": "Removing T1 edges exposes shadowed spurious closing edges (e.g. t_hachette_ca2_2024->t_hachette_2023 reverses, d_walters_2025->t_dailynews_2025 reverses, p_clearview_2025->p_rosenbach_2019 supersedes), so per-type removal is not additive; remove-all-false-closing is the closed-channel upper bound.",
+  "baseline": {
+   "tp": 16,
+   "fp": 79,
+   "fn": 5,
+   "tn": 143,
+   "closed_precision": 0.1684,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.2759,
+   "exact_4class": 84,
+   "exact_4class_acc": 0.3457
+  },
+  "minus_T1_edges": {
+   "tp": 16,
+   "fp": 12,
+   "fn": 5,
+   "tn": 210,
+   "closed_precision": 0.5714,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.6531,
+   "exact_4class": 114,
+   "exact_4class_acc": 0.4691
+  },
+  "minus_T2_edges": {
+   "tp": 16,
+   "fp": 76,
+   "fn": 5,
+   "tn": 146,
+   "closed_precision": 0.1739,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.2832,
+   "exact_4class": 84,
+   "exact_4class_acc": 0.3457
+  },
+  "minus_T3_edges": {
+   "tp": 16,
+   "fp": 77,
+   "fn": 5,
+   "tn": 145,
+   "closed_precision": 0.172,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.2807,
+   "exact_4class": 85,
+   "exact_4class_acc": 0.3498
+  },
+  "minus_all_false_closing_edges": {
+   "tp": 16,
+   "fp": 0,
+   "fn": 5,
+   "tn": 222,
+   "closed_precision": 1.0,
+   "closed_recall": 0.7619,
+   "closed_f1": 0.8649,
+   "exact_4class": 115,
+   "exact_4class_acc": 0.4733
+  }
+ },
+ "stage_b": {
+  "available": true,
+  "model": "Qwen2.5-7B-Instruct (4-bit), stored matched-gate runs, seeds 0-1 pooled, n=200",
+  "metrics": {
+   "no_gate": {
+    "tp": 50,
+    "fp": 7,
+    "fn": 10,
+    "precision": 0.8772,
+    "recall": 0.8333,
+    "f1": 0.8547
+   },
+   "extracted_matched": {
+    "tp": 46,
+    "fp": 10,
+    "fn": 14,
+    "precision": 0.8214,
+    "recall": 0.7667,
+    "f1": 0.7931
+   },
+   "oracle_matched": {
+    "tp": 50,
+    "fp": 6,
+    "fn": 10,
+    "precision": 0.8929,
+    "recall": 0.8333,
+    "f1": 0.8621
+   }
+  },
+  "delta_f1_extracted_minus_no_gate": -0.0616,
+  "delta_f1_extracted_minus_oracle_matched": -0.069,
+  "observations_with_added_false_closure": 120,
+  "observations_with_recovered_missed_closure": 8,
+  "observations_with_input_difference_vs_oracle_matched": 128,
+  "flips_vs_no_gate": {
+   "n": 17,
+   "broken": 12,
+   "fixed": 5,
+   "by_type_affecting_observation": {
+    "T1:broken": 10,
+    "T1:fixed": 1,
+    "T2:fixed": 2,
+    "no_added_fc:broken": 2,
+    "no_added_fc:fixed": 2
+   }
+  },
+  "decision_differences_vs_oracle_matched": {
+   "n": 8,
+   "all_from": [
+    "T1"
+   ],
+   "oracle_right_extracted_wrong": 8,
+   "oracle_wrong_extracted_right": 0,
+   "pair_ids": [
+    "plre_00026",
+    "plre_00028",
+    "plre_00045",
+    "plre_00094"
+   ]
+  },
+  "measured_false_drop_damage": {
+   "base_correct_observations_with_any_added_fc": 111,
+   "broken": 10,
+   "delta_hat": 0.0901,
+   "wilson95": [
+    0.0497,
+    0.1579
+   ],
+   "clopper_pearson_upper95": 0.148,
+   "T1_only": {
+    "base_correct_observations": 107,
+    "broken": 10,
+    "delta_hat": 0.0935,
+    "clopper_pearson_upper95": 0.1534
+   }
+  },
+  "stored_answer_counterfactual": {
+   "method": "inputs reverted to the oracle-matched passage set use the stored oracle-matched answer of the same model and seed; no new generation",
+   "correct_all_false_closures": {
+    "tp": 50,
+    "fp": 6,
+    "fn": 10,
+    "precision": 0.8929,
+    "recall": 0.8333,
+    "f1": 0.8621,
+    "reverted_observations_to_oracle_matched_input": 120
+   },
+   "correct_T1_edges": {
+    "tp": 50,
+    "fp": 6,
+    "fn": 10,
+    "precision": 0.8929,
+    "recall": 0.8333,
+    "f1": 0.8621,
+    "reverted_observations_to_oracle_matched_input": 110
+   },
+   "correct_T2_edges": {
+    "tp": 46,
+    "fp": 10,
+    "fn": 14,
+    "precision": 0.8214,
+    "recall": 0.7667,
+    "f1": 0.7931,
+    "reverted_observations_to_oracle_matched_input": 6
+   },
+   "correct_T3_edges": {
+    "tp": 46,
+    "fp": 10,
+    "fn": 14,
+    "precision": 0.8214,
+    "recall": 0.7667,
+    "f1": 0.7931,
+    "reverted_observations_to_oracle_matched_input": 4
+   }
+  }
+ },
+ "appendix_e_l17_crosscheck": {
+  "p2_injected_rates": {
+   "closing_recall_s": 0.7963,
+   "missed_action_rate": 0.2037,
+   "action_changing_false_action_rate_f": 0.0449,
+   "delta_date_filter_upper95": 0.238,
+   "source": "data/p2_citator_summary_stats.csv (citator withheld; aggregate only)"
+  },
+  "l17_measured_rates": {
+   "closing_recall_s_released": 0.7619,
+   "closing_recall_s_dated": 0.8,
+   "missed_closure_rate_released": 0.2381,
+   "missed_closure_rate_dated": 0.2,
+   "false_closure_rate_over_oracle_open": 0.2905,
+   "false_closure_rate_over_nonclosed": 0.3559,
+   "false_closing_edge_share_of_predicted_closing": 0.7941,
+   "false_closing_edge_share_of_predicted_negative": 0.1076,
+   "measured_false_drop_damage_delta_hat": 0.0901
+  },
+  "agreement": [
+   {
+    "quantity": "closing recall s (missed-closure channel)",
+    "appendix_e_injected": 0.7963,
+    "l17_observed": 0.7619,
+    "status": "matches within 0.034 (released) / 0.004 (dated closure, 16/20=0.800)"
+   },
+   {
+    "quantity": "missed-closure rate 1-s",
+    "appendix_e_injected": 0.2037,
+    "l17_observed": 0.2381,
+    "status": "matches: 20.4% injected vs 23.8% released (20.0% under dated closure)"
+   },
+   {
+    "quantity": "false-closure rate f (per predicted action vs per instance)",
+    "appendix_e_injected": 0.0449,
+    "l17_observed": 0.2905,
+    "status": "mismatch: the injected 4.5% action-changing false actions are 6.5x below the observed per-open-instance false-closure rate (52/179=29.1%; 79/222=35.6%), and 79% of the 34 predicted closing edges are spurious (27/34)"
+   },
+   {
+    "quantity": "false-drop damage delta",
+    "appendix_e_injected": 0.238,
+    "l17_observed": 0.0901,
+    "status": "mismatch (conservative): the date-filter upper bound 0.238 over-predicts damage at the L.17 operating point; measured 10/111=0.090 (one-sided CP upper95 0.148)"
+   },
+   {
+    "quantity": "oracle anchors (no gate / matched)",
+    "appendix_e_injected": "GPT-4o seed-0 stored runs: 0.8571 / 0.8529 (date filter 0.8696)",
+    "l17_observed": "Qwen2.5-7B pooled: no gate 0.8547, oracle matched 0.8621",
+    "status": "different base model (the Appendix E evaluator is anchored on the GPT-4o seed-0 stored answers; L.17 uses Qwen2.5-7B); see evaluator.qwen_anchored_sensitivity"
+   }
+  ],
+  "evaluator": {
+   "available": true,
+   "evaluator": "scripts/analyze_noisy_status_sensitivity.py:expected_confusion (exact, 2^9 closing-edge patterns; GPT-4o seed-0 anchors)",
+   "anchors": {
+    "no_gate": 0.8571,
+    "matched_oracle": 0.8529
+   },
+   "p2_point": {
+    "delta_0": 0.8538,
+    "delta_0238": 0.8299,
+    "delta_05": 0.8038
+   },
+   "l17_rates": {
+    "f_open_s_dated_delta_0238": 0.7229,
+    "f_open_s_released_delta_0238": 0.7231,
+    "f_nonclosed_delta_0238": 0.7009,
+    "f_open_s_released_delta_measured": 0.8034,
+    "f_nonclosed_delta_measured": 0.7945,
+    "observed_extracted_matched_f1": 0.7931,
+    "implied_delta_open": 0.1087,
+    "implied_delta_nonclosed": 0.0923
+   },
+   "ordered_gap_decomposition_p2_to_l17": {
+    "start_p2_point_delta_0238": 0.8299,
+    "step_f_to_l17_open": 0.7229,
+    "step_delta_to_measured": 0.8032,
+    "step_s_to_l17_released": 0.8034,
+    "observed": 0.7931,
+    "residual_attributed_to_cross_model_anchor": -0.0103
+   },
+   "qwen_anchored_sensitivity": {
+    "p2_point_delta_0238": 0.8481,
+    "l17_f_open_delta_0238": 0.7211,
+    "l17_f_open_delta_measured": 0.8159,
+    "l17_f_nonclosed_delta_measured": 0.8052
+   }
+  }
+ },
+ "verified_scope": [
+  "243 passage instances with oracle and extracted statuses (data/plre_test_100.extracted_status.jsonl; provenance SHA-256 in outputs/extracted_status/derive_meta.json and the lock files)",
+  "251 predicted negative edges with raw Stage A outputs, relations and quotes (outputs/extracted_status/edge_extractions.jsonl; 1,170 records, 0 paid calls)",
+  "12 released gold edges (9 closing, 3 weakening) and 49-authority metadata (data/authority_graph_edges.csv, data/authorities_2020_2025.csv)",
+  "stored Stage B predictions for Qwen2.5-7B and Mistral-7B (outputs/...) and the GPT-4o seed-0 anchors"
+ ],
+ "unverified_boundary": [
+  "600 gold spans and per-span labels/predictions: withheld (aggregate summary only in data/extractor_span_summary_stats.csv); annotator count/guideline/IAA not recorded -> the 0.80/0.81 extraction F1 cannot be independently recomputed",
+  "Protocol P2 citator reference content and per-edge agreement: withheld (aggregate counts only in data/p2_citator_summary_stats.csv) -> the injected P2 rates are conditional",
+  "original global-graph per-edge extractor outputs: withheld -> no oracle-extractor replay",
+  "root-cause adjudication beyond the released fields (e.g. why the 7B extractor chose 'vacates') cannot be verified; the taxonomy uses only the released relation, quote, court and gold fields"
+ ]
+}

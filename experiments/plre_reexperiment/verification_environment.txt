@@ -1,0 +1,15 @@
+# Verification environment of the offline reproduction scripts and pytest suite
+# Recorded on the verification host, 2026-12-25 (Asia/Seoul)
+# Command: python3 --version && python3 -m pip freeze
+Python 3.12.16
+iniconfig==2.3.1
+numpy==2.5.4
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+#
+# The offline scripts (scripts/analyze_*.py, reproduce_vigil.py) and tests import only
+# the Python standard library, numpy and pytest. requirements-lock.txt is the separate
+# pip freeze of the 2026-12-16 controlled-benchmark API run (Python 3.12.16, openai 3.69.1,
+# numpy 2.5.5, pytest 9.2.0); this host's verification run used numpy 2.5.4.

@@ -1,0 +1,386 @@
+<p align="center">
+  <img src="assets/vigil-logo.png" alt="VIGIL logo" width="900">
+</p>
+
+# VIGIL
+
+Code, data and paper sources for *Supersession Is Not a Date: An Oracle
+Upper-Bound Audit of Validity-Interval Gating for Product–Litigation Risk
+Entailment* (ACL 2027 submission, anonymous review; sources in [paper/](paper/)).
+
+VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
+Risk Entailment (PLRE)**: whether a product's attributes entail a legal-risk
+theory under the authority operative at a query date. In law a close precedent
+may already be narrowed or overruled by a later opinion that need not resemble
+it, so semantically close documents are not interchangeable evidence. VIGIL
+extracts treatment edges from later opinions into relational validity intervals
+`[s_v, e_v(t))` and gates retrieval at query time (Eq. 1). VIGIL is decision
+support, not legal advice.
+
+## What the paper shows
+
+- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (prompt-matched) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; one single non-author return on the 100-pair packet — 71/100, κ 0.303, one rater, no IAA; one blind annotator on a 50-pair kit) the result is **null for F1**: VIGIL Full 0.806 is descriptively below no gate 0.857 (point estimate; pair p = 0.302, dispute sign-flip p = 0.375, D = 5); matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording (prompt-only contrast: 1 fixed / 4 broken, p = 1.00). Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
+- **Supersession is not a date (Observation 1; Proposition 1).** An authority's
+  interval ends at a later document that vacates, overrules or supersedes it, so
+  the closing event is not a property of the authority; no document-local filter
+  (date, recency, version) can implement it. All 21 closed passages pre-date
+  their query, so a date filter removes none of them; gate error is bounded by
+  missed closing edges and false closures (Proposition 2).
+- **Validity is non-monotonic (Observation 2; Proposition 3, Appendix M).**
+  Grounded validity is defined by well-founded recursion over the dated
+  treatment graph: a closing decision can itself be closed, so a precedent can
+  be closed on one interval and operative again later. The interval gate is the
+  exact depth-1 fragment; the reinstatement error is bounded by
+  `m_v(μ_t + φ_t)`. Registry audit: 9 closing edges from 5 sources and 3
+  weakening edges; 0 reinstatement chains at the 26 query dates; grounded =
+  interval on all 243 passage instances; 1/21 closed instances is a premature
+  closure; 11 post-query passages. Observation 2 is therefore analytic only
+  (0 real chains; a 32-scenario simulation): the 21 closed instances
+  partition by closer as Oracle 10, Andersen 4, Gonzalez 3, Fox News 2,
+  Intercept 2 (sum 21), while the single-source simulation reinstates
+  11/5/4/3/2 (Oracle/Andersen/Gonzalez/Fox/Intercept; each adds the one
+  premature instance already open at the dated baseline, so the counts
+  overlap and sum to 25).
+- **Gate-only advantage does not survive the matched prompt (Observation 3; Corollary 1).** On the primary
+  100-pair prompt-matched benchmark (author-reviewed, 30 YES / 70 NO, 20
+  stale-authority distractors, five archetypes, seeds 0 and 1; hosted
+  `gpt-4o-2024-08-06` snapshot), the apparent gate-only gain (0.902 vs. 0.851)
+  is prompt wording: with the same no-gate prompt and the same passages
+  dropped, F1 is 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four
+  replications 3 vs. 6, pair p = 0.51, dispute sign-flip p = 0.688, against
+  16 vs. 3 for the announced prompt, pair p = 0.004, dispute p = 0.055 — not
+  significant at the dispute level). Gate conditions remove passages marked
+  closed in the released 49-authority registry (an oracle validity interval;
+  extraction error is separate, Table 1). Validity labels on identical passages
+  act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
+  cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite; at the dispute level, label display p = 0.094, not significant);
+  at the oracle, removal and prompt framing are not separable on 100 pairs, so the gate result is an oracle upper bound; a gate acts on the evidence set before scoring, a label describes it.
+- **Exploratory post hoc support gate, and its pre-registered prospective test (failed replication) (Eq. 5, Appendices N, R, S).** A YES whose non-empty cited support
+  contains no open authority is abstained to NO. Applied as an exploratory post hoc
+  safeguard, retrospectively and in-sample to the 66 stored runs (Appendix S), it changes 258 answers, all on gold-NO
+  pairs (0 gold-YES):
+  GPT-4o seed 0 F1 rises from 0.806 to 0.841 (VIGIL Full), 0.896 to 0.938
+  (gate only), 0.853 to 0.879 (matched) and 0.857 to 0.882 (no gate).
+  Retrospective dispute-level checks: cluster-bootstrap mean ΔF1 +0.038
+  [+0.001, +0.090]; dispute-blocked 2-fold held-out mean +0.040 (0 gold-YES
+  flips, 200 splits); leave-one-dispute-out +0.015 to +0.042; leave-one-
+  archetype-out +0.018 to +0.051; flip purity 258/258 (one-sided CP 95%
+  lower 0.989). The gain is fragile to gold-YES losses (a median of 3 wrong
+  gold-YES abstentions erases it; weakening the sole open authority of the
+  three single-open gold-YES pairs gives mean ΔF1 −0.004). Its **pre-registered single-look
+  open-weight test failed replication**: on a new frozen 100-pair, 28-dispute set
+  (30 new authorities; 42 YES / 58 NO proposed labels; no closed stale distractor)
+  with Qwen2.5-7B-Instruct (4-bit NF4, seed 0; 400 calls, 0 parse fallbacks), the
+  frozen gate meets none of its four acceptance criteria — mean ΔF1 −0.0943
+  (dispute-cluster bootstrap 95% CI of mean ΔF1 [−0.2136, −0.0124]; exact sign-flip p = 0.875,
+  D = 4 informative disputes); gold-YES false abstention 43/168 = 25.60% (ceiling
+  ≤2%; 9 calibration-split gold-YES flips, all in dp_perplexity_news where the
+  model cited only the narrowed t_google_genai_2025); F1 falls in every system
+  (vigil_full 0.7529→0.6486, gate_only 0.6923→0.6098, gate_only_matched and
+  vigil_no_gate 0.6667→0.5714); all 81 flips are narrowed-only cited support.
+  Single seed, one 7B 4-bit model, proposed labels: a negative prospective result
+  (Table 82, Appendix S; `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
+  Label-uncertainty sensitivity (Appendix S, post hoc; no label confirmed): flipping any
+  single proposed label recovers no criterion (mean ΔF1 range −0.1145 to −0.0737);
+  helpful relabels of the 12 flipped gold-YES pairs need ≥5 / ≥11 / 3 pairs for
+  ΔF1 > 0 / gold-YES FA ≤ 2% / zero calibration flips, and even the most favourable
+  12-pair relabeling (ΔF1 +0.1511, FA 0/120) still fails the sign-flip criterion
+  (p = 0.0625, D = 5); 10,000 random-noise draws at ε = 1/2/5% pass all necessary
+  conditions 0.00000 of the time.
+  Correction (2026-12-23): an earlier version of the analysis script reported the
+  cluster-bootstrap CI of the mean per-pair change in correctness (Δaccuracy
+  −0.0125, CI [−0.0750, +0.0463]) as the CI of mean ΔF1; the script now computes
+  the pre-registered endpoint above (F1 recomputed in each dispute-cluster
+  resample). Predictions and all other numbers are unchanged.
+- **Dispute-clustered primary inference (Table 44 in Appendix K.9; §5.2).**
+  Inference uses the 27 dispute clusters as the primary unit (cluster bootstrap
+  95% CI, dispute sign-flip p, DEFF, top-3 defendant exclusion/inclusion);
+  pair-level exact McNemar p is descriptive only. The announced prompt
+  (cluster [+0.017, +0.093], sign-flip p = 0.055, D = 8, DEFF 0.99) and the
+  GPT-4o label display (cluster [−0.168, −0.054], p = 0.094, D = 7, DEFF 1.15)
+  are not significant at the dispute level; removal is balanced (cluster
+  [−0.044, +0.009], p = 0.688; excluding the top-3 defendant pairs keeps every
+  direction).
+- **Post hoc equivalence (TOST) at declared margins (Appendix K.9, Table 47).**
+  No margin was pre-registered (no confirmatory equivalence claim). On the same
+  dispute-cluster bootstrap (10,000 resamples): matched removal is inside a
+  ±5-point equivalence band (TOST p = 0.0086; smallest supported margin 3.8),
+  the announced prompt only within ±10 (p = 0.0098; smallest 8.5), the GPT-4o
+  label display needs ±16.1 and Full vs. no gate ±9.2; approximate TOST power
+  at ±5/±10 is 0.97/1.00, 0.67/1.00, 0.001/0.90 and 0.62/1.00.
+- **Label-flip sensitivity of the primary 100-pair results (Appendix L.10; §5.2).**
+  Post hoc and offline; no label is changed, confirmed or invented. Flipping
+  each of the 100 confirmed labels in turn leaves the matched-removal null
+  intact in 99/100 cases (the single exception, the stale-distractor YES pair
+  plre_00021, makes it significantly negative) and flipping all 29 noted pairs
+  keeps it (+0.005 [−0.014, +0.026]). The three cluster-CI exclusions are
+  conditional on the single-author label set: 5–6 single-label flips, or
+  relabeling the 29 noted pairs, remove them; uniform label-noise breakpoints
+  are 10% (announced prompt) and 20% (label display, Full vs. no gate).
+- **Retrieval-stage comparator audit (Appendix Q; §5.2).** A deterministic,
+  model-free audit on the 100-pair candidate passages: the oracle validity
+  interval clears 21/21 closed instances with 0 open false drops; the
+  exact-date filter clears 0/21 and drops 11 open post-query passages; BM25
+  top-k clears 10/21 but drops 29 open passages; recency-decay (λ=1) clears
+  17/21 but drops open authorities in 13 pairs; citation-only (public
+  CourtListener citation graph, 1 of 5 closing decisions) clears 10/21 with no
+  false drop. Accuracy is claimed only for stored conditions: gate only and B5
+  tie at seed-0 F1 0.896, gate only at 1 vs. 3 calls/pair (1× vs. 3×) with
+  0.0% vs. 1.4% stale citations. Extended comparators (BM25×recency hybrid at
+  λ ∈ [0.25, 2]: at most 13/21 cleared and 23/179 open dropped; date-then-BM25:
+  10/21 cleared and 38/179 dropped) do not close the gap either. Model-based P2
+  error propagation to the 100-pair gate (20.4% missed, 4.5% false actions):
+  expected 16.7/21 closed cleared and 8.0/179 open dropped, chance of reproducing
+  the oracle decision 2.3×10⁻⁶ (closing-edge-clustered P(all cleared) 12.9%);
+  the oracle remains an upper bound, not an achievable operating point.
+- **Support-gate sensitivity and calibration (Appendix R).** A policy/threshold
+  sweep over the 66 stored runs: the +0.038 gain lives entirely on zero-open
+  cited support; requiring two or more open cited authorities gives mean ΔF1
+  −0.293 (61/61 runs negative), and abstention precision falls from 1.000 at
+  o=0 to 0.385 at o=1 (the single-open risk zone). Leave-one-dispute-out +0.015
+  to +0.042; leave-one-authority-out (pair exclusion) +0.014 to +0.044; single
+  authority weakening of t_bartz_2025 alone turns mean ΔF1 negative (−0.005).
+  The frozen rule (VIGIL-SUPPORT-GATE-v1, canonical JSON SHA-256
+  `4953d2040070d7776dd4a1d0a4796ae16e2c83317f6397dadde10dfe35efe582`) and a
+  pre-registered prospective protocol (`d19641de…578e4130`) are frozen in
+  `data/support_gate_frozen_rule.json`; the single pre-registered look
+  (Qwen2.5-7B-Instruct 4-bit, seed 0) was executed on the new frozen 100-pair set
+  and failed all four acceptance criteria (Appendix S; `data/prospective/`,
+  `outputs/prospective/qwen2.5-7b-instruct-prospective/`).
+- **Exact three-channel decomposition (Appendix N).** `Full − none = (matched −
+  none) + (gate only − matched) + (Full − gate only)` separates the removal,
+  announcement and label-display channels. Pooled over 13 full four-condition
+  replications (1,300 pair-replications): removal ΔF1 +0.006 [−0.008, +0.020] (p = 0.50),
+  announcement −0.021 [−0.038, −0.003], label display +0.001 [−0.019, +0.020];
+  the four-family equal-weight mean is removal −0.002, announcement +0.014,
+  label display −0.023, total −0.010; both channels reverse sign by family
+  (announcement positive on GPT-4o/Gemini, negative on Qwen/Mistral; label
+  display toward YES on GPT-4o, null on Gemini, toward NO on Qwen/Mistral).
+- **Model families and open-weight replication (Appendices K.4, K.14).** GPT-4o,
+  Gemini 3.5 Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B agree on 81–94% of
+  decisions. A five-seed Qwen2.5-7B-Instruct run (4-bit NF4 on a Tesla T4, four
+  conditions × seeds 0–4 × 100 pairs = 2,000 calls) gives F1 0.797 ± 0.021
+  (VIGIL Full), 0.866 ± 0.007 (gate only), 0.871 ± 0.012 (matched) and
+  0.868 ± 0.018 (no gate); 45 of 773 ungated citations are stale vs. 0 gated;
+  matched removal corrects 11 and breaks 10 (p = 1.00; 0 of 400 identical-input
+  pair-seed observations change); label display shifts 37 decisions toward NO
+  (ΔF1 −0.069), opposite to GPT-4o. A second open-weight family,
+  Mistral-7B-Instruct-v0.3 (5 seeds, 2,000 calls), gives F1 0.596 (Full),
+  0.552 (gate only), 0.616 (matched) and 0.597 (no gate); 55 of 583 ungated
+  citations are stale vs. 0 gated; matched removal +0.018, announced prompt
+  −0.045, label display +0.043 (3 toward YES vs. 58 toward NO).
+- **Registry time consistency and temporal controls (Appendices M, N).**
+  49-authority registry: 9 closing edges/5 sources, 0 actual reinstatement
+  chains (depth 1); a 2^5 subset simulation reinstates 2–21 of 21 instances in
+  every non-empty scenario and 21/21 with all five sources closed. Dated
+  closure leaves 20/21 closed instances and lowers stored stale citations from
+  108 to 95 of 7,739 (16 to 15 runs). Stored date filter F1 0.870; a
+  recency-decay reranker (λ=1) clears 16/20 closed passages, drops an open
+  authority in 13/100 pairs and matches the gate in 87/100 pairs.
+- **Treatment extraction (Appendix B).** The temporal precedent graph has 1,812
+  nodes and 4,760 edges; negative-treatment micro-F1 is 0.80 on 600 gold spans
+  and 0.81 against a citator (400 edges); errors are asymmetric (missed negative
+  actions 20.4% vs. action-changing false actions 4.5%; material Narrows is
+  weakest, F1 0.75).
+- **Blind annotation and CourtListener audit (Appendices K.13, L).** A single
+  blind annotator labeled the 50-pair kit at accuracy 0.980 (49/50; 95% CI
+  0.940–1.000) and Cohen's κ 0.953; this is a single-rater check on half the
+  set, not independent adjudication. CourtListener resolves 39/49 authorities;
+  its citation graph holds 1 of 5 closing edges while the primary opinions
+  confirm 4 of 5.
+- **Frozen independent 100-pair human-adjudication protocol (Appendix P).** A
+  full 100-pair, two-to-three-annotator blind packet (`VGL-001`–`VGL-100`;
+  30 YES / 70 NO, 20 per archetype, 27 disputes, 20 stale distractors; seed
+  20261222, empty response columns, SHA-256 checksums in Table 75) is prepared,
+  frozen and released as the four blank blind files under
+  `experiments/plre_reexperiment/human_eval_packet_100/` (bundled in the anonymous
+  supplement; private key excluded). One non-author human response has been
+  returned for the 100-pair packet (received 2026-12-28; raw sheet, score report
+  and README committed under `experiments/plre_reexperiment/human_eval_packet_100/returns/`;
+  scored as received by `scripts/score_human_100.py`): accuracy 0.710 (71/100;
+  TP 15, FP 14, FN 15, TN 56), Cohen's κ 0.3029 (pair bootstrap 95% CI
+  [0.099, 0.497]; dispute-cluster bootstrap [0.097, 0.495]), High 23/24
+  (95.8%) vs. Medium 48/76 (63.2%; all 29 errors are Medium), per-archetype
+  accuracy 0.650–0.800, stale-distractor pairs 13/20 vs. non-distractor 58/80,
+  `annotator_notes` empty on all 100 rows, 57/76 Medium rationales a short
+  rule-of-thumb phrase. One rater only: no multi-annotator IAA; the return
+  arrived ~26 min after the kit was sent and the annotator's legal expertise is
+  unverified. On the same 100 pairs the stored GPT-4o conditions score 0.84–0.94
+  vs. gold (κ 0.664–0.865) and agree with this annotator on only 57–65 pairs
+  (κ 0.094–0.236; exact McNemar p ≤ 0.066). The author-confirmed labels and
+  single 50-pair blind check are not counted as independent multi-annotator
+  adjudication; the 2–3-annotator adjudication remains pending. The
+  deterministic export check, leak-free schema/return validators and the
+  analytical precision/power numbers quoted in Appendix P (Table 74) are in
+  `scripts/human_eval_protocol.py`, with tests in
+  `tests/test_human_eval_protocol.py`.
+- **External baselines, noisy-extraction phase boundary, and prospective failure mechanism (Appendices E, U, W, X).** On the reproducible 100-pair set no training-free external baseline exceeds F1 0.533 (date-window BM25 3y/5y; TF-IDF cosine 0.333; BM25 0.500; recency decay 0.233; citation PageRank 0.400; rule stance 0.429; zero-shot pretrained NLI 0.400; BM25×oracle interval 0.500); a leave-one-dispute-out ridge stack reaches 0.529 without and 0.657 with oracle-validity features (paired exact McNemar vs VIGIL Full p = 0.16; not a claim against prior methods). An error-injected simulation of the measured P2 extraction rates (20.4% missed, 4.5% false; date error median 18 days; not an extracted-status LLM run) gives expected F1 0.854 at zero false-drop damage and 0.830 at the date filter's upper-bound damage δ = 0.238; a prompt-matched removal gate never overtakes the date filter at any extraction accuracy (max 0.857 < 0.870), crossing needs prompt-announcement strength α = 0.29–0.39 (stored α = 1). At the retrieval stage the P2 point (sensitivity 0.796, false-closure rate 0.045) dominates date/BM25/hybrids, sits 1.4 sensitivity points below the recency-decay threshold (0.810), and date error adds only 0.23 of 21 instances. The reinstatement-boundary theorem (grounded differs from interval closure iff a two-hop active closing chain exists) is proved and verified on all 26 query dates and all 32 scenarios (0 counterexamples); the additive exposure formula r(S)=r0+Σ|D(u)| matches 32/32. The failed prospective support-gate test is traced to a status-semantics mismatch: all 81 flips cite only narrowed-but-supportive authorities (43 gold-YES / 38 gold-NO; purity 0.469 vs 1.000 in sample), relaxing to open-or-narrowed gives 0 flips (ΔF1 0), and a post hoc pair-level no-open guard gives +0.0169 with 0 gold-YES abstentions (D = 2); the pre-registered verdict is unchanged.
+- **Extracted-status end-to-end run (open-weight, $0; Appendix L.16).** Pre-registered open-weight protocol (`extracted_status_protocol_openweight.md`; the initial registered paid GPT-4o/Gemini path was not executed after an OpenRouter management-key 401, zero spend) re-extracts treatment edges for all 1,170 ordered authority pairs from four non-oracle registry fields with Qwen2.5-7B-Instruct 4-bit (greedy), derives statuses by the frozen rule (`data/plre_test_100.extracted_status.jsonl`), and runs the classifier systems on that extracted-status file (Qwen gate_only_matched/gate_only/vigil_full seeds 0–1, 600 calls; Mistral-7B-Instruct-v0.3 gate_only_matched/vigil_full seeds 0–1, 400 calls). Stage A is a degenerate extraction (243-instance status accuracy 0.346 [0.289,0.407]; 251 predicted negative edges against 12 released gold edges; kind-consistent F1 0.076; closed recall 0.762 with 79 false closures), so Stage B is read as a lower bound: E1 extracted gate_only_matched vs no gate (Qwen, seeds 0–1 pooled) ΔF1 = −0.0616, dispute-cluster 95% CI [−0.1077,−0.0230], TOST p = 0.192 at ±0.08 (negative effect; smallest supported margin 0.100); H2 passes (extracted − oracle matched, seed 0: −0.0702, one-sided 95% upper bound −0.0192 ≤ 0); Mistral replication matched ΔF1 = −0.0056 [−0.0515,+0.0373] (TOST p = 0.0017, equivalent within ±0.08). Spend $0.00 (920,271 input / 110,930 output tokens; 15,533 s on free Kaggle T4×2); open-weight (non-commercial) only, not GPT-4o and not Gemini.
+- **Non-evidence: pre-loss historical reference (excluded from primary claims).** The
+  pre-loss 372-pair run (F1 0.72 → 0.78; stale citations 12.7% → 4.1%) and
+  predictions were lost to a disk failure and cannot be re-derived; Table 4
+  reports the point estimates only as a non-evidence historical record and
+  no claim rests on them. The reproducible 100-pair prompt-matched set is the primary benchmark.
+- **Frozen blind kit (released, key excluded).** The 100-pair blind adjudication
+  packet (4 files: `vigil_100_blind_cases.csv`, `vigil_100_blind_cases.xlsx`,
+  `vigil_100_response_template.csv`, `annotator_GUIDELINES.md`) is committed
+  under `experiments/plre_reexperiment/human_eval_packet_100/` and bundled in
+  the anonymous supplement; the private key and the `SHA256SUMS.txt` manifest
+  stay with the authors. The digests are listed in Appendix P (Table 75) and
+  are re-hashed by `reproduce_vigil.py` and
+  `tests/test_human_eval_protocol.py`. The deterministic export is checked by
+  `human_eval_protocol.py --verify-export`.
+
+## Repository layout
+
+```
+vigil/
+├── paper/                          ACL 2027 manuscript sources, main.pdf, build script
+├── experiments/
+│   ├── SUPPLEMENTARY_README_EN.md  anonymous supplementary README (scripts, results, data)
+│   ├── make_supplementary.sh       builds and scans the anonymous supplementary zip
+│   └── plre_reexperiment/          harness: scripts/, tests/, data/, blind_annotation/, human_eval_packet_100/, notebooks/
+└── tool/                           archived source zips of the re-experiment harness
+```
+
+| Path | Contents |
+|---|---|
+| [paper/](paper/) | `main.tex` and section files, `references.bib`, `main.pdf`, `acl.sty` / `acl_natbib.bst`, `run.sh`; `ARR_CHECKLIST.md` is the running verification log, with `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` |
+| [experiments/plre_reexperiment/scripts/](experiments/plre_reexperiment/scripts/) | Inference harness, offline analysis scripts (`analyze_*.py`), CourtListener audit and blinding kit |
+| [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
+| [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
+| [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
+| [experiments/plre_reexperiment/human_eval_packet_100/](experiments/plre_reexperiment/human_eval_packet_100/) | Frozen 100-pair blind adjudication packet: blank cases CSV/XLSX, empty response template and guidelines, plus `returns/` with the single non-author returned sheet and its score report (private key excluded) |
+| [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
+| [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
+| [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
+| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
+| [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
+
+The per-instance predictions and aggregate results live in
+`experiments/plre_reexperiment/outputs/`, which is git-ignored and travels
+inside the anonymous supplementary zip built by `make_supplementary.sh`
+(`experiments/dist/supplementary_anonymous.zip`).
+
+## Running the tests and analyses
+
+```bash
+cd experiments/plre_reexperiment
+pip install -r requirements.txt
+python -m pytest -q tests          # 245 passed, 1 skipped with outputs/ restored; 107 passed, 139 skipped on a bare clone
+python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
+```
+
+The offline analyses re-derive the paper's numbers from the released
+predictions and confirmed pairs under `outputs/` (no API key, no network):
+
+```bash
+python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
+python scripts/human_eval_protocol.py           # Appendix P: frozen human protocol design/precision (analytical, no observations)
+python scripts/analyze_support_gate.py          # Appendix N: support gate (Eq. 5)
+python scripts/analyze_support_gate_cv.py       # Appendix N: retrospective CV of the frozen support gate and gold-YES risk
+python scripts/analyze_support_gate_sensitivity.py # Appendix R/S: threshold sweep, calibration curve, stability, frozen rule hash, prospective power
+python scripts/analyze_prospective_gate.py --data data/prospective/plre_prospective_candidates.jsonl --preds-dir outputs/prospective/qwen2.5-7b-instruct-prospective --seeds 0   # Appendix S: pre-registered single-look test (failed replication)
+python scripts/analyze_baselines_primary.py     # Appendix Q: retrieval-stage comparator audit (BM25, date, recency, citation-only, oracle)
+python scripts/analyze_dispute_clustered.py     # Appendix K.9: dispute-clustered inference and MDE/power
+python scripts/analyze_equivalence_tost.py      # Appendix K.9: post hoc TOST at declared margins (Table 47)
+python scripts/analyze_gate_error_propagation.py # Appendices D/Q: P2 error propagation + hybrid comparators
+python scripts/analyze_prospective_label_sensitivity.py # Appendix S: prospective label-uncertainty sensitivity
+python scripts/analyze_primary_label_sensitivity.py   # Appendix L.10: primary 100-pair label-flip sensitivity
+python scripts/analyze_external_baselines.py    # Appendix U: external/standard baselines on the 100 pairs
+python scripts/analyze_extraction_phase.py      # Appendix E: noisy-extraction phase boundary (error-injected simulation)
+python scripts/analyze_premature_sensitivity.py # Appendix W: released-vs-dated premature-closure sensitivity
+python scripts/analyze_prospective_mechanism.py # Appendix X: prospective support-gate failure mechanism
+python scripts/analyze_reinstatement_theory.py  # Appendix W: reinstatement-boundary theorem and 32-scenario invariants
+python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
+python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
+python scripts/analyze_openweight_multiseed.py  # Appendix K.14/K.15: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
+python scripts/analyze_temporal_controls.py    # Appendix N: date filter vs. recency-decay reranker
+python scripts/analyze_generalization.py        # Appendix K.8: LOAO, disputes, top-3 defendants
+python scripts/analyze_matched_gate.py --data data/plre_test_100.confirmed.jsonl      # Appendix K.3: prompt-matched gate control
+python scripts/analyze_inference.py             # Appendix K.7: paired inference and error decomposition
+python scripts/analyze_error_anatomy.py --data data/plre_test_100.confirmed.jsonl   # Appendix K.5: error anatomy
+python scripts/audit_courtlistener.py           # Appendix L: CourtListener audit (saved output committed; rerun needs COURTLISTENER_TOKEN)
+python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record check (offline)
+```
+
+**Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
+aggregate summaries are deterministic derived outputs (not in git). If
+`outputs/` was restored without them, generate them first; the script then
+verifies all 360 checks (every manifest SHA-256 and the headline numbers):
+
+```bash
+python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
+python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
+python reproduce_vigil.py --mode full               # 387/387 checks
+# `--generate-derived` runs the two scripts above first; `--mode bare` is 54/54 checks without outputs/
+```
+
+Re-running the controlled harness needs API access and the same model snapshot;
+see `experiments/SUPPLEMENTARY_README_EN.md` for the command and the
+`scripts/run_all.sh` entry point. `scripts/run_openweight_eval.py --mock` is an
+offline plumbing check only (its records are marked `"mock": true`).
+
+## Building the paper and anonymity checks
+
+```bash
+cd paper
+./run.sh      # pdflatex + bibtex + 2x pdflatex -> main.pdf
+```
+
+The paper source is anonymous (`[review]` mode, `Anonymous ACL submission`,
+blank PDF title/author metadata, UTC creation date). `aclpubcheck -p long` on a
+`[final]` build of the same sources reports **All Clear**; in `[review]` mode
+only the expected line-number margin errors appear. The anonymous
+supplementary archive is built and scanned by:
+
+```bash
+bash experiments/make_supplementary.sh    # expected: OK: 274 files -> experiments/dist/supplementary_anonymous.zip
+```
+
+The script exits non-zero if any staged text file contains an e-mail address,
+a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
+`Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
+
+**Latest verification (2026-12-24):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
+on a bare clone); `pdflatex` 3-pass 67 pages, Conclusion ends on page 8, Limitations starts on
+page 9 (ends p.10), 0 overfull, 0 undefined references;
+`reproduce_vigil.py --mode full` 387/387 (after the two generator commands above) and
+`--mode bare` 54/54; `aclpubcheck -p long` (final mode) All Clear;
+`make_supplementary.sh` anonymous supplement rebuilt with 0 scan hits.
+
+## Data notes
+
+- `data/plre_test_100.confirmed.jsonl` is the author-reviewed 100-pair set
+  (30 YES / 70 NO, 20 stale-authority distractors, five archetypes of 20 pairs);
+  `data/plre_test_100.jsonl` keeps the pre-review proposals for audit.
+- `data/prospective/` is the frozen prospective set for the pre-registered single-look test of the
+  support gate (Appendix S): `plre_prospective_candidates.jsonl` (100 new pairs / 28 new dispute
+  clusters / 30 new CourtListener-verified authorities; 42 YES / 58 NO *proposed* labels; no
+  closed stale-distractor pair; 20-pair calibration split), `prospective_authorities_registry.csv`,
+  `prospective_dispute_clusters.csv`, `prospective_freeze_manifest.json` (SHA-256 hashes;
+  unchanged from freeze), `prospective_courtlistener_verification.json` and
+  `PROSPECTIVE_PROTOCOL.md` (protocol + outcome of the single look). The primary
+  `plre_test_100.confirmed.jsonl` and `support_gate_frozen_rule.json` were not modified.
+- Labels are author-reviewed, not independently adjudicated; the 50-pair blind
+  annotation is a single-rater check on half the set, and one single non-author
+  return scored the 100-pair packet (71/100, κ 0.303; one rater, no IAA). Passage texts are short
+  author-written summaries of the holdings; case names, courts, dockets and
+  dates are those of the real public authorities in
+  `data/authorities_2020_2025.csv`.
+- VIGIL-Dataset (1,247 dockets, 8,934 documents, 2020–2025), the annotation
+  guidelines, splits and seeds are described in the paper and released at
+  publication. The original 372-pair held-out set is not part of this
+  repository. The 600 hand-labeled gold citation spans (treatment-edge
+  reference, Table 7) are not in this repository or the supplement either; the
+  retained record states annotation-team hand-labeling (relation type and
+  polarity) with disagreement adjudication, and no annotator count, guideline
+  file or IAA statistic is recorded (released with the dataset at publication).
+  **Reproducibility boundary:** the released 100-pair set, predictions and
+  49-authority subgraph reproduce the full primary benchmark tables and checks,
+  and the committed prospective 100-pair / 28-dispute / 30-authority set with
+  its supplement predictions reproduces Appendix S, but not VIGIL-Dataset-level
+  claims, the global 1,812-node/4,760-edge graph, the 600 gold spans, or P2
+  citator-content agreement (dataset, global graph and spans withheld until
+  publication; commercial citator content and product name withheld for
+  licensing).

@@ -1,0 +1,29 @@
+dispute_id,n_pairs,gold_yes,gold_no,n_authorities,authorities,archetypes,query_date_min,query_date_max,pair_ids
+dp_google_genai,14,5,9,1,t_google_genai_2025,model-weight release; output reproduction; training-data ingestion,2025-10-01,2026-02-24,plre_p00001; plre_p00002; plre_p00003; plre_p00004; plre_p00005; plre_p00038; plre_p00039; plre_p00040; plre_p00041; plre_p00042; plre_p00043; plre_p00044; plre_p00045; plre_p00046
+dp_perplexity_news,11,9,2,1,t_perplexity_news_2025,model-weight release; output reproduction; training-data ingestion,2025-08-21,2026-09-30,plre_p00006; plre_p00007; plre_p00008; plre_p00009; plre_p00021; plre_p00022; plre_p00023; plre_p00024; plre_p00055; plre_p00056; plre_p00057
+dp_reddit_anthropic,7,3,4,1,t_reddit_anthropic_2026,model-weight release; training-data ingestion,2025-05-01,2026-04-15,plre_p00010; plre_p00011; plre_p00012; plre_p00013; plre_p00052; plre_p00053; plre_p00054
+dp_xcorp_brightdata,4,0,4,2,t_xcorp_brightdata_2024; t_xcorp_brightdata_2025,model-weight release; training-data ingestion,2025-04-18,2026-03-30,plre_p00014; plre_p00015; plre_p00016; plre_p00060
+dp_cengage_google,8,4,4,1,t_cengage_google_2025,model-weight release; output reproduction; training-data ingestion,2025-08-21,2026-09-30,plre_p00017; plre_p00018; plre_p00031; plre_p00032; plre_p00033; plre_p00034; plre_p00058; plre_p00059
+dp_helena_google,4,1,3,1,t_helena_google_2026,output reproduction; training-data ingestion,2026-09-30,2026-09-30,plre_p00019; plre_p00025; plre_p00026; plre_p00027
+dp_penske_google,4,0,4,1,t_penske_google_2026,output reproduction; training-data ingestion,2026-10-01,2026-10-01,plre_p00020; plre_p00028; plre_p00029; plre_p00030
+dp_thaler,3,0,3,1,t_thaler_2025,output reproduction,2025-08-21,2025-09-11,plre_p00035; plre_p00036; plre_p00037
+dp_xai_openai,5,0,5,1,w_xai_openai_2026,model-weight release,2026-03-01,2026-09-30,plre_p00047; plre_p00048; plre_p00049; plre_p00050; plre_p00051
+dp_amazon_perplexity,4,1,3,1,d_amazon_perplexity_2026,deployment / product liability,2026-09-01,2026-09-01,plre_p00061; plre_p00062; plre_p00063; plre_p00064
+dp_starbuck_google,4,4,0,1,d_starbuck_google_2026,deployment / product liability,2026-08-01,2026-08-04,plre_p00065; plre_p00066; plre_p00067; plre_p00068
+dp_benavides_tesla,4,2,2,1,d_benavides_tesla_2025,deployment / product liability,2025-07-15,2026-08-04,plre_p00069; plre_p00070; plre_p00071; plre_p00072
+dp_tatum_x,2,0,2,1,d_tatum_x_2024,deployment / product liability,2026-07-24,2026-08-04,plre_p00073; plre_p00074
+dp_inre_sb,2,0,2,1,d_inre_sb_2026,deployment / product liability,2026-04-01,2026-07-24,plre_p00075; plre_p00076
+dp_lwv_kramer,2,2,0,1,p_lwv_kramer_2025,deployment / product liability,2025-04-01,2026-07-24,plre_p00077; plre_p00078
+dp_forrest_meta,3,2,1,1,p_forrest_meta_2024,deployment / product liability; privacy / publicity,2025-02-07,2025-05-02,plre_p00079; plre_p00080; plre_p00098
+dp_ambro_6sense,1,0,1,1,p_ambro_6sense_2025,privacy / publicity,2025-06-01,2025-06-01,plre_p00099
+dp_john_doe_x,1,0,1,1,p_john_doe_x_2026,privacy / publicity,2026-03-01,2026-03-01,plre_p00100
+dp_turner_microsoft,2,1,1,1,p_turner_microsoft_2024,privacy / publicity,2024-06-01,2024-06-01,plre_p00081; plre_p00082
+dp_delgado_meta,2,1,1,1,p_delgado_meta_2024,privacy / publicity,2024-03-01,2024-05-28,plre_p00083; plre_p00084
+dp_clark_microsoft,2,1,1,1,p_clark_microsoft_2023,privacy / publicity,2026-11-25,2026-11-25,plre_p00085; plre_p00086
+dp_moomaw_geosnapshot,1,1,0,1,p_moomaw_geosnapshot_2026,privacy / publicity,2026-12-01,2026-12-01,plre_p00087
+dp_citizens_wynndalco,1,0,1,1,p_citizens_wynndalco_2023,privacy / publicity,2026-07-20,2026-07-20,plre_p00088
+dp_weissman_clearview,2,2,0,1,p_weissman_clearview_2026,privacy / publicity,2026-08-01,2026-11-25,plre_p00089; plre_p00090
+dp_kohls_bonta,2,0,2,2,p_kohls_bonta_2024; p_kohls_bonta_2025,privacy / publicity,2025-09-01,2026-01-30,plre_p00091; plre_p00092
+dp_babylon_lopez,2,0,2,1,p_babylon_lopez_2026,privacy / publicity,2026-02-01,2026-02-01,plre_p00093; plre_p00094
+dp_xcorp_ellison,1,1,0,1,p_xcorp_ellison_2025,privacy / publicity,2026-01-30,2026-01-30,plre_p00095
+dp_megan_pete,2,2,0,1,p_megan_pete_2025,privacy / publicity,2026-02-25,2026-07-24,plre_p00096; plre_p00097

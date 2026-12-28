@@ -1,0 +1,16 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\emph{Supersession is not a date.}
+Validity is a relational interval $[s_v,e_v(t))$ whose endpoint is the minimum incoming closing edge, not a timestamp on $v$ (Observation~\ref{obs:notadate});
+No document-local filter can decide it (Proposition~\ref{prop:local}), and closing-edge recall dominates gate error (Proposition~\ref{prop:gate}).
+
+\emph{Gate-only advantage does not survive the matched prompt.}
+At the oracle, matched removal is 0.853 vs.\ 0.857; \sysname{} Full falls below no gate by the dispute-cluster CI ($\Delta$F1 $-0.057$), but the sign-flip test ($p=0.375$, $D=5$) and label-flip sensitivity give no confirmatory evidence.
+The gate result is an oracle upper bound, not a deployable-gate estimate.
+The post hoc support gate failed its pre-registered replication, a status-semantics mismatch (Appendix~\ref{app:prospmech}).
+With an extracted open-weight status layer it falls below no gate (F1 0.793 vs.\ 0.855; Appendices~\ref{app:phase}, \ref{app:p2rate}).
+Validity belongs in the retrieval operator.
+
+\paragraph{What remains after a retrieval-time gate.}
+Beyond a gate, two directions remain open: (i)~\emph{generation-phase reinforcement fine-tuning} that rewards ignoring or distinguishing narrowed and overruled authority, with treatment edges as reward signal or refusal target~\citep{fan2026legalsearchr1,zhang2025overruled}; and (ii)~\emph{dynamic graph-based tokenisation or embedding} of supersession, narrowing and reinstatement edges~\citep{fowler2007network,sadeghian2018semantic,qian2024timer4,deMartim2025satgraph}. Neither was run here.
