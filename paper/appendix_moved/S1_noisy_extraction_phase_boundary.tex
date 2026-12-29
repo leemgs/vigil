@@ -2,14 +2,14 @@
 \label{app:phase}
 
 \textbf{This is an error-injected simulation, not an extracted-status end-to-end LLM run (the open-weight extracted-status run is Appendix~\ref{app:extracted}).}
-It injects the measured Protocol~P2 extraction-error rates (missed negative-treatment actions $33/162=20.4\%$; action-changing false actions $7/156=4.5\%$; action-date error median 18 days; Appendix~\ref{app:p2}) into the released 100-pair benchmark and 49-authority subgraph (\path{scripts/analyze_extraction_phase.py}; \path{outputs/extraction_phase_summary.*}).
+For sensitivity only, it uses hypothetical status-error values numerically anchored to Protocol~P2 relation/action ratios (missed negative-treatment actions $33/162=20.4\%$; action-changing false actions $7/156=4.5\%$; action-date error median 18 days; Appendix~\ref{app:p2}) on the released 100-pair benchmark and 49-authority subgraph (\path{scripts/analyze_extraction_phase.py}; \path{outputs/extraction_phase_summary.*}).
 No model call and no new annotation are made here; the original global-graph per-edge extraction records remain withheld (Limitations).
-The injected rates come from the withheld citator reference (Table~\ref{tab:audit}); this simulation is conditional on that unverifiable input error rate.
+The values are hypothetical closure-state parameters; P2 denominators do not identify them.
 
 \paragraph{Retrieval-stage Pareto phase boundary.}
 A noisy gate weakly dominates a deterministic comparator iff its expected closed passages cleared are at least the comparator's and its expected open passages falsely dropped are at most the comparator's: sensitivity $s \ge \mathrm{cleared}/21$ and false-closure rate $f \le \mathrm{dropped}/179$.
-At the measured P2 point ($s=1-0.204=0.7963$, $f=0.0449$) the expectation is $21\times0.7963=16.72$ closed instances cleared and $179\times0.0449=8.03$ open instances dropped (Table~\ref{tab:phase_boundary}).
-The gate dominates the exact-date filter ($0$ cleared, $11$ dropped; thresholds $s>0$, $f\le0.061$), BM25 top-$k$ ($10/29$; $s\ge0.476$, $f\le0.162$) and the BM25$\times$recency hybrids ($13/23$; $s\ge0.619$, $f\le0.129$); it is mixed against the recency-decay reranker ($17/13$; it needs $s\ge0.810$ and $f\le0.073$, so the P2 miss rate sits 1.4 sensitivity points short while dropping fewer open passages, 8.03 vs.\ 13) and against citation-only ($10/0$; $f=0$ needed), and is dominated by the oracle interval ($21/0$; $s=1$, $f=0$).
+At the illustrative point ($s=1-0.204=0.7963$, $f=0.0449$) the expectation is $21\times0.7963=16.72$ closed instances cleared and $179\times0.0449=8.03$ open instances dropped (Table~\ref{tab:phase_boundary}).
+The gate dominates the exact-date filter ($0$ cleared, $11$ dropped; thresholds $s>0$, $f\le0.061$), BM25 top-$k$ ($10/29$; $s\ge0.476$, $f\le0.162$) and the BM25$\times$recency hybrids ($13/23$; $s\ge0.619$, $f\le0.129$); it is mixed against the recency-decay reranker ($17/13$; it needs $s\ge0.810$ and $f\le0.073$, so the scenario sensitivity sits 1.4 sensitivity points short while dropping fewer open passages, 8.03 vs.\ 13) and against citation-only ($10/0$; $f=0$ needed), and is dominated by the oracle interval ($21/0$; $s=1$, $f=0$).
 
 \begin{table}[h]
 \centering
@@ -27,7 +27,7 @@ Recency-decay ($\lambda{=}1$) & 17 & 13 & 0.810 & 0.073 \\
 Citation-only & 10 & 0 & 0.476 & 0.000 \\
 Oracle interval & 21 & 0 & 1.000 & 0.000 \\
 \midrule
-\multicolumn{5}{@{}l}{P2 point: expected 16.72 cleared, 8.03 dropped; dominates date/BM25/hybrids} \\
+\multicolumn{5}{@{}l}{illustrative point: expected 16.72 cleared, 8.03 dropped; dominates date/BM25/hybrids} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -38,7 +38,7 @@ Oracle interval & 21 & 0 & 1.000 & 0.000 \\
 \paragraph{Error-injected end-to-end degradation curve.}
 The context-recovery model maps each draw to stored seed-0 answers: each of the 9 closing edges is missed with probability $m=1-s$ (authority-clustered, so a target's closed instances stay in context); a pair whose closed passages are all cleared takes the stored matched-oracle answer (\texttt{gate\_only\_matched}) and otherwise the stored no-gate answer (\texttt{vigil\_no\_gate}); false closures drop each open instance with probability $f=0.0449$ and a pair losing at least one open passage flips correct$\to$incorrect with damage probability $\delta$ (damage-only model; $\delta=0.238$ is the exact one-sided 95\% upper bound from the date filter, which drops 11 open passages and changes 0 decisions; 0/11).
 10{,}000 draws per point, seed 20261224 (Table~\ref{tab:phase_curve}).
-The oracle matched gate gives F1 $0.8529$ and no removal $0.8571$; at the P2 rates the expected F1 is $0.8539$ ($\delta=0$), $0.8300$ ($\delta=0.238$) and $0.8039$ ($\delta=0.5$).
+The oracle matched gate gives F1 $0.8529$ and no removal $0.8571$; at the illustrative settings the expected F1 is $0.8539$ ($\delta=0$), $0.8300$ ($\delta=0.238$) and $0.8039$ ($\delta=0.5$).
 
 \begin{table}[h]
 \centering
@@ -54,7 +54,7 @@ F1 ($\delta{=}0.238$) & .829 & .830 & .830 & .830 & .831 & .832 & .833 & .834 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Error-injected end-to-end degradation curve (false-closure rate fixed at the P2 value 0.0449; $\delta=0$ no false-drop damage, $\delta=0.238$ date-filter upper-bound damage). The removal channel rises slightly with miss rate because oracle removal itself is below no gate (0.8529 vs.\ 0.8571).}
+\caption{Error-injected end-to-end degradation curve (false-closure rate fixed at the illustrative value 0.0449; $\delta=0$ no false-drop damage, $\delta=0.238$ date-filter upper-bound damage). The removal channel rises slightly with miss rate because oracle removal itself is below no gate (0.8529 vs.\ 0.8571).}
 \label{tab:phase_curve}
 \end{table}
 
@@ -63,9 +63,9 @@ Decompose F1 into a removal channel and an announcement channel with $\Delta_{\m
 The maximum removal-channel F1 over all extraction sensitivities is $0.8571<F1_{\mathrm{date}}=0.8696$: a prompt-matched gate ($\alpha=0$) \emph{never} overtakes the date filter at any extraction accuracy.
 This claim concerns the prompt-matched removal channel and holds at every point of the sensitivity grid; the edge model keeps the closed instances of one closing edge together but treats distinct closing edges as independent, so correlation across authorities is not modeled.
 No end-to-end harness run with a P2-quality extractor (0.88 validity accuracy) exists: the only extracted-status end-to-end run is the degenerate open-weight one of Appendix~\ref{app:extracted}.
-At zero false-drop damage ($\delta=0$, P2 false-closure rate), the announcement strength needed to overtake the date filter is $\alpha^{*}_{\delta=0}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}_{\delta=0}=0.390$ at the oracle, $0.369$ at the P2 point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
-This is distinct from the error-injected $\alpha^{*}$ of Appendix~\ref{app:noisysens}, whose false closures and damage raise the needed strength at the P2 point to $0.933$ against the date filter.
-The stored announced prompt supplies $\alpha=1$, and a prompt-only baseline ($\alpha=1$, no removal) reaches F1 $0.8997$, which the removal channel cannot overtake at any sensitivity; the additive announced gate at P2 rates is $0.8964$ (vs.\ oracle announced $0.8955$).
+At zero false-drop damage ($\delta=0$, scenario false-closure probability), the announcement strength needed to overtake the date filter is $\alpha^{*}_{\delta=0}(s)=(0.8696-F1_{\mathrm{rem}}(s))/0.0426$: $\alpha^{*}_{\delta=0}=0.390$ at the oracle, $0.369$ at the illustrative point, $0.338$ at $s=0.5$ and $0.292$ at $s=0$ (range $0.29$--$0.39$).
+This is distinct from the error-injected $\alpha^{*}$ of Appendix~\ref{app:noisysens}, whose false closures and damage raise the needed strength at the illustrative point to $0.933$ against the date filter.
+The stored announced prompt supplies $\alpha=1$, and a prompt-only baseline ($\alpha=1$, no removal) reaches F1 $0.8997$, which the removal channel cannot overtake at any sensitivity; the additive announced gate at the illustrative settings is $0.8964$ (vs.\ oracle announced $0.8955$).
 The announced-gate lead is therefore carried by prompt wording, not by extraction quality. An exact expected-confusion sweep over the same rates, with the help/hurt thresholds, is in Appendix~\ref{app:noisysens}.
 
 \paragraph{Action-date error channel.}
@@ -83,10 +83,10 @@ This appendix instead gives a deterministic, calibrated sensitivity experiment (
 Each of the 9 closing edges is read open with probability $m=1-s$ (authority-clustered; its closed instances stay in context); a pair whose closed passages are all cleared takes the stored matched-oracle answer and otherwise the stored no-gate answer (context-recovery model).
 Each open passage is dropped with probability $f$ (false closure); a pair losing at least one open passage flips correct$\to$incorrect with damage probability $\delta$ (damage-only model; $\delta=0.238$ is the exact one-sided 95\% upper bound from the date filter, 0/11 open drops changed a decision).
 The expected confusion (TP, FP, FN, TN) is evaluated exactly by averaging over all $2^9=512$ closing-edge patterns; no Monte Carlo noise enters the thresholds.
-The rate anchors are the measured Protocol~P2 extractor performance (recall $129/162=0.796$, precision $129/156=0.827$, action-changing false actions $7/156=0.045$, point-in-time validity accuracy $0.88$) and the 600-gold-span extractor (recall $0.77$, precision $0.84$; Appendix~\ref{app:p2}).
+The numerical anchors are Protocol~P2 relation/action aggregates, not state error estimates (recall $129/162=0.796$, precision $129/156=0.827$, action-changing false actions $7/156=0.045$, point-in-time validity accuracy $0.88$) and the 600-gold-span extractor (recall $0.77$, precision $0.84$; Appendix~\ref{app:p2}).
 
 \paragraph{Anchors and grid.}
-At $s=0,f=0,\delta=0$ the evaluator returns the no-gate F1 $0.8571$; at $s=1,f=0,\delta=0$ the matched-oracle $0.8529$; at the P2 point ($s=0.796$, $f=0.0449$) the expected F1 is $0.8538$ ($\delta=0$), $0.8299$ ($\delta=0.238$) and $0.8038$ ($\delta=0.5$), within $0.0001$ of the 10{,}000-draw Monte Carlo of Appendix~\ref{app:phase} ($0.8539$, $0.8300$, $0.8039$).
+At $s=0,f=0,\delta=0$ the evaluator returns the no-gate F1 $0.8571$; at $s=1,f=0,\delta=0$ the matched-oracle $0.8529$; at the illustrative point ($s=0.796$, $f=0.0449$) the expected F1 is $0.8538$ ($\delta=0$), $0.8299$ ($\delta=0.238$) and $0.8038$ ($\delta=0.5$), within $0.0001$ of the 10{,}000-draw Monte Carlo of Appendix~\ref{app:phase} ($0.8539$, $0.8300$, $0.8039$).
 Table~\ref{tab:noisysens_grid} sweeps recall $s$ against false-closure rate $f$ at $\delta=0.238$; E[F1] is non-increasing in $s$ everywhere on the grid (the oracle matched removal is itself below no gate, so extra closure recall lowers F1).
 
 \begin{table}[h]
@@ -113,8 +113,8 @@ $f \backslash s$ & 0.0 & 0.3 & 0.5 & 0.796 (P2) & 0.9 & 1.0 \\
 \paragraph{Exact help/hurt thresholds.}
 A prompt-matched gate ($\alpha=0$, removal channel only) never reaches no gate or the date filter at any $(s,f,\delta)$ on the grid: its best value is no removal, $s=0$.
 With the measured announcement channel $\Delta_{\mathrm{ann}}=+0.0426$ (additive counterfactual $F1=F1_{\mathrm{removal}}+\Delta_{\mathrm{ann}}$), the announced gate overtakes no gate iff $F1_{\mathrm{removal}}\ge0.8145$ and the date filter iff $F1_{\mathrm{removal}}\ge0.8270$.
-At the measured P2 rates this holds while the damage from falsely dropped open passages stays $\delta\le0.392$ (vs.\ no gate) or $\delta\le0.266$ (vs.\ the date filter); the date-filter upper bound $0.238$ sits just inside both.
-Equivalently, the tolerated false-closure rate at P2 recall is $f_{\max}=0.0504$ against the measured $0.0449$, and the announcement strength needed to beat the date filter is $\alpha^*=0.933$ (at $\delta=0.238$) or $1.545$ (unreachable, at $\delta=0.5$; Table~\ref{tab:noisysens_thr}).
+At the illustrative settings this holds while the damage from falsely dropped open passages stays $\delta\le0.392$ (vs.\ no gate) or $\delta\le0.266$ (vs.\ the date filter); the date-filter upper bound $0.238$ sits just inside both.
+Equivalently, the tolerated false-closure rate at scenario sensitivity is $f_{\max}=0.0504$ against the illustrative $0.0449$, and the announcement strength needed to beat the date filter is $\alpha^*=0.933$ (at $\delta=0.238$) or $1.545$ (unreachable, at $\delta=0.5$; Table~\ref{tab:noisysens_thr}).
 
 \begin{table}[h]
 \centering
@@ -125,30 +125,30 @@ Equivalently, the tolerated false-closure rate at P2 recall is $f_{\max}=0.0504$
 \toprule
 Setting & $\delta_{\max}$ vs.\ no gate & $\delta_{\max}$ vs.\ date & $f_{\max}$ vs.\ date & $\alpha^*$ vs.\ no gate & $\alpha^*$ vs.\ date \\
 \midrule
-P2 point ($s{=}.796$, $f{=}.0449$) & 0.392 & 0.266 & 0.0504 & 0.640 & 0.933 \\
+illustrative point ($s{=}.796$, $f{=}.0449$) & 0.392 & 0.266 & 0.0504 & 0.640 & 0.933 \\
 Oracle recall ($s{=}1$) & 0.381 & 0.257 & 0.0485 & --- & --- \\
 Gold-span recall ($s{=}.77$) & 0.393 & 0.268 & 0.0506 & --- & --- \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Exact thresholds from the expected-confusion evaluator: maximum false-drop damage $\delta_{\max}$ and false-closure rate $f_{\max}$ an announced gate tolerates before falling below an anchor, and announcement strength $\alpha^*$ needed at the P2 point (measured $\alpha=1$); at $\delta=0.5$, $\alpha^*=1.252$ (no gate) and $1.545$ (date filter); at $\delta=0$, $\alpha^*=0.077$ and $0.370$.}
+\caption{Exact thresholds from the expected-confusion evaluator: maximum false-drop damage $\delta_{\max}$ and false-closure rate $f_{\max}$ an announced gate tolerates before falling below an anchor, and announcement strength $\alpha^*$ needed at the illustrative point (measured $\alpha=1$); at $\delta=0.5$, $\alpha^*=1.252$ (no gate) and $1.545$ (date filter); at $\delta=0$, $\alpha^*=0.077$ and $0.370$.}
 \label{tab:noisysens_thr}
 \end{table}
 
 \paragraph{Reading.}
 A prompt-matched validity gate has no extraction-quality threshold at which it starts to help on this benchmark: the removal channel is negative at the oracle and decreases with recall, so better extraction cannot rescue it.
-The positive channel is prompt announcement; at the measured extractor rates that channel's lead survives only while false-closure damage stays below $\approx0.27$ and the false-closure rate below $\approx0.050$, both close to the measured P2 values (0.238 and 0.0449).
+The positive channel is prompt announcement; at the illustrative settings that channel's lead survives only while false-closure damage stays below $\approx0.27$ and the false-closure rate below $\approx0.050$, both close to the scenario values (0.238 and 0.0449).
 This remains a calibrated propagation model, not a measurement of an extracted-status end-to-end LLM run; the actual extracted-status end-to-end run is the degenerate open-weight run of Appendix~\ref{app:extracted}.
 
 \subsection{Expected Performance Across the Protocol P2 Error-Rate Interval}
 \label{app:p2rate}
 
-\path{scripts/analyze_p2_rate_bins.py} (\path{outputs/p2_rate_bins_summary.*}) propagates the sampling interval of the measured Protocol~P2 rates through the same exact expected-confusion evaluator (Appendix~\ref{app:noisysens}; no model call, no new annotation).
-The measured counts are 33 missed negative-treatment actions of 162 reference positives (miss rate 20.4\%, Wilson 95\% CI [14.9\%, 27.2\%]; closing recall $s$ 0.796 [0.728, 0.851]) and 7 action-changing false actions of 156 predicted (4.5\% [2.2\%, 9.0\%]).
-The recall interval alone moves the expected F1 at $\delta=0$ from 0.8536 to 0.8541 and at $\delta=0.238$ from 0.8296 to 0.8302, while the false-closure interval moves it at $\delta=0.238$ from 0.8071 to 0.8419 (Table~\ref{tab:p2_rate_bins}).
+\path{scripts/analyze_p2_rate_bins.py} (\path{outputs/p2_rate_bins_summary.*}) uses the Wilson interval endpoints of the measured P2 relation/action proportions as a hypothetical status-parameter grid through the same exact expected-confusion evaluator (Appendix~\ref{app:noisysens}; no model call, no new annotation).
+The measured counts are 33 missed negative-treatment actions of 162 reference positives (miss rate 20.4\%, Wilson 95\% CI [14.9\%, 27.2\%]; illustrative $s$ 0.796 [0.728, 0.851]) and 7 action-changing false actions of 156 predicted (4.5\% [2.2\%, 9.0\%]).
+The illustrative $s$ interval alone moves the expected F1 at $\delta=0$ from 0.8536 to 0.8541 and at $\delta=0.238$ from 0.8296 to 0.8302, while the illustrative $f$ interval moves it at $\delta=0.238$ from 0.8071 to 0.8419 (Table~\ref{tab:p2_rate_bins}).
 Across the 3$\times$3 interval grid every cell stays below no gate (0.857) and the date filter (0.870) at $\delta=0.238$, and a prompt-matched gate never overtakes either.
 With the measured announcement channel ($\Delta_{\mathrm{ann}}=+0.0426$), the announced counterfactual overtakes the date filter in 6/9 cells (all at $f\le0.045$; needed $\alpha^*$ 0.64--0.66 at $f=0.022$, 0.93--0.94 at $f=0.045$, 1.45--1.47 at $f=0.090$) and fails at the upper false-closure bound.
-The reading of Appendix~\ref{app:noisysens} is therefore unchanged inside the P2 sampling interval: the oracle remains the upper bound, and the false-closure rate is the error channel that drives the downward spread.
+The reading of Appendix~\ref{app:noisysens} is therefore unchanged inside the illustrative grid: the oracle remains a reference, not an F1 bound, and the false-closure rate is the error channel that drives the downward spread.
 
 \begin{table}[h]
 \centering
@@ -165,7 +165,7 @@ $f \backslash s$ & .728 & .796 (P2) & .851 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Exact expected F1 at $\delta=0.238$ over the Wilson 95\% intervals of the Protocol~P2 closing recall $s$ and action-changing false-closure rate $f$ (columns = recall interval low / P2 point / high; rows = false-closure interval low / P2 point / high). Source: \texttt{scripts/analyze\_p2\_rate\_bins.py}; references: no gate 0.8571, date filter 0.8696. Simulation only, not an extracted-status LLM run.}
+\caption{Exact expected F1 at $\delta=0.238$ over the Wilson 95\% intervals of the Protocol~P2 relation recall and action-changing error proportions used only as hypothetical $s,f$ (columns = illustrative $s$ interval low / illustrative point / high; rows = illustrative $f$ interval low / illustrative point / high). Source: \texttt{scripts/analyze\_p2\_rate\_bins.py}; references: no gate 0.8571, date filter 0.8696. Simulation only, not an extracted-status LLM run.}
 \label{tab:p2_rate_bins}
 \end{table}
 
@@ -201,11 +201,11 @@ A stored-answer counterfactual (inputs reverted to the oracle-matched passage se
 
 \paragraph{Agreement and disagreement with Appendix~\ref{app:phase}.}
 The closing-recall channel agrees: injected $s=1-33/162=0.796$ vs.\ released $16/21=0.762$ and dated $16/20=0.800$; the miss rate matches (20.4\% injected vs.\ 23.8\% released).
-The false-closure channel does not: the injected action-changing false-action rate $7/156=4.5\%$ is 6.5$\times$ below the observed per-open-instance closure rate ($52/179=29.1\%$; $79/222=35.6\%$), and 79\% of predicted closing edges are non-gold.
+The scenario false-closure probability differs from the measured rate: the illustrative $f=7/156=4.5\%$ is numerically 6.5$\times$ below the observed per-open-instance closure rate ($52/179=29.1\%$; $79/222=35.6\%$), and 79\% of predicted closing edges are non-gold.
 Plugging the L.17 rates into the exact expected-confusion evaluator of Appendix~\ref{app:noisysens} (GPT-4o seed-0 anchors; the same code path) gives F1 0.723 at $\delta=0.238$ (0.701 with $f=79/222$) against 0.793 observed: the date-filter bound over-predicts damage here, and the delta implied by the observed F1 is 0.109 (0.092).
 With $\hat\delta=0.090$ the evaluator gives 0.803 (0.795), within one point of the observed 0.793; a Qwen-seed-0-anchored variant gives 0.721 / 0.816.
-An ordered decomposition from the P2 point (0.830) moves to 0.723 when $f$ is raised to the L.17 value, back to 0.803 when $\delta$ is set to $\hat\delta$, and stays 0.803 when $s$ is set to 0.762 (residual $-0.010$, the cross-model anchor difference).
-The cross-check therefore confirms the direction of Appendix~\ref{app:phase} --- false closures move the matched gate down and closing recall is not the binding channel --- and corrects its magnitude: at the extracted layer's operating point the false-closure rate, not closing recall, is the error channel that the P2 injection understates, and the date-filter damage bound is conservative by a factor of about 2.5.
+An ordered decomposition from the illustrative point (0.830) moves to 0.723 when $f$ is raised to the L.17 value, back to 0.803 when $\delta$ is set to $\hat\delta$, and stays 0.803 when $s$ is set to 0.762 (residual $-0.010$, the cross-model anchor difference).
+The cross-check therefore confirms the direction of Appendix~\ref{app:phase} --- false closures move the matched gate down and closing recall is not the binding channel --- and illustrates parameter sensitivity: at this extracted operating point the false-closure rate, not closing recall, differs most from the illustrative injection, and the date-filter damage bound is conservative by a factor of about 2.5.
 
 \begin{center}
 \footnotesize

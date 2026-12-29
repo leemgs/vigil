@@ -1,5 +1,5 @@
 \begin{abstract}
-We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under query-date-valid authority, and report a negative-result oracle upper-bound audit.
+We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under query-date-valid authority, and report a negative-result oracle-status audit.
 Validity is non-monotonic.
 A date filter removes no closed passage; the oracle gate clears 21/21 released-closed (20/20 dated); the full Eq.~(3) gate excludes 32/243 (21 closed $+$ 11 post-query; 31/243 dated).
 \sysname{} extracts treatment edges (micro-F1 0.80/0.81 on 600 gold spans/400-edge citator; withheld/unverifiable) and gates retrieval.
@@ -7,5 +7,5 @@ On 100 pairs (27 disputes; author-confirmed; 80\%-power MDE 9--18 points), no la
 Cluster 95\% CIs exclude zero for announced prompt, GPT-4o label display and Full vs.\ no gate ($\Delta$F1 $-0.057$ pooled), but sign-flip $p=0.055/0.094/0.375$; the exclusions vanish under the 29-pair relabeling: no confirmatory evidence.
 A pre-registered support-gate test on proposed (unconfirmed) labels failed replication ($\Delta$F1 $-0.0943$, 25.6\% gold-YES abstention); post hoc gate $+0.038$ (seed-0 $+0.035$).
 Pre-loss 372-pair figures: non-evidence.
-An extracted status layer (accuracy 0.35) puts matched gate below no gate ($\Delta$F1 $-0.062$ $[-0.108,-0.023]$); at unverifiable P2 rates it never beats the date filter.
+An extracted status layer (accuracy 0.35) puts matched gate below no gate ($\Delta$F1 $-0.062$ $[-0.108,-0.023]$); hypothetical status-error injection does not beat the date filter.
 \end{abstract}

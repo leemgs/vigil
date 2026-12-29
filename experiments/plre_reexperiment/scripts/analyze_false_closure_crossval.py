@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Scope: P2 relation/action ratios (33/162, 7/156) do not identify binary dated closure FNR/FPR.
+# All downstream injections using those numbers are hypothetical scenarios, not measured closure-state performance.
 """Cross-validation of Appendix E and Appendix L.17 on false closures (offline, deterministic).
 
 Review question (What to verify next): *why* does the extracted-status layer

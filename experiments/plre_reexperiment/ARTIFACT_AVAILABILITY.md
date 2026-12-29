@@ -104,3 +104,6 @@ Two released subgraphs are reproducible: the 49-authority subgraph of the primar
 
 The paper's artifact-availability table (Appendix `app:availability`) uses the same partition: supplement / released at publication / lost / never redistributed. Nothing in the supplement depends on the withheld or lost artifacts.
 
+
+## R28 source-only correction
+The committed date-eligible reference-relative closure audit (data/closure_semantics_audit.json) and the regression scripts are new deterministic artifacts; no prediction, frozen label, or preregistered rule was changed. Original output-backed checksum rows are retained from the previous package and were not reverified because the output archive is unavailable in a bare clone. Historical report texts may retain pre-correction P2 terminology; interpret all such injections as hypothetical scenarios (REVISION_R28.md). A matching full supplement must restore and verify the original stored output files before packaging.

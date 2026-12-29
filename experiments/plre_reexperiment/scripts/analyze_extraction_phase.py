@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# Scope: P2 relation/action ratios (33/162, 7/156) do not identify binary dated closure FNR/FPR.
+# All downstream injections using those numbers are hypothetical scenarios, not measured closure-state performance.
 """Noisy-extraction phase boundary and error-injected end-to-end simulation (offline).
 
 Question (W2 / Q1): the primary gate conditions use an oracle validity interval.
 What happens to the gate's accuracy and to its retrieval-stage behaviour when
-the extraction layer has the measured Protocol P2 error rates
+the extraction layer has the historical Protocol P2 error rates
 (missed negative-treatment actions 33/162 = 20.4%, action-changing false
 actions 7/156 = 4.5%, action-date error median 18 days)?  This script answers
 by an ERROR-INJECTED SIMULATION, not by an actual extracted-status LLM run:
@@ -16,7 +18,7 @@ by an ERROR-INJECTED SIMULATION, not by an actual extracted-status LLM run:
      citation-only, oracle interval) the gate weakly dominates the comparator
      iff expected closed cleared >= comparator cleared AND expected open dropped
      <= comparator dropped, i.e. sensitivity >= cleared/21 and false-closure
-     rate <= dropped/179.  Thresholds are compared with the measured P2 point
+     rate <= dropped/179.  Thresholds are compared with the illustrative point
      (sensitivity 0.7963, false-closure rate 0.0449).
   C. Error-injected end-to-end Monte Carlo: each of the 9 closing edges is
      missed with probability m (authority-clustered; its closed passage
@@ -354,7 +356,7 @@ def compute(data: list[dict], exp: Path) -> dict:
     daterr = date_error_channel(data, exp)
     return {
         "analysis": "extraction_error_phase_boundary",
-        "note": ("Error-injected simulation from the measured Protocol P2 rates on the released 100-pair "
+        "note": ("Error-injected simulation from the historical Protocol P2 rates on the released 100-pair "
                  "benchmark and 49-authority subgraph; NOT an actual extracted-status end-to-end LLM run. "
                  "No model call and no new annotation."),
         "p2_rates": {"missed_actions": P2_MISSED_ACTIONS, "negative_actions": P2_NEG_ACTIONS,
@@ -384,7 +386,7 @@ def compute(data: list[dict], exp: Path) -> dict:
 def render_md(res: dict) -> str:
     L = ["# Noisy-extraction phase boundary and error-injected end-to-end simulation (offline)", ""]
     L.append("**This is an error-injected simulation, not an actual extracted-status end-to-end LLM run.** "
-             "It injects the measured Protocol P2 extraction-error rates (missed 20.4%, false 4.5%, "
+             "It injects the hypothetical closure-state parameters anchored to Protocol P2 relation/action ratios (missed 20.4%, false 4.5%, "
              "action-date error median 18 days) into the released 100-pair benchmark and 49-authority "
              "subgraph. No model call, no new annotation.")
     L.append("")
@@ -395,7 +397,7 @@ def render_md(res: dict) -> str:
     for k, v in res["anchors"]["conditions"].items():
         L.append(f"| {k} | {v['F1']:.4f} | {v['Acc']:.4f} |")
     L.append("")
-    L.append("## B. Retrieval-stage Pareto phase boundary (measured P2 point: sensitivity 0.7963, false-closure rate 0.0449)")
+    L.append("## B. Retrieval-stage Pareto phase boundary (illustrative point: sensitivity 0.7963, false-closure rate 0.0449)")
     L.append("")
     L.append("A noisy gate weakly dominates a comparator iff expected closed cleared >= comparator cleared "
              "**and** expected open dropped <= comparator dropped; thresholds are sensitivity* = cleared/21 and "
@@ -411,7 +413,7 @@ def render_md(res: dict) -> str:
     L.append("")
     L.append("## C. Error-injected end-to-end degradation curve (10,000-draw Monte Carlo per point, seed 20261224)")
     L.append("")
-    L.append("At each sensitivity s = 1 - miss rate (false-closure rate fixed at the P2 value 0.0449), the gate's "
+    L.append("At each sensitivity s = 1 - miss rate (false-closure rate fixed at the scenario value 0.0449), the gate's "
              "expected F1 is shown for delta=0 (no damage from falsely dropped open passages) and delta=0.238 "
              "(one-sided 95% upper bound from the date filter: 0/11 open drops changed a decision).")
     L.append("")
@@ -442,7 +444,7 @@ def render_md(res: dict) -> str:
              f"; range [{ann['alpha_star_range'][0]:.3f}, {ann['alpha_star_range'][1]:.3f}]. The stored announced prompt has alpha=1.")
     L.append(f"- Prompt-only baseline (alpha=1, no removal): F1 {ann['f1_prompt_only_alpha1_additive']:.4f}; the removal "
              f"channel cannot overtake it at any sensitivity: {ann['gate_can_overtake_prompt_only_at_any_sensitivity']}.")
-    L.append(f"- Additive counterfactual: announced gate at P2 rates = {ann['announced_gate_p2_additive']:.4f} "
+    L.append(f"- Additive counterfactual: announced gate at scenario parameter values = {ann['announced_gate_p2_additive']:.4f} "
              f"(vs oracle announced {ann['f1_anchors']['gate_only']:.4f}) -- the prompt channel, not extraction quality, "
              f"carries the announced-gate lead.")
     L.append("")
@@ -464,7 +466,7 @@ def render_md(res: dict) -> str:
     L.append("- The extraction miss/false rates, not the action-date error, dominate the deployable gap: date error "
              "adds at most ~0.23 mis-timed instances of 21 because only one closed instance sits within 20 days of its "
              "query date (the premature instance is 81 days after its query).")
-    L.append("- At the measured P2 point a noisy validity gate still dominates the exact-date filter and BM25 on "
+    L.append("- At the illustrative point a noisy validity gate still dominates the exact-date filter and BM25 on "
              "retrieval mechanics, sits just below the recency-decay reranker on closed clearance (16.72 vs 17) while "
              "dropping fewer open passages (8.03 vs 13), and cannot match citation-only's zero open drops.")
     L.append("- End-to-end, a prompt-matched validity gate never overtakes the date filter at any extraction accuracy: "

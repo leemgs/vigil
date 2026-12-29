@@ -39,36 +39,37 @@ If $0 < p_v(t) < 1$ on a set of positive probability, no document-local filter i
 \label{prop:gate}
 Let $\hat{E}_t$ be an extracted treatment graph, let $\hat{e}_v(t)$ be computed by Eq.~\eqref{eq:end} from $\hat{E}_t$, and let $\hat{g}_t(v) = \mathbf{1}[s_v \le t < \hat{e}_v(t)]$.
 Define effective closing-edge recall $\rho_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 1)$, miss rate $\mu_t = 1 - \rho_t$, and false-closure rate $\varphi_t = \Pr(\exists (u \to v, \tau) \in \hat{E}_t^{\mathrm{close}},\ \tau \le t \mid c_v(t) = 0)$ over $v \in \mathcal{V}_t$.
-Then
+Then, writing $\pi_t=\Pr(c_v(t)=1)$,
 \begin{equation}
 \label{eq:gatebound}
 \begin{aligned}
-\Pr[\hat{g}_t(v) = 1 \mid c_v(t) = 1] & \le \mu_t,\\
-\Pr[\hat{g}_t(v) = 0 \mid c_v(t) = 0] & \le \varphi_t,\\
-\Pr\big[\hat{g}_t(v) \neq \mathbf{1}[c_v(t) = 0]\big] & \le \mu_t + \varphi_t.
+\Pr[\hat g_t(v)=1\mid c_v(t)=1]&=\mu_t,\\
+\Pr[\hat g_t(v)=0\mid c_v(t)=0]&=\varphi_t,\\
+\Pr[\hat g_t(v)\neq 1-c_v(t)]
+&=\pi_t\mu_t+(1-\pi_t)\varphi_t.
 \end{aligned}
 \end{equation}
-If $\mu_t = \varphi_t = 0$, the gate is sound and complete at $t$.
+Both rates are conditional on the reference state, not the predicted action. If both are zero, the gate is exact.
 \end{proposition}
 
-The proof is elementary (Appendix~\ref{app:prop}).
-These bounds concern evidence validity, not accuracy: gold-span recall is 0.77 ($\mu \approx 0.23$); the citator-audit rates (Protocol~P2; Appendix~\ref{app:p2}) give $\mu+\varphi=24.9\%$ against the observed 12\% validity error (accuracy 0.88) and come from a withheld citator reference (Table~\ref{tab:audit}).
+These are state errors, not F1 bounds (Appendix~\ref{app:prop}). P2 span/action counts do not identify either state rate; the released dated passage comparison does ($4/20$ missed, $79/212$ false closures; Appendix~\ref{app:prop}).
 
 \paragraph{Non-monotonic closure.}
 Eq.~\eqref{eq:end} makes closure absorbing.
 Since a closing edge is supplied by a decision $u$ that can itself be closed, call the edge \emph{active at $t$} iff $\tau \le t$ and $u$ is not closed at $t$, and define \emph{grounded} validity $\sigma_t(v)$ in decreasing decision-date order: closed iff an active closing edge enters $v$, weakened iff an active weakening edge does, open otherwise.
-Recursion is well founded and states alternate along a closing chain.
+On a fixed strict date order, recursion is well founded. Nodes model issue-scoped holdings; the graph rule is a stipulated reinstatement semantics, not an automatic rule of law. Actual restoration requires jurisdiction- and issue-specific verification.
 
 \begin{observation}[Supersession can itself be superseded]
 \label{obs:nonmonotone}
-Adding a closing edge into $u$ reopens every $v$ closed only by $u$ ($w \to u \to v$: $v$ is closed on $[\tau_1,\tau_2)$, operative after $\tau_2$).
+Under this graph semantics, an active closing edge into $u$ reopens $v$ closed only by $u$ ($w \to u \to v$: $v$ is closed on $[\tau_1,\tau_2)$, operative after $\tau_2$).
 Validity is a sequence of intervals; Eq.~\eqref{eq:end} is its depth-1 fragment.
 The registry has 0 reinstatement chains at the 26 query dates (depth 1; 0 of 1,274 query-state rows, Appendix~\ref{app:algebra}), so this is analytic; its only empirical support is a 32-scenario simulation (Table~\ref{tab:reinst_theory}).
 \end{observation}
 
 \begin{proposition}[Depth-1 fragment and reinstatement error]
 \label{prop:depth}
-If no closing-edge source is closed at $t$, grounded validity equals Eq.~\eqref{eq:end} ($\sigma_t(v)=\mathrm{closed} \iff t \ge e_v(t)$); if the derivation of $\sigma_t(v)$ runs through $m_v$ closing edges, the grounded gate errs on $v$ with probability at most $m_v(\mu_t+\varphi_t)$ (Appendix~\ref{app:algebra}).
+If no closing-edge source is closed at $t$, grounded binary closure equals Eq.~\eqref{eq:end}.
+For a common date-ordered candidate DAG, let $C_t(v)$ include all candidate incoming edges of $v$ and recursively of their sources (including absent edges). If each edge has error probability at most $\epsilon_e$, the grounded closure error is at most $\min(1,\sum_{e\in C_t(v)}\epsilon_e)$ (Appendix~\ref{app:algebra}).
 \end{proposition}
 
 \begin{proposition}[Reinstatement boundary]

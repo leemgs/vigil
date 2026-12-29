@@ -30,7 +30,7 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, ma
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}); neither is independently verifiable; errors are asymmetric (20.4\% missed, 4.5\% false actions).
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld; Appendix~\ref{app:edge}) and 0.81 against a citator on 400 edges (Protocol~P2; Appendix~\ref{app:p2}); neither is independently verifiable; 20.4\% relation misses and 4.5\% action-changing errors per predicted action do not estimate closure FNR/FPR.
 
 \begin{table}[t]
 \centering
@@ -76,18 +76,15 @@ A pair is positive only when attribute, theory, query date, and a valid supporti
 
 \begin{corollary}[Gate--label asymmetry]
 \label{cor:asymmetry}
-A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so the only error channel is interval error ($\mu_t+\varphi_t$; Proposition~\ref{prop:gate}).
-A prompt label keeps $v$ and adds $\ell(v)$, which reports graph state, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence.
+A retrieval-time gate acts before scoring: it removes every $v$ with $t_q \ge e_v(t_q)$ from $S(t_q)$, so its validity-selection error is the interval error (Eq.~\eqref{eq:gatebound}; Proposition~\ref{prop:gate}).
+A prompt label keeps $v$ and adds $\ell(v)$, which reports a graph state, not entailment (Observation~\ref{obs:labels}); at fixed passages a label-induced change is not new evidence.
 \end{corollary}
 
 \paragraph{Support gate.}
-Surviving passages can still be narrowed or cautionary: a positive \plre{} pair needs an operative authority that establishes exposure. With $x$ the input pair (its prompt and surviving passages), $\hat{S}(x)$ the authorities the decision rule cites, and $\sigma_{t_q}(v)$ the grounded validity at $t_q$ (\S\ref{sec:problem}),
+With input $x$, initial binary decision $y$, recognized cited set $\hat S(x)$ (IDs present in the passage map), and released passage status $\ell_x(v)$, the frozen post hoc safeguard is
 \begin{equation}
 \label{eq:support}
-\begin{aligned}
-y_{ij} = \mathbf{1}\!\big[&\text{score} > \tau \;\wedge\; \\
-&\exists v \in \hat{S}(x): \sigma_{t_q}(v)=\mathrm{open}\big].
-\end{aligned}
+\begin{aligned}y'&=y\,\mathbf{1}\big[\hat S(x)=\varnothing\ \lor\\&\qquad\exists v\in\hat S(x):\ell_x(v)=\mathrm{open}\big].\end{aligned}
 \end{equation}
-A YES whose non-empty cited support contains no open authority is abstained to NO; an empty citation set is unchanged.
+This frozen experimental rule abstains only on YES with nonempty recognized support and no open authority; empty or entirely unrecognized support is unchanged. Narrowing does not itself invalidate a holding for every issue.
 The rule is one-directional (YES$\to$NO), exploratory and in-sample; its pre-registered single-look test failed replication (Appendices~\ref{app:channels}, \ref{app:prospective}).

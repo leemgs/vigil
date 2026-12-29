@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+# Scope: P2 relation/action ratios (33/162, 7/156) do not identify binary dated closure FNR/FPR.
+# All downstream injections using those numbers are hypothetical scenarios, not measured closure-state performance.
 """Expected performance across the Protocol P2 error-rate interval (offline).
 
-The measured Protocol P2 extractor rates are point estimates on a small audit
+The hypothetical closure-state parameters anchored to Protocol P2 relation/action ratios are point estimates on a small audit
 sample: missed negative-treatment actions 33/162 = 20.4% (Wilson 95% CI
 [14.9%, 27.2%]) and action-changing false actions 7/156 = 4.5% (Wilson 95% CI
 [2.2%, 9.0%]; Appendix C).  This script propagates that sampling interval
@@ -129,7 +131,7 @@ def compute(data: list[dict], exp: Path) -> dict:
     n_no = sum(c["announced_overtakes_no_gate"] for row in d238 for c in row["cells"])
 
     return {
-        "protocol": "Protocol P2 error-rate interval propagation (offline, exact expected-confusion model)",
+        "protocol": "Hypothetical state-parameter grid using P2 ratio interval endpoints (offline, exact expected-confusion model)",
         "p2_counts": {"predicted": P2_PREDICTED, "reference_positives": P2_REF_POS,
                       "matched": P2_MATCH, "action_changing_false_actions": P2_FALSE_ACTION},
         "rates": {
@@ -153,13 +155,13 @@ def compute(data: list[dict], exp: Path) -> dict:
 
 
 def render_md(res: dict) -> str:
-    L = ["# Expected P2-citator-rate performance across the measured error-rate interval (offline)", ""]
-    L.append("Exact expected-confusion propagation of the Protocol P2 sampling interval through the "
+    L = ["# Expected performance across a hypothetical state-parameter grid (offline)", ""]
+    L.append("Exact expected-confusion propagation of the Protocol P2 relation/action interval endpoints used as hypothetical state settings through the "
              "noisy-gate model of `analyze_noisy_status_sensitivity.py` (all 2^9 closing-edge miss "
              "patterns; damage-only false-closure model). Simulation only, not an extracted-status LLM run.")
     L.append("")
     r = res["rates"]
-    L.append("## 1. Measured P2 rates and Wilson 95% intervals")
+    L.append("## 1. P2 relation/action ratios and Wilson endpoints used as hypothetical state parameters")
     L.append("")
     L.append("| rate | count | point | Wilson 95% CI |")
     L.append("|---|---|---:|---|")

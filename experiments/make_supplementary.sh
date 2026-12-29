@@ -94,6 +94,7 @@ fi
 cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
 # Anonymous data/graph card and the one-command reproduction script.
 cp "$SRC/DATA_AND_GRAPH_CARD.md" "$SRC/reproduce_vigil.py" "$SRC/verification_environment.txt" "$ROOT/" 2>/dev/null || true
+[[ ! -f "$SRC/REVISION_R28.md" ]] || cp "$SRC/REVISION_R28.md" "$ROOT/"
 for d in "${EXTRAS[@]+"${EXTRAS[@]}"}"; do
   mkdir -p "$ROOT/extra"
   cp -r "$d" "$ROOT/extra/$(basename "$d")"

@@ -446,7 +446,7 @@ seed, so the numbers can be checked without spending API budget:
 | `baselines_primary_summary.md` / `.csv` | `analyze_baselines_primary.py`: retrieval-stage comparator audit on the 100-pair set (exact-date filter, BM25 top-k, recency-decay lambda/threshold sweeps, citation-only, oracle validity interval) with stale-elimination, open false-drop and calls/pair, plus the stored accuracy/cost table |
 | `support_gate_sensitivity_summary.md` / `.csv` | `analyze_support_gate_sensitivity.py`: support-gate threshold sweep, abstention-risk calibration curve, LODO/LOAO stability, single-authority weakening sweep, frozen rule/protocol hashes and prospective-design power |
 | `equivalence_tost_summary.md` / `.csv` / `.json` | `analyze_equivalence_tost.py`: post hoc TOST on the dispute-cluster bootstrap at declared margins (10,000 resamples, seed 20261224), 90%/95% intervals, smallest supported margin and normal-approximation power |
-| `gate_error_propagation_summary.md` / `.csv` / `.json` | `analyze_gate_error_propagation.py`: model-based P2 extraction-error propagation to the 100-pair gate removal decision (instance-independent and closing-edge-clustered; 10,000 draws) and two extended deterministic comparators (BM25×recency hybrid, date-then-BM25) |
+| `gate_error_propagation_summary.md` / `.csv` / `.json` | `analyze_gate_error_propagation.py`: hypothetical status-error propagation to the 100-pair gate removal decision (instance-independent and closing-edge-clustered; 10,000 draws) and two extended deterministic comparators (BM25×recency hybrid, date-then-BM25) |
 | `prospective_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_prospective_label_sensitivity.py`: post hoc label-uncertainty sensitivity of the prospective test (no label confirmed): single-label flips, exhaustive 2^12 helpful-subset enumeration and tipping points, most favourable relabeling, random label noise |
 | `primary_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_primary_label_sensitivity.py`: post hoc label-flip sensitivity of the primary 100-pair contrasts (no label changed): single-label flips, the 29 reviewer-note relabelings, uniform label noise and minimal targeted flips |
 | `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
@@ -556,3 +556,6 @@ archive.
   used for the run.
   `scripts/run_openweight_eval.py --mock` is an offline plumbing check only (its
   records are marked `"mock": true` and are never paper results).
+
+### R28 correction
+Run the offline `scripts/audit_closure_semantics.py` to derive the date-eligible reference-relative passage and unique authority/date closure-error tables and check all 16,384 four-node candidate-DAG comparisons. P2 reported relation/action ratios are not state FNR/FPR; all injections using those ratios are hypothetical. The historic prediction files and report hashes remain as originally stored. The full expert adjudication of primary and prospective sets remains pending.

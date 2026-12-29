@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Scope: P2 relation/action ratios (33/162, 7/156) do not identify binary dated closure FNR/FPR.
+# All downstream injections using those numbers are hypothetical scenarios, not measured closure-state performance.
 """Noisy-status end-to-end sensitivity sweep and exact help/hurt thresholds (offline).
 
 Review question W1/W2: the primary gate conditions read the *oracle* validity
@@ -7,7 +9,7 @@ this repository (the withheld global graph holds them), so an extracted-status
 end-to-end LLM run cannot be replayed here.  This script instead provides a
 calibrated, deterministic, reproducible sensitivity experiment:
 
-  * status-level confusion model grounded in the measured Protocol P2
+  * status-level confusion model grounded in the historical Protocol P2
     extractor performance (negative-treatment recall 129/162 = 0.796,
     precision 129/156 = 0.827, action-changing false actions 7/156 = 0.045,
     point-in-time validity accuracy 0.88) and the 600-gold-span extractor
@@ -24,7 +26,7 @@ calibrated, deterministic, reproducible sensitivity experiment:
     changed a decision);
   * EXACT expected-confusion evaluation (averaged over all 2^9 = 512 closing-
     edge patterns analytically; no Monte Carlo noise) plus a 10,000-draw
-    Monte Carlo cross-check at the measured P2 point.
+    Monte Carlo cross-check at the illustrative point.
 
 The sweep reports E[F1] over the grid recall s x false-closure rate f (and
 the implied precision P = TP / (TP + FP)) and solves for the exact thresholds
@@ -248,7 +250,7 @@ def compute(data: list[dict], exp: Path) -> dict:
                 "delta_max_matched_vs_date_filter": delta_max(s_val, f_val, f1_date),
             })
 
-    # announcement strength alpha* = (anchor - F1_removal) / Delta_ann needed at the measured P2 point
+    # announcement strength alpha* = (anchor - F1_removal) / Delta_ann needed at the illustrative point
     alpha_star = []
     for delta in DELTAS:
         frm = expected_confusion(mi, P2_RECALL, P2_FALSE_ACTION, delta)["F1"]
@@ -317,7 +319,7 @@ def compute(data: list[dict], exp: Path) -> dict:
     return {
         "analysis": "noisy_status_sensitivity",
         "note": ("Exact expected-confusion sweep + closing-edge-clustered context-recovery model; "
-                 "calibrated to measured P2 rates. Not an extracted-status LLM run; no saved per-edge "
+                 "calibrated to illustrative parameters (not measured state rates). Not an extracted-status LLM run; no saved per-edge "
                  "extractor outputs exist in the repository (withheld global graph). No model call."),
         "measured_anchors": {
             "p2_recall": round(P2_RECALL, 4), "p2_precision": round(P2_PRECISION, 4),
@@ -353,7 +355,7 @@ def render_md(res: dict) -> str:
     L = ["# Noisy-status end-to-end sensitivity sweep and exact help/hurt thresholds (offline)", ""]
     L.append("**Exact expected-confusion evaluation** of the closing-edge-clustered context-recovery model "
              "(all 2^9 = 512 closing-edge miss patterns) with the damage-only false-closure model; "
-             "calibrated to measured Protocol P2 extractor rates. Not an extracted-status LLM run; "
+             "calibrated to hypothetical closure-state parameters anchored to Protocol P2 relation/action ratios. Not an extracted-status LLM run; "
              "no per-edge extractor outputs are saved in this repository.")
     L.append("")
     ma = res["measured_anchors"]
@@ -443,7 +445,7 @@ def render_md(res: dict) -> str:
              f"delta=0.238 -> {rd['announced_helps_vs_date_filter_at_p2_d238']}, delta=0.5 -> {rd['announced_helps_vs_date_filter_at_p2_d05']}.")
     L.append("- There is no closure-recall threshold at which a prompt-matched gate starts to help: the removal channel is non-increasing in recall "
              "everywhere on the grid. The help/hurt boundary is instead set by false-closure damage and prompt-announcement strength: "
-             "at the measured P2 point the announced gate needs alpha >= "
+             "at the illustrative point the announced gate needs alpha >= "
              f"{[a['alpha_star_vs_date_filter'] for a in res['announcement_strength_needed_at_p2'] if abs(a['delta']-0.238)<1e-9][0]:.3f} "
              "of the measured announcement channel to stay above the date filter at delta=0.238, and cannot stay above it at delta=0.5.")
     L.append("- Section 4 gives the tolerated false-closure rate at fixed recall; at delta=0.238 and P2 recall it is f_max 0.050 vs the measured 0.0449.")

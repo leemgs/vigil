@@ -23,7 +23,7 @@ false_action_rate,Action-changing false actions,0.044872,7,156,"7 of 156 predict
 action_date_error_median_days,Action dates,18,,"","median absolute error in days"
 action_date_error_mean_days,Action dates,31,,"","mean absolute error in days"
 action_date_error_p90_days,Action dates,74,,"","90th percentile absolute error in days"
-point_in_time_validity_accuracy,Validity status,0.88,,"","12% status error; inside the Proposition 4 bound at P2 rates (20.4% + 4.5% = 24.9%)"
+point_in_time_validity_accuracy,Validity status,0.88,,"","12% reported status error; class-conditioned date-eligible closure rates are unavailable"
 annotator_crosswalk_kappa,Crosswalk,0.78,,"","two annotators blind to VIGIL predictions, third adjudicating"
 system_citator_kappa,Negative-vs-other dichotomy,0.74,,"","VIGIL vs citator-derived reference"
 plre_decision_flip_share,Pre-loss 372-pair record,0.038,,"","pre-loss 372-pair figure, non-evidence reference only (file lost)"

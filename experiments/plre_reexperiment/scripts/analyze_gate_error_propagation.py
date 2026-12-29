@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Scope: P2 relation/action ratios (33/162, 7/156) do not identify binary dated closure FNR/FPR.
+# All downstream injections using those numbers are hypothetical scenarios, not measured closure-state performance.
 """Extraction-error propagation and extended retrieval-stage comparators (offline).
 
 Two questions from the reviews are answered without any model call:
@@ -8,7 +10,7 @@ Two questions from the reviews are answered without any model call:
    interval).  No end-to-end LLM run with the extractor's predicted statuses is
    reported.  From the confirmed 100-pair file (243 passage instances: 21
    closed, 179 open, 36 narrowed, 7 cautionary; 20 pairs carry at least one
-   closed passage) and the measured Protocol P2 action-agreement rates
+   closed passage) and the historical Protocol P2 action-agreement rates
    (missed negative-treatment actions 33/162 = 20.4%, action-changing false
    actions 7/156 = 4.5%; Appendix C), this script quantifies what an extracted
    status layer with those rates would do to the gate's removal decision,
@@ -19,7 +21,7 @@ Two questions from the reviews are answered without any model call:
    passages, the probability of reproducing the oracle decision exactly, and
    a 10,000-draw Monte Carlo distribution.  This is a model-based propagation,
    not a measurement of an extracted-status end-to-end LLM run, and the 4.5%
-   rate includes down-weighting false actions (so it over-states false closure).
+   rate includes down-weighting false actions (not a state FPR).
 
 2. Extended deterministic retrieval-stage comparators (W5 / Q5).  The same
    audit adds a BM25 x recency hybrid (score x exp(-lambda age), top-k = the
@@ -247,7 +249,7 @@ def render_md(res: dict) -> str:
     mc = p["monte_carlo_instance_model"]
     ce = p["closing_edge_clustered_model"]
     L = ["# Extraction-error propagation and extended retrieval-stage comparators (offline)", ""]
-    L.append("Model-based propagation from the measured P2 rates to the 100-pair gate removal decision, and two "
+    L.append("Model-based propagation from the illustrative parameters (not measured state rates) to the 100-pair gate removal decision, and two "
              "deterministic comparator extensions. No model call and no end-to-end extracted-status LLM run.")
     L.append("")
     sc = p["status_counts"]
@@ -291,13 +293,13 @@ def render_md(res: dict) -> str:
         L.append(f"| {r['selector']} | {r['closed_inst_cleared']} | {r['closed_pairs_cleared']} | "
                  f"{r['open_inst_dropped']} | {r['open_pairs_dropped']} | {r['top1_closed_pairs']} |")
     L.append("")
-    L.append(f"Answer to Q3/W3: at the measured P2 rates an extracted-status gate would be expected to leave about "
+    L.append(f"Answer to Q3/W3: at the illustrative parameters (not measured state rates) an extracted-status gate would be expected to leave about "
              f"{ii['expected_closed_missed']:.1f} of {ii['closed_instances']} closed passages and to drop about "
              f"{ii['expected_open_dropped']:.1f} of {ii['open_instances']} open passages per run, and the chance that it "
              f"reproduces the oracle removal decision exactly is {ii['prob_exact_oracle_decision']:.2g} under independence "
              f"(closing-edge-clustered miss model: {ce['prob_all_covered_closed_cleared']:.3g} chance all closed cleared); "
-             "the oracle gate is a clean upper bound, not an achievable operating point. The 4.5% rate includes "
-             "down-weighting false actions, so the open-drop expectation is conservative (an over-estimate of false closure).")
+             "the oracle gate is a validity reference, not an F1 upper bound. The 4.5% rate includes "
+             "down-weighting false actions, so the hypothetical open-drop expectation is not a bound on actual false closure.")
     return "\n".join(L) + "\n"
 
 

@@ -4,8 +4,8 @@
 
 # VIGIL
 
-Code, data and paper sources for *Supersession Is Not a Date: An Oracle
-Upper-Bound Audit of Validity-Interval Gating for Product–Litigation Risk
+Code, data and paper sources for *Supersession Is Not a Date: An Oracle-Status
+Audit of Validity-Interval Gating for Product–Litigation Risk
 Entailment* (ACL 2027 submission, anonymous review; sources in [paper/](paper/)).
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
@@ -19,19 +19,21 @@ support, not legal advice.
 
 ## What the paper shows
 
+**R28 correction (offline).** Reference-relative dated closure error is 83/232 passages (FN 4/20; FP 79/212), or 62/154 distinct authority/date states (FN 2/13; FP 60/141). P2 relation/action proportions cannot identify these rates. The full candidate-cone bound checks 16,384 four-node DAG state comparisons; a two-node spurious-edge counterexample refutes the old true-edge-only proof. Re-run `python scripts/audit_closure_semantics.py` in the experiment directory. No human or model labels changed; the 2–3-expert blind primary/prospective adjudication remains pending.
+
 - **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (prompt-matched) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; one single non-author return on the 100-pair packet — 71/100, κ 0.303, one rater, no IAA; one blind annotator on a 50-pair kit) the result is **null for F1**: VIGIL Full 0.806 is descriptively below no gate 0.857 (point estimate; pair p = 0.302, dispute sign-flip p = 0.375, D = 5); matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording (prompt-only contrast: 1 fixed / 4 broken, p = 1.00). Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
 - **Supersession is not a date (Observation 1; Proposition 1).** An authority's
   interval ends at a later document that vacates, overrules or supersedes it, so
   the closing event is not a property of the authority; no document-local filter
   (date, recency, version) can implement it. All 21 closed passages pre-date
-  their query, so a date filter removes none of them; gate error is bounded by
-  missed closing edges and false closures (Proposition 2).
+  their query, so a date filter removes none of them; binary closure error equals the prevalence-weighted sum of
+  conditional state misses and false closures (Proposition 2).
 - **Validity is non-monotonic (Observation 2; Proposition 3, Appendix M).**
   Grounded validity is defined by well-founded recursion over the dated
   treatment graph: a closing decision can itself be closed, so a precedent can
   be closed on one interval and operative again later. The interval gate is the
   exact depth-1 fragment; the reinstatement error is bounded by
-  `m_v(μ_t + φ_t)`. Registry audit: 9 closing edges from 5 sources and 3
+  `min(1, Σ ε_e) over the full candidate dependency cone including absent edges`. Registry audit: 9 closing edges from 5 sources and 3
   weakening edges; 0 reinstatement chains at the 26 query dates; grounded =
   interval on all 243 passage instances; 1/21 closed instances is a premature
   closure; 11 post-query passages. Observation 2 is therefore analytic only
@@ -54,7 +56,7 @@ support, not legal advice.
   extraction error is separate, Table 1). Validity labels on identical passages
   act as an affirmation cue (GPT-4o 16 YES-shifts against 3, pair p = 0.004;
   cluster CI [−0.168, −0.054]; no consistent penalty on Gemini 3.5 Flash-Lite; at the dispute level, label display p = 0.094, not significant);
-  at the oracle, removal and prompt framing are not separable on 100 pairs, so the gate result is an oracle upper bound; a gate acts on the evidence set before scoring, a label describes it.
+  at the oracle, removal and prompt framing are not separable on 100 pairs, so the gate is an oracle-status reference, not an F1 bound; a gate acts on the evidence set before scoring, a label describes it.
 - **Exploratory post hoc support gate, and its pre-registered prospective test (failed replication) (Eq. 5, Appendices N, R, S).** A YES whose non-empty cited support
   contains no open authority is abstained to NO. Applied as an exploratory post hoc
   safeguard, retrospectively and in-sample to the 66 stored runs (Appendix S), it changes 258 answers, all on gold-NO
@@ -128,11 +130,11 @@ support, not legal advice.
   tie at seed-0 F1 0.896, gate only at 1 vs. 3 calls/pair (1× vs. 3×) with
   0.0% vs. 1.4% stale citations. Extended comparators (BM25×recency hybrid at
   λ ∈ [0.25, 2]: at most 13/21 cleared and 23/179 open dropped; date-then-BM25:
-  10/21 cleared and 38/179 dropped) do not close the gap either. Model-based P2
-  error propagation to the 100-pair gate (20.4% missed, 4.5% false actions):
+  10/21 cleared and 38/179 dropped) do not close the gap either. Hypothetical status-error
+  propagation to the 100-pair gate (20.4% missed, 4.5% false actions):
   expected 16.7/21 closed cleared and 8.0/179 open dropped, chance of reproducing
   the oracle decision 2.3×10⁻⁶ (closing-edge-clustered P(all cleared) 12.9%);
-  the oracle remains an upper bound, not an achievable operating point.
+  the oracle is a validity reference, not an F1 bound or an achievable operating point.
 - **Support-gate sensitivity and calibration (Appendix R).** A policy/threshold
   sweep over the 66 stored runs: the +0.038 gain lives entirely on zero-open
   cited support; requiring two or more open cited authorities gives mean ΔF1
@@ -208,9 +210,8 @@ support, not legal advice.
   unverified. A post hoc audit of its 29 disagreement rows
   (`human_eval_packet_100/returns/human_100_disagreement_audit_29.csv`) finds
   29/29 rationales describe an off-item fact pattern (1/29 names its own
-  authority, 32/71 agreeing rows; 26/29 rule-of-thumb phrasing, 32/71), so the
-  low κ is a low-engagement single-rater return, not evidence of boundary
-  ambiguity; the 50-pair and 100-pair returns agree on 38/50 shared items
+  authority, 32/71 agreeing rows; 26/29 rule-of-thumb phrasing, 32/71), but the disagreement-selected audit cannot identify label correctness,
+  item difficulty or causal engagement; the 50-pair and 100-pair returns agree on 38/50 shared items
   (κ 0.449; 11 of 12 disagreements are 100-pair off-item rows). A v2 structured
   rubric and QA auto-flag gate (`human_eval_packet_v2/`,
   `scripts/score_human_100_v2.py`) are added for the pending collection.
@@ -226,8 +227,8 @@ support, not legal advice.
   analytical precision/power numbers quoted in Appendix P (Table 74) are in
   `scripts/human_eval_protocol.py`, with tests in
   `tests/test_human_eval_protocol.py`.
-- **External baselines, noisy-extraction phase boundary, and prospective failure mechanism (Appendices E, U, W, X).** On the reproducible 100-pair set no training-free external baseline exceeds F1 0.533 (date-window BM25 3y/5y; TF-IDF cosine 0.333; BM25 0.500; recency decay 0.233; citation PageRank 0.400; rule stance 0.429; zero-shot pretrained NLI 0.400; BM25×oracle interval 0.500); a leave-one-dispute-out ridge stack reaches 0.529 without and 0.657 with oracle-validity features (paired exact McNemar vs VIGIL Full p = 0.16; not a claim against prior methods). An error-injected simulation of the measured P2 extraction rates (20.4% missed, 4.5% false; date error median 18 days; not an extracted-status LLM run) gives expected F1 0.854 at zero false-drop damage and 0.830 at the date filter's upper-bound damage δ = 0.238; a prompt-matched removal gate never overtakes the date filter at any extraction accuracy (max 0.857 < 0.870), crossing needs prompt-announcement strength α = 0.29–0.39 (stored α = 1). At the retrieval stage the P2 point (sensitivity 0.796, false-closure rate 0.045) dominates date/BM25/hybrids, sits 1.4 sensitivity points below the recency-decay threshold (0.810), and date error adds only 0.23 of 21 instances. The reinstatement-boundary theorem (grounded differs from interval closure iff a two-hop active closing chain exists) is proved and verified on all 26 query dates and all 32 scenarios (0 counterexamples); the additive exposure formula r(S)=r0+Σ|D(u)| matches 32/32. The failed prospective support-gate test is traced to a status-semantics mismatch: all 81 flips cite only narrowed-but-supportive authorities (43 gold-YES / 38 gold-NO; purity 0.469 vs 1.000 in sample), relaxing to open-or-narrowed gives 0 flips (ΔF1 0), and a post hoc pair-level no-open guard gives +0.0169 with 0 gold-YES abstentions (D = 2); the pre-registered verdict is unchanged.
-- **Extracted-status end-to-end run (open-weight, $0; Appendix L.16).** Pre-registered open-weight protocol (`extracted_status_protocol_openweight.md`; the initial registered paid GPT-4o/Gemini path was not executed after an OpenRouter management-key 401, zero spend) re-extracts treatment edges for all 1,170 ordered authority pairs from four non-oracle registry fields with Qwen2.5-7B-Instruct 4-bit (greedy), derives statuses by the frozen rule (`data/plre_test_100.extracted_status.jsonl`), and runs the classifier systems on that extracted-status file (Qwen gate_only_matched/gate_only/vigil_full seeds 0–1, 600 calls; Mistral-7B-Instruct-v0.3 gate_only_matched/vigil_full seeds 0–1, 400 calls). Stage A is a degenerate extraction (243-instance status accuracy 0.346 [0.289,0.407]; 251 predicted negative edges against 12 released gold edges; kind-consistent F1 0.076; closed recall 0.762 with 79 false closures), so Stage B is read as a lower bound: E1 extracted gate_only_matched vs no gate (Qwen, seeds 0–1 pooled) ΔF1 = −0.0616, dispute-cluster 95% CI [−0.1077,−0.0230], TOST p = 0.192 at ±0.08 (negative effect; smallest supported margin 0.100); H2 passes (extracted − oracle matched, seed 0: −0.0702, one-sided 95% upper bound −0.0192 ≤ 0); Mistral replication matched ΔF1 = −0.0056 [−0.0515,+0.0373] (TOST p = 0.0017, equivalent within ±0.08). Spend $0.00 (920,271 input / 110,930 output tokens; 15,533 s on free Kaggle T4×2); open-weight (non-commercial) only, not GPT-4o and not Gemini.
+- **External baselines, noisy-extraction phase boundary, and prospective failure mechanism (Appendices E, U, W, X).** On the reproducible 100-pair set no training-free external baseline exceeds F1 0.533 (date-window BM25 3y/5y; TF-IDF cosine 0.333; BM25 0.500; recency decay 0.233; citation PageRank 0.400; rule stance 0.429; zero-shot pretrained NLI 0.400; BM25×oracle interval 0.500); a leave-one-dispute-out ridge stack reaches 0.529 without and 0.657 with oracle-validity features (paired exact McNemar vs VIGIL Full p = 0.16; not a claim against prior methods). An error-injected scenario using P2 relation/action ratios as hypothetical parameters (20.4% missed, 4.5% false; date error median 18 days; not an extracted-status LLM run) gives expected F1 0.854 at zero false-drop damage and 0.830 at the date filter's upper-bound damage δ = 0.238; the simulated matched removal gate does not overtake the date filter in the tested grid (max 0.857 < 0.870), crossing needs prompt-announcement strength α = 0.29–0.39 (stored α = 1). At the retrieval stage the illustrative point (sensitivity 0.796, false-closure rate 0.045) dominates date/BM25/hybrids, sits 1.4 sensitivity points below the recency-decay threshold (0.810), and date error adds only 0.23 of 21 instances. The reinstatement-boundary theorem (grounded differs from interval closure iff a two-hop active closing chain exists) is proved and verified on all 26 query dates and all 32 scenarios (0 counterexamples); the additive exposure formula r(S)=r0+Σ|D(u)| matches 32/32. The failed prospective support-gate test is traced to a status-semantics mismatch: all 81 flips cite only narrowed-but-supportive authorities (43 gold-YES / 38 gold-NO; purity 0.469 vs 1.000 in sample), relaxing to open-or-narrowed gives 0 flips (ΔF1 0), and a post hoc pair-level no-open guard gives +0.0169 with 0 gold-YES abstentions (D = 2); the pre-registered verdict is unchanged.
+- **Extracted-status end-to-end run (open-weight, $0; Appendix L.16).** Pre-registered open-weight protocol (`extracted_status_protocol_openweight.md`; the initial registered paid GPT-4o/Gemini path was not executed after an OpenRouter management-key 401, zero spend) re-extracts treatment edges for all 1,170 ordered authority pairs from four non-oracle registry fields with Qwen2.5-7B-Instruct 4-bit (greedy), derives statuses by the frozen rule (`data/plre_test_100.extracted_status.jsonl`), and runs the classifier systems on that extracted-status file (Qwen gate_only_matched/gate_only/vigil_full seeds 0–1, 600 calls; Mistral-7B-Instruct-v0.3 gate_only_matched/vigil_full seeds 0–1, 400 calls). Stage A is a degenerate extraction (243-instance status accuracy 0.346 [0.289,0.407]; 251 predicted negative edges against 12 released gold edges; kind-consistent F1 0.076; closed recall 0.762 with 79 false closures), so Stage B is one observed failure operating point: E1 extracted gate_only_matched vs no gate (Qwen, seeds 0–1 pooled) ΔF1 = −0.0616, dispute-cluster 95% CI [−0.1077,−0.0230], TOST p = 0.192 at ±0.08 (negative effect; smallest supported margin 0.100); H2 passes (extracted − oracle matched, seed 0: −0.0702, one-sided 95% upper bound −0.0192 ≤ 0); Mistral replication matched ΔF1 = −0.0056 [−0.0515,+0.0373] (TOST p = 0.0017, equivalent within ±0.08). Spend $0.00 (920,271 input / 110,930 output tokens; 15,533 s on free Kaggle T4×2); open-weight (non-commercial) only, not GPT-4o and not Gemini.
 - **Non-evidence: pre-loss historical reference (excluded from primary claims).** The
   pre-loss 372-pair run (F1 0.72 → 0.78; stale citations 12.7% → 4.1%) and
   predictions were lost to a disk failure and cannot be re-derived; Table 4

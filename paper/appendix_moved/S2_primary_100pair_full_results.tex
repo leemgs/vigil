@@ -1625,7 +1625,7 @@ Qwen2.5-7B produced 251 predicted negative-treatment edges (11 parse failures, 0
 Against the 12 released gold edges, kind-consistent detection has recall $10/12=0.833$ $[0.552,0.953]$ (7/9 closing, 3/3 weakening) but precision $10/251=0.040$ $[0.022,0.072]$, F1 $0.076$: the model over-predicts negative treatment roughly 20-fold (pair match 11/12; exact relation 8/12).
 Point-in-time status on the 243 passage instances reaches accuracy $84/243=0.346$ $[0.289,0.407]$: on the 179 oracle-open instances 121 are misclassified (52 predicted closed, 68 narrowed, 1 cautionary), while closed recall is $16/21=0.762$ $[0.549,0.894]$; across the 222 oracle non-closed instances (open, narrowed, cautionary) there are 79 false closures ($52+24+3$) and 5 missed closures among the 21 oracle-closed instances.
 The 1,274 query-state cells agree in $637/1274=0.500$ $[0.473,0.527]$ (closed binary $867/1274=0.681$ $[0.654,0.706]$); at 2025-09-01 only 15/49 registry statuses match.
-By the pre-registered H3 rule (accuracy $<0.50$), this is a \emph{degenerate extraction}: Stage B is read as a lower bound only.
+By the pre-registered H3 rule (accuracy $<0.50$), this is a \emph{degenerate extraction}: Stage B is one observed failure regime.
 
 \begin{table}[h]
 \centering
@@ -1721,8 +1721,8 @@ Mistral extracted matched $-$ no gate & $-0.0056$ & $[-0.0515,+0.0373]$ & 0.002 
 
 \paragraph{Verdicts and reading.}
 Pre-registered decisions: H1 (E1 TOST/equivalence) is \emph{not passed} and the 95\% CI indicates a negative effect; H2 (upper-bound consistency) \emph{passes}; H3 is \emph{degenerate} ($0.346<0.50$).
-Read as a lower bound: a free 7B open-weight extractor seeing only four registry fields does not reproduce the curated validity layer (it predicts 251 negative edges for 12 released gold edges) and its gate loses F1 on Qwen2.5-7B while being neutral on Mistral.
-This does not evaluate the paid GPT-4o/Gemini extractor (not executed; authentication blocked) or the full-text P2 pipeline (0.88 accuracy; Appendix~\ref{app:p2}); the oracle gate remains the upper bound (Appendix~\ref{app:propagation}), and extracted-status evidence at full-extractor quality remains open.
+At this operating point: a free 7B open-weight extractor seeing only four registry fields does not reproduce the curated validity layer (it predicts 251 negative edges for 12 released gold edges) and its gate loses F1 on Qwen2.5-7B while being neutral on Mistral.
+This does not evaluate the paid GPT-4o/Gemini extractor (not executed; authentication blocked) or the full-text P2 pipeline (0.88 accuracy; Appendix~\ref{app:p2}); the oracle gate remains a reference (Appendix~\ref{app:propagation}), and extracted-status evidence at full-extractor quality remains open.
 
 \paragraph{False-closure anatomy (cross-check with Appendix~\ref{app:phase}).}
 The 79 false closures are not spread across error types: 74 (93.7\%) come from one source (\texttt{d\_gonzalez\_2023} predicted to \textsc{vacates} 13 authorities outside its gold scope, with the same ``declined to resolve'' quote), 3 from a district court vacating a Supreme Court decision and 2 from lateral supersede/reverse edges; no false closure is a timing error.

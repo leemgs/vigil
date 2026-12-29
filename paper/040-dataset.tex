@@ -40,7 +40,7 @@ Dataset-level claims use only the 400 human-adjudicated cases; VIGIL-Dataset is 
 
 Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, 2--4 passages per pair.
 The released subgraph has 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters (Appendix~\ref{app:availability}).
-Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$) and one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendices~\ref{app:blind}, \ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements, 1 High-confidence; Table~\ref{tab:human100_score}); a post hoc audit finds all 29 disagreement rationales off-item, not ambiguity.
+Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$) and one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendices~\ref{app:blind}, \ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements, 1 High-confidence; Table~\ref{tab:human100_score}); a disagreement-selected audit flags 29/29 rationales off-item; this does not establish label correctness or rule out ambiguity.
 The frozen prospective set (100 pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint; the 600 gold spans are withheld (Appendices~\ref{app:prospective}, \ref{app:edge}).
 The 372-pair file and predictions were lost on a failed disk (Table~\ref{tab:plre}).
 
@@ -48,7 +48,7 @@ The 372-pair file and predictions were lost on a failed disk (Table~\ref{tab:plr
 \label{sec:audit_matrix}
 
 Table~\ref{tab:audit} lists verified vs.\ withheld evidence: the 100-pair set, predictions and 49-authority subgraph are re-derived by \texttt{reproduce\_vigil.py}; extraction figures (0.80, 0.81) are not independently verifiable (Appendices~\ref{app:edge}, \ref{app:p2}).
-A public OSV/GitHub Advisory security mini-benchmark (60 pairs, author labels) reproduces the criterion: date filter clears 0/20 withdrawn, gate 20/20 (Appendix~\ref{app:osv}).
+A public OSV/GitHub Advisory mini-benchmark (60 pairs, criterion-defined labels) checks implementation only: date filter clears 0/20 withdrawn, gate 20/20 (Appendix~\ref{app:osv}).
 
 \begin{table}[t]
 \centering
@@ -61,7 +61,7 @@ Evidence (headline) & Verify & Limit \\
 \midrule
 100-pair set, labels, predictions, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); frozen prospective set & yes & released; re-derived by \texttt{reproduce\_vigil.py} \\
 600 gold spans (0.80): 7-row aggregate summary & no & aggregate P/R; spans, per-span predictions, label record (annotators, guideline, IAA) withheld $\Rightarrow$ not independently verifiable \\
-P2 citator (0.81): counts 129/156, 129/162, 7/156; reconstructed confusion (Table~\ref{tab:p2_confusion}) & partial & counts, Wilson intervals, reconstructed confusion; citator content, crosswalk withheld (licence) $\Rightarrow$ not independently verifiable \\
+P2 citator (0.81): counts 129/156, 129/162, 7/156; relation counts (Table~\ref{tab:p2_confusion}) & partial & counts, Wilson intervals, relation counts; citator content, crosswalk withheld (licence) $\Rightarrow$ not independently verifiable \\
 Global graph (1{,}812/4{,}760), per-edge records; VIGIL-Dataset (1{,}247 dockets), guidelines & no & withheld to publication; only the 49-authority subgraph is released; not used in primary experiments \\
 372-pair file and predictions & no & lost on a failed disk (non-evidence) \\
 Non-author labels (100-pair packet) & partial & one single-rater return, no IAA \\

@@ -1756,6 +1756,25 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     verify_manifest(rep, exp_dir, outputs_dir, mode)
     ctx = data_checks(rep, exp_dir, outputs_dir if mode == "full" else None)
     unit_checks(rep)
+    # Date-eligible, reference-relative state errors and finite DAG lemma check.
+    # Load the requested experiment copy rather than global paths.
+    import importlib.util
+    audit_path = exp_dir / "scripts" / "audit_closure_semantics.py"
+    spec = importlib.util.spec_from_file_location("audit_closure_semantics", audit_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    audit = module.audit(exp_dir / "data")
+    expected = {"dated_passages": (16,4,79,133), "dated_unique_states": (11,2,60,81),
+                "all_released_passages": (16,5,79,143)}
+    for key, counts in expected.items():
+        actual = tuple(audit[key][k] for k in ("TP","FN","FP","TN"))
+        rep.check("closure", key + " reference-conditioned confusion", actual == counts, str(actual))
+    lemma = module.exhaustive()
+    rep.check("closure", "candidate-cone exhaustive finite check",
+              lemma["node_state_comparisons"] == 16384 and lemma["counterexamples_to_corrected_lemma"] == 0,
+              str(lemma["node_state_comparisons"]))
+    recorded = json.loads((exp_dir/"data"/"closure_semantics_audit.json").read_text())
+    rep.check("closure", "committed audit equals re-derived", recorded == {"reference_relative":audit,"candidate_dag":lemma})
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])
         support_gate_checks(rep, exp_dir, ctx["pairs"])
