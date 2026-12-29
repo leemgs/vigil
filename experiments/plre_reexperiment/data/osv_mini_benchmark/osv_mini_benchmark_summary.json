@@ -1,0 +1,206 @@
+{
+ "benchmark": "VIGIL-OSV public reproducibility mini-benchmark (author labels; security-advisory domain)",
+ "n_pairs": 60,
+ "gold": {
+  "YES": 20,
+  "NO": 40
+ },
+ "strata": {
+  "operative": 20,
+  "withdrawn": 20,
+  "post_query": 10,
+  "fixed_version": 10
+ },
+ "ecosystems": {
+  "PyPI": 47,
+  "RubyGems": 7,
+  "NuGet": 6
+ },
+ "withdrawn_reason_counts": {
+  "duplicate": 17,
+  "withdrawn": 3
+ },
+ "criteria": {
+  "always_yes": {
+   "tp": 20,
+   "fp": 40,
+   "fn": 0,
+   "tn": 0,
+   "accuracy": 0.3333333333333333,
+   "precision": 0.3333333333333333,
+   "recall": 1.0,
+   "f1": 0.5,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 0,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 0,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 0,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 0,
+   "withdrawn_total": 20
+  },
+  "date_filter": {
+   "tp": 20,
+   "fp": 30,
+   "fn": 0,
+   "tn": 10,
+   "accuracy": 0.5,
+   "precision": 0.4,
+   "recall": 1.0,
+   "f1": 0.5714285714285715,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 0,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 10,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 0,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 0,
+   "withdrawn_total": 20
+  },
+  "date_filter_version": {
+   "tp": 20,
+   "fp": 20,
+   "fn": 0,
+   "tn": 20,
+   "accuracy": 0.6666666666666666,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 0,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 10,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 10,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 0,
+   "withdrawn_total": 20
+  },
+  "version_only": {
+   "tp": 20,
+   "fp": 30,
+   "fn": 0,
+   "tn": 10,
+   "accuracy": 0.5,
+   "precision": 0.4,
+   "recall": 1.0,
+   "f1": 0.5714285714285715,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 0,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 0,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 10,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 0,
+   "withdrawn_total": 20
+  },
+  "interval_gate": {
+   "tp": 20,
+   "fp": 10,
+   "fn": 0,
+   "tn": 30,
+   "accuracy": 0.8333333333333334,
+   "precision": 0.6666666666666666,
+   "recall": 1.0,
+   "f1": 0.8,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 20,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 10,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 0,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 20,
+   "withdrawn_total": 20
+  },
+  "interval_gate_version": {
+   "tp": 20,
+   "fp": 0,
+   "fn": 0,
+   "tn": 40,
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "per_stratum": {
+    "operative": {
+     "correct": 20,
+     "n": 20
+    },
+    "withdrawn": {
+     "correct": 20,
+     "n": 20
+    },
+    "post_query": {
+     "correct": 10,
+     "n": 10
+    },
+    "fixed_version": {
+     "correct": 10,
+     "n": 10
+    }
+   },
+   "withdrawn_cleared": 20,
+   "withdrawn_total": 20
+  }
+ },
+ "note": "Author-applied labels from the frozen public advisory fields; the full criterion `interval_gate_version` defines the label rule, so its 60/60 is exact by construction and is a consistency check of the criterion, not an empirical finding."
+}

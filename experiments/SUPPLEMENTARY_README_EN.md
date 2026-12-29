@@ -521,7 +521,22 @@ archive.
   pre-registered multi-annotator adjudication is still pending and no second
   response is invented. The same script compares the stored GPT-4o conditions
   on the same 100 pairs (accuracy vs. gold 0.84–0.94; agreement with the
-  annotator 57–65/100).
+  annotator 57–65/100). `human_eval_packet_100/returns/
+  human_100_disagreement_audit_29.csv` is the post hoc audit of the 29
+  disagreement rows: 29/29 rationales describe an off-item fact pattern, 1/29
+  names an authority from its own row, 26/29 use rule-of-thumb phrasing; the
+  50-pair and 100-pair returns agree on 38/50 shared items (κ = 0.449).
+- `human_eval_packet_v2/` is the v2 structured response kit for the pending
+  multi-annotator collection (`annotator_GUIDELINES_v2.md`: four-step
+  procedure, structured columns, calibration examples, independence pledge,
+  published QA auto-flag gate; `vigil_100_response_template_v2.csv`: blank
+  template for the same 100 blind cases; `annotator_invitation_v2.md`).
+  `scripts/score_human_100_v2.py` performs the QA flags and scoring.
+- `data/osv_mini_benchmark/` is the 60-pair public reproducibility
+  mini-benchmark from OSV/GitHub Advisory records (CC BY 4.0; author labels;
+  security domain; snapshot SHA-256, license notice and criterion summary).
+  `scripts/build_osv_mini_benchmark.py` and
+  `scripts/evaluate_osv_mini_benchmark.py` rebuild and evaluate it offline.
 - `scripts/run_openweight_eval.py` + `requirements-openweight.txt` run the same
   single-call harness with a local open-weight model (default
   `Qwen/Qwen2.5-7B-Instruct`; `meta-llama/Llama-3.3-70B-Instruct` with

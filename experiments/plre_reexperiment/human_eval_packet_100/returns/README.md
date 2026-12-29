@@ -67,8 +67,21 @@ two-sided McNemar on correctness vs. gold).
   rows; 57 of 76 Medium-confidence rationales are short rule-of-thumb phrases.
 - **Expertise unverified.** Legal-expertise status of the annotator was not
   verified; the provider confirmed the return is independent and human-authored.
-- This is not "high human agreement": the low κ itself evidences the ambiguity
-  and difficulty of legal-exposure judgments and the need for multi-expert IAA.
+- This is not "high human agreement": the low κ is a low-engagement single-rater
+  return, not evidence of boundary-case ambiguity. A post hoc audit
+  (`human_100_disagreement_audit_29.csv`, 29 disagreement rows) finds 29/29
+  annotator rationales describe an off-item fact pattern (15 another risk
+  theory/archetype, 14 another fact pattern in the same broad area), only 1/29
+  mentions an authority from its own row (vs. 32/71 agreeing rows), and 26/29
+  are rule-of-thumb phrasing (vs. 32/71). The pre-registered multi-expert IAA
+  remains necessary and pending.
+- **Cross-rater check (exploratory, post hoc).** The 50-pair kit's 50 items are
+  an exact subset of the 100-pair items; on those 50 the 50-pair rater scores
+  49/50 and the 100-pair rater 39/50; the two returns agree on 38/50 (76%,
+  κ=0.449; High 12/13, Medium 26/37), and 11 of their 12 disagreements are
+  100-pair off-item rows from the audit. The exception is one item (travel
+  assistant) on which both engaged the item and only the 50-pair rater erred.
+  Rater identity and qualifications remain unverified; not pre-registered.
 
 ## Files
 
@@ -78,6 +91,7 @@ two-sided McNemar on correctness vs. gold).
 | `human_100_score.json` | Full score report (`score_human_100.py --out-json`; byte-identical to `outputs/human_100_score.json`) |
 | `human_100_score.md` | Human-readable report (`--out-md`; byte-identical to `outputs/human_100_score.md`) |
 | `human_100_summary.csv` | Flat summary, one row per scope/subset/condition (`--out-csv`; byte-identical to `outputs/human_100_summary.csv`) |
+| `human_100_disagreement_audit_29.csv` | Post hoc audit of the 29 disagreement rows (blinded_id, pair_id, archetype, gold→annotator label, confidence, rule-of-thumb flag, own-authority mention flag, rationale excerpt; SHA-256 `65e780ee…13b6f`) |
 | `README.md` | This file |
 
 ## Regenerate

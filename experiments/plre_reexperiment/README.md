@@ -208,6 +208,52 @@ python scripts/blind_annotation_kit.py score \
   --out-md blind_annotation/blind_50_score.md
 ```
 
+### Post hoc disagreement audit (29 rows) and cross-rater check
+
+`human_eval_packet_100/returns/human_100_disagreement_audit_29.csv` audits the 29
+disagreement rows of the returned 100-pair sheet: 29/29 annotator rationales
+describe an off-item fact pattern (15 another risk theory/archetype, 14 another
+fact pattern in the same broad area), 1/29 names an authority from its own row
+(vs. 32/71 agreeing rows), 26/29 use rule-of-thumb phrasing (vs. 32/71), 2/29
+include a post-query-dated passage (vs. 9/71) and 7/29 are stale-distractor
+rows (vs. 13/71); 28/29 are Medium-confidence. So the near-chance Medium κ is a
+low-engagement single-rater return, not evidence of item ambiguity.
+Cross-rater check (exploratory, post hoc): the 50-pair kit's 50 items are an
+exact subset of the 100-pair items; on them the 50-pair rater scores 49/50 and
+the 100-pair rater 39/50; the two returns agree on 38/50 (76%, κ = 0.449; High
+12/13, Medium 26/37) and 11 of the 12 disagreements are 100-pair off-item rows.
+
+### v2 structured response kit (`human_eval_packet_v2/`)
+
+`annotator_GUIDELINES_v2.md` adds a forced four-step procedure, structured
+response columns (`operative_precedents`, `discounted_precedents` with reason
+codes, `decisive_fact`, `annotator_label`, `annotator_confidence`,
+`annotator_rationale` ≥ 120 chars citing `[Pn]`, `annotator_notes`,
+`time_spent_min`, `ai_assistance_declared`), calibration examples and an
+independence pledge; `vigil_100_response_template_v2.csv` is the blank template
+for the same frozen 100 blind cases; `annotator_invitation_v2.md` is the
+invitation text. `scripts/score_human_100_v2.py` is the QA auto-flag gate
+(short rationale, no `[Pn]` citation, rule-of-thumb phrasing without a case,
+Low without notes, missing time, undeclared AI, invalid reason codes) and
+reports participation metrics plus accuracy/κ against the author-confirmed
+gold; a return with >10% flagged rows, median rationale <120 chars, or median
+time <1 min/item is logged but not admitted as evidence. Tests:
+`tests/test_human_eval_v2.py`.
+
+### OSV/GitHub Advisory public reproducibility mini-benchmark (author labels)
+
+`data/osv_mini_benchmark/` holds 60 pairs (20 operative YES, 20 withdrawn NO,
+10 post-query NO, 10 fixed-version NO; PyPI 47, RubyGems 7, NuGet 6) built from
+the GitHub Advisory Database (CC BY 4.0) as republished by OSV.dev, with the
+snapshot SHA-256, retrieval time, license notice and per-pair provenance. It is
+reproducibility reinforcement only: author labels (the same interval rule as
+Eq. 3 applied deterministically), security domain, not an independent human
+evaluation. `scripts/evaluate_osv_mini_benchmark.py` shows a date filter clears
+0/20 withdrawn rows (accuracy 0.667 with the affected-version check), the
+interval gate 20/20 (0.833 without the version check), and the full criterion
+reproduces the labels exactly by construction. Rebuild/verify:
+`scripts/build_osv_mini_benchmark.py`; tests: `tests/test_osv_mini_benchmark.py`.
+
 ## 5-seed and open-weight evaluation
 
 - **Executed (Qwen2.5-7B-Instruct, 5 seeds):** the released Kaggle notebook

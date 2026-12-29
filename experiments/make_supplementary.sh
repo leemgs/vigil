@@ -81,6 +81,15 @@ if [[ -d "$SRC/human_eval_packet_100" ]]; then
     cp "$SRC/human_eval_packet_100/returns/"* "$ROOT/human_eval_packet_100/returns/" 2>/dev/null || true
   fi
 fi
+# V2 structured response kit: the same frozen 100 blind cases with the v2
+# guidelines, blank structured response template and invitation text.
+if [[ -d "$SRC/human_eval_packet_v2" ]]; then
+  mkdir -p "$ROOT/human_eval_packet_v2"
+  cp "$SRC/human_eval_packet_v2/annotator_GUIDELINES_v2.md" \
+     "$SRC/human_eval_packet_v2/vigil_100_response_template_v2.csv" \
+     "$SRC/human_eval_packet_v2/annotator_invitation_v2.md" \
+     "$ROOT/human_eval_packet_v2/"
+fi
 # Checksum manifest and availability audit of the repository and outputs.
 cp "$SRC/MANIFEST_SHA256.csv" "$SRC/ARTIFACT_AVAILABILITY.md" "$ROOT/" 2>/dev/null || true
 # Anonymous data/graph card and the one-command reproduction script.

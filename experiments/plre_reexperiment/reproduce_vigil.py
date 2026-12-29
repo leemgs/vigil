@@ -227,7 +227,8 @@ def resolve_manifest_file(exp_dir: Path, rel: str, outputs_dir: Path) -> Path | 
         # by design and the archive root README.md is the supplement README.
         stripped = rel[len(prefix):]
         staged = stripped in {"reproduce_vigil.py", "DATA_AND_GRAPH_CARD.md"} or stripped.startswith(
-            ("scripts/", "tests/", "data/", "blind_annotation/", "human_eval_packet_100/", "requirements"))
+            ("scripts/", "tests/", "data/", "blind_annotation/", "human_eval_packet_100/",
+             "human_eval_packet_v2/", "requirements"))
         if staged:
             candidates.append(exp_dir / stripped)
     for c in candidates:
@@ -479,6 +480,63 @@ def data_checks(rep: Report, exp_dir: Path, outputs_dir: Path | None) -> dict:
     else:
         rep.check(g, "pretrained-NLI baseline score table present", False,
                   f"missing {nli_path}")
+
+    # Post hoc disagreement audit of the 29 disagreement rows of the returned 100-pair sheet.
+    audit_csv = packet / "returns" / "human_100_disagreement_audit_29.csv"
+    if audit_csv.exists():
+        with audit_csv.open(newline="", encoding="utf-8") as f:
+            arows = list(csv.DictReader(f))
+        rep.eq(g, "disagreement audit rows", len(arows), 29)
+        rep.eq(g, "disagreement audit rule-of-thumb phrase rows",
+               sum(int(r["rule_of_thumb_phrase"]) for r in arows), 26)
+        rep.eq(g, "disagreement audit own-authority mention rows",
+               sum(int(r["mentions_own_precedent"]) for r in arows), 1)
+        rep.eq(g, "disagreement audit Medium / High rows",
+               (sum(r["annotator_confidence"] == "Medium" for r in arows),
+                sum(r["annotator_confidence"] == "High" for r in arows)), (28, 1))
+        rep.eq(g, "disagreement audit stale-distractor rows",
+               sum(r["stale_distractor"] == "True" for r in arows), 7)
+        rep.eq(g, "disagreement audit SHA-256", _sha256(audit_csv),
+               "65e780ee5c839d1a94a9dc02a2f30b58ec942745d7ea8b8cedcf67b7b3413b6f")
+    else:
+        rep.check(g, "disagreement audit present", False, f"missing {audit_csv}")
+
+    # V2 structured response kit (template + guidelines; no return exists yet).
+    v2 = exp_dir / "human_eval_packet_v2"
+    for name in ("vigil_100_response_template_v2.csv", "annotator_GUIDELINES_v2.md"):
+        rep.check(g, f"v2 kit {name} present", (v2 / name).exists(), str(v2 / name))
+    if (v2 / "vigil_100_response_template_v2.csv").exists():
+        import score_human_100_v2 as sh2
+        try:
+            chk = sh2.check_template(v2 / "vigil_100_response_template_v2.csv")
+            rep.eq(g, "v2 response template rows", chk["n_rows"], 100)
+            rep.eq(g, "v2 response template columns", chk["columns"], sh2.V2_COLUMNS)
+        except AssertionError as exc:
+            rep.check(g, "v2 response template valid", False, str(exc))
+
+    # OSV/GHSA public reproducibility mini-benchmark (author labels; security domain).
+    osv_dir = data_dir / "osv_mini_benchmark"
+    if (osv_dir / "osv_advisory_mini_60.jsonl").exists():
+        import build_osv_mini_benchmark as bo
+        import evaluate_osv_mini_benchmark as eo
+        try:
+            ochk = bo.check_freeze(osv_dir)
+            rep.eq(g, "OSV mini-benchmark pairs", ochk["n_pairs"], 60)
+            rep.eq(g, "OSV mini-benchmark strata", ochk["strata"],
+                   {"operative": 20, "withdrawn": 20, "post_query": 10, "fixed_version": 10})
+            rep.eq(g, "OSV mini-benchmark gold YES/NO",
+                   (ochk["gold"].get("YES"), ochk["gold"].get("NO")), (20, 40))
+            fresh_osv = eo.evaluate(osv_dir)
+            oerr = eo.check(fresh_osv)
+            rep.check(g, "OSV mini-benchmark criteria match registered values", oerr == [],
+                      "; ".join(oerr) or "6 criteria")
+            saved = json.loads((osv_dir / eo.SUMMARY).read_text(encoding="utf-8"))
+            rep.check(g, "OSV mini-benchmark committed summary matches fresh evaluation",
+                      saved == fresh_osv, eo.SUMMARY)
+        except AssertionError as exc:
+            rep.check(g, "OSV mini-benchmark freeze valid", False, str(exc))
+    else:
+        rep.check(g, "OSV mini-benchmark present", False, f"missing {osv_dir}")
 
     # Committed graph exports / card must match fresh computation.
     mism = eag.check_current(exp_dir, preds_dir=outputs_dir if outputs_dir is not None else None)

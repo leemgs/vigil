@@ -147,6 +147,8 @@ def category(rel: str) -> str:
         return "repo-blind-annotation"
     if rel.startswith("experiments/plre_reexperiment/human_eval_packet_100/"):
         return "repo-human-eval-packet"
+    if rel.startswith("experiments/plre_reexperiment/human_eval_packet_v2/"):
+        return "repo-human-eval-packet"
     if rel.startswith("experiments/plre_reexperiment/scripts/"):
         return "repo-code"
     if rel.startswith("experiments/plre_reexperiment/tests/"):

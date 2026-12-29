@@ -1,0 +1,58 @@
+{
+ "benchmark": "VIGIL-OSV public reproducibility mini-benchmark (author labels; security-advisory domain)",
+ "purpose": "reproducibility reinforcement only; not an independent human evaluation and not external validity for the legal domain",
+ "license": "CC BY 4.0 (GitHub Advisory Database)",
+ "license_url": "https://spdx.org/licenses/CC-BY-4.0.html",
+ "license_statement": "GitHub Advisory Database LICENSE.md declares Attribution 4.0 International (CC BY 4.0).",
+ "attribution": "GitHub Advisory Database (GitHub, Inc.), licensed CC BY 4.0; copied from the OSV.dev per-ecosystem snapshots.",
+ "retrieved_at": "2026-12-29T06:12:00Z",
+ "selection_seed": 20261229,
+ "selection_rule": "GHSA-authored OSV records with exactly one affected entry and a non-empty version list from the PyPI, NuGet and RubyGems OSV snapshots; 20 operative YES / 20 withdrawn NO / 10 post-query NO / 10 fixed-version NO pairs sampled with random.seed(20261229); distinct advisory per pair; query_date = published + 30d (operative, fixed_version), withdrawn + 30d (withdrawn), published - 30d (post_query).",
+ "strata_quota": {
+  "operative": 20,
+  "withdrawn": 20,
+  "post_query": 10,
+  "fixed_version": 10
+ },
+ "n_pairs": 60,
+ "gold_counts": {
+  "YES": 20,
+  "NO": 40
+ },
+ "stratum_counts": {
+  "operative": 20,
+  "withdrawn": 20,
+  "post_query": 10,
+  "fixed_version": 10
+ },
+ "ecosystem_counts": {
+  "PyPI": 47,
+  "RubyGems": 7,
+  "NuGet": 6
+ },
+ "snapshots": {
+  "PyPI/all.zip": {
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip",
+   "sha256": "de5a2558069bffc297176433d811973a20b9b5b0a3922a76b6e5f8644439d85e",
+   "bytes": 39129721
+  },
+  "NuGet/all.zip": {
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/NuGet/all.zip",
+   "sha256": "dd79ae5586ca53542cab05bba6563cb6d9650b337a737f3e313dea232c2dba4c",
+   "bytes": 2948869
+  },
+  "RubyGems/all.zip": {
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/RubyGems/all.zip",
+   "sha256": "06d53ddbb212a5999abf465f53a48edb5b1bc6e139e5cb4361db3843ce91d112",
+   "bytes": 5491514
+  }
+ },
+ "frozen_jsonl": "osv_advisory_mini_60.jsonl",
+ "frozen_jsonl_sha256": "756e061b54345d1f32154139f7bb1f72233db8a34782509755ebe461c8b4733e",
+ "frozen_jsonl_bytes": 70581,
+ "label_source": "author-applied deterministic rule from the frozen public advisory fields; not independent expert labels",
+ "withdrawn_reason_counts": {
+  "duplicate": 17,
+  "withdrawn": 3
+ }
+}

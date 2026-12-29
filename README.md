@@ -205,7 +205,19 @@ support, not legal advice.
   `annotator_notes` empty on all 100 rows, 57/76 Medium rationales a short
   rule-of-thumb phrase. One rater only: no multi-annotator IAA; the return
   arrived ~26 min after the kit was sent and the annotator's legal expertise is
-  unverified. On the same 100 pairs the stored GPT-4o conditions score 0.84–0.94
+  unverified. A post hoc audit of its 29 disagreement rows
+  (`human_eval_packet_100/returns/human_100_disagreement_audit_29.csv`) finds
+  29/29 rationales describe an off-item fact pattern (1/29 names its own
+  authority, 32/71 agreeing rows; 26/29 rule-of-thumb phrasing, 32/71), so the
+  low κ is a low-engagement single-rater return, not evidence of boundary
+  ambiguity; the 50-pair and 100-pair returns agree on 38/50 shared items
+  (κ 0.449; 11 of 12 disagreements are 100-pair off-item rows). A v2 structured
+  rubric and QA auto-flag gate (`human_eval_packet_v2/`,
+  `scripts/score_human_100_v2.py`) are added for the pending collection.
+  A 60-pair public OSV/GitHub Advisory mini-benchmark (author labels; security
+  domain, `data/osv_mini_benchmark/`, Appendix R.2) reproduces the interval
+  criterion: the date filter clears 0/20 withdrawn records and the interval
+  gate 20/20. On the same 100 pairs the stored GPT-4o conditions score 0.84–0.94
   vs. gold (κ 0.664–0.865) and agree with this annotator on only 57–65 pairs
   (κ 0.094–0.236; exact McNemar p ≤ 0.066). The author-confirmed labels and
   single 50-pair blind check are not counted as independent multi-annotator
@@ -250,7 +262,9 @@ vigil/
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
 | [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
-| [experiments/plre_reexperiment/human_eval_packet_100/](experiments/plre_reexperiment/human_eval_packet_100/) | Frozen 100-pair blind adjudication packet: blank cases CSV/XLSX, empty response template and guidelines, plus `returns/` with the single non-author returned sheet and its score report (private key excluded) |
+| [experiments/plre_reexperiment/human_eval_packet_100/](experiments/plre_reexperiment/human_eval_packet_100/) | Frozen 100-pair blind adjudication packet: blank cases CSV/XLSX, empty response template and guidelines, plus `returns/` with the single non-author returned sheet, its score report and the 29-row disagreement audit (private key excluded) |
+| [experiments/plre_reexperiment/human_eval_packet_v2/](experiments/plre_reexperiment/human_eval_packet_v2/) | v2 structured response kit: `annotator_GUIDELINES_v2.md` (4-step procedure, structured columns, calibration examples, independence pledge, QA auto-flag gate), blank `vigil_100_response_template_v2.csv` and invitation text |
+| [experiments/plre_reexperiment/data/osv_mini_benchmark/](experiments/plre_reexperiment/data/osv_mini_benchmark/) | 60-pair public reproducibility mini-benchmark from OSV/GitHub Advisory records (CC BY 4.0; author labels; snapshot SHA-256, license notice and criterion summary) |
 | [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |

@@ -32,22 +32,23 @@ Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defend
 \subsection{Annotation and Availability}
 \label{sec:annotation}
 
-An automated pre-labeler assigns a triage score from a keyword matrix (Table~\ref{tab:prelabel}); three legal research specialists review a stratified sample of 400 cases under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$; Appendix~\ref{app:triage}).
-Dataset-level claims use only the 400 human-adjudicated cases (small appendix studies); VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (Appendix~\ref{app:availability}).
+An automated pre-labeler assigns a triage score from a keyword matrix (Table~\ref{tab:prelabel}); three legal research specialists review a stratified 400-case sample under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$; Appendix~\ref{app:triage}).
+Dataset-level claims use only the 400 human-adjudicated cases; VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (Appendix~\ref{app:availability}).
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
 
 Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, 2--4 passages per pair.
-The released subgraph covers only these 49 authorities: 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters (Appendix~\ref{app:availability}).
-Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$; Appendix~\ref{app:blind}); one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendix~\ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28 of 29 disagreements, 1 High-confidence; Table~\ref{tab:human100_score}), i.e.\ disagreement concentrates on ambiguous cases.
-The frozen prospective set (100 new pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint (Appendix~\ref{app:prospective}); the 600 gold spans are withheld (Appendix~\ref{app:edge}).
+The released subgraph has 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters (Appendix~\ref{app:availability}).
+Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$) and one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendices~\ref{app:blind}, \ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements, 1 High-confidence; Table~\ref{tab:human100_score}); a post hoc audit finds all 29 disagreement rationales off-item, not ambiguity.
+The frozen prospective set (100 pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint; the 600 gold spans are withheld (Appendices~\ref{app:prospective}, \ref{app:edge}).
 The 372-pair file and predictions were lost on a failed disk (Table~\ref{tab:plre}).
 
 \subsection{Verification Audit Matrix}
 \label{sec:audit_matrix}
 
-Table~\ref{tab:audit} separates verified from withheld evidence: the 100-pair set, predictions and 49-authority subgraph are re-derived by \texttt{reproduce\_vigil.py}; the extraction figures (0.80, 0.81) are not independently verifiable (spans, predictions, citator withheld; no IAA; Appendices~\ref{app:edge}, \ref{app:p2}).
+Table~\ref{tab:audit} lists verified vs.\ withheld evidence: the 100-pair set, predictions and 49-authority subgraph are re-derived by \texttt{reproduce\_vigil.py}; extraction figures (0.80, 0.81) are not independently verifiable (Appendices~\ref{app:edge}, \ref{app:p2}).
+A public OSV/GitHub Advisory security mini-benchmark (60 pairs, author labels) reproduces the criterion: date filter clears 0/20 withdrawn, gate 20/20 (Appendix~\ref{app:osv}).
 
 \begin{table}[t]
 \centering
@@ -67,6 +68,6 @@ Non-author labels (100-pair packet) & partial & one single-rater return, no IAA 
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Verification audit matrix. ``Verify'': can the evidence be re-derived from this anonymous release alone (the released rows are re-derived by \texttt{reproduce\_vigil.py}); ``not independently verifiable'' marks headline figures whose reference record is withheld or licensed (Appendices~\ref{app:edge}, \ref{app:p2}).}
+\caption{Verification audit matrix. ``Verify'': can the evidence be re-derived from this anonymous release alone (released rows: \texttt{reproduce\_vigil.py}); ``not independently verifiable'' marks headline figures whose reference record is withheld or licensed (Appendices~\ref{app:edge}, \ref{app:p2}).}
 \label{tab:audit}
 \end{table}
