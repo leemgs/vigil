@@ -15,6 +15,24 @@ e_v(t) = \min\big(&\{\tau \le t : \exists u,\ (u \to v, \tau) \in E_t^{\mathrm{c
 where $E_t^{\mathrm{close}}$ contains the \textsc{Overrules} and \textsc{Supersedes} edges.
 For $v \in \mathcal{V}_t := \{v : s_v \le t\}$, we call $v$ \emph{operative} at $t$ iff $s_v \le t < e_v(t)$, and \emph{closed} otherwise.
 The endpoint is relational: it is fixed by a later document, not by $v$'s own text or decision date.
+Table~\ref{tab:units} fixes the units used throughout: nodes are issue-scoped holdings, not whole cases, so one opinion can be closed for one issue and operative for another; citations the registry cannot resolve (``unrecognized'') are never treated as closing evidence; and the gate is \emph{historical} (state at the query date $t_q$) rather than prospective (state today), which is why post-query passages are excluded separately from closed ones.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Unit & Definition \\
+\midrule
+Node $v$ & issue-scoped holding in one authority \\
+Edge $u\to v$ & later treatment (typed, dated $\tau$) \\
+Closed at $t$ & active closing edge with $\tau\le t$ \\
+Dispute cluster & pairs sharing one litigation dispute \\
+Pair & product card $\times$ theory card (\plre{} item) \\
+\bottomrule
+\end{tabular}
+\caption{Units of analysis. Inference clusters by dispute; F1 is over pairs; closure is over holdings.}
+\label{tab:units}
+\end{table}
 
 \begin{observation}[Supersession is not a date]
 \label{obs:notadate}
@@ -49,31 +67,31 @@ Then, writing $\pi_t=\Pr(c_v(t)=1)$,
 &=\pi_t\mu_t+(1-\pi_t)\varphi_t.
 \end{aligned}
 \end{equation}
-Both rates are conditional on the reference state, not the predicted action. If both are zero, the gate is exact.
+Both rates are conditional on the reference state, not the predicted action. If both are zero, the gate is exact. The non-obvious content is the asymmetry: because closed holdings are the minority ($\pi_t$ small), even a modest false-closure rate $\varphi_t$ dominates total state error, so extraction effort should buy precision on closing edges before recall---the failure mode \S\ref{sec:experiments} confirms empirically.
 \end{proposition}
 
-These are state errors, not F1 bounds (Appendix~\ref{app:prop}). P2 span/action counts do not identify either state rate; the released dated passage comparison does ($4/20$ missed, $79/212$ false closures; Appendix~\ref{app:prop}).
+These are state errors, not F1 bounds. P2 span/action counts do not identify either state rate; the released dated passage comparison does ($4/20$ missed, $79/212$ false closures; supplementary material).
 
 \paragraph{Non-monotonic closure.}
 Eq.~\eqref{eq:end} makes closure absorbing.
 Since a closing edge is supplied by a decision $u$ that can itself be closed, call the edge \emph{active at $t$} iff $\tau \le t$ and $u$ is not closed at $t$, and define \emph{grounded} validity $\sigma_t(v)$ in decreasing decision-date order: closed iff an active closing edge enters $v$, weakened iff an active weakening edge does, open otherwise.
-On a fixed strict date order, recursion is well founded. Nodes model issue-scoped holdings; the graph rule is a stipulated reinstatement semantics, not an automatic rule of law. Actual restoration requires jurisdiction- and issue-specific verification.
+On a fixed strict date order, recursion is well founded. Nodes model issue-scoped holdings; this stipulated reinstatement semantics is not an automatic rule of law, and actual restoration requires jurisdiction- and issue-specific verification.
 
 \begin{observation}[Supersession can itself be superseded]
 \label{obs:nonmonotone}
 Under this graph semantics, an active closing edge into $u$ reopens $v$ closed only by $u$ ($w \to u \to v$: $v$ is closed on $[\tau_1,\tau_2)$, operative after $\tau_2$).
 Validity is a sequence of intervals; Eq.~\eqref{eq:end} is its depth-1 fragment.
-The registry has 0 reinstatement chains at the 26 query dates (depth 1; 0 of 1,274 query-state rows, Appendix~\ref{app:algebra}), so this is analytic; its only empirical support is a 32-scenario simulation (Table~\ref{tab:reinst_theory}).
+The registry has 0 reinstatement chains at the 26 query dates (depth 1; 0 of 1,274 query-state rows), so this is analytic; its only empirical support is a 32-scenario simulation (supplementary material).
 \end{observation}
 
 \begin{proposition}[Depth-1 fragment and reinstatement error]
 \label{prop:depth}
 If no closing-edge source is closed at $t$, grounded binary closure equals Eq.~\eqref{eq:end}.
-For a common date-ordered candidate DAG, let $C_t(v)$ include all candidate incoming edges of $v$ and recursively of their sources (including absent edges). If each edge has error probability at most $\epsilon_e$, the grounded closure error is at most $\min(1,\sum_{e\in C_t(v)}\epsilon_e)$ (Appendix~\ref{app:algebra}).
+For a common date-ordered candidate DAG, let $C_t(v)$ include all candidate incoming edges of $v$ and recursively of their sources (including absent edges). If each edge has error probability at most $\epsilon_e$, the grounded closure error is at most $\min(1,\sum_{e\in C_t(v)}\epsilon_e)$ (supplementary material).
 \end{proposition}
 
 \begin{proposition}[Reinstatement boundary]
 \label{prop:reinst}
 Grounded validity differs from the depth-1 interval closure on $v$ iff there is a two-edge closing chain $w\to u\to v$ with both edge dates $\le t$ whose root $w$ is not closed at $t$ and no other active closing edge enters $v$; otherwise grounded and interval closure agree on $v$.
-When each closed instance has a unique closer, assuming a subset $S$ of closing sources closed reinstates $r(S)=r_0+\sum_{u\in S}|D(u)|$ instances (additive, monotone; verified on all 32 scenarios; Appendix~\ref{app:reinsttheory}).
+When each closed instance has a unique closer, assuming a subset $S$ of closing sources closed reinstates $r(S)=r_0+\sum_{u\in S}|D(u)|$ instances (additive, monotone; verified on all 32 scenarios; supplementary material).
 \end{proposition}

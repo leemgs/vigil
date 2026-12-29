@@ -1,5 +1,6 @@
 \begin{abstract}
-We formalize Product--Litigation Risk Entailment (\plre): whether product attributes entail a legal-risk theory under query-date-valid authority, and report a negative-result oracle-status audit.
+Supersession is relational, not a date: whether an authority is still valid is fixed by later opinions, so no document-local filter can implement closure.
+We formalize Product--Litigation Risk Entailment (\plre)---whether product attributes entail a legal-risk theory under query-date-valid authority---and report a negative-result oracle-status audit: even with oracle closure status, prompt-matched removal detects no large gain, and an extracted-status gate underperforms no gate.
 Validity is non-monotonic.
 A date filter removes no closed passage; the oracle gate clears 21/21 released-closed (20/20 dated); the full Eq.~(3) gate excludes 32/243 (21 closed $+$ 11 post-query; 31/243 dated).
 \sysname{} extracts treatment edges (micro-F1 0.80/0.81 on 600 gold spans/400-edge citator; withheld/unverifiable) and gates retrieval.
