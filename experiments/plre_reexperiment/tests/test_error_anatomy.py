@@ -1,7 +1,7 @@
 """Guards the error-anatomy numbers quoted in the paper (Appendix I).
 
 Every value is derived offline from the confirmed 100-pair file and the
-published predictions.  If a prediction or pair file changes, these tests fail
+stored predictions.  If a prediction or pair file changes, these tests fail
 instead of leaving the text stale.
 """
 from __future__ import annotations

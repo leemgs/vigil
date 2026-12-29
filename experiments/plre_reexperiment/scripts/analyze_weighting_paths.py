@@ -3,7 +3,7 @@
 
 Every number is a function of the confirmed 100-pair file
 (data/plre_test_100.confirmed.jsonl), the released retrieval scores and
-validity statuses, and the published predictions under outputs/.  No API call
+validity statuses, and the stored predictions under outputs/.  No API call
 and no new legal judgement are made.
 
 The paper's Table 4 (372-pair pre-loss pipeline) leaves one effect unexplained:
@@ -292,7 +292,7 @@ def render_md(sim: dict, entries: list[dict], anat: dict, proxy: list[dict], rea
     add = L.append
     add("# Weighting operator, stale-citation entry paths, and the weighting effect")
     add("")
-    add("Offline computation from `data/plre_test_100.confirmed.jsonl` (released retrieval scores and validity statuses) and the published predictions under `outputs/` (25 full runs). No API call and no new legal judgement. `w(.)` is the schedule of Eq. (1): open 1.0, cautionary 0.75, narrowed 0.50; closed authorities are excluded by the interval indicator. The 372-pair pipeline of Table 4 is not recomputed; this file bounds each candidate path with the surviving evidence.")
+    add("Offline computation from `data/plre_test_100.confirmed.jsonl` (released retrieval scores and validity statuses) and the stored predictions under `outputs/` (25 full runs). No API call and no new legal judgement. `w(.)` is the schedule of Eq. (1): open 1.0, cautionary 0.75, narrowed 0.50; closed authorities are excluded by the interval indicator. The 372-pair pipeline of Table 4 is not recomputed; this file bounds each candidate path with the surviving evidence.")
     add("")
     add("## 1. Eq. (1) on the released candidate lists (100 pairs, 243 passages)")
     add("")

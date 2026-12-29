@@ -2,7 +2,7 @@
 
 The hash test runs on the committed rule file (bare-clone safe); the
 integration tests run only when the stored predictions under outputs/ are
-present (they are local and travel in the anonymous supplementary zip).
+present (they are the authors' internal stored outputs, not included in the supplementary archive).
 """
 from __future__ import annotations
 

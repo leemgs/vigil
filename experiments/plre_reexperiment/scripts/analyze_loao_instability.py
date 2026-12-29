@@ -2,7 +2,7 @@
 """Decompose the leave-one-archetype-out (LOAO) condition-selection instability (offline).
 
 Every number is a function of the confirmed 100-pair file
-(data/plre_test_100.confirmed.jsonl) and the published predictions under
+(data/plre_test_100.confirmed.jsonl) and the stored predictions under
 outputs/.  No API call and no new legal judgement are made.
 
 Appendix K.8 reports that the LOAO transfer of condition selection drops on
@@ -156,7 +156,7 @@ def render_md(res: dict) -> str:
     add = L.append
     add("# Decomposing the LOAO condition-selection instability")
     add("")
-    add("Offline computation from `data/plre_test_100.confirmed.jsonl` and the published predictions under `outputs/`. No API call and no new legal judgement. For each replication the condition with the highest micro-F1 on four archetypes is deployed on the fifth; `margin` is the micro-F1 lead over the runner-up on the 80 training pairs, `pairs` = margin x 80. `loss` = held-out F1 of the all-data choice minus that of the transferred choice. All numbers are 100 pairs (five archetypes of 20) except GPT-OSS-20B (39 pairs, four archetypes: 3 / 3 / 13 / 20).")
+    add("Offline computation from `data/plre_test_100.confirmed.jsonl` and the stored predictions under `outputs/`. No API call and no new legal judgement. For each replication the condition with the highest micro-F1 on four archetypes is deployed on the fifth; `margin` is the micro-F1 lead over the runner-up on the 80 training pairs, `pairs` = margin x 80. `loss` = held-out F1 of the all-data choice minus that of the transferred choice. All numbers are 100 pairs (five archetypes of 20) except GPT-OSS-20B (39 pairs, four archetypes: 3 / 3 / 13 / 20).")
     add("")
     for sid in CONTRAST:
         if sid not in by:

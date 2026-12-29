@@ -1,8 +1,7 @@
 """Guards the dispute-clustered inference and MDE/power numbers (App. K.14).
 
 Unit tests use a synthetic two-dispute example; the integration tests run only
-when the stored predictions under outputs/ are present (they are local and
-travel in the anonymous supplementary zip).
+when the stored predictions under outputs/ are present (they are the authors' internal stored outputs, not included in the supplementary archive).
 """
 from __future__ import annotations
 

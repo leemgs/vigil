@@ -2,7 +2,7 @@
 
 Unit tests use a two-pair synthetic example; the integration test runs only when
 the stored predictions and the CourtListener verification under outputs/ are
-present (they are local and travel in the anonymous supplementary zip).
+present (they are the authors' internal stored outputs, not included in the supplementary archive).
 """
 from __future__ import annotations
 

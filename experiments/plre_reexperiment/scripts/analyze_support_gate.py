@@ -15,7 +15,7 @@ closed), the answer is returned as NO (insufficient evidence).  An empty
 citation set is left unchanged (one gold-YES pair is answered YES without
 citations by GPT-4o).
 
-The rule is evaluated post hoc on the 66 published prediction runs (61 full
+The rule is evaluated post hoc on the 66 stored prediction runs (61 full
 100-pair runs and 5 partial runs): GPT-4o seeds 0--1, Gemini 3.5
 Flash-Lite seeds 0--1, Qwen2.5-7B-Instruct seeds 0--4, Mistral-7B-Instruct-v0.3
 seeds 0--4, GPT-OSS-20B (39 pairs), GPT-OSS-120B (64 pairs) and Qwen 3.8-27B

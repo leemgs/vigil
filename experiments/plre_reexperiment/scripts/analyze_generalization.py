@@ -2,7 +2,7 @@
 """Generalization and sensitivity analyses of the 100-pair controlled re-run (offline).
 
 Every number is recomputed from the confirmed 100-pair file
-(data/plre_test_100.confirmed.jsonl) and the published predictions under
+(data/plre_test_100.confirmed.jsonl) and the stored predictions under
 outputs/ (GPT-4o seeds 0--1, the prompt-matched gate runs, and the cross-model
 runs).  No API call and no new legal judgement are made.
 
@@ -653,7 +653,7 @@ def render_md(perf: list[dict], loao: list[dict], loao_sel: list[dict], comp: di
     lines: list[str] = []
     lines.append("# Generalization and sensitivity of the 100-pair controlled re-run\n")
     lines.append(
-        "Offline computation from `data/plre_test_100.confirmed.jsonl` and the published predictions "
+        "Offline computation from `data/plre_test_100.confirmed.jsonl` and the stored predictions "
         "under `outputs/` (GPT-4o seeds 0--1, the prompt-matched gate runs, and the cross-model runs). "
         "No API call and no new legal judgement. The single-call harness fits no parameters on the pairs, "
         "so there is no trained classifier whose held-out-archetype error could be measured; the "

@@ -21,7 +21,8 @@ Outputs (committed under data/ and the experiment root):
   data/archetype_summary.csv             5 archetypes with pair/passage composition
   DATA_AND_GRAPH_CARD.md                 anonymous data & authority-graph card
 
-With --preds-dir outputs (the supplement-only stored predictions, 66 runs) it
+With --preds-dir outputs (the authors' internal stored predictions, 66 runs;
+not included in the supplementary archive) it
 also writes the derived citation-level evidence metrics:
   outputs/authority_evidence_summary.csv
   outputs/authority_evidence_summary.md

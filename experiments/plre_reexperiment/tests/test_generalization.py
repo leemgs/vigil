@@ -2,7 +2,7 @@
 Limitations and §5.4.
 
 Every value is recomputed offline from the confirmed 100-pair file and the
-published predictions: per-archetype P/R/F1, the leave-one-archetype-out
+stored predictions: per-archetype P/R/F1, the leave-one-archetype-out
 (LOAO) ranges of the pooled contrasts and of the condition-selection transfer,
 the dispute composition (27 disputes), the top-3 defendant sensitivity
 (Google 23, Meta Platforms 11, Anthropic 10 = 44 pairs), the dispute-level

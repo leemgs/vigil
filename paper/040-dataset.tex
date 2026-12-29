@@ -48,7 +48,7 @@ The frozen prospective set (100 pairs, 28 disputes, 30 new authorities; proposed
 \subsection{Verification Audit Matrix}
 \label{sec:audit_matrix}
 
-Table~\ref{tab:audit} lists verified vs.\ withheld evidence: the 100-pair set, predictions and 49-authority subgraph are re-derived by \texttt{reproduce\_vigil.py}; extraction figures (0.80, 0.81) are not independently verifiable.
+Table~\ref{tab:audit} lists verified vs.\ withheld evidence: the archive releases the 100-pair set and labels, 49-authority subgraph, frozen prospective set, and evaluation scripts (data/graph checks verified by \texttt{reproduce\_vigil.py}); per-run prediction files are not included, so prediction-dependent numbers are reported in supplementary tables, not re-derived from stored predictions; extraction figures (0.80, 0.81) are not independently verifiable.
 A public OSV/GitHub Advisory mini-benchmark (60 pairs) checks implementation only: date filter clears 0/20 withdrawn, gate 20/20 (supplementary material).
 
 \begin{table}[t]
@@ -60,7 +60,8 @@ A public OSV/GitHub Advisory mini-benchmark (60 pairs) checks implementation onl
 \toprule
 Evidence (headline) & Verify & Limit \\
 \midrule
-100-pair set, labels, predictions, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); frozen prospective set & yes & released; re-derived by \texttt{reproduce\_vigil.py} \\
+100-pair set, labels, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); prospective set; scripts & yes & in archive; data/graph checks by \texttt{reproduce\_vigil.py} \\
+Per-run model prediction files & no & not in archive; numbers in supplementary tables only \\
 600 gold spans (0.80): aggregate summary & no & spans, per-span predictions, label record withheld $\Rightarrow$ not independently verifiable \\
 P2 citator (0.81): counts 129/156, 129/162, 7/156 & partial & counts and Wilson intervals released; citator content, crosswalk withheld (licence) \\
 Global graph (1{,}812/4{,}760); VIGIL-Dataset (1{,}247 dockets) & no & withheld to publication; only the 49-authority subgraph is released \\
@@ -69,6 +70,6 @@ Non-author labels (100-pair packet) & partial & one single-rater return, no IAA 
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Verification audit matrix. ``Verify'': can the evidence be re-derived from this anonymous release alone (\texttt{reproduce\_vigil.py})?}
+\caption{Verification audit matrix. ``Verify'': can the evidence be checked from this anonymous release alone?}
 \label{tab:audit}
 \end{table}

@@ -4,7 +4,7 @@
 Every number is a function of the confirmed 100-pair file
 (data/plre_test_100.confirmed.jsonl), the released passage metadata, the
 CourtListener audit (outputs/courtlistener_audit.json, for the citing-opinion
-count where it exists) and the published predictions under outputs/.  No API
+count where it exists) and the stored predictions under outputs/.  No API
 call and no new legal judgement are made.  The 1,812-node / 4,760-edge
 treatment graph is not part of this release, so graph-level citation density
 cannot be computed; the available complexity proxies are used instead.
@@ -300,7 +300,7 @@ def render_md(res: dict) -> str:
     add = L.append
     add("# Is the top-3 defendant concentration of the label shift a difficulty effect?")
     add("")
-    add("Offline computation from `data/plre_test_100.confirmed.jsonl`, the released passage metadata, `outputs/courtlistener_audit.json` (citing-opinion count where it exists) and the published predictions under `outputs/`. No API call and no new legal judgement. The 1,812-node / 4,760-edge treatment graph is not part of this release, so graph-level citation density cannot be computed; the available complexity proxies are used instead. Defendant is the caption-derived proxy of Appendix K.8 (44 top-3 pairs: Google 23, Meta Platforms 11, Anthropic 10). Label shift = `vigil_full` vs `gate_only` on identical passages over 4 replications (GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1); b = Full YES / gate only NO, c = Full NO / gate only YES.")
+    add("Offline computation from `data/plre_test_100.confirmed.jsonl`, the released passage metadata, `outputs/courtlistener_audit.json` (citing-opinion count where it exists) and the stored predictions under `outputs/`. No API call and no new legal judgement. The 1,812-node / 4,760-edge treatment graph is not part of this release, so graph-level citation density cannot be computed; the available complexity proxies are used instead. Defendant is the caption-derived proxy of Appendix K.8 (44 top-3 pairs: Google 23, Meta Platforms 11, Anthropic 10). Label shift = `vigil_full` vs `gate_only` on identical passages over 4 replications (GPT-4o seeds 0--1, Gemini 3.5 Flash-Lite seeds 0--1); b = Full YES / gate only NO, c = Full NO / gate only YES.")
     add("")
     add("## 1. Covariate balance: top-3 defendant pairs (44) vs the rest (56)")
     add("")

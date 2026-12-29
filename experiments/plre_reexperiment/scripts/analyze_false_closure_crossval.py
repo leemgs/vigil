@@ -8,8 +8,8 @@ Review question (What to verify next): *why* does the extracted-status layer
 most errors, and do the error-injected phase-boundary numbers of Appendix E and
 the measured open-weight extracted-status run agree?
 
-This script uses only committed data and stored outputs already in the
-repository / supplementary archive.  No model call, no new annotation, no paid
+This script uses only committed data and the authors' internal stored
+outputs (outputs/, git-ignored, not included in the supplementary archive).  No model call, no new annotation, no paid
 API, no fabricated number.
 
 Inputs (committed)
@@ -19,7 +19,7 @@ Inputs (committed)
   data/authority_validity_intervals.csv       (premature-closure flag per authority)
   data/p2_citator_summary_stats.csv           (Protocol P2 aggregate rates, citator withheld)
 
-Inputs (supplementary archive, outputs/, git-ignored)
+Inputs (authors' internal stored outputs, outputs/, git-ignored, not in the supplementary archive)
   outputs/extracted_status/extracted_status_instances.csv  (243 instances + trigger_edge)
   outputs/extracted_status/extracted_edges.csv             (251 predicted negative edges)
   outputs/extracted_status/edge_extractions.jsonl          (1,170 raw Stage A records)

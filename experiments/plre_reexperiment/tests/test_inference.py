@@ -1,7 +1,7 @@
 """Guards the paired-inference numbers quoted in the abstract, §5.4 and Appendix K.6.
 
 Every value is recomputed offline from the confirmed 100-pair file and the
-published predictions.  The tests pin the mechanism asymmetry: removal under
+stored predictions.  The tests pin the mechanism asymmetry: removal under
 the matched prompt has no correction surplus (pooled 3 corrected vs 6 broken,
 p = 0.51), the prompt-confounded gate-only contrast corrects 16 vs 3
 (p = 0.004), and label display shifts GPT-4o toward YES (16 vs 3, p = 0.004;

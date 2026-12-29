@@ -2,7 +2,7 @@
 Section 3.4, Section 5.2 and Appendix N.
 
 Every value is recomputed offline from the confirmed 100-pair file and the
-published predictions under outputs/.
+stored predictions under outputs/.
 """
 from __future__ import annotations
 

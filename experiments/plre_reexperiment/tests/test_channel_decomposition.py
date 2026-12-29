@@ -2,7 +2,7 @@
 Appendix N.
 
 Every value is recomputed offline from the confirmed 100-pair file and the
-published predictions (GPT-4o, Gemini 3.5 Flash-Lite, Qwen2.5-7B-Instruct).
+stored predictions (GPT-4o, Gemini 3.5 Flash-Lite, Qwen2.5-7B-Instruct).
 Bootstrap CIs are not pinned here (they depend on the resample count); point
 estimates, discordant counts and exact McNemar p-values are.
 """

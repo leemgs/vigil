@@ -2,7 +2,7 @@
 """Error anatomy of the 100-pair controlled re-run (offline).
 
 Every number here is a function of the confirmed 100-pair file and the
-published prediction files (GPT-4o seeds 0--1, the prompt-matched gate runs,
+stored prediction files (GPT-4o seeds 0--1, the prompt-matched gate runs,
 and the cross-model runs).  No API call and no new legal judgement are made.
 
 Sections
@@ -273,7 +273,7 @@ def render(data: list[dict], runs: list[dict], closed: dict, label: list[dict], 
     lines: list[str] = []
     lines.append("# Error anatomy of the 100-pair controlled re-run\n")
     lines.append(
-        "Offline analysis of `data/plre_test_100.confirmed.jsonl` and the published predictions "
+        "Offline analysis of `data/plre_test_100.confirmed.jsonl` and the stored predictions "
         "under `outputs/` (GPT-4o, the prompt-matched gate runs, and the cross-model runs). "
         "No API call and no new legal judgement: every count is a function of the confirmed labels, "
         "the passage metadata, and the prediction files. This is multi-model cross-validation, "

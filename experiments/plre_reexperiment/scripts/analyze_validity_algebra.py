@@ -12,7 +12,7 @@ registry and audits it against the released 100-pair passage statuses.
 Everything is a function of two committed files:
   * data/authorities_2020_2025.csv  (49 authorities, status, treatment notes)
   * data/plre_test_100.confirmed.jsonl  (100 pairs, 243 passage instances)
-plus, for the consequence check only, the published prediction files under
+plus, for the consequence check only, the stored prediction files under
 outputs/ (66 runs: 61 full and 5 partial).  No API call and no new legal judgement are made.
 
 Treatment edges are transcribed only where the registry's own treatment_note
@@ -32,7 +32,7 @@ Sections
      closure.  Two boundary findings are reported: (a) premature closures
      (closing edge dated after t_q) and (b) post-query documents (s_v > t_q)
      that the interval indicator 1[s_v <= t_q < e_v] would also exclude.
-  4. Consequence check on the released predictions for the affected pair(s).
+  4. Consequence check on the stored predictions for the affected pair(s).
 
 Usage
   python scripts/analyze_validity_algebra.py \
@@ -159,7 +159,7 @@ def closure_depth(registry: dict[str, dict], closing: list[dict]) -> dict[str, i
 
 
 def load_all_runs(preds_dir: Path) -> list[dict]:
-    """All published prediction files (66 runs: 61 full and 5 partial), including the open-weight and
+    """All stored prediction files (66 runs: 61 full and 5 partial), including the open-weight and
     matched subdirectories."""
     runs = aea.load_runs(preds_dir, preds_dir / "crossmodel")
     out = [{"model": r["model"], "seed": r["seed"], "cond": r["cond"],
@@ -487,7 +487,7 @@ def render_md(res: dict) -> str:
     g = res["graph"]
     add("# Non-monotonic validity algebra: grounded closure on the dated treatment graph")
     add("")
-    add("Offline computation from `data/authorities_2020_2025.csv` (49 authorities and their treatment notes) and `data/plre_test_100.confirmed.jsonl` (100 pairs, 243 passage instances), with a consequence check on the 66 published prediction runs (61 full, 5 partial). No API call and no new legal judgement. Treatment edges are transcribed only where the registry note names the source decision; the quoted note fragment travels with each edge.")
+    add("Offline computation from `data/authorities_2020_2025.csv` (49 authorities and their treatment notes) and `data/plre_test_100.confirmed.jsonl` (100 pairs, 243 passage instances), with a consequence check on the 66 stored prediction runs (61 full, 5 partial). No API call and no new legal judgement. Treatment edges are transcribed only where the registry note names the source decision; the quoted note fragment travels with each edge.")
     add("")
     add("## 1. Registry treatment subgraph")
     add("")
@@ -522,7 +522,7 @@ def render_md(res: dict) -> str:
         add(f"  - {x['pair_id']} t_q={x['query_date']} `{x['doc_id']}` decided {x['decision_date']} ({x['released']})")
     add(f"- Combined, an ex-ante interval gate would exclude {res['n_closed_instances'] + len(res['post_query'])} of {res['n_instances']} passage instances (21 closed + 11 post-query), versus 21 in the released gate.")
     add("")
-    add("## 4. Consequence check on the published predictions")
+    add("## 4. Consequence check on the stored predictions")
     add("")
     if not res["consequences"]:
         add("(no prediction directory supplied)")

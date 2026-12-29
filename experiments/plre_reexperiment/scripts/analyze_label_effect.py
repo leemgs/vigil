@@ -8,7 +8,7 @@ prompt, which explains the label vocabulary for ``vigil_full``.  Comparing the
 two therefore isolates what prompt-level validity labels do to the decision,
 separately from what removing closed authorities does.
 
-This script computes, from the published predictions and the confirmed pair
+This script computes, from the stored predictions and the confirmed pair
 file only (no API calls):
 
   * the paired confusion between ``vigil_full`` and ``gate_only``,
@@ -231,7 +231,7 @@ def render_md(r: dict[str, Any], data_rows: list[dict]) -> str:
         "Offline analysis of `outputs/preds_*_seed%d.jsonl` on the 100-pair confirmed set "
         "(`data/plre_test_100.confirmed.jsonl`): %d pairs, %d YES / %d NO. No API call, "
         "no new judgement about legal substance; every count below is a function of the "
-        "published predictions, the pair file, and the labels in it.\n"
+        "stored predictions, the pair file, and the labels in it.\n"
         % (r["seed"], r["n"], r["n_pos"], r["n_neg"])
     )
     w(

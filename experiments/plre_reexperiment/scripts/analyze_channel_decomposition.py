@@ -177,7 +177,7 @@ def render_md(res: dict) -> str:
     add = L.append
     add("# Exact three-channel decomposition of the validity intervention")
     add("")
-    add("Offline computation from the confirmed 100-pair set and the published predictions (GPT-4o seed 0; Gemini 3.5 Flash-Lite seeds 0--1; Qwen2.5-7B-Instruct seeds 0--4; Mistral-7B-Instruct-v0.3 seeds 0--4; GPT-4o seed 1 matched on 20 distractor pairs). No API call. For any statistic phi the identity `phi(Full) - phi(no gate) = [phi(matched) - phi(no gate)] + [phi(gate only) - phi(matched)] + [phi(Full) - phi(gate only)]` holds exactly; the three terms are the removal, announcement and label-display channels. Each channel is a paired contrast on the same pairs (exact McNemar on discordant labels, conditional OR with Clopper-Pearson CI, paired-bootstrap 95% CI for dF1).")
+    add("Offline computation from the confirmed 100-pair set and the stored predictions (GPT-4o seed 0; Gemini 3.5 Flash-Lite seeds 0--1; Qwen2.5-7B-Instruct seeds 0--4; Mistral-7B-Instruct-v0.3 seeds 0--4; GPT-4o seed 1 matched on 20 distractor pairs). No API call. For any statistic phi the identity `phi(Full) - phi(no gate) = [phi(matched) - phi(no gate)] + [phi(gate only) - phi(matched)] + [phi(Full) - phi(gate only)]` holds exactly; the three terms are the removal, announcement and label-display channels. Each channel is a paired contrast on the same pairs (exact McNemar on discordant labels, conditional OR with Clopper-Pearson CI, paired-bootstrap 95% CI for dF1).")
     add("")
     add("## 1. Condition F1 per stratum")
     add("")

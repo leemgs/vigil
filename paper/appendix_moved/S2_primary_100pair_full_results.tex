@@ -75,7 +75,7 @@ The two seeds together are 1{,}601 calls and 645{,}984 tokens, about USD 2.24 at
 The prompt-matched and cross-model runs add 1{,}137 calls and 441{,}636 tokens (Appendix~\ref{app:matched}--\ref{app:crossmodel}): 120 GPT-4o calls (100 at seed 0 and 20 distractor pairs at seed 1; 37{,}280 tokens, about USD 0.11 list price), 800 Gemini 3.5 Flash-Lite calls (297{,}278 tokens), 78 GPT-OSS-20B calls (39{,}650 tokens), 64 GPT-OSS-120B calls (35{,}454 tokens), and 75 Qwen 3.8-27B calls (31{,}974 tokens).
 The open-weights and Gemini calls were on free-tier quotas; the daily request limit stopped GPT-OSS-120B and Qwen 3.8-27B after one condition.
 
-The predictions of both runs, the per-seed reports, and the across-seed summary are published with the harness so that every number below can be re-derived without API access.
+The predictions of both runs, the per-seed reports, and the across-seed summary are the authors' internal stored outputs and are not included in the supplementary archive (which provides the data, labels and harness scripts); the numbers below are therefore reported in the appendix tables, not re-derived from stored predictions in the archive.
 
 \begin{table*}[t]
 \centering
@@ -187,14 +187,14 @@ open only & 40 & 6 & 0.150 & 3 & 0.075 \\
 
 \paragraph{Is the penalty one archetype?}
 It is not: \sysname{} Full is below gate only in four of the five product archetypes at both seeds and equal in the fifth, where every condition reaches F1 1.000 (at seed 0, deployment/product liability 0.667 vs.\ 0.750, output reproduction 0.769 vs.\ 1.000, privacy/publicity 0.857 vs.\ 0.923, training-data ingestion 0.800 vs.\ 0.857).
-Each archetype holds 20 pairs with six positives, so these cells support the ordering across archetypes, not the size of any one gap; \texttt{outputs/label\_effect\_seed*.md} carries the table for both seeds.
+Each archetype holds 20 pairs with six positives, so these cells support the ordering across archetypes, not the size of any one gap; the authors' internal stored summary \texttt{outputs/label\_effect\_seed*.md} (not in the supplementary archive) carries the table for both seeds.
 The paired false-positive decomposition is in Table~\ref{tab:label_anatomy}: Gemini 3.5 Flash-Lite shows 1 and 6 label-induced false positives against 7 and 9 for GPT-4o, and its strata gaps are small and sign-changing.
 
 \subsection{What the primary benchmark can attribute: date reach and input matching}
 \label{app:mechanism}
 
 The primary 100-pair controlled benchmark differs across conditions in two ways at once: which passages are shown (gate only and \sysname{} Full drop closed passages; the date filter drops post-query passages) and what the system prompt says (every condition has its own).
-We audit both from the published predictions and the pair file alone (\texttt{outputs/mechanism\_seed*.md}); no API call and no new model output is involved.
+We audit both from the stored predictions and the pair file alone (\texttt{outputs/mechanism\_seed*.md}); no API call and no new model output is involved.
 
 \paragraph{Can a date filter reach a closed authority?}
 Table~\ref{tab:date_reach} crosstabulates validity status with whether the decision date is on or before the pair's query date $t_q$.
@@ -292,7 +292,7 @@ One repeated identical call therefore flips about 1 of 100 pairs per seed, which
 \texttt{gate\_only} and \texttt{gate\_only\_matched} (Table~\ref{tab:controlled}) drop exactly the same closed passages and differ only in the system prompt: gate only uses the gate-only prompt of \S\ref{sec:controlled} (``Overruled or superseded authorities have already been removed from the passages''), while the matched condition uses the no-gate prompt verbatim (\texttt{SYSTEM\_PLRE\_UNGATED}).
 Comparing the matched condition with \texttt{vigil\_no\_gate} isolates the effect of removing closed passages from the prompt wording; comparing it with gate only isolates the prompt wording at fixed passages.
 
-Table~\ref{tab:matched} gives the paired counts from the published predictions (\texttt{outputs/matched\_gate/}, analyzed offline by \texttt{analyze\_matched\_gate.py}).
+Table~\ref{tab:matched} gives the paired counts from the stored predictions (\texttt{outputs/matched\_gate/}, analyzed offline by \texttt{analyze\_matched\_gate.py}).
 At seed 0 the matched condition changes two decisions against no gate: it corrects \texttt{plre\_00017} and breaks \texttt{plre\_00023} (exact McNemar $p=0.50$; F1 0.853 vs.\ 0.857, paired bootstrap 95\% CI of the difference $[-0.049,+0.035]$), and on the 80 non-distractor pairs, where prompt and passages are both identical, the two conditions agree 80/80.
 On the 20 pairs with a removed closed passage the matched condition changes two decisions.
 Gate only, by contrast, changes five decisions against no gate at seed 0, and three of them (\texttt{plre\_00034}, \texttt{plre\_00070}, \texttt{plre\_00094}) lie on identical-input pairs, so those corrections cannot come from removing a passage.
@@ -332,7 +332,7 @@ This is multi-model cross-validation, not independent human adjudication.
 We repeated four conditions with the same prompts, temperature 0.2 and seed argument on three other model families through their public APIs: Gemini 3.5 Flash-Lite (Google; seeds 0 and 1, all 100 pairs, four conditions), GPT-OSS-20B (OpenAI open weights, Groq; a 39-pair subset consisting of the 20 distractor pairs plus the first 19 non-distractor pairs, matched and no-gate conditions), GPT-OSS-120B (Groq; \texttt{vigil\_full} on the first 64 pairs) and Qwen 3.8-27B (Alibaba, Groq; \texttt{vigil\_full} on the first 75 pairs).
 The model identifiers recorded in the prediction files (\texttt{provider}, \texttt{model}) are \texttt{gemini-3.5-flash-lite} (Google), \texttt{openai/gpt-oss-20b} and \texttt{openai/gpt-oss-120b} (Groq), and \texttt{qwen/qwen3.8-27b} (Groq); the endpoints record no snapshot or version suffix, and these runs are dated 2026-12-18.
 The last two stopped at the provider's 100-request-per-day limit, so only one seed-0 condition was obtained for them.
-Predictions are under \texttt{outputs/crossmodel/} (\texttt{run\_crossmodel.py}); \texttt{analyze\_crossmodel.py} reproduces Tables~\ref{tab:crossmodel}--\ref{tab:crossmodel_agreement} offline.
+The cross-model predictions are internal stored outputs under \texttt{outputs/crossmodel/} and are not included in the supplementary archive (\texttt{run\_crossmodel.py} is provided); \texttt{analyze\_crossmodel.py} computed Tables~\ref{tab:crossmodel}--\ref{tab:crossmodel_agreement} offline from those stored predictions.
 The local open-weight five-seed runs of Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 are reported separately in Appendix~\ref{app:openweight}.
 
 Table~\ref{tab:crossmodel} gives the condition scores.
@@ -423,7 +423,7 @@ No gate & GPT-4o -- GPT-OSS-20B & 39 & 0.872 & 0.734 \\
 \subsection{Error anatomy of the primary 100-pair controlled benchmark}
 \label{app:anatomy}
 
-The error anatomy is computed offline from the confirmed pair file and the published predictions (\texttt{scripts/analyze\_error\_anatomy.py}; \texttt{outputs/error\_anatomy.md}); no API call and no new legal judgement are involved.
+The error anatomy is computed offline from the confirmed pair file and the stored predictions (\texttt{scripts/analyze\_error\_anatomy.py}; \texttt{outputs/error\_anatomy.md}); no API call and no new legal judgement are involved.
 Table~\ref{tab:closed_anatomy} locates the 21 closed passages: they occupy 20 pairs, all of them stale-authority distractors (19 pairs with one closed passage and one with two), from 9 distinct \texttt{doc\_id}s that reduce to five distinct decisions (\textit{Oracle}, Fed.\ Cir., 10 passages across the two \texttt{doc\_id}s; \textit{Andersen}, 4; \textit{Gonzalez}, 9th Cir., 3; \textit{Raw Story}, 2; \textit{Fox News}, 2).
 A closed passage is ranked first in all 20 pairs (20 of 21 passages).
 All 21 were decided on or before the query date and none after it; the 11 post-query passages of the set are all open and sit in 11 pairs.
@@ -610,7 +610,7 @@ That is the difference between changing retrieval and annotating a prompt, and i
 \subsection{Paired inference, effect sizes, and per-archetype errors}
 \label{app:inference}
 
-\texttt{analyze\_inference.py} recomputes, offline from the confirmed pair file and the published predictions, the exact McNemar tests, conditional odds ratios (Clopper--Pearson 95\% CI), paired-bootstrap CIs, and per-archetype confusion counts behind the mechanism asymmetry of Corollary~\ref{cor:asymmetry} (\path{outputs/inference_summary.md} and \path{outputs/inference_summary.csv}).
+\texttt{analyze\_inference.py} recomputes, offline from the confirmed pair file and the stored predictions, the exact McNemar tests, conditional odds ratios (Clopper--Pearson 95\% CI), paired-bootstrap CIs, and per-archetype confusion counts behind the mechanism asymmetry of Corollary~\ref{cor:asymmetry} (\path{outputs/inference_summary.md} and \path{outputs/inference_summary.csv}).
 Table~\ref{tab:inference} pools independent model--seed replications: the exact test is the two-sided binomial test on the pooled discordant counts, and the bootstrap resamples pairs within each replication (10{,}000 draws).
 Under the matched prompt, removal corrects 3 decisions and breaks 6 across the four replications (GPT-4o seed 0, Gemini 3.5 Flash-Lite seeds 0--1, GPT-OSS-20B; 339 pairs; McNemar $p=0.51$; $\Delta$F1 $-0.015$ $[-0.043,+0.009]$), bounding any benefit below the announced-prompt contrast (three 100-pair replications: GPT-4o seed 0 $+$ Gemini seeds 0--1, 300 pairs; $b/c=3/16$, 16 corrections against 3 breaks, exact McNemar $p=0.004$; $\Delta$F1 $+0.052$ $[+0.015,+0.091]$).
 Label display on identical passages shifts GPT-4o toward YES (16 against 3, $p=0.004$; $\Delta$YES $+6.5$ points $[+2.5,+11.0]$; $\Delta$F1 $-0.108$ $[-0.164,-0.057]$) and does not replicate on Gemini 3.5 Flash-Lite (9 against 8, $p=1.0$; $\Delta$YES $+0.5$ points $[-3.5,+4.5]$).
@@ -666,12 +666,12 @@ training-data ingestion & 20 (6) & 7 (8) & 0.800/0.800 & 0.857/0.923 & 1/0 & 2/2
 
 Across the five archetypes, GPT-4o label-induced false positives appear in four of five (all but model-weight release, where every condition reaches F1 1.000), 7 at seed 0 and 9 at seed 1; Gemini 3.5 Flash-Lite shows 1 at seed 0 (training-data only) and 6 at seed 1 (all five archetypes, Table~\ref{tab:archetype_errors}).
 Matched removal changes only two pairs at GPT-4o seed 0: it corrects one training-data pair and breaks one output-reproduction pair, the same sign pattern that Gemini seeds 0--1 show in those two archetypes, with no archetype showing a correction surplus.
-The 25 full runs of the primary 100-pair controlled benchmark (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} and \texttt{outputs/inference\_summary.csv}: recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
+The 25 full runs of the primary 100-pair controlled benchmark (13 GPT-4o, 8 Gemini, 2 GPT-OSS-20B, 1 GPT-OSS-120B, 1 Qwen 3.8-27B; 2{,}317 pair-decisions) are listed in Table~\ref{tab:run_anatomy} (and in the authors' internal stored summary \texttt{outputs/inference\_summary.csv}, not in the supplementary archive): recall 0.750--1.000 (21 of 25 at or above 0.867), precision 0.632--1.000, and 8 stale citations of 2{,}597.
 
 \subsection{Generalization and sensitivity: leave-one-archetype-out, disputes, and defendants}
 \label{app:generalization}
 
-\texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the published predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
+\texttt{analyze\_generalization.py} recomputes, offline from the confirmed pair file and the stored predictions (\path{outputs/generalization_summary.md} and \path{outputs/generalization_summary.csv}), the per-archetype performance of every condition, two leave-one-archetype-out (LOAO) checks, and the dispute-blocked and top-3 defendant sensitivity of the contrasts of Table~\ref{tab:inference}.
 The single-call harness fits no parameters on the pairs, so no held-out archetype carries a trained classifier's error: the LOAO checks ask whether a pooled contrast survives leaving out any one archetype, and whether the only archetype-dependent choice the harness makes---which condition to deploy---transfers from four archetypes to the fifth.
 Everything here is measured on the primary 100-pair controlled benchmark only; the pre-loss 372-pair pipeline of Table~\ref{tab:plre} (not evidence; excluded from primary claims) cannot be re-split.
 
@@ -1034,7 +1034,7 @@ At 20\% discordance a 3/5/8/10/15-point accuracy difference needs about 1{,}800/
 The analytic discordant count $m_{\mathrm{req}}$ (exact unconditional power of the two-sided exact McNemar test, no simulation) is 359 at $e=0.15$ (3 points at 20\%), 130 at $e=0.25$, 49 at $e=0.40$ and 15 at $e=0.75$; the conditional and unconditional pair-level powers agree closely, while the cluster test needs the same $N$ or one grid step more.
 The current design ($N=100$, $m=20$) is therefore powered for effects of about 15 points or more, consistent with the design-level MDE of 9--18 points (Table~\ref{tab:mde_design}); detecting a 5-point accuracy difference would require about seven times the present benchmark, and a 3-point difference about 18 times.
 No equivalence margin was pre-registered (the TOST of Table~\ref{tab:tost} is post hoc and descriptive), and no study at these sample sizes is scheduled: a pre-registered equivalence study at 400--700 pairs (5-point effect) or 1{,}800--2{,}700 pairs (3-point effect; Table~\ref{tab:power_curve}) would require new collection and annotation.
-\path{outputs/power_curve_summary.md} also tabulates the full power curve along $N\in\{100,\dots,3{,}000\}$.
+The authors' internal stored summary \path{outputs/power_curve_summary.md} (not in the supplementary archive) also tabulates the full power curve along $N\in\{100,\dots,3{,}000\}$; the reported values are in Table~\ref{tab:power_curve}.
 
 \begin{table}[t]
 \centering
@@ -1142,7 +1142,7 @@ Prompt only, fixed passages (GPT-4o s0) & $-0.043$ $[-0.112,+0.012]$ & $-0.071$ 
 \subsection{Weighting operator, stale-citation entry paths, and the weighting effect}
 \label{app:weighting}
 
-\texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the published predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the controlled benchmark enter.
+\texttt{analyze\_weighting\_paths.py} recomputes offline from the confirmed pair file (with its released retrieval scores and validity statuses) and the 25 full runs of the stored predictions (\path{outputs/weighting_paths_summary.md} and \path{.csv}) what Eq.~\eqref{eq:gate} reaches on the 100 pairs and how the stale citations of the controlled benchmark enter.
 The pre-loss 372-pair run behind Table~\ref{tab:ablation} (not evidence) has no surviving per-instance predictions, so its 4.1\%$\to$7.8\% change under removed weighting cannot be recomputed; the file bounds each candidate path with the surviving evidence.
 The numeric schedule $w(\cdot)$ of Eq.~\eqref{eq:gate} was tuned inside the pre-loss agentic loop (the 372-pair pipeline of Table~\ref{tab:ablation}, not evidence); the single-call 100-pair harness of \S\ref{sec:controlled} does not run that loop and represents validity by prompt-level status labels instead, so the primary benchmark does not test the numeric weighting.
 
@@ -1256,7 +1256,7 @@ Path & Reach in the release & Can removing $w(\cdot)$ move it? \\
 \subsection{Decomposing the Gemini seed-1 LOAO selection instability}
 \label{app:loao_decomp}
 
-\texttt{analyze\_loao\_instability.py} recomputes offline from the confirmed pair file and the published predictions (\path{outputs/loao_instability_summary.md} and \path{.csv}) the selection margin and transfer loss of every leave-one-archetype-out fold in every replication, and the per-archetype confusion and pair-level flips behind it.
+\texttt{analyze\_loao\_instability.py} recomputes offline from the confirmed pair file and the stored predictions (\path{outputs/loao_instability_summary.md} and \path{.csv}) the selection margin and transfer loss of every leave-one-archetype-out fold in every replication, and the per-archetype confusion and pair-level flips behind it.
 Table~\ref{tab:loao_decomp} summarises the folds by replication; Table~\ref{tab:loao_gemini_folds}, Table~\ref{tab:loao_conf} and Table~\ref{tab:loao_flips} give the Gemini 3.5 Flash-Lite seed-1 detail.
 
 \paragraph{One-pair selection switches.}
@@ -1363,7 +1363,7 @@ plre\_00017 & training-data ingestion & NO & YES & NO & gate only \\
 \subsection{Is the top-3 defendant concentration a difficulty effect?}
 \label{app:defendant}
 
-\texttt{analyze\_defendant\_complexity.py} recomputes offline from the confirmed pair file, the released passage metadata, \texttt{outputs/courtlistener\_audit.json} (citing-opinion count where it exists) and the published predictions (\path{outputs/defendant_complexity_summary.md} and \path{.csv}) whether the concentration of the label shift in the 44 top-3 defendant pairs (Google 23, Meta Platforms 11, Anthropic 10) is explained by case complexity or citation density.
+\texttt{analyze\_defendant\_complexity.py} recomputes offline from the confirmed pair file, the released passage metadata, \texttt{outputs/courtlistener\_audit.json} (citing-opinion count where it exists) and the stored predictions (\path{outputs/defendant_complexity_summary.md} and \path{.csv}) whether the concentration of the label shift in the 44 top-3 defendant pairs (Google 23, Meta Platforms 11, Anthropic 10) is explained by case complexity or citation density.
 The 1{,}812-node / 4{,}760-edge treatment graph is not part of this release, so graph-level citation density cannot be computed; the available complexity proxies are used instead, and the CourtListener citing count is the only external density measure.
 
 \paragraph{The top-3 pairs differ in composition.}
@@ -1485,7 +1485,7 @@ training-data ingestion & 10 & 1.000 & 1.000 & 3/0/0/7 \\
 
 The released open-weight runner (\path{scripts/run_openweight_eval.py} with the Kaggle notebook \path{notebooks/plre_openweight_5seed_kaggle.ipynb}) was executed on a Kaggle GPU (Tesla T4, 4-bit NF4 quantization, Internet on) with \texttt{Qwen/Qwen2.5-7B-Instruct} on the same confirmed 100-pair file, the same four core conditions, temperature 0.2 and seeds 0--4.
 That is 4 conditions $\times$ 5 seeds $\times$ 100 pairs $= 2{,}000$ single calls and no paid API.
-Predictions are under \path{outputs/openweight/qwen2.5-7b-instruct/} and \path{scripts/analyze_openweight_multiseed.py} reproduces Tables~\ref{tab:openweight_scores}--\ref{tab:openweight_contrast} offline.
+The predictions are internal stored outputs under \path{outputs/openweight/qwen2.5-7b-instruct/} and are not included in the supplementary archive; \path{scripts/analyze_openweight_multiseed.py} computed Tables~\ref{tab:openweight_scores}--\ref{tab:openweight_contrast} offline from those stored predictions.
 The four-bit quantization lowers absolute scores relative to a full-precision run, so we read condition differences here, not the level.
 This is an open-weight replication, not independent human adjudication.
 
@@ -1551,7 +1551,7 @@ A smaller quantized model is thus a noisier voter, not a different verdict on th
 \subsection{Second open-weight five-seed check: Mistral-7B-Instruct-v0.3}
 \label{app:openweight_mistral}
 
-The same released runner (\path{scripts/run_openweight_eval.py}, 4-bit NF4 on a Kaggle Tesla T4, temperature 0.2, same 100 pairs, four conditions, seeds 0--4) was repeated with a second open-weight model family, \path{mistralai/Mistral-7B-Instruct-v0.3} (Apache-2.0, ungated; 2{,}000 single calls, no paid API; predictions under \path{outputs/openweight/mistral-7b-instruct-v0.3/}).
+The same released runner (\path{scripts/run_openweight_eval.py}, 4-bit NF4 on a Kaggle Tesla T4, temperature 0.2, same 100 pairs, four conditions, seeds 0--4) was repeated with a second open-weight model family, \path{mistralai/Mistral-7B-Instruct-v0.3} (Apache-2.0, ungated; 2{,}000 single calls, no paid API; predictions stored internally under \path{outputs/openweight/mistral-7b-instruct-v0.3/}, not included in the supplementary archive).
 The model is weaker than Qwen2.5-7B on this task (condition F1 0.55--0.62) but reproduces the channel pattern in the opposite direction for the prompt channels: removal is positive, the announced gate-only prompt hurts, and the label display helps by moving decisions toward NO.
 
 \begin{table}[t]
@@ -1618,7 +1618,7 @@ Stage A re-extracts treatment relations for all $\binom{49}{2}-6=1{,}170$ ordere
 The primary model is the open-weight \texttt{Qwen2.5-7B-Instruct} (4-bit NF4, free Kaggle T4$\times$2; greedy decoding for extraction; $T{=}0.2$, top-$p{=}0.9$, seeds 0--1 for the classifier); \texttt{Mistral-7B-Instruct-v0.3} (same setting) is the replication; these are the models and decoding of the stored open-weight oracle runs (Appendices~\ref{app:openweight}--\ref{app:openweight_mistral}).
 The paid GPT-4o/Gemini protocol (through OpenRouter) was blocked at authentication (HTTP 401 before any inference; zero spend) and was not executed; the executed open-weight protocol keeps the extraction prompt, masking, derivation rules and hypotheses unchanged. Every result here is \emph{open-weight (non-commercial)}, not GPT-4o and not Gemini.
 The frozen status rule maps \textsc{reverses}/\textsc{vacates}/\textsc{supersedes}/\textsc{not\_followed} to a closing edge, \textsc{narrows} to a narrowing edge and \textsc{distinguishes} to a cautionary edge; the edge date is \texttt{action\_date} when it is a valid date and the source decision date otherwise; a decided target at $t_q$ is closed if any closing edge has date $\le t_q$, else narrowed if any narrowing edge does, else cautionary if any cautionary edge does, else open (an undecided target is open).
-Per-edge records (1{,}170), derived statuses (\path{data/plre_test_100.extracted_status.jsonl}), predictions and summaries are in the supplement (\path{outputs/extracted_status/}); no paid API call was made (spend \$0.00; 920{,}271 input and 110{,}930 output tokens; 15{,}533 s of free T4$\times$2 time).
+The derived statuses are released in the supplement (\path{data/plre_test_100.extracted_status.jsonl}); the per-edge records (1{,}170), predictions and summaries are internal stored outputs (\path{outputs/extracted_status/}) and are not included in the supplementary archive; no paid API call was made (spend \$0.00; 920{,}271 input and 110{,}930 output tokens; 15{,}533 s of free T4$\times$2 time).
 
 \paragraph{Stage A: extraction-layer fidelity (H3, descriptive).}
 Qwen2.5-7B produced 251 predicted negative-treatment edges (11 parse failures, 0.94\%, stored as \textsc{none}; relations: 193 \textsc{narrows}, 24 \textsc{vacates}, 24 \textsc{distinguishes}, 8 \textsc{reverses}, 2 \textsc{supersedes}, 0 \textsc{not\_followed}).

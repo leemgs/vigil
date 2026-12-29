@@ -2,7 +2,7 @@
 Appendix K.9 and Limitations ("Unexplained weighting effect").
 
 Every value is recomputed offline from the confirmed 100-pair file (released
-retrieval scores and validity statuses) and the published predictions under
+retrieval scores and validity statuses) and the stored predictions under
 outputs/.
 """
 from __future__ import annotations

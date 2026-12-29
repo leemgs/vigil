@@ -1,8 +1,8 @@
 """Guards the retrospective cross-validation of the frozen support gate (App. N).
 
 The unit tests use synthetic counts; the integration test runs only when the
-stored predictions under outputs/ are present (they are local and travel in
-the anonymous supplementary zip).
+stored predictions under outputs/ are present (they are the authors' internal stored outputs, not included in
+the supplementary archive).
 """
 from __future__ import annotations
 

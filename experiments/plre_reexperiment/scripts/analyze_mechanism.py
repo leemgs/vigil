@@ -18,7 +18,7 @@ not answered by the aggregate table alone:
      and seed as ``vigil_no_gate``.
 
 Everything here is a function of the confirmed 100-pair file and the
-published prediction files: no API call and no new model output.
+stored prediction files: no API call and no new model output.
 
 Usage:
   python scripts/analyze_mechanism.py \
@@ -211,7 +211,7 @@ def render_markdown(seed: int, reach: dict[str, Any], res: dict[str, Any]) -> st
     lines.append(
         "Offline analysis of `outputs/preds_*_seed{seed}.jsonl` on the 100-pair confirmed set "
         "(`data/plre_test_100.confirmed.jsonl`). No API call and no new model output: every "
-        "count below is a function of the published predictions, the pair file, and the labels "
+        "count below is a function of the stored predictions, the pair file, and the labels "
         "in it.\n".replace("{seed}", str(seed))
     )
     lines.append("## 1. Validity status and decision date relative to query_date\n")

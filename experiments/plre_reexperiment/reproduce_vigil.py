@@ -3,9 +3,11 @@
 
 Two deterministic, offline modes (no network, no model call):
 
-  --mode full   Requires the stored predictions under outputs/ (they travel in
-                the anonymous supplementary archive). Verifies every SHA-256 in
-                MANIFEST_SHA256.csv, checks the committed authority-graph
+  --mode full   Requires the authors' internal stored predictions under
+                outputs/ (not included in the supplementary archive, which
+                provides data, labels and scripts only; prediction-dependent
+                numbers are reported in the appendix tables). Verifies every
+                SHA-256 in MANIFEST_SHA256.csv, checks the committed authority-graph
                 exports and data card, recomputes the headline numbers directly
                 from the stored prediction files, and asserts that each matches
                 the value stated in the paper.
@@ -15,11 +17,13 @@ Two deterministic, offline modes (no network, no model call):
                 the check fails and prints the exact two offline generator
                 commands to run first; --generate-derived runs those two
                 scripts automatically before checking.
-  --mode bare   Works on a bare clone without outputs/. Verifies the committed
+  --mode bare   Works on a bare clone without outputs/; this is the mode for
+                the extracted supplementary archive. Verifies the committed
                 manifest entries, runs bare-clone-safe data/graph/unit checks,
-                and lists explicitly which output-backed tables require the
-                supplement archive (and that the lost 372-pair tables cannot be
-                reproduced from any archive).
+                and lists explicitly which output-backed tables depend on the
+                authors' internal stored outputs/ that are not in the archive
+                (and that the lost 372-pair tables cannot be reproduced from
+                any archive).
 
 Usage (from experiments/plre_reexperiment/ or from the extracted supplement):
   python reproduce_vigil.py --mode full
@@ -61,8 +65,8 @@ EXP = HERE
 MISSING = object()
 
 # Deterministic summaries that are generated (not committed in git) by two offline
-# scripts. A fresh extraction of the anonymous supplement from before these two
-# scripts existed carries the stored predictions but not these four files.
+# scripts. The authors' internal outputs/ tree from before these two scripts
+# existed carries the stored predictions but not these four files.
 DERIVED_OUTPUTS = (
     "baselines_primary_summary.csv",
     "baselines_primary_summary.md",
@@ -1719,7 +1723,8 @@ def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) 
 
 
 def print_bare_scope(rep: Report) -> None:
-    rep.info("output-backed tables that require the anonymous supplement archive (outputs/):")
+    rep.info("output-backed tables that depend on the authors' internal stored outputs/ "
+             "(not included in the supplementary archive; numbers in the appendix tables):")
     for name, files in OUTPUT_BACKED:
         print(f"        - {name}  [{files}]")
     rep.info("Table 4 (pre-loss 372-pair pipeline) is NOT in any archive: the file and "
@@ -1738,7 +1743,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     has_outputs = (outputs_dir / "preds_vigil_full_seed0.jsonl").exists()
     if mode == "full" and not has_outputs:
         print(f"ERROR: --mode full requires stored predictions under {outputs_dir}; "
-              "use --mode bare on a bare clone.", file=sys.stderr)
+              "use --mode bare on a bare clone or the extracted supplementary archive.", file=sys.stderr)
         return 2
     if generate_derived and mode != "full":
         print("ERROR: --generate-derived requires --mode full (with the stored predictions present).",

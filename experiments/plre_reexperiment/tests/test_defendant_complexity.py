@@ -2,7 +2,7 @@
 and Limitations ("Extractor quality, transfer, and raters").
 
 Every value is recomputed offline from the confirmed 100-pair file, the
-passage metadata, outputs/courtlistener_audit.json and the published
+passage metadata, outputs/courtlistener_audit.json and the stored
 predictions under outputs/.
 """
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Tests for the Appendix E <-> Appendix L.17 false-closure cross-validation.
 
 Instance-layer checks run on the committed data alone.  Edge-level, Stage B and
-evaluator checks run when the stored outputs/ (supplementary archive) are
+evaluator checks run when the authors' internal stored outputs/ (not in the supplementary archive) are
 present and skip otherwise.
 """
 from __future__ import annotations
@@ -73,7 +73,7 @@ def test_ci_helpers():
 def test_false_closure_taxonomy_when_outputs_present(res):
     tx = res["false_closure_taxonomy"]
     if not tx.get("available"):
-        pytest.skip("outputs/extracted_status not present (supplementary archive only)")
+        pytest.skip("outputs/extracted_status not present (internal stored outputs only, not in the supplementary archive)")
     assert tx["n_false_closures"] == 79
     by_id = {t["type_id"]: t for t in tx["types"]}
     assert [by_id[k]["n_instances"] for k in ("T1", "T2", "T3")] == [74, 3, 2]

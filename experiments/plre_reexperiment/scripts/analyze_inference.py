@@ -2,7 +2,7 @@
 """Paired inference, effect sizes, and per-archetype error decomposition (offline).
 
 Every number is recomputed from the confirmed 100-pair file
-(data/plre_test_100.confirmed.jsonl) and the published predictions under
+(data/plre_test_100.confirmed.jsonl) and the stored predictions under
 outputs/ (GPT-4o seeds 0--1, the prompt-matched gate runs, and the cross-model
 runs).  No API call and no new legal judgement are made.
 
