@@ -1,6 +1,6 @@
 # Supplementary-Material Promise Audit Table — For the IJCAI 2027 Submission
 
-Date: 2026-12-13, updated: 2026-12-14, 2026-12-16. This file is not included in the paper build.
+Date: 2026-12-13, updated: 2026-12-14, 2026-12-16, 2026-12-29. This file is not included in the paper build.
 
 **Background:** The manuscript initially promised datasets and guidelines to be provided with the submission, but the repository contained only the evaluation scripts.
 Following the authors' decision (2026-12-14), the **promises were scaled back.** Only what is verifiable now (the evaluation scripts) is stated in the present tense;
@@ -70,3 +70,15 @@ ANON_PATTERNS='<author name|id|affiliation keywords>' ./make_supplementary.sh -o
 - 2026-12-24 round 28 (Limitations policy): `paper/090-limitations.tex` rewritten to limitation statements with cross-references only (no new analysis/derivation/numbers in Limitations; analyses remain in Appendices Q, Q.1, W, X, Y and the main body); minor cross-ref/decimal/caption fixes in §1, §4, §5.2, Tables 3/40/89 and appendices J/X/Y; 67 pages, body ends p.8, Limitations pp.9–10, abstract 190 tokens; pytest 245/1 (107/139 bare); reproduce 387/387 full, 54/54 bare; aclpubcheck All Clear; MANIFEST regenerated (360 hashed + 9 absent); supplement zip 323 files, 0 scan hits.
 
 - 2026-12-24 round 29 (R5 FIXABLE-gap pass): paper text edits for 2.h revision-trace cleanup, 2.c appendix introductions, numerical/claim alignment (point-estimate p-values, prompt-only 1 fixed / 4 broken, Gemini "no significant net shift", oracle-upper-bound framing, denominators, Table 47 cluster CIs) and C4 BM25 documentation; supplementary scripts `analyze_external_baselines.py` (docstring) and `audit_release_package.py` (reading line) cleaned of revision phrasing and `outputs/release_package_audit.*` regenerated; manifest regenerated (360 hashed + 9 absent). Supplement zip 323 files, 0 text-scan hits; PDF 67 pages, body ends p.8, abstract 199 tokens; aclpubcheck All Clear; pytest 245 passed/1 skipped; reproduce full 387/387, bare 54/54.
+
+## IJCAI 2027 compliance pass (2026-12-29)
+
+Source-level strengthening in response to the IJCAI 2027 mock review (`reviews/vigil_ijcai2027_review.md`, paper #403). **No experiment data, CSV/JSON files, or `experiments/plre_reexperiment/MANIFEST_SHA256.csv` were modified.**
+
+- **Anonymity check (submission `.tex` files)**: `005-abstract.tex`, `010-introduction.tex`, `015-figure1.tex`, `020-problem.tex`, `030-method.tex`, `040-dataset.tex`, `050-experiments.tex`, `060-related.tex`, `070-discussion.tex`, `085-ethics.tex`, `090-limitations.tex`, `100-conclusion.tex`, `000-title.tex`, `ijcai_main.tex`, `main.tex`, `110-appendix.tex` and `110-appendix-slim.tex` contain **0** hits for `leemgs`, `Geunsik`, `Samsung`, `Sungkyunkwan`, `임근식` and any author name or affiliation. The author strings are `Anonymous IJCAI submission` (`000-title.tex`, `ijcai_main.tex`). Internal docs (`REVIEW_TODO.md`, `REVIEWER_ACCEPT_TODO.md`, `VENUE.md`, this file, `README.md`) do contain author identifiers and must NOT be placed in the supplementary ZIP.
+- **Slim appendix sync**: `python3 paper/make_slim_appendix.py --check` → exit 0 (PASS) after regenerating from the 2026-12-29 appendix edits.
+- **LaTeX build**: `pdflatex` is not installed in this environment, so `main.pdf` and `appendix_moved/appendix_moved.pdf` were **NOT rebuilt**; the IJCAI 7+2 Page Trim Checklist in `paper/VENUE.md` must be executed in a LaTeX environment.
+- **Anonymous supplementary ZIP**: `dist/supplementary_anonymous.zip` was **NOT rebuilt or validated** in this pass; the ≤50 MB size / 0-hit scan checks remain pending on a machine with the supplementary staging outputs.
+- **Open placeholders**: `paper/085-ethics.tex` contains `[AUTHOR TO FILL: ...]` placeholders for the exact AI tool names/versions and author verification steps (deliberately not invented).
+- **Data integrity**: this pass changes only `.tex` sources and docs; 0 CSV/JSON files and 0 changes to `MANIFEST_SHA256.csv`.
+- **IJCAI 2027 desk-reject checklist**: see `paper/VENUE.md` (7 body pp. + ≤2 reference pp. + ≤50 MB anonymous supplementary ZIP; abstract 2027-01-04 AoE, full paper 2027-01-11 AoE).

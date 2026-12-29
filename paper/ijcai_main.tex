@@ -1,4 +1,8 @@
 \documentclass{article}
+% IJCAI 2027 Main Track submission entry point (9-page ceiling: 7 body + 2 refs).
+% Do NOT \input 110-appendix-slim / appendix files here: the appendix and
+% supplementary archive are submitted separately (<=50 MB anonymous ZIP).
+% See VENUE.md for the IJCAI 7+2 Page Trim Checklist and anonymity checks.
 \pdfpagewidth=8.5in
 \pdfpageheight=11in
 \usepackage{ijcai27}
@@ -16,7 +20,8 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage[switch]{lineno}
-\linenumbers
+% Line numbers removed for the IJCAI 2027 submission build (the ijcai27.sty
+% template has no line numbers); confirm against the official 2027 author kit.
 \urlstyle{same}
 \usepackage{natbib}
 \usepackage{microtype}
@@ -47,8 +52,13 @@
 \newcommand{\plre}{PLRE\xspace}
 \newcommand{\refurl}[1]{\url{#1}}
 \pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+% Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=-1
+\fi
 \title{Supersession Is Not a Date: An Oracle-Status Audit of Validity-Interval Gating for Product--Litigation Risk Entailment}
-\author{Anonymous Submission}
+\author{Anonymous IJCAI submission}
 \begin{document}
 \maketitle
 \input{./005-abstract}

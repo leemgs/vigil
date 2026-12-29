@@ -8,15 +8,18 @@ We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipel
 
 The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372.
 LLM systems share GPT-4o settings; we report P/R/F1 and stale-citation rate (citations to a closed authority).
-Protocol summary (full text in the supplementary material): conditions, prompts, and the single pre-registered support-gate test (four criteria, one look, frozen prospective set) were fixed before the primary runs; the dispute (27 clusters) is the inference unit, with cluster-bootstrap 95\% CIs and dispute-level sign-flip tests, pair-level McNemar reported descriptively only; at 80\% power the design detects only 9--18-point F1 effects, so nulls are read as ``no detected large gain'', never as equivalence.
+Protocol summary (full text in the supplementary material): conditions, prompts, and the single pre-registered support-gate test (four criteria, one look, frozen prospective set) were fixed before the primary runs; the dispute (27 clusters) is the inference unit, with cluster-bootstrap 95\% CIs and dispute-level sign-flip tests, pair-level McNemar reported descriptively only; at 80\% power the design detects only 9--18-point F1 effects, so nulls are read as ``no large gain detected'' (underpowered for small effects), never as equivalence; TOST ($\pm5$/$\pm10$) is post hoc with unregistered margins and descriptive only (supplementary material).
 
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
 
 One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-08-06} (temperature 0.2, seeds 0--1) returns a label and citations.
-Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal (``announced prompt), matched uses the no-gate prompt with closed passages dropped (``matched prompt), and the post-hoc regeneration filter re-runs once if a cited passage is closed.
-Gate conditions remove released-registry closed passages (oracle-status reference); the full Eq.~\eqref{eq:gate} gate also excludes 11 post-query passages (32/243), and weighting is prompt-level labels, not $w(\cdot)$ (supplementary material).
-Contrasts use the dispute (27 clusters) as the primary unit; pooled over API replications, cluster 95\% CIs exclude zero for gate only $-$ no gate ($+0.052$; announced prompt), \sysname{} Full $-$ gate only ($-0.108$) and \sysname{} Full $-$ no gate ($-0.057$), with sign-flip $p=0.055/0.094/0.375$, while matched removal (four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, $p=0.688$). Powered only for large effects (80\%-power MDE 9--18 points), this gives ``no detected large gain, not equivalence; TOST ($\pm5$/$\pm10$) is descriptive (supplementary material).
+Conditions differ in passages and, for \sysname{} Full only, label display; B5 iterates three times; gate only announces removal (\emph{announced prompt}), matched uses the no-gate prompt with closed passages dropped (\emph{matched prompt}), and the post-hoc regeneration filter re-runs once if a cited passage is closed.
+All primary labels are single-author confirmed (100/100, 0 changed, 29 notes); the single non-author return (71/100, $\kappa=0.303$; High 23/24, $\kappa=0.913$; Medium 48/76, $\kappa=0.050$) is one rater, not multi-rater IAA or legal consensus.
+Gate conditions remove released-registry closed passages (the curated benchmark-specific status reference of \S\ref{sec:problem}, not a pure formal-supersession oracle); the full Eq.~\eqref{eq:gate} gate also excludes 11 post-query passages (32/243), and weighting is prompt-level labels, not $w(\cdot)$ (supplementary material).
+\footnote{Evaluation-script assistance: parts of the evaluation code for this section were written or restored with an AI coding assistant at the authors' direction; see Ethical Considerations (Use of AI).}
+
+Contrasts use the dispute (27 clusters) as the primary unit; pooled over API replications, cluster 95\% CIs exclude zero for gate only $-$ no gate ($+0.052$; announced prompt), \sysname{} Full $-$ gate only ($-0.108$) and \sysname{} Full $-$ no gate ($-0.057$), with sign-flip $p=0.055/0.094/0.375$, while matched removal (four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, $p=0.688$). Powered only for large effects (80\%-power MDE 9--18 points), this gives ``no large gain detected'' (underpowered for small effects), not equivalence; TOST ($\pm5$/$\pm10$) is post hoc with unregistered margins and descriptive only (supplementary material).
 
 \begin{table*}[t]
 \centering
@@ -37,7 +40,7 @@ B5 (three iterations) & 0.811 & 1.000 & \textbf{0.896} & 37 (30/7) & 1.41 & $+0.
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark (100 pairs; author-confirmed labels; seed 0; seeds 0--1 mean F1: gate only $0.902\pm0.007$, no gate $0.851\pm0.006$). Gate rows exclude the 21/243 released-registry closed instances (full Eq.~\eqref{eq:gate} gate: 32/243, identical decisions; one premature ex-post closure); the date filter removes only the 11 post-query instances; B5 is ungated. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive; primary inference is the pooled dispute-cluster analysis in the text). Paired $b/c$: gate only vs.\ matched 3/2 ($p=1.00$), gate only vs.\ no gate (pooled) 3/16, Full vs.\ gate only 16/3 (both $p=0.004$; supplementary material).}
+\caption{Primary controlled benchmark (100 pairs; single-author confirmed labels, 100/100, 0 changed, 29 notes; one non-author check 71/100, $\kappa=0.303$, no multi-rater IAA; seed 0; seeds 0--1 mean F1: gate only $0.902\pm0.007$, no gate $0.851\pm0.006$). Gate rows exclude the 21/243 released-registry closed instances from the curated benchmark-specific status layer (1 \textsc{Supersedes}, 4 \textsc{Reverses}, 2 \textsc{Vacates}, 2 \textsc{Not followed} edges; at least 5/21 closed instances rest on non-\textsc{Overrules}/\textsc{Supersedes} signals; not a pure formal-supersession oracle) (full Eq.~\eqref{eq:gate} gate: 32/243, identical decisions; one premature ex-post closure); the date filter removes only the 11 post-query instances; B5 is ungated. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive; primary inference is the pooled dispute-cluster analysis in the text). Paired $b/c$: gate only vs.\ matched 3/2 ($p=1.00$), gate only vs.\ no gate (pooled) 3/16, Full vs.\ gate only 16/3 (both $p=0.004$; supplementary material).}
 \label{tab:controlled}
 \end{table*}
 
@@ -56,7 +59,8 @@ No training-free external baseline exceeds F1 0.533 (date-window BM25); a LODO l
 On the 66 stored runs, the post hoc support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO: seed-0 \sysname{} Full $0.806\to0.841$ ($\Delta$F1 $+0.035$), mean $+0.038$ over 61 full runs; in-sample, and 3 wrong gold-YES abstentions erase it (supplementary material).
 
 \paragraph{Pre-registered prospective test: failed replication.}
-A pre-registered single look (Qwen2.5-7B-Instruct 4-bit; frozen 100-pair, 28-dispute set; proposed labels) misses all four criteria (mean $\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; sign-flip $p=0.875$; gold-YES abstention $25.60\%$ vs.\ ceiling $2\%$); all 81 flips cite only narrowed authorities (supplementary material).
+A pre-registered single look (Qwen2.5-7B-Instruct 4-bit; frozen 100-pair, 28-dispute set; proposed labels) fails all four acceptance criteria (mean $\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; sign-flip $p=0.875$; gold-YES abstention $25.60\%$ vs.\ ceiling $2\%$); all 81 flips cite only narrowed authorities.
+This failed pre-registered test is a transparent negative finding and the only confirmatory test of the gate (supplementary material).
 
 \subsection{End-to-End Path: Extracted Status and Error Injection}
 \label{sec:e2e}
@@ -64,13 +68,12 @@ A pre-registered single look (Qwen2.5-7B-Instruct 4-bit; frozen 100-pair, 28-dis
 \paragraph{Extracted-status end-to-end run (open-weight).}
 A pre-registered open-weight pipeline re-extracts treatment edges for 1{,}170 pairs from four non-oracle registry fields (Qwen2.5-7B-Instruct 4-bit, seeds 0--1, $n=200$; supplementary material).
 The extraction layer fails (Table~\ref{tab:e2e}a): status accuracy $84/243=0.346$ $[0.289,0.407]$; 16/21 oracle-closed stay closed; 251 negative edges are predicted against 12 gold edges.
+This Qwen2.5-7B 4-bit operating point is a concrete diagnostic finding about extraction brittleness (74/79 false closures come from one blanket Gonzalez v.\ Google vacatur; below), not an end-to-end test of a P2-quality extractor.
 A constrained-schema, confidence-gated re-run ($\tau{=}0.80$) lifts edge F1 only from 0.076 to 0.084 and accuracy to 0.457, missing its stop rule; no Stage B.
 End-to-end the matched extracted gate reaches F1 0.793 vs.\ 0.855 (dispute-cluster $\Delta$F1 $-0.0616$, 95\% CI $[-0.1077,-0.0230]$; Mistral-7B neutral), below no gate.
 
 \paragraph{False-closure anatomy.}
-One type dominates the 79 false closures: the ``declined to resolve passage of Gonzalez v.\ Google is predicted as 	extsc{vacates} against 13 authorities outside its gold scope (74/79 = 93.7\%; Table~
-ef{tab:e2e}c), accounting for all 8 decision regressions against the oracle matched gate (counterfactual F1 0.793$	o$0.862); none is a timing error.
-This blanket vacatur accounts for all 8 decision regressions against the oracle matched gate (counterfactual F1 0.793$\to$0.862).
+One type dominates the 79 false closures: the ``declined to resolve'' passage of Gonzalez v.\ Google is predicted as \textsc{vacates} against 13 authorities outside its gold scope (74/79 = 93.7\%; Table~\ref{tab:e2e}c), accounting for all 8 decision regressions against the oracle matched gate (counterfactual F1 0.793$\to$0.862); none is a timing error.
 Measured false-drop damage $\hat\delta=10/111=0.090$ is below the supplementary 0.238 (evaluator F1 0.723 at $\delta{=}.238$, 0.803 at $\hat\delta$), while the observed false-closure rate (29--36\%) exceeds the scenario $f=.045$; these have different denominators.
 
 \paragraph{Hypothetical status-error injection.}

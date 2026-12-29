@@ -59,6 +59,11 @@
 % Reference URL helper
 \newcommand{\refurl}[1]{\url{#1}}
 \pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+% Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=-1
+\fi
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% document %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

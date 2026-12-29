@@ -15,7 +15,7 @@
 \label{sec:temporal}
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
-Each node $v \in V$ denotes a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$.
+Each node $v \in V$ denotes an issue-scoped holding in a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$; the released registry is curated at the case/order level, so its status is a benchmark-level summary (\S\ref{sec:problem}).
 The endpoint $e_v(t)$ is computed from closing edges (Eq.~\eqref{eq:end}), not stored on $v$; material narrowing lowers treatment weight.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}
@@ -30,7 +30,9 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, ma
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material); neither is independently verifiable, and 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
+Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material).
+Both rows are summary metrics from non-public intermediate artifacts (spans, per-span predictions, annotator records, citator content and crosswalk are withheld), so neither is independently auditable without that release; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
+The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) illustrates extraction brittleness: it predicts 251 negative edges against 12 gold edges, reaches status accuracy 0.346, and 74/79 false closures follow from predicting one Gonzalez v.\ Google ``declined to resolve'' passage as \textsc{Vacates}; this is one diagnostic operating point, not a test of a P2-quality extractor.
 
 \begin{table}[t]
 \centering
@@ -47,7 +49,7 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
 \end{adjustbox}
 \par\vspace{1pt}
 {\footnotesize $^{\dagger}$95\% CI not recomputable: per-span predictions are withheld.}
-\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in the supplementary material). P2 95\% Wilson intervals: P [0.76, 0.88], R [0.73, 0.85].}
+\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in the supplementary material). Both rows are summary metrics from non-public intermediate artifacts and are not independently auditable without releasing the 600 spans (and per-span predictions) or the citator content and crosswalk; P2 95\% Wilson intervals: P [0.76, 0.88], R [0.73, 0.85].}
 \label{tab:treatment}
 \end{table}
 

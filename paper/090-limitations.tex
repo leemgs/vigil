@@ -5,15 +5,19 @@
 
 \paragraph{Negative result and power.}
 The primary result is negative: the prompt-matched control detects no large gate gain, the gate-only gain is not reproduced under the matched prompt (consistent with prompt framing plus decoding noise), and \sysname{} Full falls below no gate by the dispute-cluster interval but not by the sign-flip test (\S\ref{sec:controlled}).
-The design is powered only for large effects (80\%-power MDE 9--18 F1 points); with no pre-specified equivalence margin, TOST is descriptive, so the finding is ``no detected large gain'', not equivalence, and detecting a small effect would require a much larger benchmark.
+The design is powered only for large effects (80\%-power MDE 9--18 F1 points); with no pre-specified equivalence margin, the post hoc TOST (unregistered margins) is descriptive, so the finding is ``no large gain detected'' (underpowered for small effects), not equivalence, and detecting a small effect would require a much larger benchmark.
+
+\paragraph{Validity reference.}
+Gate conditions use a curated, benchmark-specific status layer, not a pure formal-supersession oracle; only 4/21 closed instances match Eq.~\eqref{eq:end}'s literal \textsc{Overrules}/\textsc{Supersedes} relation set, and at least 5/21 (23.8\%) rest on non-\textsc{Overrules}/\textsc{Supersedes} signals (3 on the cautionary \texttt{d\_gonzalez\_2023}, 2 on Raw Story's same-district conflict) (\S\ref{sec:problem}).
+The reference statuses are not an F1 upper bound; strict formal-closure reclassification with legal-expert review remains future work.
 
 \paragraph{Labels.}
-All primary labels were proposed and confirmed by one author, without independent adjudication.
-One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$), with agreement concentrated in High-confidence cases (23/24, $\kappa=0.913$) and near chance in Medium-confidence cases (48/76, $\kappa=0.050$); this single return gives no multi-annotator IAA and the rater's legal expertise is unverified, so pre-registered multi-expert adjudication remains necessary.
+All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), without independent adjudication; this single-author confirmation is not multi-rater legal consensus.
+Separately, one non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$), with agreement concentrated in High-confidence cases (23/24, $\kappa=0.913$) and near chance in Medium-confidence cases (48/76, $\kappa=0.050$); this single return gives no multi-annotator IAA and the rater's legal expertise is unverified, so pre-registered multi-expert adjudication remains necessary.
 Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions.
 
 \paragraph{Scope and recoverability.}
-Gate conditions use an oracle-status reference, not an F1 upper bound; extracted-status evidence is one open-weight operating point, and the post hoc support gate failed its pre-registered prospective test (proposed labels, single seed and model).
-The 372-pair file was lost on a failed disk and is non-evidence; gold spans and citator content are withheld, so extraction figures are not independently verifiable.
+Extraction figures (gold-span micro-F1 0.80, P2 citator 0.81) are summary metrics from non-public intermediate artifacts and are not independently auditable; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one blanket Gonzalez v.\ Google vacatur), a diagnostic finding about extraction brittleness rather than a validated end-to-end system, and the post hoc support gate failed all four criteria of its pre-registered prospective test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels, single seed and model).
+The 372-pair file was lost on a failed disk and is non-evidence; gold spans, per-span predictions, annotator records and citator content are withheld, so extraction figures are not independently verifiable.
 The corpus is U.S.-federal and skewed toward large defendants; transfer to other jurisdictions or regulatory corpora is untested and inadvisable without re-validation, and pre-training exposure to the underlying opinions cannot be ruled out.
 Full analyses are in the supplementary material.
