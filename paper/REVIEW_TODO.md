@@ -1,6 +1,8 @@
-# VIGIL — ACL Reviewer-Perspective Audit and Accept TODO
+# VIGIL — Reviewer-Perspective Audit and Accept TODO
 
 Date: 2026-10-18 · Target: `paper/` (main.tex, 8-page main text + appendices)
+
+> **2026-12-29 venue note:** the submission target is now **IJCAI 2027** (see `paper/VENUE.md`). This is a historical audit log; venue references below describe the earlier target and are kept for provenance only. The earlier venue-only style and checklist files have been removed.
 
 This document is not included in the paper build. Every number written here comes from the manuscript itself,
 or from values the authors already reported in earlier manuscripts in the repository history (`paper_old/088_appendix.tex`, `065_evaluation.tex`;
@@ -87,7 +89,7 @@ an API key. `plre_test_shells_372.jsonl` in the repository is an empty template,
 10. Run all of P1 (COLIEE slice, extractor-treatment variant) or narrow the scope.
 11. Candidate related work to add: time-aware RAG (TempRALM, etc.), legal citation treatment classification studies.
     Verify existence before adding.
-12. Report cost and compute (LLM call counts, tokens, GPU hours). This is an ARR Responsible NLP checklist item.
+12. Report cost and compute (LLM call counts, tokens, GPU hours). This is a Responsible NLP checklist item.
 
 ---
 
@@ -118,7 +120,7 @@ an API key. `plre_test_shells_372.jsonl` in the repository is an empty template,
 
 **Items fixed directly this time**
 - There was no definition of what the "cautionary" (0.75) value of `w(·)` refers to, because the edge classification has no cautionary relation. Restored the authors' earlier definition ("\textsc{Distinguishes}, or a weak negative treatment that does not close the interval") to §3.4.
-- Strengthened Ethics with ARR checklist items.
+- Strengthened Ethics with Responsible NLP checklist items.
   - That public records include party and counsel names and no other personal information is collected (previous manuscript sentence).
   - Use restriction to research and not automated legal decisions (previous manuscript sentence).
   - A paragraph on risks of misuse and over-reliance (new text, no result claims).
@@ -190,7 +192,7 @@ The added text is one sentence: "these methods also treat time as an attribute o
 - **Title change:** from "VIGIL: Validity-Gated Retrieval for Product–Litigation Risk Entailment" to **"VIGIL: Validity-Interval Gating of Legal Precedent for Product–Litigation Risk Entailment"**. There are two reasons.
   - It matches the abbreviation expansion in the text (Validity-Interval Gating in Litigation).
   - It puts the core mechanism (validity interval) and the target (legal precedent) in the title.
-- **Style files:** confirmed that `acl.sty` and `acl_natbib.bst` are byte-identical to the latest in the official repository (acl-org/acl-style-files).
+- **Style files:** the earlier venue's style files (since removed) were confirmed byte-identical to the official repository.
 - **main.tex header comment:** stated the venue as ACL 2027 (ARR).
 
 **Procedural TODOs (outside the manuscript)**
@@ -264,7 +266,7 @@ The manuscript had nothing to answer the ARR checklist's experiment items (model
 
 ## 14. ARR Responsible NLP Checklist response table (2026-10-23)
 
-Created `paper/ARR_CHECKLIST.md`. For each official question A1–E1, it organizes the answer (Yes/No), the evidence section, and an English reason draft to paste into the submission form.
+Created the Responsible NLP checklist file (since removed). For each official question A1–E1, it organizes the answer (Yes/No), the evidence section, and an English reason draft to paste into the submission form.
 - ARR desk-rejects submissions that systematically omit evidence or a reason. This table prevents that risk.
 - Five items with no evidence in the manuscript were left blank as `[AUTHORS: …]`: C1 total compute, B2 CAP·CONAN terms of use, D5 annotator characteristics, C4 package versions, C3 confidence intervals.
 - **Correction:** after adding Appendix A, the hyperparameter/model appendix letter changed from F to **G**. Fixed the "Appendix F" references in §9 and §13.
@@ -300,7 +302,7 @@ Restored the re-experiment toolkit from repository history to `experiments/plre_
   - Removed omission risk from the §5.1 metric list.
 - **W9:** deleted the agent-loop sentence from the abstract (164 → 150 words).
 - **Length:** the main text now ends in the left column of page 7, leaving about **1.5 pages** to the 8-page limit. The P0 controlled-experiment table and discussion fit comfortably.
-- **Re-check:** desk-reject factors, table width (0 at original size), references (52 = 52, Crossref results identical to the previous check) are all fine. Appendix letters (A–H) are unchanged, so the references in `ARR_CHECKLIST.md` remain valid.
+- **Re-check:** desk-reject factors, table width (0 at original size), references (52 = 52, Crossref results identical to the previous check) are all fine. Appendix letters (A–H) are unchanged, so the references in the (since removed) checklist remain valid.
 
 ---
 
@@ -349,7 +351,7 @@ Remaining TODO is the same as §3. P0 item 4 (Table 4 path decomposition) is the
 
 **Mandatory items remaining to prevent rejection (cannot do directly: require real data/API runs)**
 - The §3 P0 experiments are still not run (bootstrap CI, non-distractor subset, date-filter baseline, Table 4 path decomposition). There is about 1.5 pages of room in the main text for the results.
-- The 5 `[AUTHORS: …]` items in `ARR_CHECKLIST.md` must be filled in by the authors before writing the submission form.
+- The 5 `[AUTHORS: …]` items in the checklist (since removed) must be filled in by the authors before writing the submission form.
 - Creating numbers and putting them in was not done, for research-ethics reasons.
 
 ---
@@ -406,7 +408,7 @@ Build results:
 10. Write in one sentence the correspondence between the 6 controller actions (Search…Report) and the 4 agents.
 11. State where the appendix's "Mapping threshold 0.72 (bi-encoder)" is used, or delete it.
 12. Fill in total compute (API calls·tokens, GPU hours). This is ARR checklist C1.
-13. Fill in the 5 `[AUTHORS: …]` items in `ARR_CHECKLIST.md`.
+13. Fill in the 5 `[AUTHORS: …]` items in the checklist.
 
 ### Author confirmation needed (not decided arbitrarily)
 1. The actual stratification criterion of the PLRE split (archetype·year vs year·litigation type)
@@ -439,7 +441,7 @@ From the §21 audit table, the authors chose to "scale back promises", lowering 
 - **Changed to "upon publication":** dataset, label provenance, annotation guidelines, split files and seeds, defendant frequency table, SCOTUS testbed, P2 crosswalk. Edited 17 sentences in abstract, introduction, §4.1–4.2, Ethics, Limitations, and Appendices C·H (including deletions and corrections).
 - **Deleted:** the §3.1 sentence "the sensing pipeline is documented in supplementary material" (the document does not exist).
 - **Corrected:** in Appendix G changed "package versions pinned in the released code dependency file" to "requirements listed in the supplementary evaluation scripts' dependency file" (actually ranges `>=`, not pinned).
-- Aligned `ARR_CHECKLIST.md` (D1, C4, B4) and `SUPPLEMENTARY_CHECKLIST.md` to the same wording.
+- Aligned the checklist (D1, C4, B4) and `SUPPLEMENTARY_CHECKLIST.md` to the same wording.
 
 **Author check:** "upon publication" is also a promise. If any item will not be released, delete the corresponding sentence (especially the Ethics sentence on CC-BY-4.0 distribution and the dataset sentence in the abstract). The main text ends on page 7.
 
@@ -500,7 +502,7 @@ This fact was disclosed in the manuscript rather than hidden, and a new 100-pair
 2. Set `OPENAI_API_KEY` (or Azure) and run `./run_all.sh ../data/plre_test_100.jsonl`. This environment has no key, so it was not run.
 3. `pdflatex` is not available, so `main.pdf` could not be rebuilt. The manuscript ends on page 7 with about 1.3 pages of room, so the new §4.3 and paragraphs fit. After building, re-check Overfull, undefined references, and `??`.
 4. In the new §4.3, "49 cited authorities" equals the number of rows in `authorities_2020_2025.csv`. If you change the set, update this number and the abstract wording together.
-5. Reflected the loss and replacement in the C3 (statistics) and B6 (splits) notes of `ARR_CHECKLIST.md`. Put the same point in the reproducibility item of the submission form.
+5. Reflected the loss and replacement in the C3 (statistics) and B6 (splits) notes of the checklist (since removed). Put the same point in the reproducibility item of the submission form.
 
 **Expected verdict:** unchanged (Borderline / Weak Reject). Disclosing the loss helps honesty but increases the risk that reviewers see "the core numbers cannot be reproduced". Actually running the P0 experiments (CI, non-distractor, date filter, post-hoc filter) on the 100-pair set and adding them as a separate controlled-experiment table is the only recovery path.
 
@@ -536,7 +538,7 @@ However, since the labeler is the author and not an independent annotator, the p
 - `040-dataset.tex` §4.3: changed the label paragraph from proposed/unconfirmed wording to reviewed and confirmed (100/100, 29 note rows), and noted that the pre-review proposal file is also released for auditability.
 - `050-experiments.tex`: changed "author-proposed and awaiting confirmation" → "author-reviewed and confirmed (100/100), experiments not yet run", distinguishing the two precisely.
 - `090-limitations.tex`: "author-proposed rather than independently adjudicated" → "reviewed by their authors and confirmed (100/100) rather than independently adjudicated", with results reported as small, single-reviewer.
-- Updated the same wording in the C3·B6 reason drafts of `ARR_CHECKLIST.md`.
+- Updated the same wording in the C3·B6 reason drafts of the checklist (since removed).
 
 **Verification results:** `validate_plre_100.py` (both proposal and confirmed) OK, `pytest -q` 24 passed. The LLM experiment (`run_all.sh`) is still not run because there is no API key, and this change created no new numbers. `pdflatex` is also unavailable, so `main.pdf` was not rebuilt (earlier commits also updated only .tex).
 
@@ -604,7 +606,7 @@ Model `openai/gpt-4o-2024-08-06`, temperature 0.2, seed 0, one call per pair for
 
 ## 27. Ground-truth verification and cleanup of 5 ARR checklist items (2026-12-16)
 
-At the user's request, re-checked B2·B4·C1·C4·D5 of `paper/ARR_CHECKLIST.md` against repository artifacts and official sources.
+At the user's request, re-checked B2·B4·C1·C4·D5 of the checklist (since removed) against repository artifacts and official sources.
 
 ### Factual errors corrected
 - **C1 call count 901 → 801.** Summed per-call usage from `experiments/plre_reexperiment/outputs/preds_*_seed0.jsonl`: 4 inference conditions 100 each + `posthoc_filter` 100 + 1 regeneration + B5 `history` 3×100 = **801 calls**. Token sums are non-B5 input 154,038 / output 15,676 and B5 input 127,164 / output 25,960, giving **281,202 / 41,636**, exactly matching the manuscript and App. I. The 901 was an arithmetic error counting 6 conditions×100 plus B5 300 on top. Corrected the figures in `050-experiments.tex` §5.4 and `110-appendix.tex` App. I to 801.
@@ -637,7 +639,7 @@ Ahead of tomorrow's submission, on `origin/main` (`20245bb`), we re-audited the 
 - **Reference and citation accuracy:** fixed the sentence misclassifying CaseHOLD (Zheng et al. 2021) as an "encoder" to "encoders and benchmarks", and corrected the place citing CaseHOLD for "overruling detection as a classification task over case text" to legal citation edge classification (Sadeghian et al. 2018). Re-confirmed 52 `\cite`/`\citep` keys = 52 `references.bib` entries, 0 unused or missing, 0 duplicate key/title/DOI, 0 missing required fields (key list unchanged).
 - **Style and notation:** unified "stale-cite" to "stale-citation rate"; distinguished the status of Table 3·4 and the controlled experiment in prose; matched the Limitations section title to content as "The controlled re-run reproduces the gate but not the label-carrying gain" (basis: gate only reproduces, label condition does not); changed §5.4 caption "identical pairs and passages" to "the same pairs" and added to Table 5 "Not the lost 372-pair set... numbers are not comparable"; fixed the §5.4 "a single chat completion" qualification so it covers the B5 (3×) and post-hoc regeneration exceptions.
 - **Supplementary material:** updated `experiments/SUPPLEMENTARY_README_EN.md` to match the actual zip (includes 100-pair confirmed and proposal files, review sheet, 49-authority registry; no model predictions or aggregates; run example `./run_all.sh ../data/plre_test_100.confirmed.jsonl`). Changed the `run_all.sh` default input to this file too. Ran `make_supplementary.sh` with `ANON_PATTERNS`, creating a 36-file anonymous zip with 0 text-scan hits, and confirmed `label_review_sheet.xlsx` docProps (`creator=openpyxl`) has no identifying information.
-- **Checklists:** updated `ARR_CHECKLIST.md` cost, Table 5 number, and final build checklist; added the 100-pair evaluation set status and final verification notes to `SUPPLEMENTARY_CHECKLIST.md`.
+- **Checklists:** updated the checklist cost, Table 5 number, and final build checklist; added the 100-pair evaluation set status and final verification notes to `SUPPLEMENTARY_CHECKLIST.md`.
 
 ### Verification results
 - `pytest -q` (plre_reexperiment `.venv`): 24 passed.
@@ -785,7 +787,7 @@ A record of executing items 1 and 3 of §30-7 (prediction release, additional se
 - `paper/090-limitations.tex`: updated 2 places of "one seed estimates no run-to-run variance" to the two-seed basis, and added the seed 1 reproduction (15 FPs, 9 label-driven, 9:1, p=0.021) to the label-effect paragraph.
 - `paper/060-related.tex`·`paper/070-discussion.tex`: trimmed 3 duplicate sentences so the added paragraphs do not push past page 8 (compressed the CourtListener/CAP sentence, deleted the Discussion "independent checks" sentence (same numbers in Limitations), shortened "372-pair figures are point estimates"). Also compressed the §5.4 non-distractor sentence and B5 call count for the same reason, moving them to App. I.
 - `paper/110-appendix.tex` App. I: first paragraph (re-run), cost paragraph (both seeds total·actual billing), **new Table "controlled re-run at both seeds"**, "\paragraph{What the second seed changes.}", added "\paragraph{The second seed on the same comparison}" to App. I.1, uncertainty row in `tab:scope`, `tab:label_pairs` caption.
-- `paper/ARR_CHECKLIST.md`: updated the C1 table, reason draft, and evidence to 1,601 calls / 562,439·83,545 tokens / $2.24, and added the seed 1 and multi-seed aggregation evidence.
+- the checklist file (since removed): updated the C1 table, reason draft, and evidence to 1,601 calls / 562,439·83,545 tokens / $2.24, and added the seed 1 and multi-seed aggregation evidence.
 - `paper/SUPPLEMENTARY_CHECKLIST.md`: new row "controlled re-run model predictions and aggregate results", 5th-round verification note.
 - `experiments/plre_reexperiment/scripts/multi_seed_summary.py` new + `tests/test_multi_seed_summary.py` (4 tests) new; added 5 seed 1 number pins to `tests/test_label_effect.py`.
 
@@ -941,7 +943,7 @@ With this audit, the claim in §5.4·§7·conclusion was narrowed precisely from
 - `experiments/plre_reexperiment/scripts/run_all.sh`: added analyze_mechanism call.
 - `experiments/make_supplementary.sh`: staged `mechanism_seed*.md`, `mechanism_summary.csv`.
 - `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`: guide for the new script and result files.
-- `paper/REVIEWER_ACCEPT_TODO.md`, `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`: updated.
+- `paper/REVIEWER_ACCEPT_TODO.md`, the checklist file (since removed), `paper/SUPPLEMENTARY_CHECKLIST.md`: updated.
 
 ### 33-4. Verification results (2026-12-18)
 
@@ -1029,7 +1031,7 @@ On `origin/main` (`1576fd3`), performed real API calls with the keys in `/worksp
 - `scripts/run_plre_infer.py`: added `gate_only_matched` condition (`SYSTEM_PLRE_UNGATED`). `scripts/llm_client.py`: optional `PLRE_MAX_TOKENS` support. `scripts/run_crossmodel.py` (new): Gemini/Groq/OpenRouter adapters, resume and time budget.
 - `scripts/analyze_matched_gate.py`, `scripts/analyze_crossmodel.py`, `scripts/audit_courtlistener.py` (new).
 - `tests/test_harness.py` (+1), `tests/test_matched_gate.py` (6), `tests/test_crossmodel.py` (11), `tests/test_courtlistener.py` (2) new — pin the cited numbers.
-- Updated `scripts/run_all.sh` (comments on additional runs), `README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (matched_gate·crossmodel·courtlistener staging), `paper/ARR_CHECKLIST.md` (C1·C3·8th record), `paper/SUPPLEMENTARY_CHECKLIST.md`, `paper/REVIEWER_ACCEPT_TODO.md`.
+- Updated `scripts/run_all.sh` (comments on additional runs), `README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (matched_gate·crossmodel·courtlistener staging), the checklist file (C1·C3·8th record), `paper/SUPPLEMENTARY_CHECKLIST.md`, `paper/REVIEWER_ACCEPT_TODO.md`.
 
 ### 34-4. Verification results (2026-12-18)
 
@@ -1069,7 +1071,7 @@ Corrected P2-7 left by the §34 CourtListener audit (3 dockets + 1 decision date
 - `scripts/audit_courtlistener.py`: added cache validation so rows whose registry entry changed are re-queried automatically, cleaned md output when docket mismatches are 0, and added a list of resolved records where the CourtListener caption differs. Re-run audit: 39/49 verified, decision date 39/39, court 39/39, docket 39/39, closed precedents 9/9 (5 decisions), superseding decision citing graph 1/5.
 - `tests/test_courtlistener.py`: added expected values 39/39/39 with 0 mismatches, regression tests for the 4 corrected values, and a test that registry and audit output match (79 tests total).
 - `paper/090-limitations.tex`, `paper/110-appendix.tex`: updated the "Registry audit" and "Bibliographic check" paragraphs and `tab:cl_summary` (39/39·39/39·39/39).
-- Updated `experiments/plre_reexperiment/README.md`, `paper/REVIEWER_ACCEPT_TODO.md` (P2-7 resolved), `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`.
+- Updated `experiments/plre_reexperiment/README.md`, `paper/REVIEWER_ACCEPT_TODO.md` (P2-7 resolved), the checklist file (since removed), `paper/SUPPLEMENTARY_CHECKLIST.md`.
 
 ### 35-3. Verification results (2026-12-18)
 
@@ -1102,7 +1104,7 @@ Without additional paid calls (OpenRouter prepaid credit exhausted), strengthene
 - `paper/110-appendix.tex`: new App. K.8 (`tab:arch_perf`, `tab:arch_perf_grid`, `tab:loao`, `tab:loao_select`, `tab:top3`, `tab:dispute`), updated κ notation in `tab:scope`.
 - `paper/050-experiments.tex`: §5.2 κ sentence ("sample and raters undocumented in this release"), §5.4 closing sentence summarizing LOAO·top-3 defendant·dispute sign-flip. Compressed duplicate wording in §5.4·§6·§7 to keep 8 pages.
 - `paper/090-limitations.tex`: "Statistical uncertainty" (dispute-level sign-flip), "Split structure" (LOAO·dispute-blocked results and limits), "Extractor quality..." (top-3 defendant sensitivity), "Labels" (κ basis undocumented).
-- `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (`generalization_summary.*` staging), `paper/REVIEWER_ACCEPT_TODO.md` (12th·P1-2·P1-3), `paper/ARR_CHECKLIST.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`.
+- `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (`generalization_summary.*` staging), `paper/REVIEWER_ACCEPT_TODO.md` (12th·P1-2·P1-3), the checklist file (since removed), `paper/SUPPLEMENTARY_CHECKLIST.md`.
 
 ### 36-3. Verification (2026-12-19)
 
@@ -1143,7 +1145,7 @@ Of the Top-tier review's (72/100, Borderline) "items to improve", decomposed the
 
 - New: `scripts/analyze_weighting_paths.py`·`analyze_loao_instability.py`·`analyze_defendant_complexity.py`, `tests/test_weighting_paths.py` (5)·`test_loao_instability.py` (3)·`test_defendant_complexity.py` (5), `outputs/weighting_paths_summary.{md,csv}`·`loao_instability_summary.{md,csv}`·`defendant_complexity_summary.{md,csv}`.
 - Manuscript: in `paper/110-appendix.tex` added K.9 (Tables 45–48: `tab:operator_reach`, `tab:stale_paths`, `tab:weigh_label`, `tab:weigh_paths`)·K.10 (`tab:loao_decomp`, `tab:loao_gemini_folds`, `tab:loao_conf`, `tab:loao_flips`)·K.11 (`tab:cov_balance`, `tab:def_strata`, `tab:def_auth`); replaced "Unexplained weighting effect" in `paper/090-limitations.tex` with "Weighting operator and stale-citation entry paths" and added the decomposition results to "Split structure"·"Extractor quality"; compressed `paper/050-experiments.tex` §5.3·§5.4, `070-discussion.tex`, `100-conclusion.tex`, and `060-related.tex` to keep the main-text Conclusion ending on p8; fixed a duplicate `\\\\` in `000-title.tex` (build log "There's no line here to end").
-- Documentation: `README.md`, `SUPPLEMENTARY_README_EN.md`, `make_supplementary.sh` (three summary patterns), `ARR_CHECKLIST.md` (13th), `REVIEWER_ACCEPT_TODO.md` (13th), `SUPPLEMENTARY_CHECKLIST.md` (11th).
+- Documentation: `README.md`, `SUPPLEMENTARY_README_EN.md`, `make_supplementary.sh` (three summary patterns), the checklist file (13th), `REVIEWER_ACCEPT_TODO.md` (13th), `SUPPLEMENTARY_CHECKLIST.md` (11th).
 - Verification: `pytest -q` **123 passed**; pdflatex 3-pass **39 pages**, Conclusion ends on p8 (line 670) (Limitations starts p9), Overfull 0, undefined refs 0, LaTeX errors 0; final-mode `aclpubcheck --paper_type long` **All Clear**; `make_supplementary.sh` **123 files**, text scan 0, manual check `label_review_sheet.xlsx` (creator=openpyxl only).
 - Items still depending on external resources: recovering the 372-pair original and predictions (P0-1), independent legal-expert blind cross-labeling (P0-3), GPT-4o additional seeds 2–4 (P1-1), releasing the 1,812-node/4,760-edge graph, expanding disputes (100 pairs → hundreds of pairs). These cannot be resolved by this work.
 
@@ -1160,7 +1162,7 @@ Of the Top-tier review's (72/100, Borderline) "items to improve", decomposed the
 - **Score** (`blind_annotation_kit.py score` against the private key, kept git-ignored): 50/50 scored (0 skipped, 0 missing, 0 duplicates). Confusion TP 15, FP 1, FN 0, TN 34; accuracy 0.980 (49/50; pair bootstrap 95% CI [0.940, 1.000]); Cohen's κ 0.953 (observed 0.980, expected 0.572; pair bootstrap 95% CI [0.841, 1.000]; dispute-cluster bootstrap 95% CI [0.840, 1.000]); YES P/R/F1 0.938/1.000/0.968. 12/12 stale-authority distractors correct; 37/38 non-distractors correct. Per archetype: deployment/product liability 0.900, κ 0.783 (TP 3, FP 1, TN 6); model-weight release, output reproduction, privacy/publicity, training-data ingestion 1.000, κ 1.000 each (TP 3, TN 7). Dispute level: 20 disputes (mean 2.50 pairs), accuracy 0.990 ± 0.044, 19/20 all-correct, majority 20/20, exact two-sided sign test 20 vs 0 (p = 1.907e-06); cluster bootstrap accuracy [0.939, 1.000].
 - **Single disagreement**: VGL-015 (`plre_00071`, dispute `d_walters`, deployment/product liability), gold NO, annotator YES (Medium confidence): annotator relied on *Moffatt v. Air Canada* (Canadian tribunal), while the confirmed gold discounts it as non-U.S. authority and reads the Georgia defamation claim in *Walters v. OpenAI* as failed.
 - **Provenance wording**: the completed CSV carries no annotator identity, so the paper reports "a single blind annotator" / "single-rater check" and keeps the 100-pair labels author-reviewed; it does not claim independent third-party or multi-annotator adjudication. Paper sections updated: §4.3, §5.2 (`Blind annotation agreement`), Limitations (recoverability, `What the primary 100-pair set can and cannot stand in for`, Future work), Appendix K.12 (`app:blind`, Table `tab:blind_arch`), §5.2 compression to keep Conclusion on p8.
-- **Files**: added `blind_50_annotator_labeled.csv`, `blind_50_score.json`, `blind_50_score.md` (tracked; `.gitignore` now ignores only `blind_50_key.json`); new regression test `test_committed_completed_annotation_score_matches_paper` in `tests/test_blind_annotation_kit.py`; updated `blind_annotation/README.md`, `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (stages the labeled CSV and score, never the key), `paper/ARR_CHECKLIST.md`, `paper/REVIEWER_ACCEPT_TODO.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`.
+- **Files**: added `blind_50_annotator_labeled.csv`, `blind_50_score.json`, `blind_50_score.md` (tracked; `.gitignore` now ignores only `blind_50_key.json`); new regression test `test_committed_completed_annotation_score_matches_paper` in `tests/test_blind_annotation_kit.py`; updated `blind_annotation/README.md`, `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/make_supplementary.sh` (stages the labeled CSV and score, never the key), the checklist file (since removed), `paper/REVIEWER_ACCEPT_TODO.md`, `paper/SUPPLEMENTARY_CHECKLIST.md`.
 - **Verification**: `pytest -q` **141 passed**; `pdflatex` 3-pass **40 pages**, Conclusion ends on p8 (line 670), Limitations starts p9, Overfull 0, undefined refs 0, `??` 0, metadata blank/UTC, Type 3 0; final-mode `aclpubcheck --paper_type long` **All Clear**; `make_supplementary.sh` **133 files**, text scan 0 hits, private key absent.
 
 ## Round 16 (2026-12-21): Qwen2.5-7B-Instruct five-seed open-weight run completed and integrated
@@ -1195,5 +1197,5 @@ A 24/30 creativity review asked for a theoretical/algorithmic contribution beyon
 ### 38-4. Files updated and verification
 - New scripts/tests: `analyze_validity_algebra.py`, `analyze_channel_decomposition.py`, `analyze_support_gate.py`; `tests/test_validity_algebra.py` (4), `test_channel_decomposition.py` (4), `test_support_gate.py` (4); outputs `validity_algebra_summary.{md,csv}`, `channel_decomposition_summary.{md,csv}`, `support_gate_summary.{md,csv}`.
 - Manuscript: `005-abstract.tex`, `010-introduction.tex`, `020-problem.tex`, `030-method.tex`, `040-dataset.tex`, `050-experiments.tex`, `060-related.tex`, `070-discussion.tex`, `100-conclusion.tex`, `015-figure1.tex` (compressed elsewhere to keep Conclusion ending on p8, line 664), `110-appendix.tex` (new App. M and N; availability becomes App. O).
-- Docs: `README.md`, `SUPPLEMENTARY_README_EN.md`, `make_supplementary.sh` (three new summary patterns), `ARR_CHECKLIST.md`, `REVIEWER_ACCEPT_TODO.md`, `SUPPLEMENTARY_CHECKLIST.md`.
+- Docs: `README.md`, `SUPPLEMENTARY_README_EN.md`, `make_supplementary.sh` (three new summary patterns), the checklist file (since removed), `REVIEWER_ACCEPT_TODO.md`, `SUPPLEMENTARY_CHECKLIST.md`.
 - Verification: `pytest -q` **160 passed**; pdflatex 3-pass **44 pages**, Conclusion ends p8 (line 664), Limitations starts p9, Overfull 0, undefined 0, ?? 0, Type 3 0, 69 cited keys = 69 bibcite (references.bib 70, `fowler2007network` uncited at HEAD), PDF title/author blank, creationDate UTC(Z); final-mode `aclpubcheck --paper_type long` **All Clear**; `make_supplementary.sh` **171 files**, text scan 0, manual check `label_review_sheet.xlsx`.

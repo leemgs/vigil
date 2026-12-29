@@ -3,7 +3,7 @@
 110-appendix.tex.
 
 The full-length appendix stays in 110-appendix.tex and is the single source of
-truth. The ACL build inputs 110-appendix-slim.tex, which keeps in the PDF only
+truth. The paper build inputs 110-appendix-slim.tex, which keeps in the PDF only
 the appendices NOT listed in appendix_moved/manifest.json; the moved appendices
 are stored verbatim in appendix_moved/S*.tex and build the supplementary
 appendix (appendix_moved/appendix_moved.pdf) with the same appendix letters and

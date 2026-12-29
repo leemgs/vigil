@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 100-pair small PLRE evaluation set (ACL 2027 controlled re-run).
+"""Build the 100-pair small PLRE evaluation set (controlled re-run).
 
 The original 372-pair held-out PLRE test set was lost to a hardware (HDD)
 failure.  This script constructs a smaller replacement whose authorities are

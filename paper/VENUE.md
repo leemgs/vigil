@@ -1,15 +1,16 @@
 # VIGIL submission target
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
-- **Target changed:** 2026-12-29, from ACL 2027 / ARR January 2027.
+- **Target changed:** 2026-12-29.
 - **Current status:** preparation; IJCAI submission and venue-specific formatting compliance are not established.
-- **Previous submission:** ACL/ARR withdrawal status is separate and must be verified on its submission portal.
+- **Previous submission:** status on the earlier venue's submission portal is separate and must be verified there.
 
-The checked-in R28 `main.pdf` and `appendix_moved/appendix_moved.pdf` remain
-the existing anonymous ACL-format research draft and appendix. Their binaries,
-paper results, references, frozen experiments and annotation records are
-unchanged. The ACL style files and historical review/ARR checklists remain
-for provenance. They are not IJCAI templates or submission instructions.
+The checked-in R28 `main.pdf` and `appendix_moved/appendix_moved.pdf` predate
+this target and have not been rebuilt in IJCAI format. The manuscript sources
+are being aligned with the IJCAI 2027 template (`ijcai27.sty`, `named.bst`,
+`ijcai_main.tex`, `main.tex`); paper results, references, frozen experiments and
+annotation records are unchanged.
 
 Next: verify the applicable IJCAI 2027 call and anonymity, page-limit, template,
-supplement and submission requirements before preparing an IJCAI-format draft.
+supplement and submission requirements, then rebuild the PDFs in a LaTeX
+environment and check them against the IJCAI template.

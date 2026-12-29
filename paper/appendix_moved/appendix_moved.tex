@@ -1,43 +1,39 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Current target: IJCAI 2027. Retained R28 ACL/ARR-format research appendix;
-% not yet converted to IJCAI formatting. Built on the official ACL style files
-% Change "review" to "final" for the camera-ready version.
+% Target: IJCAI 2027 (IJCAI-27 template, ijcai27.sty).
+% Supplementary appendix (appendices moved out of the main paper PDF).
+% appendix_moved.pdf predates this template and has not yet been rebuilt
+% from these sources (see ../VENUE.md).
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\documentclass[11pt]{article}
-\usepackage[review]{acl}
-
-% Standard package includes (from the ACL template)
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
 \usepackage{times}
-\usepackage{latexsym}
-\usepackage[T1]{fontenc}
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
 \usepackage[utf8]{inputenc}
-\usepackage{microtype}
-% \usepackage{inconsolata}
+\usepackage[small]{caption}
 \usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[switch]{lineno}
+\linenumbers
+\urlstyle{same}
+\usepackage{natbib}
+\usepackage{microtype}
 \usepackage{adjustbox} % shrink over-wide floats to the column
 \usepackage{xurl}      % allow line breaks anywhere in long reference URLs
 \usepackage[normalem]{ulem}
-
-% Algorithms
-% \usepackage{algorithm}
-% \usepackage{algorithmic}
-
-% Better-looking tables
-\usepackage{booktabs}
 \usepackage{tabularx} % Appendix Guide table (R19)
-
-% Vector figures
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Project-specific packages/macros
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{amsthm}
 \usepackage{threeparttable}
 \usepackage{multirow}
 \usepackage{xspace}
@@ -62,11 +58,12 @@
 
 % Reference URL helper
 \newcommand{\refurl}[1]{\url{#1}}
+\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% document %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title{Supplementary Appendix (moved appendices of the VIGIL submission)}
-\author{Anonymous ACL Submission}
+\author{Anonymous IJCAI Submission}
 \begin{document}
 \maketitle
 

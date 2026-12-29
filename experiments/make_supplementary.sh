@@ -57,7 +57,7 @@ if [[ -f "$SRC/blind_annotation/blind_50_annotator.csv" ]]; then
   done
 fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
-# R19 appendix slimming: appendices moved out of the ACL PDF (paper/appendix_moved/)
+# R19 appendix slimming: appendices moved out of the main PDF (paper/appendix_moved/)
 if [[ -d "$HERE/../paper/appendix_moved" ]]; then
   mkdir -p "$ROOT/appendix_moved"
   cp -r "$HERE/../paper/appendix_moved/." "$ROOT/appendix_moved/"

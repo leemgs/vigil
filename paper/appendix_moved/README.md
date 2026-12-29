@@ -1,4 +1,4 @@
-# VIGIL --- appendix_moved (appendices moved out of the ACL PDF)
+# VIGIL --- appendix_moved (appendices moved out of the main paper PDF)
 
 R19 slim submission. The appendices below are stored verbatim, one file per appendix, and are
 printed with the same appendix letters and table numbers as the full-length appendix (Tables 1--117).
@@ -18,9 +18,9 @@ The compiled file is `appendix_moved.pdf`.
 - `S1_*.tex` ... `S6_*.tex` --- the moved appendix sections (verbatim; one file per appendix).
 - `appendix_moved.tex` --- master file that inputs them with counters restored (same letters/numbers).
 - `appendix_moved.pdf` --- compiled supplementary appendix.
-- `guide.tex` --- the Appendix Guide printed in the main ACL PDF (kept/moved map and label bridge).
+- `guide.tex` --- the Appendix Guide printed in the main paper PDF (kept/moved map and label bridge).
 - `manifest.json` --- moved titles and the counter resets read by `paper/make_slim_appendix.py`.
-- `acl.sty`, `acl_natbib.bst`, `references.bib` --- copies so this folder builds on its own.
+- `ijcai27.sty`, `references.bib` --- copies so this folder builds on its own (IJCAI 2027 template).
 
 ## Rebuild
 

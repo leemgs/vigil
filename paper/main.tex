@@ -1,44 +1,39 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Current target: IJCAI 2027. Retained R28 ACL/ARR-format research draft;
-% not yet converted to IJCAI formatting. Built on the official ACL style files
-% (acl.sty / acl_natbib.bst from github.com/acl-org/acl-style-files).
-% Change "review" to "final" for the camera-ready version.
+% Target: IJCAI 2027 (IJCAI-27 template, ijcai27.sty).
+% IJCAI-format entry point: ijcai_main.tex. This file inputs the same
+% section files plus the slim appendix under the same IJCAI template.
+% main.pdf has not yet been rebuilt from these sources (see VENUE.md).
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\documentclass[11pt]{article}
-\usepackage[review]{acl}
-
-% Standard package includes (from the ACL template)
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
 \usepackage{times}
-\usepackage{latexsym}
-\usepackage[T1]{fontenc}
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
 \usepackage[utf8]{inputenc}
-\usepackage{microtype}
-% \usepackage{inconsolata}
+\usepackage[small]{caption}
 \usepackage{graphicx}
-\usepackage{adjustbox} % shrink over-wide floats to the column
-\usepackage{xurl}      % allow line breaks anywhere in long reference URLs
-\usepackage[normalem]{ulem}
-
-% Algorithms
-% \usepackage{algorithm}
-% \usepackage{algorithmic}
-
-% Better-looking tables
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
 \usepackage{booktabs}
-\usepackage{tabularx} % Appendix Guide table (R19)
-
-% Vector figures
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[switch]{lineno}
+\linenumbers
+\urlstyle{same}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{adjustbox}
+\usepackage{xurl}
+\usepackage[normalem]{ulem}
+\usepackage{tabularx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Project-specific packages/macros
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{amsthm}
 \usepackage{threeparttable}
 \usepackage{multirow}
 \usepackage{xspace}
@@ -63,6 +58,7 @@
 
 % Reference URL helper
 \newcommand{\refurl}[1]{\url{#1}}
+\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% document %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \input{./000-title}
@@ -81,12 +77,12 @@
 \input{./070-discussion}
 \input{./100-conclusion}
 
-% Unnumbered sections required/permitted by ACL; they do not count toward
-% the page limit.
+% Limitations and Ethical Considerations follow the conclusion.
 \clearpage
 \input{./090-limitations}
 \input{./085-ethics}
 
+\bibliographystyle{named}
 \bibliography{references}
 
 \input{./110-appendix-slim}

@@ -8,11 +8,11 @@ Code, data and paper sources for *Supersession Is Not a Date: An Oracle-Status
 Audit of Validity-Interval Gating for Product–Litigation Risk
 Entailment* (current submission target: **IJCAI 2027**; sources in [paper/](paper/)).
 
-The target changed from ACL/ARR to IJCAI on 2026-12-29. See
-[venue status](paper/VENUE.md) for the distinction between the new target
-and the retained ACL-format R28 draft. The existing PDFs have not yet been
-converted to IJCAI format, and this target change does not establish submission
-or withdrawal on any conference portal.
+The target changed to IJCAI on 2026-12-29. See
+[venue status](paper/VENUE.md) for the current preparation status. The existing
+R28 PDFs predate the IJCAI target and have not yet been rebuilt in IJCAI
+format, and this target change does not establish submission or withdrawal on
+any conference portal.
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
 Risk Entailment (PLRE)**: whether a product's attributes entail a legal-risk
@@ -254,7 +254,7 @@ support, not legal advice.
 
 ```
 vigil/
-├── paper/                          IJCAI 2027 target metadata; retained ACL-format R28 manuscript and PDF
+├── paper/                          IJCAI 2027 target metadata; R28 manuscript sources (ijcai_main.tex / ijcai27.sty, main.tex) and pre-IJCA PDFs
 ├── experiments/
 │   ├── SUPPLEMENTARY_README_EN.md  anonymous supplementary README (scripts, results, data)
 │   ├── make_supplementary.sh       builds and scans the anonymous supplementary zip
@@ -264,7 +264,7 @@ vigil/
 
 | Path | Contents |
 |---|---|
-| [paper/](paper/) | `main.tex` and section files, `references.bib`, `main.pdf`, `acl.sty` / `acl_natbib.bst`, `run.sh`; `VENUE.md` records the current IJCAI target; `ARR_CHECKLIST.md`, `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` retain the earlier ACL review/verification history |
+| [paper/](paper/) | `main.tex`, `ijcai_main.tex`, `ijcai27.sty` / `named.bst` (IJCAI 2027 template) and section files, `references.bib`, `main.pdf`, `run.sh`; `VENUE.md` records the current IJCAI target; `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` retain the earlier review/verification history |
 | [experiments/plre_reexperiment/scripts/](experiments/plre_reexperiment/scripts/) | Inference harness, offline analysis scripts (`analyze_*.py`), CourtListener audit and blinding kit |
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
@@ -351,10 +351,11 @@ cd paper
 ./run.sh      # pdflatex + bibtex + 2x pdflatex -> main.pdf
 ```
 
-The retained ACL-format R28 draft is anonymous (`[review]` mode, `Anonymous ACL submission`,
-blank PDF title/author metadata, UTC creation date). `aclpubcheck -p long` on a
-`[final]` build of the same sources reports **All Clear**; in `[review]` mode
-only the expected line-number margin errors appear. These ACL-format checks document the earlier draft only; they do not validate
+The checked-in R28 PDFs predate the IJCAI 2027 target and have not been rebuilt
+from the IJCAI-format sources (`ijcai_main.tex`, `ijcai27.sty`, `named.bst`,
+`main.tex`). The sources are anonymous (`Anonymous IJCAI submission`); the last
+build had blank PDF title/author metadata and a UTC creation date. Earlier
+`aclpubcheck` checks document the previous draft only; they do not validate
 IJCAI formatting. The anonymous supplementary research archive is built and scanned by:
 
 ```bash
@@ -365,7 +366,7 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**Latest verification (2026-12-24):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
+**Latest verification (2026-12-24, pre-IJCAI draft):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
 on a bare clone); `pdflatex` 3-pass 67 pages, Conclusion ends on page 8, Limitations starts on
 page 9 (ends p.10), 0 overfull, 0 undefined references;
 `reproduce_vigil.py --mode full` 387/387 (after the two generator commands above) and
