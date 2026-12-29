@@ -1,6 +1,8 @@
 # PLRE gate evaluation harness (anonymous supplementary material)
 
-This archive accompanies an anonymous submission. It contains the code used to
+This research archive was prepared with the earlier ACL-format anonymous draft.
+The current intended venue is IJCAI 2027; an IJCAI-specific submission package
+has not yet been prepared or validated. It contains the code used to
 compare retrieval-time validity gating with ungated conditions on PLRE pairs,
 the tests that check that code, the 100-pair replacement evaluation set with its
 author-reviewed labels and review sheets, and the per-instance model predictions

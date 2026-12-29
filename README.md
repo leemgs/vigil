@@ -6,7 +6,13 @@
 
 Code, data and paper sources for *Supersession Is Not a Date: An Oracle-Status
 Audit of Validity-Interval Gating for Product–Litigation Risk
-Entailment* (ACL 2027 submission, anonymous review; sources in [paper/](paper/)).
+Entailment* (current submission target: **IJCAI 2027**; sources in [paper/](paper/)).
+
+The target changed from ACL/ARR to IJCAI on 2026-12-29. See
+[venue status](paper/VENUE.md) for the distinction between the new target
+and the retained ACL-format R28 draft. The existing PDFs have not yet been
+converted to IJCAI format, and this target change does not establish submission
+or withdrawal on any conference portal.
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
 Risk Entailment (PLRE)**: whether a product's attributes entail a legal-risk
@@ -248,7 +254,7 @@ support, not legal advice.
 
 ```
 vigil/
-├── paper/                          ACL 2027 manuscript sources, main.pdf, build script
+├── paper/                          IJCAI 2027 target metadata; retained ACL-format R28 manuscript and PDF
 ├── experiments/
 │   ├── SUPPLEMENTARY_README_EN.md  anonymous supplementary README (scripts, results, data)
 │   ├── make_supplementary.sh       builds and scans the anonymous supplementary zip
@@ -258,7 +264,7 @@ vigil/
 
 | Path | Contents |
 |---|---|
-| [paper/](paper/) | `main.tex` and section files, `references.bib`, `main.pdf`, `acl.sty` / `acl_natbib.bst`, `run.sh`; `ARR_CHECKLIST.md` is the running verification log, with `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` |
+| [paper/](paper/) | `main.tex` and section files, `references.bib`, `main.pdf`, `acl.sty` / `acl_natbib.bst`, `run.sh`; `VENUE.md` records the current IJCAI target; `ARR_CHECKLIST.md`, `REVIEWER_ACCEPT_TODO.md`, `REVIEW_TODO.md` and `SUPPLEMENTARY_CHECKLIST.md` retain the earlier ACL review/verification history |
 | [experiments/plre_reexperiment/scripts/](experiments/plre_reexperiment/scripts/) | Inference harness, offline analysis scripts (`analyze_*.py`), CourtListener audit and blinding kit |
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
@@ -345,11 +351,11 @@ cd paper
 ./run.sh      # pdflatex + bibtex + 2x pdflatex -> main.pdf
 ```
 
-The paper source is anonymous (`[review]` mode, `Anonymous ACL submission`,
+The retained ACL-format R28 draft is anonymous (`[review]` mode, `Anonymous ACL submission`,
 blank PDF title/author metadata, UTC creation date). `aclpubcheck -p long` on a
 `[final]` build of the same sources reports **All Clear**; in `[review]` mode
-only the expected line-number margin errors appear. The anonymous
-supplementary archive is built and scanned by:
+only the expected line-number margin errors appear. These ACL-format checks document the earlier draft only; they do not validate
+IJCAI formatting. The anonymous supplementary research archive is built and scanned by:
 
 ```bash
 bash experiments/make_supplementary.sh    # expected: OK: 274 files -> experiments/dist/supplementary_anonymous.zip

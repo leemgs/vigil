@@ -1,4 +1,8 @@
-# PLRE re-experiment toolkit (P0 experiments for ACL 2027)
+# PLRE re-experiment toolkit (VIGIL — IJCAI 2027 target)
+
+The current venue target is IJCAI 2027 (see [venue status](../../paper/VENUE.md)).
+These P0/P1 experiments were originally designed for the earlier ACL/ARR draft;
+that historical context and the frozen research artifacts are unchanged.
 
 This toolkit is for running the P0 and P1 experiments needed for the review response on real data (`paper/REVIEW_TODO.md` §3, §11).
 We restored `tool/plre_reexperiment.zip` in the repository (the old `backup/`, confirmed at commit `128228c`) and fixed the defects below.
