@@ -200,7 +200,7 @@ support, not legal advice.
   scored as received by `scripts/score_human_100.py`): accuracy 0.710 (71/100;
   TP 15, FP 14, FN 15, TN 56), Cohen's κ 0.3029 (pair bootstrap 95% CI
   [0.099, 0.497]; dispute-cluster bootstrap [0.097, 0.495]), High 23/24
-  (95.8%) vs. Medium 48/76 (63.2%; all 29 errors are Medium), per-archetype
+  (95.8%) vs. Medium 48/76 (63.2%; 28 of 29 errors are Medium, 1 High-confidence), per-archetype
   accuracy 0.650–0.800, stale-distractor pairs 13/20 vs. non-distractor 58/80,
   `annotator_notes` empty on all 100 rows, 57/76 Medium rationales a short
   rule-of-thumb phrase. One rater only: no multi-annotator IAA; the return

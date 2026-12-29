@@ -38,9 +38,9 @@ Dataset-level claims use only the 400 human-adjudicated cases (small appendix st
 \subsection{The Primary 100-Pair Controlled Benchmark}
 \label{sec:plre_recovery}
 
-Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, two to four passages per pair.
+Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, 2--4 passages per pair.
 The released subgraph covers only these 49 authorities: 49 nodes, 9 closing $+$ 3 weakening edges, intervals, 1{,}274 query-state rows at 26 dates, 27 dispute clusters (Appendix~\ref{app:availability}).
-Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the separate 50-pair kit (49/50, $\kappa=0.953$; Appendix~\ref{app:blind}); one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendix~\ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (all 29 disagreements; Table~\ref{tab:human100_score}), i.e.\ disagreement concentrates on ambiguous cases.
+Authors confirmed 100/100 (one author, 0 changed, 29 notes; not independent; Appendix~\ref{app:humanprotocol}); one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$; Appendix~\ref{app:blind}); one non-author returned the 100-pair packet (71/100, $\kappa=0.303$; Appendix~\ref{app:human100}): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28 of 29 disagreements, 1 High-confidence; Table~\ref{tab:human100_score}), i.e.\ disagreement concentrates on ambiguous cases.
 The frozen prospective set (100 new pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint (Appendix~\ref{app:prospective}); the 600 gold spans are withheld (Appendix~\ref{app:edge}).
 The 372-pair file and predictions were lost on a failed disk (Table~\ref{tab:plre}).
 

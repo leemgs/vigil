@@ -90,8 +90,8 @@ def test_confidence_strata_and_archetypes_and_stale(scored):
     assert abs(hs["Medium"]["accuracy"] - 48 / 76) < 1e-12
     assert round(hs["Medium"]["cohen_kappa"], 3) == 0.050
     assert hs["Low"]["n"] == 0
-    # all 29 errors sit in the Medium stratum
-    assert hs["High"]["errors"] + hs["Medium"]["errors"] + hs["Low"]["errors"] == 29
+    # 28 of the 29 errors sit in the Medium stratum; 1 is High-confidence
+    assert (hs["High"]["errors"], hs["Medium"]["errors"], hs["Low"]["errors"]) == (1, 28, 0)
 
     pa = result["per_archetype"]
     assert {k: (v["n"], v["correct"]) for k, v in pa.items()} == {

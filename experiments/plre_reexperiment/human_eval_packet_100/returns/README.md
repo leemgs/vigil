@@ -35,8 +35,8 @@ as received, together with its score report.
 | Accuracy | 0.710 (Wilson 95% CI [0.615, 0.790]; pair bootstrap [0.620, 0.790]; dispute-cluster bootstrap [0.598, 0.806]) |
 | Cohen's κ | 0.3029 (observed 0.710, expected 0.584; pair bootstrap [0.099, 0.497]; dispute-cluster bootstrap [0.097, 0.495]) |
 | YES-class P / R / F1 | 0.517 / 0.500 / 0.508 |
-| High confidence | 23/24 = 0.958 (κ 0.913; Wilson [0.798, 0.993]) |
-| Medium confidence | 48/76 = 0.632 (κ 0.050; Wilson [0.519, 0.731]); all 29 errors |
+| High confidence | 23/24 = 0.958 (κ 0.913; Wilson [0.798, 0.993]); 1 error |
+| Medium confidence | 48/76 = 0.632 (κ 0.050; Wilson [0.519, 0.731]); 28 of 29 errors |
 | Per archetype accuracy (κ) | deployment/product liability 0.800 (0.524); privacy/publicity 0.750 (0.432); model-weight release 0.700 (0.348); output reproduction 0.650 (0.125); training-data ingestion 0.650 (0.028) |
 | Stale-authority distractor vs. non-distractor | 13/20 = 0.650 (κ 0.205) vs. 58/80 = 0.725 (κ 0.329) |
 | Dispute level (27 disputes, 3.70 pairs each) | dispute accuracy 0.677 ± 0.357; 10/27 all correct; majority 18/27; exact two-sided sign test 18 vs. 7, 2 tied, p = 0.0433 |

@@ -177,7 +177,7 @@ stored GPT-4o conditions on the same 100 pairs:
 - accuracy 0.710 (71/100; TP 15, FP 14, FN 15, TN 56; Wilson 95% CI
   [0.615, 0.790]), Cohen's κ 0.3029 (pair bootstrap 95% CI [0.099, 0.497]);
 - High confidence 23/24 (0.958, κ 0.913) vs. Medium 48/76 (0.632, κ 0.050);
-  all 29 errors are Medium; no Low rows;
+  28 of 29 errors are Medium (1 High-confidence); no Low rows;
 - per-archetype accuracy 0.650–0.800; stale-authority distractors 13/20
   (κ 0.205) vs. non-distractors 58/80 (κ 0.329);
 - `annotator_notes` empty on all 100 rows; 57/76 Medium rationales use a
