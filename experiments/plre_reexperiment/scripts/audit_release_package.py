@@ -28,17 +28,27 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 
 
 def read_csv(path: Path) -> list[dict]:
     with path.open(encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError(f"{path}: missing or duplicate CSV headers")
+        rows = []
+        for line, row in enumerate(reader, start=2):
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{path}:{line}: unexpected CSV row width")
+            rows.append(row)
+        return rows
 
 
 def num(x):
     try:
-        return float(x)
+        value = float(x)
+        return value if math.isfinite(value) else None
     except (TypeError, ValueError):
         return None
 
@@ -46,8 +56,23 @@ def num(x):
 def verify_summaries(exp: Path) -> dict:
     span = read_csv(exp / "data" / "extractor_span_summary_stats.csv")
     p2 = read_csv(exp / "data" / "p2_citator_summary_stats.csv")
-    span_by = {(r["source"], r["relation"]): r for r in span}
-    p2_by = {(r["metric"], r["relation_or_item"]): r for r in p2}
+    def index(rows, fields):
+        indexed = {}
+        for row in rows:
+            key = tuple(row[field] for field in fields)
+            if key in indexed:
+                raise ValueError(f"Duplicate summary key: {key}")
+            indexed[key] = row
+        return indexed
+
+    def ratio(row):
+        numerator, denominator = num(row["numerator"]), num(row["denominator"])
+        if numerator is None or denominator is None or denominator <= 0:
+            raise ValueError("Invalid summary numerator or denominator")
+        return numerator / denominator
+
+    span_by = index(span, ("source", "relation"))
+    p2_by = index(p2, ("metric", "relation_or_item"))
     checks = {}
 
     def chk(name, got, want, tol=1e-3):
@@ -60,12 +85,12 @@ def verify_summaries(exp: Path) -> dict:
     # derived P2 rates recomputed from the raw counts in the summary file
     prec = p2_by[("edge_precision", "Negative treatment (micro)")]
     rec = p2_by[("edge_recall", "Negative treatment (micro)")]
-    chk("p2_precision_from_counts", num(prec["numerator"]) / num(prec["denominator"]), 129 / 156, 1e-3)
-    chk("p2_recall_from_counts", num(rec["numerator"]) / num(rec["denominator"]), 129 / 162, 1e-3)
+    chk("p2_precision_from_counts", ratio(prec), 129 / 156, 1e-3)
+    chk("p2_recall_from_counts", ratio(rec), 129 / 162, 1e-3)
     missed = p2_by[("missed_action_rate", "Negative treatment actions")]
     false = p2_by[("false_action_rate", "Action-changing false actions")]
-    chk("p2_missed_rate_from_counts", num(missed["numerator"]) / num(missed["denominator"]), 33 / 162, 1e-3)
-    chk("p2_false_rate_from_counts", num(false["numerator"]) / num(false["denominator"]), 7 / 156, 1e-3)
+    chk("p2_missed_rate_from_counts", ratio(missed), 33 / 162, 1e-3)
+    chk("p2_false_rate_from_counts", ratio(false), 7 / 156, 1e-3)
     chk("p2_pit_accuracy", num(p2_by[("point_in_time_validity_accuracy", "Validity status")]["value"]), 0.88)
     chk("p2_date_error_median", num(p2_by[("action_date_error_median_days", "Action dates")]["value"]), 18.0)
     return {"span_rows": len(span), "p2_rows": len(p2), "checks": checks,
@@ -214,7 +239,10 @@ def main() -> int:
     ap.add_argument("--csv", type=Path, default=Path("outputs/release_package_audit.csv"))
     ap.add_argument("--json", type=Path, default=Path("outputs/release_package_audit.json"))
     args = ap.parse_args()
-    res = compute(args.exp_dir)
+    try:
+        res = compute(args.exp_dir)
+    except (OSError, ValueError, KeyError, csv.Error) as exc:
+        ap.error(f"Cannot read release summary: {exc}")
     args.json.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     args.out.write_text(render_md(res), encoding="utf-8")
     write_csv(args.csv, res)

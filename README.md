@@ -293,6 +293,8 @@ python scripts/analyze_premature_sensitivity.py # Appendix W: released-vs-dated 
 python scripts/analyze_prospective_mechanism.py # Appendix X: prospective support-gate failure mechanism
 python scripts/analyze_reinstatement_theory.py  # Appendix W: reinstatement-boundary theorem and 32-scenario invariants
 python scripts/audit_artifact_availability.py   # MANIFEST_SHA256.csv and ARTIFACT_AVAILABILITY.md
+# Synthetic offline malformed-input regression for release-package audit:
+python -m unittest discover -s tests -p test_release_summary_invalid.py
 python scripts/analyze_channel_decomposition.py # Appendix N: exact three-channel identity
 python scripts/analyze_openweight_multiseed.py  # Appendix K.14/K.15: Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3, 5 seeds
 python scripts/analyze_temporal_controls.py    # Appendix N: date filter vs. recency-decay reranker
