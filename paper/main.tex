@@ -8,7 +8,21 @@
 \pdfpagewidth=8.5in
 \pdfpageheight=11in
 \usepackage{ijcai27}
-\usepackage{times}
+% Times fonts (official IJCAI-27 template uses \usepackage{times}).
+% pdfLaTeX: PSNFSS Times (ptm). XeTeX/tectonic: a metric-compatible Times clone,
+% so the page build stays identical to the official template.
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Liberation Serif}
+    {\setmainfont{Liberation Serif}\setsansfont{Liberation Sans}\setmonofont{Liberation Mono}}
+    {\IfFontExistsTF{TeX Gyre Termes}
+      {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Heros}\setmonofont{TeX Gyre Cursor}}
+      {\IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Courier New}}
+        {}}}
+\else
+  \usepackage{times}
+\fi
 \usepackage{soul}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
@@ -58,7 +72,15 @@
 
 % Reference URL helper
 \newcommand{\refurl}[1]{\url{#1}}
-\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+% Build switch: this is the full companion build (body + slim appendix);
+% the 9-page IJCAI submission PDF is built from ijcai_main.tex (run.sh).
+\newif\ifijcaisub
+\ijcaisubfalse
+\ifdefined\pdfinfo
+  \pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+\else
+  \special{pdf:docinfo<</TemplateVersion (IJCAI.2027.1)>>}
+\fi
 % Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
 \ifdefined\pdfinfoomitdate
   \pdfinfoomitdate=1
@@ -86,6 +108,7 @@
 \clearpage
 \input{./090-limitations}
 \input{./085-ethics}
+\input{./086-use-of-ai}
 
 \bibliographystyle{named}
 \bibliography{references}

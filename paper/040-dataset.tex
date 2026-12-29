@@ -3,11 +3,33 @@
 
 VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
 
-\subsection{Construction and Statistics}
+\subsection{Construction and Availability}
 \label{sec:construction}
+\label{sec:annotation}
 
-The dataset compiles CourtListener/RECAP filings and legal-news signals (2020--December 2025), screened for AI development, training, or deployment; Table~\ref{tab:dataset} summarizes the 1{,}247 dockets (top three defendants 41.3\%).
+The dataset compiles CourtListener/RECAP filings and legal-news signals (2020--December 2025), screened for AI development, training, or deployment: 1{,}247 dockets, 8{,}934 documents, 43 unique defendants (top three 41.3\%), 312 product-mapping-ground-truth cases, and 3 risk labels (High/Medium/Low; status counts 298/695/148/106 for initial/active/settled/dismissed; full statistics in the supplementary appendix).
+An automated pre-labeler assigns triage scores from a keyword matrix; three legal research specialists review a stratified 400-case sample under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$).
+Dataset-level claims use only the 400 adjudicated cases; VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (supplementary material).
 
+\subsection{The Primary 100-Pair Controlled Benchmark}
+\label{sec:plre_recovery}
+
+Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, 2--4 passages per pair; the released subgraph has 49 nodes, 9 closing $+$ 3 weakening edges, 1{,}274 query-state rows at 26 dates, and 27 dispute clusters.
+Its 9 closing edges form a curated, benchmark-specific status layer rather than literal Eq.~\eqref{eq:end} \textsc{Overrules}/\textsc{Supersedes} edges: 1 \textsc{Supersedes} (4/21 closed instances), 4 \textsc{Reverses} (12/21), 2 \textsc{Vacates} from the cautionary \texttt{d\_gonzalez\_2023} (3/21), and 2 \textsc{Not followed} (same-district conflict; 2/21) (supplementary appendix, registry audit).
+Authors confirmed 100/100 labels (one author, 0 changed, 29 notes; not independent); separately, one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$) and one non-author returned the 100-pair packet (71/100, $\kappa=0.303$): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements; rater expertise unverified, notes empty, no second return or IAA); a disagreement-selected audit flags 29/29 rationales off-item, which does not establish label correctness (supplementary material).
+Neither return is multi-rater legal consensus or independent expert adjudication.
+Label-flip sensitivity (supplementary material) quantifies how much label error the conclusions tolerate: the matched-removal null survives 99/100 single-label flips and flipping all 29 noted pairs ($\Delta$F1 $+0.005$ $[-0.014,+0.026]$, still including zero), whereas the three cluster-CI exclusions reported in \S\ref{sec:controlled} are fragile---single-label flips change the CI status in 6/100 (announced prompt), 0/100 (label display) and 5/100 (\sysname{} Full vs.\ no gate) cases, 1--2 targeted pair flips remove each exclusion, and the all-29 relabeling removes all three.
+We therefore treat only the null as label-robust and the exclusions as descriptive, not confirmatory.
+The frozen prospective set (100 pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint; the 600 gold spans are withheld, and the 372-pair file was lost on a failed disk.
+
+\subsection{Verification Audit}
+\label{sec:audit_matrix}
+
+The anonymous archive releases the 100-pair set and labels, the 49-authority subgraph, the frozen prospective set, and evaluation scripts (verified by \texttt{reproduce\_vigil.py}); per-run prediction files are \emph{not} included, so prediction-dependent numbers appear only in supplementary tables.
+Gold spans (0.80) are withheld with per-span predictions and labels, so extraction figures are not independently verifiable; the P2 citator (0.81) releases counts and Wilson intervals (129/156, 129/162, 7/156) but no content or crosswalk (licence); the global graph, VIGIL-Dataset and the lost 372-pair file are unavailable; the non-author packet is a single-rater return without IAA (full audit matrix in the supplementary appendix).
+A public OSV/GitHub Advisory mini-benchmark (60 pairs) checks implementation only: date filter clears 0/20 withdrawn, gate 20/20.
+
+\ifijcaisub\else
 \begin{table}[t]
 \centering
 \small
@@ -28,30 +50,6 @@ Status: Settled & 148 & Status: Dismissed & 106 \\
 Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defendant-side organisations; top three $=$ 41.3\% of cases.}
 \label{tab:dataset}
 \end{table}
-
-\subsection{Annotation and Availability}
-\label{sec:annotation}
-
-An automated pre-labeler assigns a triage score from a keyword matrix; three legal research specialists review a stratified 400-case sample under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$).
-Dataset-level claims use only the 400 human-adjudicated cases; VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (supplementary material).
-
-\subsection{The Primary 100-Pair Controlled Benchmark}
-\label{sec:plre_recovery}
-
-Our primary controlled benchmark is the 100-pair prompt-matched \plre{} set of \S\ref{sec:controlled}: 20 pairs $\times$ five archetypes, 30 positives, 20 stale distractors, 2--4 passages per pair.
-The released subgraph has 49 nodes, 9 closing $+$ 3 weakening edges, 1{,}274 query-state rows at 26 dates, and 27 dispute clusters.
-Its 9 closing edges form a curated, benchmark-specific status layer rather than literal Eq.~\eqref{eq:end} \textsc{Overrules}/\textsc{Supersedes} edges: 1 \textsc{Supersedes} (4/21 closed instances), 4 \textsc{Reverses} (12/21), 2 \textsc{Vacates} from the cautionary \texttt{d\_gonzalez\_2023} (3/21), and 2 \textsc{Not followed} (same-district conflict; 2/21) (supplementary registry audit, App.~N).
-Authors confirmed 100/100 labels (one author, 0 changed, 29 notes; not independent); separately from this single-author confirmation, one blind annotator labeled the 50-pair kit (49/50, $\kappa=0.953$) and one non-author returned the 100-pair packet (71/100, $\kappa=0.303$): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements; the rater's legal expertise is unverified, notes are empty, and there is no second return or IAA); a disagreement-selected audit flags 29/29 rationales off-item, which does not establish label correctness or rule out ambiguity (supplementary material).
-Neither the single-author confirmation nor the single non-author return constitutes multi-rater legal consensus or independent expert adjudication.
-Because independent expert adjudication is still pending, we quantify how much label error the conclusions tolerate (label-flip sensitivity; supplementary material): the matched-removal null survives 99/100 single-label flips and flipping all 29 noted pairs ($\Delta$F1 $+0.005$ $[-0.014,+0.026]$, still including zero), whereas the three cluster-CI exclusions reported in \S\ref{sec:controlled} are fragile---5--6 single-label flips, or the all-29 relabeling, remove each of them.
-We therefore treat only the null as label-robust and the exclusions as descriptive, not confirmatory.
-The frozen prospective set (100 pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint; the 600 gold spans are withheld, and the 372-pair file was lost on a failed disk.
-
-\subsection{Verification Audit Matrix}
-\label{sec:audit_matrix}
-
-Table~\ref{tab:audit} lists verified vs.\ withheld evidence: the archive releases the 100-pair set and labels, 49-authority subgraph, frozen prospective set, and evaluation scripts (data/graph checks verified by \texttt{reproduce\_vigil.py}); per-run prediction files are not included, so prediction-dependent numbers are reported in supplementary tables, not re-derived from stored predictions; extraction figures (0.80, 0.81) are not independently verifiable.
-A public OSV/GitHub Advisory mini-benchmark (60 pairs) checks implementation only: date filter clears 0/20 withdrawn, gate 20/20 (supplementary material).
 
 \begin{table}[t]
 \centering
@@ -75,3 +73,4 @@ Non-author labels (100-pair packet) & partial & one single-rater return, no IAA 
 \caption{Verification audit matrix. ``Verify'': can the evidence be checked from this anonymous release alone?}
 \label{tab:audit}
 \end{table}
+\fi

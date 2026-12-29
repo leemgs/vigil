@@ -13,13 +13,14 @@ e_v(t) = \min\big(&\{\tau \le t : \exists u,\ (u \to v, \tau) \in E_t^{\mathrm{c
 \end{split}
 \end{equation}
 where $E_t^{\mathrm{close}}$ contains the \textsc{Overrules} and \textsc{Supersedes} edges.
-In the empirical registry of \S\ref{sec:plre_recovery}, this formal definition is instantiated by a \emph{curated, benchmark-specific status layer} rather than by a pure formal-supersession oracle: its nine closing edges (supplementary registry audit, App.~N) carry relation labels \textsc{Supersedes} (1 edge, 4 of the 21 closed instances), \textsc{Reverses} (4 edges, 12 instances), \textsc{Vacates} (2 edges, 3 instances) and \textsc{Not followed} (2 edges, 2 instances).
-Reversals and vacaturs are treated as formal appellate invalidation (19/21 instances), but at least 5/21 (23.8\%) closed instances rest on legal signals outside Eq.~\eqref{eq:end} even under that reading: 3 instances are closed by the cautionary \texttt{d\_gonzalez\_2023} decision, which ``left the question open'', and 2 by a same-district contrary ruling (\texttt{t\_intercept\_2025} $\to$ \texttt{t\_rawstory\_2024}/\texttt{2024b}, Raw Story) that the registry records as ``same-district conflict, no formal supersession''.
+In the empirical registry of \S\ref{sec:plre_recovery}, this formal definition is instantiated by a \emph{curated, benchmark-specific status layer} rather than by a pure formal-supersession oracle: its nine closing edges (supplementary appendix, registry audit) carry relation labels \textsc{Supersedes} (1 edge, 4 of the 21 closed instances), \textsc{Reverses} (4 edges, 12 instances), \textsc{Vacates} (2 edges, 3 instances) and \textsc{Not followed} (2 edges, 2 instances).
+Reversals and vacaturs are treated as formal appellate invalidation (19/21 instances; the literal relation set covers 4/21, so 17/21 lie outside it), but at least 5/21 (23.8\%) closed instances rest on legal signals outside Eq.~\eqref{eq:end} even under that reading: 3 instances are closed by the cautionary \texttt{d\_gonzalez\_2023} decision, which ``left the question open'', and 2 by a same-district contrary ruling (\texttt{t\_intercept\_2025} $\to$ \texttt{t\_rawstory\_2024}/\texttt{2024b}, Raw Story) that the registry records as ``same-district conflict, no formal supersession''.
 We therefore read ``oracle'' throughout as this curated benchmark-specific released-status reference, not as a formal-supersession ground truth; strict formal-closure reclassification with legal-expert review remains future work.
 For $v \in \mathcal{V}_t := \{v : s_v \le t\}$, we call $v$ \emph{operative} at $t$ iff $s_v \le t < e_v(t)$, and \emph{closed} otherwise.
 The endpoint is relational: it is fixed by a later document, not by $v$'s own text or decision date.
-Table~\ref{tab:units} fixes the units used throughout: nodes are issue-scoped holdings, not whole cases, so one opinion can be closed for one issue and operative for another; citations the registry cannot resolve (``unrecognized'') are never treated as closing evidence; and the gate is \emph{historical} (state at the query date $t_q$) rather than prospective (state today), which is why post-query passages are excluded separately from closed ones.
+Units are fixed throughout: a node is an issue-scoped holding, not a whole case (one opinion can be closed for one issue and operative for another); an edge is a typed later treatment dated $\tau$; a dispute cluster groups pairs sharing one litigation dispute; F1 is over pairs and closure over holdings; ``unrecognized'' citations are never closing evidence; the gate is \emph{historical} (state at $t_q$), so post-query passages are excluded separately from closed ones.
 
+\ifijcaisub\else
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}ll@{}}
@@ -36,6 +37,7 @@ Pair & product card $\times$ theory card (\plre{} item) \\
 \caption{Units of analysis. Inference clusters by dispute; F1 is over pairs; closure is over holdings.}
 \label{tab:units}
 \end{table}
+\fi
 
 \begin{observation}[Supersession is not a date]
 \label{obs:notadate}
@@ -70,7 +72,7 @@ Then, writing $\pi_t=\Pr(c_v(t)=1)$,
 &=\pi_t\mu_t+(1-\pi_t)\varphi_t.
 \end{aligned}
 \end{equation}
-Both rates are conditional on the reference state, not the predicted action. If both are zero, the gate is exact. The non-obvious content is the asymmetry: because closed holdings are the minority ($\pi_t$ small), even a modest false-closure rate $\varphi_t$ dominates total state error, so extraction effort should buy precision on closing edges before recall---the failure mode \S\ref{sec:experiments} confirms empirically.
+Both rates are conditional on the reference state, not the predicted action. If both are zero, the gate is exact. The asymmetry matters: because closed holdings are the minority ($\pi_t$ small), even a modest false-closure rate $\varphi_t$ dominates total state error, so extraction effort should buy precision on closing edges before recall---the failure mode \S\ref{sec:experiments} confirms empirically.
 \end{proposition}
 
 These are state errors, not F1 bounds. P2 span/action counts do not identify either state rate; the released dated passage comparison does ($4/20$ missed, $79/212$ false closures; supplementary material).

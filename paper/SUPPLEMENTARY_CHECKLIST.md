@@ -82,3 +82,39 @@ Source-level strengthening in response to the IJCAI 2027 mock review (`reviews/v
 - **Open placeholders**: `paper/085-ethics.tex` contains `[AUTHOR TO FILL: ...]` placeholders for the exact AI tool names/versions and author verification steps (deliberately not invented).
 - **Data integrity**: this pass changes only `.tex` sources and docs; 0 CSV/JSON files and 0 changes to `MANIFEST_SHA256.csv`.
 - **IJCAI 2027 desk-reject checklist**: see `paper/VENUE.md` (7 body pp. + ≤2 reference pp. + ≤50 MB anonymous supplementary ZIP; abstract 2027-01-04 AoE, full paper 2027-01-11 AoE).
+
+## IJCAI 2027 submission build (2026-12-30)
+
+- **Template verified:** the official IJCAI 2027 author kit
+  (`FormattingGuidelines-IJCAI-27.zip`) ships `ijcai27.sty` (SHA-256
+  `cdf7ca9a…`) and `named.bst` (SHA-256 `72c53a0f…`) byte-identical to the
+  repository copies; the 2018 version string in `ijcai27.sty` is part of the
+  official 2027 kit. The kit keeps `\linenumbers` for the submission version.
+- **`paper/main.pdf` rebuilt** from `ijcai_main.tex` with tectonic 0.15.0
+  (XeTeX; metric-compatible Liberation Serif Times clone via fontspec; math
+  fonts unchanged). 9 pages, US Letter, two-column: body (title, abstract,
+  §1–§8, Limitations) ends on p. 7 (line 640); Ethical Statement (line 641) and Use of AI
+  (unnumbered, separate `\section*{Use of AI}` in `086-use-of-ai.tex`, line 675)
+  on pp. 7–8; 26 references (heading line 699) end on p. 9 (line 818). SHA-256
+  `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`.
+  Checks: `Anonymous IJCAI submission` present, `Anonymous ACL submission` 0,
+  author identifiers 0, `??`/undefined 0, 0 overfull boxes, `\TemplateVersion
+  (IJCAI.2027.1)` in the Info dict, `CreationDate D:20261230000000-00'00'`
+  (UTC, `SOURCE_DATE_EPOCH=1798588800`), 3 deliberate `[AUTHOR TO FILL]`
+  placeholders.
+- **Moved out of the 9-page main paper (source kept):** two-panel Figure 1,
+  Tables `tab:units`, `tab:treatment`, `tab:dataset`, `tab:audit`, the
+  date-filter/regeneration/B5 rows of `tab:controlled` and panels (b)/(c) of
+  `tab:e2e` are preserved in `appendix_moved/ijcai_trimmed_from_main.tex`
+  (compiled into `appendix_moved/appendix_moved.pdf`, rebuilt at 36 pp.,
+  SHA-256 `e624bd96c614a0ce6d3f64121f53effb384771c6b35c7aa94ba6541d294a704a`).
+  The full companion build (`main.tex`, `\ijcaisubfalse`) still keeps all of them.
+- **Numerical/consistency fixes:** `040-dataset.tex` label-flip sentence aligned
+  with Appendix Table `tab:label_flip_sensitivity` (single-label flips change CI
+  status in 6/100, 0/100, 5/100; 1–2 targeted pair flips remove each exclusion);
+  same fix in the appendix claim map and regenerated `110-appendix-slim.tex`
+  (`make_slim_appendix.py --check` PASS); literal "App. N" prose references
+  replaced; 4/21 · 17/21 · 19/21 · ≥5/21 stated; MDE/TOST/LODO/B5 defined.
+- **Not done in this pass:** the anonymous supplementary ZIP
+  (`dist/supplementary_anonymous.zip`) was not rebuilt/scanned; the three
+  `[AUTHOR TO FILL]` placeholder items remain for the human authors.

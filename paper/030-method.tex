@@ -30,10 +30,11 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, ma
 
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
-Table~\ref{tab:treatment} gives extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material).
-Both rows are summary metrics from non-public intermediate artifacts (spans, per-span predictions, annotator records, citator content and crosswalk are withheld), so neither is independently auditable without that release; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
-The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) illustrates extraction brittleness: it predicts 251 negative edges against 12 gold edges, reaches status accuracy 0.346, and 74/79 false closures follow from predicting one Gonzalez v.\ Google ``declined to resolve'' passage as \textsc{Vacates}; this is one diagnostic operating point, not a test of a P2-quality extractor.
+Extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material).
+Both figures are summary metrics from non-public intermediate artifacts (spans, per-span predictions, annotator records, citator content and crosswalk are withheld), so neither is independently auditable without that release; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
+The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) illustrates extraction brittleness: 251 predicted negative edges against 12 gold, status accuracy 0.346, and 74/79 false closures from predicting one Gonzalez v.\ Google ``declined to resolve'' passage as \textsc{Vacates}---one diagnostic operating point, not a test of a P2-quality extractor.
 
+\ifijcaisub\else
 \begin{table}[t]
 \centering
 \small
@@ -49,9 +50,10 @@ Citator, P2 ($n = 400$) & 0.83 & 0.80 & 0.81 & [0.76, 0.88]/[0.73, 0.85] \\
 \end{adjustbox}
 \par\vspace{1pt}
 {\footnotesize $^{\dagger}$95\% CI not recomputable: per-span predictions are withheld.}
-\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in the supplementary material). Both rows are summary metrics from non-public intermediate artifacts and are not independently auditable without releasing the 600 spans (and per-span predictions) or the citator content and crosswalk; P2 95\% Wilson intervals: P [0.76, 0.88], R [0.73, 0.85].}
+\caption{Treatment-layer validation (neg.-treatment micro over \textsc{Overrules}/\textsc{Supersedes}/material \textsc{Narrows}; per-relation results in the supplementary material). Both rows are summary metrics from non-public intermediate artifacts and are not independently auditable without releasing the 600 spans (and per-span predictions) or the citator content and crosswalk.}
 \label{tab:treatment}
 \end{table}
+\fi
 
 \paragraph{Graph construction.}
 Nodes come from CourtListener/RECAP with $[s_v,\infty)$; edges come from a citation-span detector plus an LLM classifier (GPT-4o, $T=0$) that anchors each closing edge to a span, date and source: a confirmed \textsc{Overrules}/\textsc{Supersedes} edge dated $\tau$ sets $e_v(t) \leftarrow \min(e_v(t),\tau)$ for $t \ge \tau$, and material \textsc{Narrows} sets $w=0.50$.

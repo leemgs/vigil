@@ -9,10 +9,14 @@ Audit of Validity-Interval Gating for Product–Litigation Risk
 Entailment* (current submission target: **IJCAI 2027**; sources in [paper/](paper/)).
 
 The target changed to IJCAI on 2026-12-29. See
-[venue status](paper/VENUE.md) for the current preparation status. The existing
-R28 PDFs predate the IJCAI target and have not yet been rebuilt in IJCAI
-format, and this target change does not establish submission or withdrawal on
-any conference portal.
+[venue status](paper/VENUE.md) for the current preparation status. The IJCAI 2027
+submission PDF is now built: `paper/main.pdf` is 9 pages (≤7 pages of body, then
+Ethical Statement, Use of AI and 26 references on the remaining pages), US
+Letter, two-column, anonymous, no broken references
+(SHA-256 `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`);
+the supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is rebuilt
+as well (36 pp.). This target change does not establish submission or withdrawal
+on any conference portal.
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
 Risk Entailment (PLRE)**: whether a product's attributes entail a legal-risk
@@ -348,14 +352,21 @@ offline plumbing check only (its records are marked `"mock": true`).
 
 ```bash
 cd paper
-./run.sh      # pdflatex + bibtex + 2x pdflatex -> main.pdf
+./run.sh      # builds ijcai_main.tex -> main.pdf (pdflatex+bibtex if installed, else tectonic)
 ```
 
-The checked-in R28 PDFs predate the IJCAI 2027 target and have not been rebuilt
-from the IJCAI-format sources (`ijcai_main.tex`, `ijcai27.sty`, `named.bst`,
-`main.tex`). The sources are anonymous (`Anonymous IJCAI submission`); the last
-build had blank PDF title/author metadata and a UTC creation date. Earlier
-`aclpubcheck` checks document the previous draft only; they do not validate
+`main.pdf` is the IJCAI 2027 submission build from `ijcai_main.tex` (9 pages:
+≤7 pages body, then Ethical Statement, Use of AI and References). `main.tex` is
+the full companion build (body + slim appendix) and is not the submission PDF.
+`ijcai27.sty` and `named.bst` are byte-identical to the official IJCAI-27
+author kit (`FormattingGuidelines-IJCAI-27.zip`). The sources are anonymous
+(`Anonymous IJCAI submission`); the PDF Info dict has empty Title/Author, the
+required `/TemplateVersion (IJCAI.2027.1)`, and a UTC-fixed creation date
+(`D:20261230000000-00'00'`, `SOURCE_DATE_EPOCH=1798588800`, no local timezone
+offset). In this Linux workspace the build ran with tectonic 0.15.0 (XeTeX),
+which uses the metric-compatible Liberation Serif Times clone through
+`fontspec`; with pdfLaTeX the same sources use `\usepackage{times}`. Earlier
+`aclpubcheck` checks document the pre-IJCAI draft only; they do not validate
 IJCAI formatting. The anonymous supplementary research archive is built and scanned by:
 
 ```bash
@@ -365,6 +376,16 @@ bash experiments/make_supplementary.sh    # expected: OK: 274 files -> experimen
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
+
+**IJCAI 2027 submission build (2026-12-30):** `paper/main.pdf` 9 pages
+(SHA-256 `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`):
+§8 Conclusion and Limitations end on p. 7 (last body line 640),
+Ethical Statement (line 641) + Use of AI (line 675) on pp. 7–8, References
+(26 entries, heading line 699) end on p. 9 (line 818); US Letter, two-column, line-numbered as in the official kit,
+`Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 3 deliberate
+`[AUTHOR TO FILL]` placeholders; `python3 paper/make_slim_appendix.py --check`
+PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp.). The anonymous
+supplementary ZIP was not rebuilt in this pass.
 
 **Latest verification (2026-12-24, pre-IJCAI draft):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
 on a bare clone); `pdflatex` 3-pass 67 pages, Conclusion ends on page 8, Limitations starts on

@@ -8,7 +8,20 @@
 \pdfpagewidth=8.5in
 \pdfpageheight=11in
 \usepackage{ijcai27}
-\usepackage{times}
+% Times fonts (official IJCAI-27 template uses \usepackage{times}).
+% pdfLaTeX: PSNFSS Times (ptm). XeTeX/tectonic: a metric-compatible Times clone.
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Liberation Serif}
+    {\setmainfont{Liberation Serif}\setsansfont{Liberation Sans}\setmonofont{Liberation Mono}}
+    {\IfFontExistsTF{TeX Gyre Termes}
+      {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Heros}\setmonofont{TeX Gyre Cursor}}
+      {\IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Courier New}}
+        {}}}
+\else
+  \usepackage{times}
+\fi
 \usepackage{soul}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
@@ -58,7 +71,11 @@
 
 % Reference URL helper
 \newcommand{\refurl}[1]{\url{#1}}
-\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+\ifdefined\pdfinfo
+  \pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+\else
+  \special{pdf:docinfo<</TemplateVersion (IJCAI.2027.1)>>}
+\fi
 % Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
 \ifdefined\pdfinfoomitdate
   \pdfinfoomitdate=1
@@ -120,5 +137,9 @@
 \input{S5_external_baselines}
 \makeatletter\ifcsname c@section\endcsname\setcounter{section}{22}\fi\ifcsname c@subsection\endcsname\setcounter{subsection}{0}\fi\ifcsname c@table\endcsname\setcounter{table}{109}\fi\ifcsname c@figure\endcsname\setcounter{figure}{2}\fi\ifcsname c@equation\endcsname\setcounter{equation}{6}\fi\ifcsname c@theorem\endcsname\setcounter{theorem}{0}\fi\ifcsname c@proposition\endcsname\setcounter{proposition}{4}\fi\ifcsname c@corollary\endcsname\setcounter{corollary}{1}\fi\ifcsname c@observation\endcsname\setcounter{observation}{4}\fi\ifcsname c@example\endcsname\setcounter{example}{0}\fi\makeatother%
 \input{S6_support_gate_sensitivity}
+
+% Material moved out of the 9-page IJCAI 2027 submission PDF (body trim);
+% kept verbatim so that no main-paper source is lost.
+\input{ijcai_trimmed_from_main}
 
 \end{document}

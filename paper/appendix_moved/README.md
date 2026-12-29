@@ -2,7 +2,7 @@
 
 R19 slim submission. The appendices below are stored verbatim, one file per appendix, and are
 printed with the same appendix letters and table numbers as the full-length appendix (Tables 1--117).
-The compiled file is `appendix_moved.pdf`.
+The compiled file is `appendix_moved.pdf` (rebuilt 2026-12-30 in the IJCAI 2027 template, 36 pp.).
 
 | App. | File | Contents | Tables |
 |---|---|---|---|
@@ -12,6 +12,7 @@ The compiled file is `appendix_moved.pdf`.
 | U | `S4_retrieval_stage_comparator_audit.tex` | Offline retrieval-stage comparator audit on the 100-pair benchmark (exact-date filter, BM25 top-k, recency hybrids) with the comparator table. | 106--108 |
 | V | `S5_external_baselines.tex` | External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features). | 109 |
 | W | `S6_support_gate_sensitivity.tex` | Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample). | 110--112 |
+| - (unnumbered) | `ijcai_trimmed_from_main.tex` | Material moved out of the 9-page IJCAI 2027 main paper (`ijcai_main.tex`): the two-panel Figure 1, the units / treatment-layer / dataset / audit-matrix tables and the full rows/panels of the controlled-benchmark and end-to-end tables. Kept verbatim so no main-paper source is lost. | continuation |
 
 ## Files
 
@@ -28,3 +29,11 @@ The compiled file is `appendix_moved.pdf`.
 cd paper/appendix_moved
 pdflatex appendix_moved && bibtex appendix_moved && pdflatex appendix_moved && pdflatex appendix_moved
 ```
+
+(or `tectonic -X compile appendix_moved.tex --outdir out`; under XeTeX the
+preamble loads the metric-compatible Liberation Serif Times clone via fontspec).
+
+Rebuilt 2026-12-30 in the IJCAI template: 36 pp., SHA-256
+`e624bd96c614a0ce6d3f64121f53effb384771c6b35c7aa94ba6541d294a704a`; it now
+includes `ijcai_trimmed_from_main.tex` (material moved out of the 9-page main
+paper).

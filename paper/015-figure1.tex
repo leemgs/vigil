@@ -1,76 +1,40 @@
-% Figure 1: teaser. Left: a validity interval ends at a later opinion, not at the authority's own date.
-% Right: measured F1 of the 100-pair primary controlled benchmark (seed 0), gate vs prompt labels.
-\begin{figure*}[t]
+% Figure 1 (IJCAI 2027 9-page build): single-column Panel B.
+% The two-panel version (Panel A timeline + Panel B) is preserved verbatim in
+% appendix_moved/ijcai_trimmed_from_main.tex for the supplementary appendix.
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\footnotesize, >=Stealth, line width=0.45pt]
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, line width=0.45pt, x=1cm, y=1cm]
 
-%% ---------------- Panel A: supersession is not a date ----------------
-\node[anchor=west, font=\footnotesize\bfseries] at (0,3.62) {A.\ Supersession is not a date};
-
-% timeline
-\draw[-{Stealth[length=5pt]}] (0.1,1.86) -- (8.62,1.86);
-\foreach \x/\yr in {1.35/2018, 4.35/2021, 7.55/2024} {
-  \draw (\x,1.76) -- (\x,1.96);
-  \node[anchor=north, font=\scriptsize] at (\x,1.72) {\yr};
-}
-
-% validity bar
-\fill[green!55!black] (1.35,2.14) rectangle (4.35,2.40);
-\fill[red!45!black!35] (4.35,2.14) rectangle (8.45,2.40);
-\draw[dashed, red!65!black] (4.35,1.98) -- (4.35,2.62);
-\node[anchor=south, font=\scriptsize, green!40!black] at (2.85,2.44) {operative};
-\node[anchor=south, font=\scriptsize, red!55!black] at (6.40,2.44) {not operative};
-
-% labels above the bar
-\node[anchor=south, font=\scriptsize, align=center] at (1.55,2.74) {authority $v$\\decided ($d_v$)};
-\node[anchor=south, font=\scriptsize, align=center] at (4.45,2.74) {later opinion\\closes $v$ ($e_v$)};
-\node[anchor=south, font=\scriptsize, align=center] at (7.55,2.74) {query date\\$t_q$};
-
-% consequences below the axis
-\node[anchor=west, font=\scriptsize, text=red!55!black] at (0.05,1.20)
-  {\xmark\ Date filter: $d_v = 2018 \le t_q = 2024$, so $v$ is admitted};
-\node[anchor=west, font=\scriptsize, text=green!40!black] at (0.05,0.86)
-  {\cmark\ Validity gate: $t_q = 2024 \notin [2018,\,2021)$, so $v$ is excluded};
-\node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.44)
-  {100-pair set: all 21 closed passages pre-date the query (by definition); a date filter};
-\node[anchor=west, font=\scriptsize, text=black!70] at (0.05,0.17)
-  {removes none of them and changes 0 decisions on the pairs it filters.};
-
-% separator
-\draw[black!15] (8.95,0.10) -- (8.95,3.70);
-
-%% ---------------- Panel B: gate-only advantage under matched prompt ----------------
-\node[anchor=west, font=\footnotesize\bfseries] at (9.20,3.62) {B.\ Gate-only advantage, matched prompt};
-\node[anchor=west, font=\scriptsize, text=black!70] at (9.20,3.24)
+\node[anchor=west, font=\footnotesize\bfseries] at (0,2.55) {Gate-only advantage, matched prompt};
+\node[anchor=west, font=\scriptsize, text=black!70] at (0,2.27)
   {GPT-4o, 100-pair primary benchmark, \plre{} F1 (seed 0)};
 
-% bars: F1 values from Table 3 (seed 0; the primary controlled benchmark table)
-% scale: 1.0 F1 = 3.15 cm, starting at x = 12.10
-\node[anchor=east, font=\scriptsize] at (12.00,2.87) {gate only};
-\fill[green!55!black] (12.10,2.75) rectangle (12.10+0.896*3.15,2.99);
-\node[anchor=west, font=\scriptsize] at (12.15+0.896*3.15,2.87) {0.896};
-\node[anchor=east, font=\scriptsize] at (12.00,2.37) {date filter};
-\fill[black!35] (12.10,2.25) rectangle (12.10+0.870*3.15,2.49);
-\node[anchor=west, font=\scriptsize] at (12.15+0.870*3.15,2.37) {0.870};
-\node[anchor=east, font=\scriptsize] at (12.00,1.87) {no gate};
-\fill[black!22] (12.10,1.75) rectangle (12.10+0.857*3.15,1.99);
-\node[anchor=west, font=\scriptsize] at (12.15+0.857*3.15,1.87) {0.857};
-\node[anchor=east, font=\scriptsize] at (12.00,1.37) {gate only, matched};
-\fill[blue!45!black] (12.10,1.25) rectangle (12.10+0.853*3.15,1.49);
-\node[anchor=west, font=\scriptsize] at (12.15+0.853*3.15,1.37) {0.853};
-\node[anchor=east, font=\scriptsize] at (12.00,0.87) {\sysname{} Full (labels)};
-\fill[red!55!black] (12.10,0.75) rectangle (12.10+0.806*3.15,0.99);
-\node[anchor=west, font=\scriptsize] at (12.15+0.806*3.15,0.87) {0.806};
+% bars: F1 values from Table~\ref{tab:controlled} (seed 0); scale 1.0 F1 = 3.6 cm
+\node[anchor=east, font=\scriptsize] at (1.70,1.90) {gate only};
+\fill[green!55!black] (1.75,1.78) rectangle (1.75+0.896*3.6,2.02);
+\node[anchor=west, font=\scriptsize] at (1.80+0.896*3.6,1.90) {0.896};
+\node[anchor=east, font=\scriptsize] at (1.70,1.55) {date filter};
+\fill[black!35] (1.75,1.43) rectangle (1.75+0.870*3.6,1.67);
+\node[anchor=west, font=\scriptsize] at (1.80+0.870*3.6,1.55) {0.870};
+\node[anchor=east, font=\scriptsize] at (1.70,1.20) {no gate};
+\fill[black!22] (1.75,1.08) rectangle (1.75+0.857*3.6,1.32);
+\node[anchor=west, font=\scriptsize] at (1.80+0.857*3.6,1.20) {0.857};
+\node[anchor=east, font=\scriptsize] at (1.70,0.85) {gate only, matched};
+\fill[blue!45!black] (1.75,0.73) rectangle (1.75+0.853*3.6,0.97);
+\node[anchor=west, font=\scriptsize] at (1.80+0.853*3.6,0.85) {0.853};
+\node[anchor=east, font=\scriptsize] at (1.70,0.50) {\sysname{} Full (labels)};
+\fill[red!55!black] (1.75,0.38) rectangle (1.75+0.806*3.6,0.62);
+\node[anchor=west, font=\scriptsize] at (1.80+0.806*3.6,0.50) {0.806};
 
 % notes below the bars
-\node[anchor=west, font=\scriptsize, text=blue!45!black] at (9.20,0.44)
+\node[anchor=west, font=\scriptsize, text=blue!45!black] at (0,0.22)
   {matched prompt: 1 corrected, 1 broken (seed-0 shift $p=0.50$);};
-\node[anchor=west, font=\scriptsize, text=black!70] at (9.20,0.20)
+\node[anchor=west, font=\scriptsize, text=black!70] at (0,0.02)
   {4-rep.\ sign-flip $p=0.688$; labels: 7 NO$\to$YES, 2 YES$\to$NO.};
 
 \end{tikzpicture}
-\caption{Supersession is not a date; a gate-only advantage does not survive the matched prompt.
-Left: a validity interval ends at a later opinion, so a decision-date filter admits a closed authority.
-Right: \plre{} F1 at seed 0 (Table~\ref{tab:controlled}); gate only and \sysname{} Full see identical passages (Full vs.\ gate only, GPT-4o s0--s1: $b/c=16/3$, $p=0.004$), yet labels lower F1 from 0.896 to 0.806; matched removal (matched vs.\ no gate) is 0.853 vs.\ 0.857 (pooled sign-flip $p=0.688$); prompt-only (gate only vs.\ matched): $b/c=3/2$ ($p=1.00$) (supplementary material).}
+\caption{Gate-only advantage under the matched prompt (GPT-4o, 100-pair benchmark, \plre{} F1, seed 0; Table~\ref{tab:controlled}).
+Gate only (0.896) and \sysname{} Full (0.806) see identical passages and differ only in the status labels; matched removal is 0.853 vs.\ no gate 0.857 (sign-flip $p=0.688$).
+Supersession is not a date: a date filter removes none of the 21 closed passages (timeline in the supplementary appendix).}
 \label{fig:teaser}
-\end{figure*}
+\end{figure}

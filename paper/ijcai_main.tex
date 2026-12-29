@@ -1,12 +1,28 @@
 \documentclass{article}
 % IJCAI 2027 Main Track submission entry point (9-page ceiling: 7 body + 2 refs).
+% Official IJCAI-27 author kit: ijcai27.sty and named.bst are byte-identical to
+% the 2027 formatting kit (FormattingGuidelines-IJCAI-27.zip).
 % Do NOT \input 110-appendix-slim / appendix files here: the appendix and
 % supplementary archive are submitted separately (<=50 MB anonymous ZIP).
 % See VENUE.md for the IJCAI 7+2 Page Trim Checklist and anonymity checks.
 \pdfpagewidth=8.5in
 \pdfpageheight=11in
 \usepackage{ijcai27}
-\usepackage{times}
+% Times fonts (official IJCAI-27 template uses \usepackage{times}).
+% pdfLaTeX: PSNFSS Times (ptm). XeTeX/tectonic: a metric-compatible Times clone,
+% so the page build stays identical to the official template.
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Liberation Serif}
+    {\setmainfont{Liberation Serif}\setsansfont{Liberation Sans}\setmonofont{Liberation Mono}}
+    {\IfFontExistsTF{TeX Gyre Termes}
+      {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Heros}\setmonofont{TeX Gyre Cursor}}
+      {\IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Courier New}}
+        {}}}
+\else
+  \usepackage{times}
+\fi
 \usepackage{soul}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
@@ -20,8 +36,9 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage[switch]{lineno}
-% Line numbers removed for the IJCAI 2027 submission build (the ijcai27.sty
-% template has no line numbers); confirm against the official 2027 author kit.
+% Line numbers: the official IJCAI-27 template keeps \linenumbers for the
+% submission version and comments it out only for the camera-ready.
+\linenumbers
 \urlstyle{same}
 \usepackage{natbib}
 \usepackage{microtype}
@@ -51,7 +68,19 @@
 \newcommand{\sysname}{VIGIL\xspace}
 \newcommand{\plre}{PLRE\xspace}
 \newcommand{\refurl}[1]{\url{#1}}
-\pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+% Build switch: \ifijcaisubtrue = 9-page IJCAI submission build (extended tables
+% moved to the supplementary appendix); false = full companion build (main.tex).
+\newif\ifijcaisub
+\ijcaisubtrue
+% PDF Info Is REQUIRED (official IJCAI-27 template block; do not alter).
+\ifdefined\pdfinfo
+  \pdfinfo{
+/TemplateVersion (IJCAI.2027.1)
+  }
+\else
+  % XeTeX/tectonic path: the same /TemplateVersion entry via xdvipdfmx.
+  \special{pdf:docinfo<</TemplateVersion (IJCAI.2027.1)>>}
+\fi
 % Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
 \ifdefined\pdfinfoomitdate
   \pdfinfoomitdate=1
@@ -73,6 +102,7 @@
 \input{./100-conclusion}
 \input{./090-limitations}
 \input{./085-ethics}
+\input{./086-use-of-ai}
 \bibliographystyle{named}
 \bibliography{references}
 \end{document}
