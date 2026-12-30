@@ -2,24 +2,24 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2026-12-30):** the IJCAI 2027 submission PDF **is built**:
-  `paper/main.pdf` — **9 pages** (at most 7 pages of body content, then Ethical
-  Statement, Use of AI and References on the remaining pages), US Letter,
-  two-column, line-numbered as in the official IJCAI-27 kit, anonymous
-  (`Anonymous IJCAI submission`), no `??` / undefined references, no ACL footer.
-  SHA-256 `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`.
+- **Current status (2026-12-30, post P0 integrity rebuild):** the IJCAI 2027 submission PDF **is built**:
+  `paper/main.pdf` — **9 pages** (body ends on p. 7; Ethical Statement, Use of AI
+  and References on pp. 7–9), US Letter, two-column, line-numbered as in the
+  official IJCAI-27 kit, anonymous (`Anonymous IJCAI submission`), 0 `??` /
+  undefined references, 0 overfull boxes, 0 `AUTHOR TO FILL` placeholders, no ACL footer.
+  SHA-256 `bea2e458d0141a33ecbda7e439ccfe20c3a3a9a81a3e0ee329b6e7fc644de4ee`.
   The supplementary appendix `paper/appendix_moved/appendix_moved.pdf` was also
   rebuilt in the IJCAI template (36 pp., SHA-256
-  `e624bd96c614a0ce6d3f64121f53effb384771c6b35c7aa94ba6541d294a704a`).
-  See "IJCAI 2027 build record" below for the toolchain and verification.
+  `86ddc5563a996032d76051cbc8d1f1af50b4351da00feff63d118cc42da130ec`).
+  See "IJCAI 2027 build record" and "Integrity audit fixes (2026-12-30)" below.
 - **Previous submission:** status on the earlier venue's submission portal is
   separate and must be verified there (ACL/ARR withdrawal evidence is an
   author-side requirement).
 - **Not yet done (author-side):** the anonymous supplementary ZIP
   (`dist/supplementary_anonymous.zip`) was **not** rebuilt in this pass;
-  the `[AUTHOR TO FILL]` Use of AI placeholders are intentionally left for the
-  human authors; ChairingTool, ORCID, reciprocal reviewer and dual-submission
-  items are unchanged (see section C).
+  ChairingTool, ORCID, reciprocal reviewer and dual-submission items are
+  unchanged (see section C); the human-confirmation items R1/R2/R3 of the
+  integrity audit (below) and the pdfLaTeX/`times` final build remain open.
 
 ## Official deadlines (verify on the IJCAI 2027 CFP / ChairingTool)
 
@@ -60,9 +60,9 @@
 
 | Part | Where | Size | Status vs IJCAI 2027 |
 |---|---|---:|---|
-| Title + abstract + §1–§8 + Limitations | `main.pdf` pp. 1–7 | 7 pp. | **Within the 7-page body limit** (§8 Conclusion ends on p. 7 after line 574; Limitations ends on p. 7, line 640) |
-| Ethical Statement + Use of AI | `main.pdf` pp. 7–8 | ~0.5 pp. (0.33 p. on p. 7 + 0.19 p. on p. 8) | Unnumbered statements on the references pages (allowed) |
-| References (26 entries cited in the submission) | `main.pdf` pp. 8–9 | ~1.1 pp. | **Within the ≤ 2-page allowance** (References + statements end on p. 9, line 818) |
+| Title + abstract + §1–§8 + Limitations | `main.pdf` pp. 1–7 | 7 pp. | **Within the 7-page body limit** (§8 Conclusion and Limitations end on p. 7, immediately before the Ethical Statement at p. 7) |
+| Ethical Statement + Use of AI | `main.pdf` pp. 7–8 | ~0.6 pp. (p. 7 bottom + p. 8 top) | Unnumbered statements on the references pages (allowed) |
+| References (26 entries cited in the submission) | `main.pdf` pp. 8–9 | ~1.1 pp. | **Within the ≤ 2-page allowance** (References + statements end on p. 9, line 847) |
 | Supplementary appendix (moved appendices E, L, Q, U, V, W + material moved from the 9-page main paper) | `appendix_moved/appendix_moved.pdf` | 36 pp. | Separate anonymous supplementary PDF, IJCAI template |
 | Slim appendix / full companion build | `110-appendix.tex`, `110-appendix-slim.tex`, `main.tex` | — | Internal companion build only; **not** the submission PDF |
 
@@ -80,8 +80,8 @@ the extra result rows/caption detail; the full companion build (`main.tex`,
 - Table "VIGIL-Dataset summary statistics" (`tab:dataset`, numbers stated in §4.1);
 - Table "Verification audit matrix" (`tab:audit`, stated in §4.3 prose);
 - the full seven-row primary controlled-benchmark table (submission keeps the
-  four core rows; date filter, post-hoc regeneration filter, B5, seed means and
-  paired counts are in the appendix);
+  five rows Full, gate only, gate only matched, no gate and date filter;
+  post-hoc regeneration filter, B5, seed means and paired counts are in the appendix);
 - the full end-to-end table panels (a)–(c) (submission keeps panel (a)).
 
 Every number remains in the main text or the full-length appendix.
@@ -103,11 +103,12 @@ Every number remains in the main text or the full-length appendix.
 - **Checks on `paper/main.pdf`:** 9 pages; page size 612×792 pt (US Letter);
   two columns; `Anonymous IJCAI submission` present, `Anonymous ACL submission`
   0 hits; author identifiers (`leemgs`, `Geunsik`, `Samsung`, `Sungkyunkwan`,
-  `임근식`) 0 hits; `??` / `[?]` / `undefined` 0; line numbers present (as in
-  the official submission template); 0 overfull boxes; `AUTHOR TO FILL`
-  placeholders 3 (deliberate).
+  `임근식`) 0 hits; URLs/GitHub 0 hits; `??` / `[?]` / `undefined` 0; line numbers
+  present (as in the official submission template); 0 overfull boxes;
+  `AUTHOR TO FILL` placeholders 0 (the Use of AI statement is complete).
 - **Checks on `appendix_moved/appendix_moved.pdf`:** 36 pages, IJCAI template,
-  Liberation Serif, no `??`, includes the moved main-paper material.
+  Liberation Serif, 0 overfull, no `??`, no remaining "blind annotator" /
+  "human-only" claims; includes the moved main-paper material.
 - `python3 paper/make_slim_appendix.py --check` → exit 0 (PASS), after updating
   the claim-map sentence on label-flip counts (`6/100, 0/100, 5/100`).
 
@@ -159,10 +160,24 @@ Every number remains in the main text or the full-length appendix.
 ### C. Author-side items that cannot be fixed by editing the repository
 
 - [ ] **ACL/ARR withdrawal evidence** from the earlier submission portal (dual-submission risk).
-- [ ] **Use of AI placeholders** in `paper/086-use-of-ai.tex`: fill every
-      `[AUTHOR TO FILL: ...]` with the real tool names/versions, uses and
-      verification procedures; confirm the drafting history contains no
-      AI-generated manuscript text.
+- [x] **Use of AI statement** rewritten 2026-12-30 with the tools documented in
+      the repository (Grammarly; AI writing assistants for editing/restructuring;
+      Google Gemini and Claude for code/pilot assistance; Claude for the 50-pair
+      label-consistency check); no `[AUTHOR TO FILL]` placeholders remain.
+- [ ] **R1 (author confirmation):** confirm whether any generative-AI tool
+      produced manuscript prose beyond editing/restructuring (IJCAI policy
+      allows polishing but not AI-drafted text; if prose was AI-drafted the
+      authors must rewrite it).
+- [ ] **R2 (author confirmation):** confirm who drafted the 100-pair passages,
+      proposals and proposed labels (the repository documents only the single
+      author confirmation of 2026-12-15; "author-written"/"human-only" claims
+      were removed or softened in paper, appendices and docs pending this).
+- [ ] **R3 (author confirmation):** confirm the provenance and consent of the
+      one non-author 100-pair return (71/100, κ=0.303; the repo records a
+      provider statement "human-authored" and a 26-minute turnaround); the
+      ethics sentence "institutional staff within paid duties, verbal consent
+      recorded" is now attached only to the three 400-case VIGIL-Dataset
+      specialists, not to this rater.
 - [ ] **ChairingTool**: real abstract by 2027-01-04 AoE; authors, ORCIDs, author
       order, title, full paper and supplementary by 2027-01-11 AoE.
 - [ ] **Reciprocal reviewer** designation, per-author 8-paper cap / Primary Paper
@@ -191,8 +206,43 @@ Every number remains in the main text or the full-length appendix.
   Supersedes explicitly.
 - `050-experiments.tex`: define MDE, TOST, LODO and B5 at first use.
 - `085-ethics.tex` → `\section*{Ethical Statement}`; Use of AI split into a new
-  `086-use-of-ai.tex` (`\section*{Use of AI}`), all three `[AUTHOR TO FILL]`
-  placeholders kept verbatim; `050-experiments` footnote points to "Use of AI".
+  `086-use-of-ai.tex` (`\section*{Use of AI}`); the earlier `[AUTHOR TO FILL]`
+  placeholders were replaced in the 2026-12-30 integrity pass (0 remaining);
+  `050-experiments` footnote points to "Use of AI".
 - `ijcai_main.tex`: `\linenumbers` restored for the submission version,
   `\pdfinfo` guarded for XeTeX, `\ifijcaisubtrue` switch; `main.tex` sets
   `\ifijcaisubfalse` and inputs `086-use-of-ai` as well.
+
+## Integrity audit fixes (2026-12-30, after `VIGIL_IJCAI2027_precheck.md`)
+
+### P0-1 — the 50-pair "blind annotator" file was filled by an LLM (Claude)
+- The precheck finding is confirmed: `experiments/plre_reexperiment/blind_annotation/blind_50_annotator_labeled.csv` matches Claude's 2026-12-20 output; it is **not** human annotation. The CSV/score files were left byte-identical; every statement about them was corrected:
+  - `040-dataset.tex` §4.2, `085-ethics.tex`, `086-use-of-ai.tex`, `090-limitations.tex`: reported only as an **LLM (Claude) label-consistency check against the author-confirmed labels (49/50, κ=0.953)**, not human annotation and not human inter-annotator agreement; κ=0.953 is never presented as human agreement.
+  - `appendix_moved/S2_primary_100pair_full_results.tex` Appendix `app:blind` retitled "LLM label-consistency check (50-pair kit)"; its tables, captions, `guide.tex`, `appendix_moved.tex` and `README.md` updated.
+  - `110-appendix.tex` (+ regenerated `110-appendix-slim.tex`; `make_slim_appendix.py --check` PASS): same fixes; "human-only" removed.
+  - `README.md`, `experiments/plre_reexperiment/README.md`, `blind_annotation/README.md` (provenance banner), `experiments/SUPPLEMENTARY_README_EN.md`, `human_eval_packet_100/returns/README.md`, `human_eval_packet_v2/annotator_GUIDELINES_v2.md`, `DATA_AND_GRAPH_CARD.md`, `ARTIFACT_AVAILABILITY.md`, script docstrings; correction banners added to the historical logs `REVIEW_TODO.md`, `REVIEWER_ACCEPT_TODO.md`, `SUPPLEMENTARY_CHECKLIST.md`.
+- `MANIFEST_SHA256.csv` regenerated (`audit_artifact_availability.py`); `pytest -q` 149 passed / 154 skipped; `reproduce_vigil.py --mode bare` **88/88 checks passed**; `export_authority_graph.py --check` OK.
+
+### P0-2 — `086-use-of-ai.tex` completeness
+- Now discloses: (a) Grammarly and AI writing assistants for editing, restructuring and polishing author-written text; (b) Google Gemini and Claude (incl. Claude Code) for evaluation/protocol/P1 pilot code, repository maintenance and data checks documented in the repository history; (c) the Claude 50-pair label-consistency check (not human annotation). No AI system is an author; the author-verification sentence is kept. Items verified from repository history vs items needing author confirmation are separated (R1–R3).
+
+### P0-3 — provenance wording
+- "human-only" removed from Appendix S; "author-written summaries" softened to "short summaries written for this benchmark" in paper-facing docs/card/README; `data/README_DATA.md` explains the confirmation record and notes the repository does not document who drafted the proposals. R2 remains an author-confirmation item.
+
+### W1 — reference status vs Eq. (1), Gonzalez, Raw Story
+- New verifiable script `experiments/plre_reexperiment/scripts/analyze_reference_sensitivity.py` (committed data only; included in the regenerated 272-file manifest) computes reach-only counts: released CSL ex-post 21/243 (20 pairs), dated 20/243 (20 pairs); strict Eq. (1) (Overrules/Supersedes only) **4/243 in 4 pairs**; broad appellate (adds Reverses, Vacates) **19/243 in 19 pairs**; broad appellate minus the cautionary Gonzalez vacatur 16/243 (16 pairs); Raw Story "not followed" open **19/243 in 19 pairs** (dated).
+- Added to §2, the Table 1 caption and Limitations; the Gonzalez criterion difference (the CSL closes only the two Ninth Circuit dispositions the Supreme Court order vacated and remanded, while the extractor predicted the "declined to resolve" passage as Vacates into 13 out-of-scope authorities) is stated in §2; the 2 Raw Story closures are labelled contested boundary closures.
+- **Not computed:** per-run prediction files are not in the repository or the release (`outputs/` is git-ignored and absent), so gate F1 and the matched-removal contrasts cannot be recomputed under strict Eq. (1) or Raw Story-open; the paper states this instead of inventing numbers.
+
+### W3, W4, W5, W6, W7
+- W3: §2 units paragraph states that the holding unit is the definition and that the released 49-node registry is curated at the case/order level (case-level benchmark summary), matching §3.3.
+- Terminology: one term, "curated status layer (CSL)", defined in §2; "oracle" kept only as title shorthand (defined in §2); abstract, introduction, method, dataset, experiments, Table 1 caption, discussion and limitations unified; "released-registry" wording removed from the body.
+- Table 1: added the verified date-filter row (P 0.769, R 1.000, F1 0.870, YES 39 (30/9), Stale 0.85, ΔF1 +0.064 [+0.003,+0.136]; from the appendix moved table).
+- W7: Proposition 1 retitled "Lower bound for any document-local filter"; Proposition 2 "Conditional error decomposition of the interval gate"; §2 keeps "state errors, not F1 bounds"; Observation 3 (non-monotone closure) is explicit that its support is simulation-only (0 real reinstatement chains).
+- W6: abstract rewritten (188 words; leads with the question and three findings; headline numbers only); Fig. 1 caption de-duplicated; duplicated caveats consolidated in Limitations; §6 adds a compact "Closest systems compared" paragraph (CAR, CaseFacts, SAT-Graph RAG, LawInForce-eCFR, LegalSearch-R1 vs VIGIL).
+- Per-run prediction files: confirmed absent from the repository and release (`outputs/` git-ignored; the supplementary archive ships data, labels and scripts only) — stated in §4.3 and the appendix.
+
+### Build after these edits (2026-12-30)
+- `paper/main.pdf`: 9 pages, body ends p. 7 (Ethical Statement starts p. 7), References end p. 9 line 847; 0 overfull, 0 `??`/undefined, 0 anonymity hits, 0 `AUTHOR TO FILL`; SHA-256 `bea2e458d0141a33ecbda7e439ccfe20c3a3a9a81a3e0ee329b6e7fc644de4ee`.
+- `paper/appendix_moved/appendix_moved.pdf`: 36 pages; 0 overfull; SHA-256 `86ddc5563a996032d76051cbc8d1f1af50b4351da00feff63d118cc42da130ec`.
+- Still open: R1/R2/R3 author confirmations, anonymous ZIP rebuild/scan, ChairingTool portal items (abstract, authors/ORCID, reciprocal reviewer, COI/dual submission), and the final pdfLaTeX + `times` build/font check (`pdflatex` is not installed in this environment).

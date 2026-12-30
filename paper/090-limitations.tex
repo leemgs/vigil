@@ -6,12 +6,14 @@ The primary result is negative: matched removal detects no large gate gain, the 
 Powered only for large effects (80\%-power MDE 9--18 F1 points) and with no pre-specified equivalence margin, the post hoc TOST (unregistered margins) is descriptive: ``no large gain detected'' (underpowered for small effects), not equivalence; a small effect needs a much larger benchmark.
 
 \paragraph{Validity reference.}
-Gate conditions use a curated, benchmark-specific status layer, not a pure formal-supersession oracle; only 4/21 closed instances match Eq.~\eqref{eq:end}'s literal \textsc{Overrules}/\textsc{Supersedes} relation set (17/21 lie outside it), and at least 5/21 (23.8\%) rest on non-\textsc{Overrules}/\textsc{Supersedes} signals even under a broad appellate-invalidation reading (3 on the cautionary \texttt{d\_gonzalez\_2023}, 2 on Raw Story's same-district conflict) (\S\ref{sec:problem}).
-The reference statuses are not an F1 upper bound; strict formal-closure reclassification with legal-expert review remains future work.
+Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: only 4/21 closed instances match Eq.~\eqref{eq:end}'s literal \textsc{Overrules}/\textsc{Supersedes} relation set (4/243 passages in 4 pairs); adding \textsc{Reverses} and \textsc{Vacates} closes 19/21 (19 pairs), and treating the two Raw Story not-followed rulings as open leaves 19/21 dated closed (19 pairs).
+At least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures) (\S\ref{sec:problem}).
+Per-run prediction files are not in the release, so gate F1 under these reclassifications is not recomputable, and the CSL is not an F1 upper bound; strict formal-closure reclassification with legal-expert review remains future work.
 
 \paragraph{Labels.}
 All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), without independent adjudication; this single-author confirmation is not multi-rater legal consensus.
 One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$): 23/24 ($\kappa=0.913$) on High- vs.\ 48/76 ($\kappa=0.050$) on Medium-confidence rows; the return gives no multi-annotator IAA and the rater's legal expertise is unverified, so pre-registered multi-expert adjudication remains necessary.
+The 50-pair blinded kit file was filled by an LLM (Claude) as a model label-consistency check (49/50, $\kappa=0.953$), not by a human annotator; it is not human-agreement evidence.
 Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions.
 
 \paragraph{Scope and recoverability.}

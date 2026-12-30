@@ -64,6 +64,13 @@ The review is recorded in `label_review_sheet.csv` / `.xlsx` and in
 The result is an author-reviewed set, not an independently annotated one: treat it
 as a small, single-author result and do not describe it as a gold-label result.
 
+Label-source note (2026-12-30): the 50-pair blinded kit file under
+`../blind_annotation/` was filled by Claude (an LLM) as a model
+label-consistency check, not by a human annotator, and is not counted as human
+annotation or agreement. The repository documents the author-confirmed review
+of 2026-12-15 (100/100, 0 changed, 29 notes); it does not record who drafted
+the 100 proposals beyond that confirmation.
+
 ### How the review was applied
 
 ```bash
@@ -109,7 +116,7 @@ distractors, which the per-archetype non-distractor analysis should note.
 
 ### Provenance of the passages
 
-`passages[].text` is a short author-written summary of the holding, not a verbatim
+`passages[].text` is a short summary of the holding written for this benchmark, not a verbatim
 quotation from the opinion. Case names, courts, docket numbers and decision dates
 are the real ones; `authorities_2020_2025.csv` records the source used to check
 each. Please re-check any docket you intend to cite in the paper.

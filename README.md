@@ -31,7 +31,7 @@ support, not legal advice.
 
 **R28 correction (offline).** Reference-relative dated closure error is 83/232 passages (FN 4/20; FP 79/212), or 62/154 distinct authority/date states (FN 2/13; FP 60/141). P2 relation/action proportions cannot identify these rates. The full candidate-cone bound checks 16,384 four-node DAG state comparisons; a two-node spurious-edge counterexample refutes the old true-edge-only proof. Re-run `python scripts/audit_closure_semantics.py` in the experiment directory. No human or model labels changed; the 2–3-expert blind primary/prospective adjudication remains pending.
 
-- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (prompt-matched) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; one single non-author return on the 100-pair packet — 71/100, κ 0.303, one rater, no IAA; one blind annotator on a 50-pair kit) the result is **null for F1**: VIGIL Full 0.806 is descriptively below no gate 0.857 (point estimate; pair p = 0.302, dispute sign-flip p = 0.375, D = 5); matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording (prompt-only contrast: 1 fixed / 4 broken, p = 1.00). Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
+- **Contribution: relational formalization, strict counterfactual audit, negative result.** The primary contribution is the relational, non-monotonic validity-interval formalization plus a strict counterfactual (prompt-matched) audit of removal versus prompt wording. On the reproducible 100-pair primary benchmark (30 positives, 27 dispute clusters, two GPT-4o seeds; author-confirmed labels 100/100, not independent adjudication; one single non-author return on the 100-pair packet — 71/100, κ 0.303, one rater, no IAA; the 50-pair kit was filled by Claude (an LLM) as a label-consistency check, not human annotation) the result is **null for F1**: VIGIL Full 0.806 is descriptively below no gate 0.857 (point estimate; pair p = 0.302, dispute sign-flip p = 0.375, D = 5); matched removal gives 0.853 vs. 0.857 (1 corrected, 1 broken; pooled over four replications 3 corrected vs. 6 broken; pair p = 0.51, dispute sign-flip p = 0.688), and the apparent gate-only gain (0.896) is prompt wording (prompt-only contrast: 1 fixed / 4 broken, p = 1.00). Dispute-level tests are non-significant (announced prompt p = 0.055, D = 8; GPT-4o label display p = 0.094, D = 7); 80% power requires 9–18 points at the dispute level (MDE). This is a controlled feasibility audit, not a population estimate or a performance claim. The pre-loss 372-pair figures (Table 4) are a non-evidence historical record only; the file and predictions were lost on a failed disk and no claim rests on them.
 - **Supersession is not a date (Observation 1; Proposition 1).** An authority's
   interval ends at a later document that vacates, overrules or supersedes it, so
   the closing event is not a property of the authority; no document-local filter
@@ -194,10 +194,12 @@ support, not legal advice.
   and 0.81 against a citator (400 edges); errors are asymmetric (missed negative
   actions 20.4% vs. action-changing false actions 4.5%; material Narrows is
   weakest, F1 0.75).
-- **Blind annotation and CourtListener audit (Appendices K.13, L).** A single
-  blind annotator labeled the 50-pair kit at accuracy 0.980 (49/50; 95% CI
-  0.940–1.000) and Cohen's κ 0.953; this is a single-rater check on half the
-  set, not independent adjudication. CourtListener resolves 39/49 authorities;
+- **LLM label-consistency check and CourtListener audit (Appendices K.13, L).**
+  The committed 50-pair blind-kit file was filled by Claude (an LLM) on
+  2026-12-20 from the blinded CSV alone, at accuracy 0.980 (49/50; 95% CI
+  0.940–1.000) and Cohen's κ 0.953 against the author-confirmed labels; this
+  is a model label-consistency check, not human annotation and not independent
+  adjudication. CourtListener resolves 39/49 authorities;
   its citation graph holds 1 of 5 closing edges while the primary opinions
   confirm 4 of 5.
 - **Frozen independent 100-pair human-adjudication protocol (Appendix P).** A
@@ -231,8 +233,9 @@ support, not legal advice.
   gate 20/20. On the same 100 pairs the stored GPT-4o conditions score 0.84–0.94
   vs. gold (κ 0.664–0.865) and agree with this annotator on only 57–65 pairs
   (κ 0.094–0.236; exact McNemar p ≤ 0.066). The author-confirmed labels and
-  single 50-pair blind check are not counted as independent multi-annotator
-  adjudication; the 2–3-annotator adjudication remains pending. The
+  the 50-pair LLM (Claude) label-consistency check (not human annotation) are
+  not counted as independent multi-annotator adjudication; the 2–3-annotator
+  adjudication remains pending. The
   deterministic export check, leak-free schema/return validators and the
   analytical precision/power numbers quoted in Appendix P (Table 74) are in
   `scripts/human_eval_protocol.py`, with tests in
@@ -272,7 +275,7 @@ vigil/
 | [experiments/plre_reexperiment/scripts/](experiments/plre_reexperiment/scripts/) | Inference harness, offline analysis scripts (`analyze_*.py`), CourtListener audit and blinding kit |
 | [experiments/plre_reexperiment/tests/](experiments/plre_reexperiment/tests/) | Offline tests (mock LLM; no API calls) |
 | [experiments/plre_reexperiment/data/](experiments/plre_reexperiment/data/) | `plre_test_100.confirmed.jsonl` (100 confirmed pairs), pre-review proposals, 49-authority registry, label review sheets, schema and examples |
-| [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, returned labeled CSV, score JSON/Markdown and instructions (private key excluded) |
+| [experiments/plre_reexperiment/blind_annotation/](experiments/plre_reexperiment/blind_annotation/) | 50-pair blind annotation kit: annotator CSV, Claude-completed labeled CSV (LLM label-consistency check, not human annotation), score JSON/Markdown and instructions (private key excluded) |
 | [experiments/plre_reexperiment/human_eval_packet_100/](experiments/plre_reexperiment/human_eval_packet_100/) | Frozen 100-pair blind adjudication packet: blank cases CSV/XLSX, empty response template and guidelines, plus `returns/` with the single non-author returned sheet, its score report and the 29-row disagreement audit (private key excluded) |
 | [experiments/plre_reexperiment/human_eval_packet_v2/](experiments/plre_reexperiment/human_eval_packet_v2/) | v2 structured response kit: `annotator_GUIDELINES_v2.md` (4-step procedure, structured columns, calibration examples, independence pledge, QA auto-flag gate), blank `vigil_100_response_template_v2.csv` and invitation text |
 | [experiments/plre_reexperiment/data/osv_mini_benchmark/](experiments/plre_reexperiment/data/osv_mini_benchmark/) | 60-pair public reproducibility mini-benchmark from OSV/GitHub Advisory records (CC BY 4.0; author labels; snapshot SHA-256, license notice and criterion summary) |
@@ -407,10 +410,11 @@ page 9 (ends p.10), 0 overfull, 0 undefined references;
   unchanged from freeze), `prospective_courtlistener_verification.json` and
   `PROSPECTIVE_PROTOCOL.md` (protocol + outcome of the single look). The primary
   `plre_test_100.confirmed.jsonl` and `support_gate_frozen_rule.json` were not modified.
-- Labels are author-reviewed, not independently adjudicated; the 50-pair blind
-  annotation is a single-rater check on half the set, and one single non-author
-  return scored the 100-pair packet (71/100, κ 0.303; one rater, no IAA). Passage texts are short
-  author-written summaries of the holdings; case names, courts, dockets and
+- Labels are author-reviewed, not independently adjudicated; the 50-pair
+  blind-kit file was filled by Claude (an LLM) as a model label-consistency
+  check (not human annotation), and one single non-author return scored the
+  100-pair packet (71/100, κ 0.303; one rater, no IAA). Passage texts are
+  short summaries written for this benchmark; case names, courts, dockets and
   dates are those of the real public authorities in
   `data/authorities_2020_2025.csv`.
 - VIGIL-Dataset (1,247 dockets, 8,934 documents, 2020–2025), the annotation

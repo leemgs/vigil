@@ -15,7 +15,7 @@
 \label{sec:temporal}
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
-Each node $v \in V$ denotes an issue-scoped holding in a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$; the released registry is curated at the case/order level, so its status is a benchmark-level summary (\S\ref{sec:problem}).
+Each node $v \in V$ denotes an issue-scoped holding in a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$; the released registry is curated at the case/order level, so its status is a case-level benchmark summary (the CSL of \S\ref{sec:problem}), not an issue-level annotation.
 The endpoint $e_v(t)$ is computed from closing edges (Eq.~\eqref{eq:end}), not stored on $v$; material narrowing lowers treatment weight.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}

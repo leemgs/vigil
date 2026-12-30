@@ -12,3 +12,7 @@ SAT-Graph RAG models normative versions, LawInForce-eCFR compares date-filtered 
 \sysname{} instead extracts the relation from later opinions under measured error, validates it against gold spans and a citator, and tests removal with a prompt-matched control.
 CaseFacts~\citep{putta2026casefacts} verifies lay legal claims against Supreme Court precedents (including overruled claims); \plre{} instead conditions product--risk entailment on a query-date graph and isolates removal from wording.
 Under knowledge conflicts, RAG generators over-rely on memory~\citep{lewis2020retrieval,xie2024adaptive}.
+
+\paragraph{Closest systems compared.}
+CAR~\citep{bacellar2026car} assumes a known deterministic authority closure; CaseFacts~\citep{putta2026casefacts} verifies lay claims against Supreme Court precedent with validity supplied; SAT-Graph RAG~\citep{deMartim2025satgraph} models normative versions as document metadata; LawInForce-eCFR~\citep{yao2026lawinforce} compares date-filtered BM25 with authority-first retrieval; LegalSearch-R1~\citep{fan2026legalsearchr1} trains temporal consistency into legal agentic search.
+None extracts closing edges from later opinions under measured error or separates removal from prompt wording; \sysname{} does both on a query-date graph and reports a negative matched-prompt result.

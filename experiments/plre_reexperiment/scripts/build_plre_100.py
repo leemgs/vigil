@@ -50,7 +50,7 @@ VALIDITY = {"open", "closed", "narrowed", "cautionary", "unknown"}
 
 # ---------------------------------------------------------------------------
 # Authority registry.  Each entry is a real decision/order; ``holding`` is a
-# short author-written summary of the public record (not a verbatim quotation).
+# short summary of the public record written for this benchmark (not a verbatim quotation).
 # ``verification`` records where the docket facts were checked.
 # ---------------------------------------------------------------------------
 AUTHORITIES = OrderedDict()

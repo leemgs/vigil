@@ -2,7 +2,7 @@
 
 This card describes the **released part** of the VIGIL/PLRE artifacts that travels in the anonymous supplementary archive and is committed in the repository. Every number below is computed from the committed files by `scripts/export_authority_graph.py` (offline; no network, no model call, no new annotation): `data/plre_test_100.confirmed.jsonl` (100 pairs, 243 passage instances) and `data/authorities_2020_2025.csv` (49 authorities and their treatment notes). Nothing here is fabricated, reconstructed from a lost file, or relabelled by a model.
 
-Anonymity and content boundary: the pair passages are short author-written summaries of the holdings, not verbatim quotations from the opinions; case names, courts, docket numbers and decision dates are public court-record facts; the archive contains no author names, affiliations, e-mail addresses, API keys, or model credentials. The underlying docket text remains under the original CourtListener/RECAP terms; annotations and metadata are released under CC-BY-4.0 (see the Ethical Considerations section of the paper).
+Anonymity and content boundary: the pair passages are short holding summaries written for this benchmark, not verbatim quotations from the opinions; case names, courts, docket numbers and decision dates are public court-record facts; the archive contains no author names, affiliations, e-mail addresses, API keys, or model credentials. The underlying docket text remains under the original CourtListener/RECAP terms; annotations and metadata are released under CC-BY-4.0 (see the Ethical Considerations section of the paper).
 
 ## 1. Benchmark composition (100-pair primary set)
 
@@ -20,7 +20,7 @@ Anonymity and content boundary: the pair passages are short author-written summa
 | Query dates (temporal cutoffs) | 26 distinct dates from 2020-06-01 to 2025-09-01 |
 | Authorities | 49 public U.S. decisions/orders (open 32, narrowed 6, closed 9, cautionary 2) |
 
-The 50-pair blind annotation kit (a separate stratified sample with blinded IDs) is in `blind_annotation/`; the private key mapping is not in the archive. The original 372-pair held-out file and its predictions were lost on a failed disk and are **not** reconstructed.
+The 50-pair blind annotation kit (a separate stratified sample with blinded IDs) is in `blind_annotation/`; its committed completed file was filled by Claude (an LLM) as a model label-consistency check, not by a human annotator (not human annotation). The private key mapping is not in the archive. The original 372-pair held-out file and its predictions were lost on a failed disk and are **not** reconstructed.
 
 ### Archetype breakdown (`data/archetype_summary.csv`)
 

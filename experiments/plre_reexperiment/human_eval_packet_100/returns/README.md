@@ -75,13 +75,16 @@ two-sided McNemar on correctness vs. gold).
   mentions an authority from its own row (vs. 32/71 agreeing rows), and 26/29
   are rule-of-thumb phrasing (vs. 32/71). The pre-registered multi-expert IAA
   remains necessary and pending.
-- **Cross-rater check (exploratory, post hoc).** The 50-pair kit's 50 items are
-  an exact subset of the 100-pair items; on those 50 the 50-pair rater scores
-  49/50 and the 100-pair rater 39/50; the two returns agree on 38/50 (76%,
-  κ=0.449; High 12/13, Medium 26/37), and 11 of their 12 disagreements are
-  100-pair off-item rows from the audit. The exception is one item (travel
-  assistant) on which both engaged the item and only the 50-pair rater erred.
-  Rater identity and qualifications remain unverified; not pre-registered.
+- **Cross-check (exploratory, post hoc).** The 50-pair kit's 50 items are
+  an exact subset of the 100-pair items; on those 50 the 50-pair LLM (Claude)
+  label-consistency check scores 49/50 and the 100-pair human rater 39/50; the
+  two agree on 38/50 (76%, κ=0.449; High 12/13, Medium 26/37), and 11 of their
+  12 disagreements are 100-pair off-item rows from the audit. The exception is
+  one item (travel assistant) on which both engaged the item and only the
+  50-pair LLM check erred. The 50-pair file was filled by an LLM (Claude), not
+  a human annotator, so this is a human–LLM comparison, not inter-human
+  agreement; rater identity and qualifications remain unverified; not
+  pre-registered.
 
 ## Files
 

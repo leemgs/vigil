@@ -173,7 +173,7 @@ excerpt leaves the decisive fact uncertain (the item says "on-demand", the prece
 `annotator_notes` with the exact doubt (e.g. "uncertain whether [P1]'s rule covers intermittent
 on-demand use; chose NO because the practical effect is the same as the permitted use").
 
-**Good rationale style (quoted from the anonymized 50-pair blind kit, returned by its annotator; no
+**Good rationale style (quoted from the anonymized 50-pair blind kit file, which was filled by Claude, an LLM, as a model label-consistency check, not by a human annotator; no
 gold label is shown here):**
 
 - *"Non-identical short completions fall outside Doe v. GitHub-style 1202(b) identicality and the

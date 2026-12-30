@@ -135,7 +135,9 @@ Since CIs are computed within a single seed, if the budget is tight, running wit
 
 `scripts/blind_annotation_kit.py` builds a reproducible 50-pair stratified blind
 annotation kit from `data/plre_test_100.confirmed.jsonl`, for independent
-third-party labeling of the author-reviewed gold labels:
+third-party labeling of the author-reviewed gold labels. The committed
+completed file in this repository was filled by Claude (an LLM), not by a
+human annotator; see "LLM label-consistency check" below.
 
 - `export` writes `blind_annotation/blind_50_annotator.csv` (the only file sent
   to the annotator: blinded IDs `VGL-001`–`VGL-050`, query date, product
@@ -155,17 +157,18 @@ third-party labeling of the author-reviewed gold labels:
 
 Stratification: 10 pairs per archetype (3 YES / 7 NO in each archetype, matching
 the 6/14 ratio of the full set), proportional across stale-distractor status.
-One blind annotator completed all 50 rows from the blinded CSV alone. The score
-outputs are committed in `blind_annotation/` (`blind_50_annotator_labeled.csv`,
+The committed completed file was filled by Claude (an LLM) on 2026-12-20 from
+the blinded CSV alone, as a model label-consistency check (not human
+annotation). The score outputs are committed in `blind_annotation/` (`blind_50_annotator_labeled.csv`,
 `blind_50_score.json`, `blind_50_score.md`): accuracy 0.980 (49/50; pair
 bootstrap 95% CI [0.940, 1.000]), Cohen's κ 0.953 (pair bootstrap [0.841,
 1.000]; dispute-cluster bootstrap [0.840, 1.000]), YES P/R/F1
 0.938/1.000/0.968 (TP 15, FP 1, FN 0, TN 34), per-archetype κ 1.000 in four
 archetypes and 0.783 (0.900 accuracy) in deployment/product liability, 19/20
 disputes all-correct, majority agreement 20/20, dispute-level sign test
-$p=1.907\times10^{-6}$. The annotator is a single rater, so this is a
-single-rater blind check on 50 of the 100 pairs, not independent
-multi-annotator adjudication.
+$p=1.907\times10^{-6}$. The file was filled by an LLM, so this is an LLM
+label-consistency check on 50 of the 100 pairs, not human annotation and not
+independent multi-annotator adjudication.
 
 ## Single non-author annotation of the 100-pair packet
 
@@ -221,10 +224,11 @@ fact pattern in the same broad area), 1/29 names an authority from its own row
 (vs. 32/71 agreeing rows), 26/29 use rule-of-thumb phrasing (vs. 32/71), 2/29
 include a post-query-dated passage (vs. 9/71) and 7/29 are stale-distractor
 rows (vs. 13/71); 28/29 are Medium-confidence. The disagreement-selected audit cannot identify correctness, rater engagement or item difficulty.
-Cross-rater check (exploratory, post hoc): the 50-pair kit's 50 items are an
-exact subset of the 100-pair items; on them the 50-pair rater scores 49/50 and
-the 100-pair rater 39/50; the two returns agree on 38/50 (76%, κ = 0.449; High
-12/13, Medium 26/37) and 11 of the 12 disagreements are 100-pair off-item rows.
+Cross-check (exploratory, post hoc): the 50-pair kit's 50 items are an
+exact subset of the 100-pair items; on them the 50-pair LLM (Claude) check
+scores 49/50 and the 100-pair human rater 39/50; the two agree on 38/50 (76%,
+κ = 0.449; High 12/13, Medium 26/37) and 11 of the 12 disagreements are
+100-pair off-item rows (the 50-pair file was filled by an LLM, not a human annotator).
 
 ### v2 structured response kit (`human_eval_packet_v2/`)
 

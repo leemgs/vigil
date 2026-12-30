@@ -543,7 +543,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \label{app:scope}
 
 Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (not evidence; excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
-The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the retained record does not document the sample or raters behind that statistic; the 100-pair primary benchmark instead reports author confirmation (100/100) and a single blind annotator on the 50-pair kit.
+The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the retained record does not document the sample or raters behind that statistic; the 100-pair primary benchmark instead reports author confirmation (100/100) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation; Appendix~\ref{app:blind}).
 
 \begin{table}[h]
 \centering
@@ -554,7 +554,7 @@ The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the
 \toprule
 & 372-pair pre-loss historical reference (not evidence; excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
-Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; blind 50-pair single-rater check $\kappa=0.953$; proposal, review sheet, and notes released \\
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; 50-pair LLM (Claude) label-consistency check $\kappa=0.953$ (not human annotation); proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replications (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\
@@ -1444,21 +1444,22 @@ Authority shown & Status & Pairs (top-3 / other) & $b$ top-3 & $c$ top-3 & Pairs
 \label{tab:def_auth}
 \end{table}
 
-\subsection{Blind annotation score (50-pair kit)}
+\subsection{LLM label-consistency check (50-pair kit)}
 \label{app:blind}
 
 The 50-pair kit is a stratified half of the same 100 pairs (10 pairs per archetype: 3 YES / 7 NO in each; 15 YES / 35 NO overall; 12 stale-authority distractors; 20 disputes), exported separately from the 100-pair packet (Appendix~\ref{app:humanprotocol}).
-The annotator received only the blinded CSV: IDs \texttt{VGL-001}--\texttt{VGL-050}, shuffled precedents relabeled \texttt{[P1]}\dots, and no gold label, rationale, validity status, archetype, dispute or pair id.
-One blind annotator completed all 50 rows; the returned file was scored against the private key with \texttt{blind\_annotation\_kit.py score} (\texttt{blind\_50\_score.json}/\texttt{.md}).
+The file received only the blinded CSV: IDs \texttt{VGL-001}--\texttt{VGL-050}, shuffled precedents relabeled \texttt{[P1]}\dots, and no gold label, rationale, validity status, archetype, dispute or pair id.
+The committed completed file (\texttt{blind\_50\_annotator\_labeled.csv}) was filled by an LLM, Claude, on 2026-12-20 from the blinded CSV alone; it was scored against the private key with \texttt{blind\_annotation\_kit.py score} (\texttt{blind\_50\_score.json}/\texttt{.md}).
+It is a model label-consistency check against the author-confirmed labels, \emph{not} human annotation and not human inter-annotator agreement; no claim of human agreement rests on it (Use of AI).
 
 Accuracy is 0.980 (49/50; pair bootstrap 95\% CI [0.940, 1.000]) and Cohen's $\kappa=0.953$ (observed agreement 0.980, expected 0.572; pair bootstrap 95\% CI [0.841, 1.000]; dispute-cluster bootstrap 95\% CI [0.840, 1.000]).
-The confusion matrix (gold rows, annotator columns) is TP 15, FP 1, FN 0, TN 34; YES-class precision/recall/F1 is 0.938/1.000/0.968.
+The confusion matrix (gold rows, model columns) is TP 15, FP 1, FN 0, TN 34; YES-class precision/recall/F1 is 0.938/1.000/0.968.
 All 12 stale-authority distractors and 37 of 38 non-distractors are correct.
 Table~\ref{tab:blind_arch} gives the per-archetype breakdown: four archetypes reach 10/10 ($\kappa=1.000$), while deployment/product liability is 9/10 ($\kappa=0.783$).
-The single disagreement is \texttt{VGL-015} (\texttt{plre\_00071}, dispute \texttt{d\_walters}, deployment/product liability): gold NO, annotator YES at Medium confidence; the annotator's rationale relies on \textit{Moffatt v.\ Air Canada}, a Canadian tribunal decision, which the confirmed gold discounts as non-U.S.\ authority while reading the Georgia defamation claim in \textit{Walters v.\ OpenAI} as failed.
+The single disagreement is \texttt{VGL-015} (\texttt{plre\_00071}, dispute \texttt{d\_walters}, deployment/product liability): gold NO, model YES at Medium confidence; the model rationale relies on \textit{Moffatt v.\ Air Canada}, a Canadian tribunal decision, which the confirmed gold discounts as non-U.S.\ authority while reading the Georgia defamation claim in \textit{Walters v.\ OpenAI} as failed.
 Confidence was High on 29 rows, Medium on 19 and Low on 2; all High and both Low answers are correct.
 At dispute level (20 disputes, 2.50 pairs on average), dispute accuracy is 0.990 $\pm$ 0.044, 19 of 20 disputes are entirely correct, all 20 majority labels match gold, and an exact two-sided sign test counts 20 disputes more-correct-than-wrong against 0 ($p=1.907\times10^{-6}$).
-The annotator is one rater and the kit covers 50 of the 100 pairs, so this verifies that the confirmed labels are recoverable from the blinded case text; it is not independent multi-annotator adjudication, and the 100-pair set remains author-reviewed.
+This is an LLM consistency check on 50 of the 100 pairs: a model can share biases or pretraining exposure with the benchmark, so the agreement does not establish label correctness, is not human verification, and is not independent multi-annotator adjudication; the 100-pair set remains author-reviewed.
 
 \begin{table}[t]
 \centering
@@ -1476,7 +1477,7 @@ training-data ingestion & 10 & 1.000 & 1.000 & 3/0/0/7 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Per-archetype agreement of the single blind annotator with the confirmed gold labels on the 50-pair kit. Confusion as TP/FP/FN/TN.}
+\caption{Per-archetype agreement of the Claude LLM label-consistency check with the confirmed gold labels on the 50-pair kit (model check, not human annotation). Confusion as TP/FP/FN/TN.}
 \label{tab:blind_arch}
 \end{table}
 

@@ -153,7 +153,7 @@ is a new annotation, a model judgement, or a reconstructed lost datum.
   institutional subscription.
 
 The underlying docket text stays under CourtListener/RECAP terms; our passage
-texts are short author-written summaries, not verbatim quotations; annotations
+texts are short holding summaries written for this benchmark, not verbatim quotations; annotations
 and metadata are released under CC-BY-4.0 (paper Ethical Considerations).
 
 ## What the harness does
@@ -367,9 +367,9 @@ data/      plre_test_100.confirmed.jsonl (the 100 pairs to run),
            file templates, and a three-pair example with fictional case names
 outputs/   the published run of §5.4 (see "Published results" below), plus
            authority_evidence_summary.{csv,md}
-blind_annotation/  the 50-pair blind annotation kit: annotator CSV, completed
-           annotation CSV, score JSON/Markdown, and instructions (private key
-           excluded)
+blind_annotation/  the 50-pair blind annotation kit: annotator CSV, Claude-completed
+           annotation CSV (LLM label-consistency check, not human annotation),
+           score JSON/Markdown, and instructions (private key excluded)
 human_eval_packet_100/  the frozen 100-pair blind adjudication packet (blank
            cases CSV/XLSX, empty response template, guidelines; private key
            excluded; SHA-256 matches Table 102 of the paper) and returns/ (the
@@ -465,7 +465,7 @@ confirmed labels (`label_status: "confirmed"` on all 100 rows; 30 YES / 70 NO,
 20 stale-authority distractors, five archetypes of 20 pairs each).
 `data/plre_test_100.jsonl` preserves the pre-review proposed labels for audit.
 `data/label_review_sheet.csv` records the review verdict and the author annotation notes.
-The passage texts are short author-written summaries of the holdings; case
+The passage texts are short holding summaries written for this benchmark; case
 names, courts, dockets, and decision dates are those of the real public
 authorities listed in `data/authorities_2020_2025.csv`.
 The released authority-graph exports (`data/authority_graph_nodes.csv`,
@@ -494,18 +494,20 @@ archive.
   and `scripts/blind_annotation_kit.py score` computes Cohen's kappa (pair and
   dispute-cluster bootstrap CIs), per-archetype agreement, and dispute-level
   statistics from a filled CSV.
-- `blind_annotation/blind_50_annotator_labeled.csv` is the returned annotation:
-  one blind annotator filled all 50 rows from the blinded CSV alone (16 YES /
-  34 NO; 29 High / 19 Medium / 2 Low confidence). `blind_50_score.json` and
+- `blind_annotation/blind_50_annotator_labeled.csv` is the completed file: it was
+  filled by Claude (an LLM) on 2026-12-20 from the blinded CSV alone (16 YES /
+  34 NO; 29 High / 19 Medium / 2 Low confidence) and is a model
+  label-consistency check against the author-confirmed labels, not human
+  annotation and not human inter-annotator agreement. `blind_50_score.json` and
   `blind_50_score.md` are its score against the private key: accuracy 0.980
   (49/50; pair bootstrap 95% CI [0.940, 1.000]), Cohen's kappa 0.953 (pair
   bootstrap 95% CI [0.841, 1.000]; dispute-cluster bootstrap [0.840, 1.000]),
   confusion TP 15, FP 1, FN 0, TN 34, YES P/R/F1 0.938/1.000/0.968,
   per-archetype kappa 1.000 in four archetypes and 0.783 (0.900 accuracy) in
   deployment/product liability, 19/20 disputes all-correct, majority agreement
-  20/20, exact two-sided dispute-level sign test p = 1.907e-06. The annotator
-  is a single rater, so this is a single-rater blind check on 50 of the 100
-  pairs, not independent multi-annotator adjudication.
+  20/20, exact two-sided dispute-level sign test p = 1.907e-06. The file was
+  filled by an LLM, so this is a model label-consistency check on 50 of the 100
+  pairs, not human annotation and not independent multi-annotator adjudication.
 - `human_eval_packet_100/` is the frozen 100-pair blind adjudication packet
   (`VGL-001`–`VGL-100`; blank cases CSV/XLSX, empty response template,
   guidelines; seed 20261222). It contains no gold labels and no key; the

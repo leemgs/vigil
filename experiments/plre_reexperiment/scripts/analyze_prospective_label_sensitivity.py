@@ -28,8 +28,8 @@ the dependence of the failed replication on the proposed labels:
      share of draws meeting each criterion (using the point estimate and the
      observed cluster-bootstrap SD as a normal approximation for the CI lower
      bound, plus D >= 8 as a necessary condition for the sign-flip criterion)
-     is reported.  The 2% rate equals the single error of the 50-pair blind
-     annotator check (1/50).
+     is reported.  The 2% rate equals the single error of the 50-pair LLM
+     (Claude) label-consistency check (1/50; not human annotation).
 
 Every number is a deterministic function of the frozen prospective set and the
 stored prospective predictions under outputs/prospective/.  No model call, no
@@ -458,7 +458,7 @@ def render_md(res: dict) -> str:
     L.append("Notes: `CI lower>0 approx` uses the baseline cluster-bootstrap SD in a normal approximation; "
              "`D>=8` is only the necessary condition of the pre-registered sign-flip criterion (the exact "
              "sign-flip p is not recomputed per simulated draw). The 2% noise rate equals the single error of "
-             "the 50-pair blind-annotator check (1/50).")
+             "the 50-pair LLM (Claude) label-consistency check (1/50; not human annotation).")
     return "\n".join(L) + "\n"
 
 

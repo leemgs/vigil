@@ -2,8 +2,9 @@
 """Independent 100-pair human-adjudication protocol (frozen; one single-rater return, multi-annotator collection pending).
 
 The VIGIL/PLRE paper reports author-proposed, author-confirmed labels on the
-primary 100-pair benchmark (30 YES / 70 NO) and one blind annotator on a
-50-pair kit.  This module supports the separate, pre-registered *independent
+primary 100-pair benchmark (30 YES / 70 NO) and an LLM (Claude)
+label-consistency check on a 50-pair kit (not human annotation).  This module
+supports the separate, pre-registered *independent
 multi-annotator* adjudication of the full 100-pair set:
 
   - blind packet ``VGL-001`` .. ``VGL-100`` (shuffle seed 20261222):

@@ -455,8 +455,8 @@ def render_card(exports: dict) -> str:
       "`data/authorities_2020_2025.csv` (49 authorities and their treatment notes). "
       "Nothing here is fabricated, reconstructed from a lost file, or relabelled by a model.")
     a("")
-    a("Anonymity and content boundary: the pair passages are short author-written summaries of the "
-      "holdings, not verbatim quotations from the opinions; case names, courts, docket numbers and "
+    a("Anonymity and content boundary: the pair passages are short holding summaries written for this "
+      "benchmark, not verbatim quotations from the opinions; case names, courts, docket numbers and "
       "decision dates are public court-record facts; the archive contains no author names, "
       "affiliations, e-mail addresses, API keys, or model credentials. The underlying docket text "
       "remains under the original CourtListener/RECAP terms; annotations and metadata are released "
@@ -479,7 +479,8 @@ def render_card(exports: dict) -> str:
     a(f"| Authorities | {s['n_authorities']} public U.S. decisions/orders (open {s['authority_status'].get('open', 0)}, narrowed {s['authority_status'].get('narrowed', 0)}, closed {s['authority_status'].get('closed', 0)}, cautionary {s['authority_status'].get('cautionary', 0)}) |")
     a("")
     a("The 50-pair blind annotation kit (a separate stratified sample with blinded IDs) is in "
-      "`blind_annotation/`; the private key mapping is not in the archive. The original 372-pair "
+      "`blind_annotation/`; its committed completed file was filled by Claude (an LLM) as a model "
+      "label-consistency check, not by a human annotator (not human annotation). The private key mapping is not in the archive. The original 372-pair "
       "held-out file and its predictions were lost on a failed disk and are **not** reconstructed.")
     a("")
     a("### Archetype breakdown (`data/archetype_summary.csv`)")

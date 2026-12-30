@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Third-party blind annotation kit for the VIGIL 100-pair benchmark.
 
+Provenance note: the committed completed file
+``blind_annotation/blind_50_annotator_labeled.csv`` was filled by Claude (an
+LLM) on 2026-12-20 from the blinded CSV alone as a model label-consistency
+check, NOT by a human annotator; its score is not human inter-annotator
+agreement. The kit itself is for independent human annotation (pending).
+
 The kit has two subcommands:
 
   export   Build a reproducible 50-pair stratified blind annotation CSV and a

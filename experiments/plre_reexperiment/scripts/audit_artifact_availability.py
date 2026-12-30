@@ -384,7 +384,7 @@ def main() -> None:
     a("- From committed files alone (no predictions needed): the 100-pair data/registry audit, the "
       "validity-algebra and registry audit (`analyze_validity_algebra.py`; its prediction consequence "
       "section needs `outputs/`), the released 49-authority subgraph and card, CourtListener primary verification "
-      "checks, the blind annotation score, the committed 100-pair blind packet hashes (equal to Table 75), "
+      "checks, the 50-pair LLM (Claude) label-consistency score (not human annotation), the committed 100-pair blind packet hashes (equal to Table 75), "
       "the schemas, and all offline validation tests that do not read `outputs/`.")
     a("- From the stored predictions in the supplement (all offline, no API call): every table and "
       "number of the primary controlled benchmark and its appendices -- `analyze_inference.py`, "
