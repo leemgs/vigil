@@ -4,7 +4,7 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with a retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{} (agentic loop: supplementary material).
+\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with a retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{}, and the agentic loop is peripheral.
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
@@ -15,7 +15,7 @@
 \label{sec:temporal}
 
 The treatment layer is a temporal precedent graph $\mathcal{P}_t = (V, E_t)$ that determines when each authority ceases to be operative.
-Each node $v \in V$ denotes an issue-scoped holding in a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$; the released registry is curated at the case/order level, so its status is a case-level benchmark summary (the CSL of \S\ref{sec:problem}), not an issue-level annotation.
+Each node $v \in V$ denotes an issue-scoped holding in a case, order, or doctrinal rule and stores jurisdiction, court level, issue tags, decision date, and $[s_v,e_v(t))$; the released registry is curated at the case/order level (\S\ref{sec:problem}).
 The endpoint $e_v(t)$ is computed from closing edges (Eq.~\eqref{eq:end}), not stored on $v$; material narrowing lowers treatment weight.
 Retrieval at date $t_q$ obtains semantically relevant candidates and applies:
 \begin{equation}

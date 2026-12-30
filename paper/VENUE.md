@@ -2,19 +2,21 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2026-12-30, after precheck v2 follow-up fixes):** the IJCAI 2027 submission PDF **is built**:
-  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 663; Ethical Statement, Use of AI
-  and References on pp. 7–9), US Letter, two-column, line-numbered as in the
-  official IJCAI-27 kit, anonymous (`Anonymous IJCAI submission`), 0 `??` /
-  undefined references, 0 overfull boxes, 0 `AUTHOR TO FILL` placeholders, no ACL footer.
-  SHA-256 `bb27131014dcff8cfa44b5c292860d22d2cb95e7abf720e0e78ad14a2b889177`.
-  The supplementary appendix `paper/appendix_moved/appendix_moved.pdf` was also
-  rebuilt in the IJCAI template (36 pp., SHA-256
+- **Current status (2026-12-30, after precheck v2 follow-up and Round-2 mock-review sentence pass):** the IJCAI 2027 submission PDF **is built**:
+  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 657; Ethical Statement begins on
+  p. 7 at line 658; Use of AI and References on pp. 8–9, References p. 8 line 729 to p. 9
+  line 848), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
+  anonymous (`Anonymous IJCAI submission`), 0 `??` / undefined references, 0 overfull boxes,
+  0 `AUTHOR TO FILL` placeholders, no ACL footer.
+  SHA-256 `f415c14d2ab90fc7a7a69cbf42cda019aeb7ab665beb116507afaf809ad4faeb`.
+  The supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is unchanged in the
+  IJCAI template (36 pp., SHA-256
   `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`).
-  The anonymous supplementary ZIP is built: `experiments/dist/supplementary_anonymous.zip`
-  — 225 files, 1,504,418 bytes (1.44 MB, ≤ 50 MB), SHA-256
-  `6e9375cd278514dc711b0d56112dd78ed2f68d2e57233f2435d4617ec4aa4e43`, 0 identifying-string hits.
-  See "IJCAI 2027 build record" and "Follow-up fixes from VIGIL_IJCAI2027_precheck_v2" below.
+  The anonymous supplementary ZIP is rebuilt: `experiments/dist/supplementary_anonymous.zip`
+  — 225 files, 1,504,415 bytes (1.44 MB, ≤ 50 MB), SHA-256
+  `446713f41fb2104669e321552210e0677cdb666302ee2c1487d535144564be0e`, 0 identifying-string hits.
+  See "IJCAI 2027 build record", "Follow-up fixes from VIGIL_IJCAI2027_precheck_v2" and
+  "Round-2 mock-review follow-up" below.
 - **Previous submission:** status on the earlier venue's submission portal is
   separate and must be verified there (ACL/ARR withdrawal evidence is an
   author-side requirement).
@@ -285,3 +287,39 @@ Every number remains in the main text or the full-length appendix.
 - `paper/main.pdf`: **9 pages**, body ends p. 7 (last body line 663; Ethical Statement starts line 664), References p. 8 line 735 – p. 9 line 854; 0 overfull, 0 `??`/undefined, 0 anonymity hits, 0 `AUTHOR TO FILL`; SHA-256 `bb27131014dcff8cfa44b5c292860d22d2cb95e7abf720e0e78ad14a2b889177`.
 - `paper/appendix_moved/appendix_moved.pdf`: 36 pages, 0 overfull, 0 `??`, 0 "blind annotator"; SHA-256 `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`.
 - **Author-only confirmations still open:** P0-B/R1 (confirm or rewrite any AI-drafted prose/abstract in the authors' own words for IJCAI policy); P0-3/R2 (confirm whether Claude drafted the 100-pair/proposed labels on 12/14–12/15 and disclose in §4.2 + Use of AI if yes); P1-B/R3 (archive the non-author 100-pair response email); P1-C (final pdflatex + `times` build); ChairingTool portal items (abstract, authors/ORCID, keywords, reciprocal reviewer, 8-paper cap/fee, COI, dual submission, full paper + supplementary).
+
+## Round-2 mock-review follow-up (2026-12-30)
+
+Source: `downloads/r2-mock-review-2026-12-30/1a2c56b81800dffb_ANGjdJ8N_Review_v2_ACL2027_Truthprint_Semantos_IJCAI2027_VIGIL.md`, lines 393–606 (R2 weaknesses W1–W7, comments §4.5, Phase 1 notes). Applied to the 9-page IJCAI submission (body only; appendix and data unchanged).
+
+### Prediction-file audit (exact result: absent — no F1 computed)
+- **Conclusion:** no real per-run prediction files exist in the repository, its git history, the anonymous supplementary ZIP, the legacy `tool/*.zip` archives, the committed data files, or anywhere else in the workspace. Strict Eq. (1) (4/243) and Raw Story-open (19/243) gate F1 and their removal contrasts therefore **cannot be computed**; no number was invented. The paper now states exactly which files are missing and which 4 pairs strict Eq. (1) affects.
+- **Checks run (before edits, at HEAD `2fd9ad5`):**
+  - `experiments/plre_reexperiment/outputs/` exists but contains **0 files**; `experiments/plre_reexperiment/.gitignore` ignores `outputs/` (`git check-ignore -v outputs` → `experiments/plre_reexperiment/.gitignore:4:outputs/`).
+  - `git rev-list --objects --all | grep -iE 'pred|outputs/'` → no hits; `git log --all --oneline -- '*preds*' 'experiments/plre_reexperiment/outputs'` → no hits; only branch `main`.
+  - `experiments/dist/supplementary_anonymous.zip` (225 files): no `outputs/` directory, no `preds_*.jsonl`; the only `pred*` entries are analysis scripts/tests. `outputs/` is git-ignored and therefore also not committed.
+  - `tool/plre_reexperiment.zip`, `tool/plre_test_shells_372.zip`, `tool/plre_test_synthetic.zip`: no per-run predictions.
+  - `data/plre_test_100.jsonl`, `data/plre_test_100.confirmed.jsonl`, `data/plre_test_100.extracted_status.jsonl`: schema contains no prediction/model-output/answer field (gold labels, passages, status layer only).
+  - Workspace-wide `find` for `*preds*`/`*prediction*` and content search for `preds_`/`gate_only_matched` found no VIGIL per-run prediction files (only code that reads `outputs/preds_*.jsonl`).
+- **Exact missing files named in §4.3 (`040-dataset.tex`):** `outputs/preds_vigil_full_seed0.jsonl`, `outputs/preds_gate_only_seed0.jsonl`, `outputs/preds_vigil_no_gate_seed0.jsonl`, `outputs/preds_date_filter_seed0.jsonl`, and `outputs/matched_gate/gpt4o_matched_seed0_full.jsonl` (the seed-1 counterparts, e.g. `outputs/preds_*_seed1.jsonl` and `outputs/matched_gate/gpt4o_matched_seed1_distractors20.jsonl`, are likewise absent; names from `scripts/analyze_matched_gate.py` and `reproduce_vigil.py`).
+- **The 4 pairs affected by strict Eq. (1)** (identified from the committed 49-node registry by `scripts/analyze_reference_sensitivity.py` + `data/authority_graph_edges.csv`): `plre_00019` (t_q 2024-09-01), `plre_00020` (t_q 2024-12-01), `plre_00029` (t_q 2024-12-01), `plre_00060` (t_q 2024-12-01) — **all gold NO, all in dispute `d_andersen`**, each with rank-1 `t_andersen_2023` closed only by edge E07 (`t_andersen_2024` → `t_andersen_2023`, relation `supersedes`, edge date 2024-08-12, 4 target passage instances). `plre_00020` also contains `t_rawstory_2024b`, whose `not followed` edge E09 is dated 2025-02-20 (> t_q 2024-12-01), so it is ex-post-only and not dated-closed. Because all four strict closures are gold-NO pairs in one dispute cluster, no positive-side recall can change there, but the prediction outcome is untested without the prediction files. This is now in §4.3, Table 1 caption, and Limitations.
+
+### Sentence-level edits from the R2 comments
+- `015-figure1.tex`: removed the duplicated F1 numbers from the Fig. 1 caption (`0.853`/`0.857` already in the abstract) and the appendix pointer for the timeline; caption keeps the qualitative matched-removal null and the date-filter statement.
+- `010-introduction.tex`: (i) removed the duplicate appendix pointer for the agentic loop; (ii) rewrote the treatment-layer bullet per W5 so extraction F1 (0.80/0.81) is reported only as non-public summary metrics and **not claimed as a contribution**; (iii) dropped the repeated “not an F1 bound” caveat and softened “falls below no gate” to “is below no gate in pooled ΔF1 (−0.057; sign-flip p=0.375)”.
+- `020-problem.tex`: “…criterion **is consistent with** the extraction error…” (Q2) and pointed the non-recomputable F1 to §4.3 (`sec:audit_matrix`).
+- `030-method.tex`: removed two duplicate restatements (agentic-loop pointer; case/order-level registry wording already in §2).
+- `040-dataset.tex`: §4.3 now names the exact missing prediction files, states `outputs/` is empty, identifies the 4 strict Eq. (1) pairs (`plre_00019/00020/00029/00060`, all gold-NO, `d_andersen`, edge E07), and removed the misleading “withheld until publication (supplementary material)” pointer in §4.1.
+- `050-experiments.tex`: fixed “the two one-sided equivalence test” → “the two one-sided tests … are”; replaced the duplicated labels sentence in §5.2 with a short pointer to §4.2; removed repeated CSL caveat in §5.2; Table 1 caption: shortened labels caveat, dropped repeated CSL caveat, added the 4 gold-NO strict-Eq. (1) pairs and pointed gate-F1 non-recomputability to §4.3; removed three low-value appendix pointers (§5.1, §5.4, prompt-label sentence).
+- `060-related.tex`: moved the knowledge-conflict sentence into the legal-NLP paragraph; replaced the duplicated “Closest systems compared” prose paragraph with a compact **Table 2** (5 related systems + VIGIL, temporal treatment/limit, citations in caption, negative matched-prompt gap stated) — directly answers §4.5 “comparison table”.
+- `070-discussion.tex`: consolidated the repeated CSL caveat (“The CSL is not a formal-supersession ground truth or an F1 upper bound (Limitations)”).
+- `090-limitations.tex`: added the 4-pair/one-dispute scope of strict Eq. (1) with pointer to §4.3.
+- `100-conclusion.tex`: removed the redundant appendix pointer after the pre-registered-failure sentence.
+- Not changed: title (R2 notes the “general law” reading risk but no action is possible without retitling); author-side items (independent legal-expert adjudication, W3 issue-level reannotation, W4 larger prospective sample, P1-C pdflatex build, ChairingTool portal) remain open as listed above.
+
+### Verification of this pass (2026-12-30)
+- `paper/main.pdf`: **9 pages**, US Letter, body ends p. 7 (last body line 657; Ethical Statement begins line 658), Use of AI p. 8, References p. 8 line 729 – p. 9 line 848; 0 overfull boxes, 0 `??`/undefined, 0 anonymity hits, 0 `AUTHOR TO FILL`; SHA-256 `f415c14d2ab90fc7a7a69cbf42cda019aeb7ab665beb116507afaf809ad4faeb`.
+- `paper/appendix_moved/appendix_moved.pdf`: unchanged, 36 pages, SHA-256 `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`.
+- `python3 paper/make_slim_appendix.py --check` → exit 0.
+- `python3 experiments/plre_reexperiment/scripts/audit_artifact_availability.py` regenerated `MANIFEST_SHA256.csv` (272 hashed files + 9 absent items); `python3 experiments/plre_reexperiment/reproduce_vigil.py --mode bare` → **88/88 checks passed**.
+- Anonymous ZIP rebuilt with the same `ANON_PATTERNS` command: **225 files, 1,504,415 bytes (1.44 MB)**, SHA-256 `446713f41fb2104669e321552210e0677cdb666302ee2c1487d535144564be0e`, 0 scan hits; still no `outputs/` or `preds_*.jsonl` inside (225 files, contents changed only by the regenerated `MANIFEST_SHA256.csv` hashes). `dist/` remains git-ignored.

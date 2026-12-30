@@ -2,7 +2,7 @@
 \label{sec:related}
 
 \paragraph{Legal NLP, retrieval, and evaluation.}
-Legal NLP spans judgment prediction, retrieval and entailment~\citep{rabelo2022coliee}; legal RAG tools hallucinate citations~\citep{dahl2024hallucinating} and miss date-applicable versions~\citep{cymbler2026fiscalqa}; legal-agent hallucination benchmarks~\citep{zhou2026lexagenthallu} profile such failures; citation analysis treats treatment as edge classification~\citep{sadeghian2018semantic,demir2025validate,zhang2025overruled} over a static corpus.
+Legal NLP spans judgment prediction, retrieval and entailment~\citep{rabelo2022coliee}; legal RAG tools hallucinate citations~\citep{dahl2024hallucinating} and miss date-applicable versions~\citep{cymbler2026fiscalqa}; legal-agent hallucination benchmarks~\citep{zhou2026lexagenthallu} profile such failures; citation analysis treats treatment as edge classification~\citep{sadeghian2018semantic,demir2025validate,zhang2025overruled} over a static corpus; under knowledge conflicts, RAG generators over-rely on memory~\citep{lewis2020retrieval,xie2024adaptive}.
 
 \paragraph{Temporal IR and time-aware RAG.}
 Time-sensitive QA conditions on question time~\citep{chen2021timeqa}; time-aware LMs encode timestamps~\citep{dhingra2022timeaware}; temporal RAG scores against timestamps~\citep{zhang2025mrag,ouyang2025hoh,stuhlmann2026versionrag}---each treating time as a property of facts or supplied lineages, whereas in \plre{} a later document alters the evidential status of an earlier one (Observation~\ref{obs:notadate}).
@@ -11,8 +11,21 @@ Time-sensitive QA conditions on question time~\citep{chen2021timeqa}; time-aware
 SAT-Graph RAG models normative versions, LawInForce-eCFR compares date-filtered BM25 with authority-first retrieval, LegalSearch-R1 trains temporal consistency into legal agentic search, and CAR assumes a known deterministic authority closure~\citep{deMartim2025satgraph,yao2026lawinforce,fan2026legalsearchr1,bacellar2026car}.
 \sysname{} instead extracts the relation from later opinions under measured error, validates it against gold spans and a citator, and tests removal with a prompt-matched control.
 CaseFacts~\citep{putta2026casefacts} verifies lay legal claims against Supreme Court precedents (including overruled claims); \plre{} instead conditions product--risk entailment on a query-date graph and isolates removal from wording.
-Under knowledge conflicts, RAG generators over-rely on memory~\citep{lewis2020retrieval,xie2024adaptive}.
 
-\paragraph{Closest systems compared.}
-CAR~\citep{bacellar2026car} assumes a known deterministic authority closure; CaseFacts~\citep{putta2026casefacts} verifies lay claims against Supreme Court precedent with validity supplied; SAT-Graph RAG~\citep{deMartim2025satgraph} models normative versions as document metadata; LawInForce-eCFR~\citep{yao2026lawinforce} compares date-filtered BM25 with authority-first retrieval; LegalSearch-R1~\citep{fan2026legalsearchr1} trains temporal consistency into legal agentic search.
-None extracts closing edges from later opinions under measured error or separates removal from prompt wording; \sysname{} does both on a query-date graph and reports a negative matched-prompt result.
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{@{}p{1.85cm}X@{}}
+\toprule
+System & Validity treatment and limit \\
+\midrule
+CAR & known deterministic authority closure assumed \\
+CaseFacts & Supreme Court precedent validity supplied \\
+SAT-Graph RAG & normative versions as document metadata \\
+LawInForce-eCFR & date-filtered vs.\ authority-first BM25 \\
+LegalSearch-R1 & temporal consistency trained by RL \\
+\sysname{} & closing edges from later opinions under measured error; query-date gate; prompt-matched removal audit (negative) \\
+\bottomrule
+\end{tabularx}
+\caption{Closest systems compared: CAR~\citep{bacellar2026car}, CaseFacts~\citep{putta2026casefacts}, SAT-Graph RAG~\citep{deMartim2025satgraph}, LawInForce-eCFR~\citep{yao2026lawinforce}, LegalSearch-R1~\citep{fan2026legalsearchr1}. None above extracts closing edges under measured error or separates removal from prompt wording; \sysname{} does both on a query-date graph.}
+\label{tab:closest}
+\end{table}

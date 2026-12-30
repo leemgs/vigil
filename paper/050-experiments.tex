@@ -1,22 +1,22 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipeline is excluded (not evidence; supplementary material).
+We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipeline is excluded (not evidence).
 
 \subsection{Experimental Setup}
 \label{sec:setup}
 
 The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372.
 LLM systems share GPT-4o settings; we report P/R/F1 and stale-citation rate (citations to a closed authority).
-Protocol summary (full text in the supplementary material): conditions, prompts, and the single pre-registered support-gate test (four criteria, one look, frozen prospective set) were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, dispute-level sign-flip tests, pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided equivalence test (TOST, $\pm5$/$\pm10$) is post hoc with unregistered margins, descriptive only.
+Protocol summary (full text in the supplementary material): conditions, prompts, and the single pre-registered support-gate test (four criteria, one look, frozen prospective set) were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, dispute-level sign-flip tests, pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided tests (TOST, $\pm5$/$\pm10$) are post hoc with unregistered margins, descriptive only.
 
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
 
 One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-08-06} (temperature 0.2, seeds 0--1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 is an iteration-matched self-refinement baseline run for three iterations; gate only announces removal (\emph{announced prompt}), matched uses the no-gate prompt with closed passages dropped (\emph{matched prompt}), and the post-hoc regeneration filter re-runs once if a cited passage is closed.
-All primary labels are single-author confirmed (100/100, 0 changed, 29 notes); the single non-author return (71/100, $\kappa=0.303$) is one rater, not multi-rater IAA or legal consensus, and the 50-pair LLM label-consistency check is not human annotation (\S\ref{sec:plre_recovery}).
-Gate conditions remove CSL-closed passages (the curated status layer of \S\ref{sec:problem}, not a formal-supersession ground truth); the full Eq.~\eqref{eq:gate} gate also excludes 11 post-query passages (32/243), and weighting is prompt-level labels, not $w(\cdot)$ (supplementary material).
+Labels are single-author confirmed with one non-author return, as detailed in \S\ref{sec:plre_recovery}; neither is multi-rater IAA or legal consensus.
+Gate conditions remove CSL-closed passages (\S\ref{sec:problem}); the full Eq.~\eqref{eq:gate} gate also excludes 11 post-query passages (32/243), and weighting is prompt-level labels, not $w(\cdot)$ (supplementary material).
 \footnote{Evaluation-script assistance: parts of the evaluation code for this section were written or restored with an AI coding assistant at the authors' direction; see Use of AI.}
 
 Contrasts use the dispute (27 clusters) as the primary unit; pooled over API replications, cluster 95\% CIs exclude zero for gate only $-$ no gate ($+0.052$; announced prompt), \sysname{} Full $-$ gate only ($-0.108$) and \sysname{} Full $-$ no gate ($-0.057$), with sign-flip $p=0.055/0.094/0.375$, while matched removal (four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, $p=0.688$). Powered only for large effects, this gives ``no large gain detected'', not equivalence (Limitations).
@@ -38,7 +38,7 @@ Date filter only & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.85 & $+0.064$ $[+0.003,
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels confirmed 100/100, 0 changed, 29 notes, not independent; one non-author check 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances of the curated status layer (\S\ref{sec:problem}; not a formal-supersession ground truth). Reach-only sensitivity: literal Eq.~\eqref{eq:end} closes 4/243 in 4 pairs, broad appellate reading 19/243 in 19 pairs, Raw Story open 19/243 in 19 pairs; gate F1 is not recomputable without per-run predictions (\S\ref{sec:problem}). The full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions; the date filter removes only the 11 post-query passages. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Further rows, seeds 0--1 means and paired counts: supplementary appendix.}
+\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels, not independent; one non-author return 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances (\S\ref{sec:problem}). Reach-only sensitivity: literal Eq.~\eqref{eq:end} closes 4/243 in 4 gold-NO pairs (\texttt{plre\_00019/00020/00029/00060}, all \texttt{d\_andersen}), broad appellate reading 19/243 in 19 pairs, Raw Story open 19/243 in 19 pairs; gate F1 is not recomputable because the per-run prediction files are absent (\S\ref{sec:audit_matrix}). The full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions; the date filter removes only the 11 post-query passages. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Further rows, seeds 0--1 means and paired counts: supplementary appendix.}
 \label{tab:controlled}
 \end{table*}
 
@@ -51,7 +51,7 @@ Relabeling the 29 noted pairs keeps the matched-removal null ($+0.005$ $[-0.014,
 No training-free external baseline exceeds F1 0.533 (date-window BM25); a leave-one-dispute-out (LODO) logistic stack reaches 0.529/0.657 without/with CSL-validity features ($p=0.16$ vs.\ \sysname{} Full; supplementary material).
 
 \paragraph{Prompt-label interference.}
-\sysname{} Full and gate only see identical passages, differing only in the \texttt{validity=} field/sentence: false positives are 13 vs.\ 7 (seed 0) and 15 vs.\ 6 (seed 1), with no added true positive; pooled GPT-4o s0--s1 ($n=200$), labels shift 16 decisions toward YES against 3 ($b/c=16/3$, $p=0.004$; 1 fixed / 18 broken), Gemini null ($b/c=9/8$): an unreliable framing cue (Observation~\ref{obs:labels}; supplementary material).
+\sysname{} Full and gate only see identical passages, differing only in the \texttt{validity=} field/sentence: false positives are 13 vs.\ 7 (seed 0) and 15 vs.\ 6 (seed 1), with no added true positive; pooled GPT-4o s0--s1 ($n=200$), labels shift 16 decisions toward YES against 3 ($b/c=16/3$, $p=0.004$; 1 fixed / 18 broken), Gemini null ($b/c=9/8$): an unreliable framing cue (Observation~\ref{obs:labels}).
 
 \paragraph{Exploratory post hoc support gate (not prompt-matched).}
 On the 66 stored runs, the post hoc support gate (Eq.~\eqref{eq:support}) changes 258 YES answers, all gold-NO: seed-0 \sysname{} Full $0.806\to0.841$ ($\Delta$F1 $+0.035$), mean $+0.038$ over 61 full runs; in-sample, and 3 wrong gold-YES abstentions erase it (supplementary material).
@@ -103,4 +103,4 @@ Matched gate $-$ no gate, $\Delta$F1 [95\% CI] & $-0.0616$ $[-0.1077, -0.0230]$ 
 \label{sec:rq1}
 \label{sec:rq2}
 
-\plre{} pairs five archetypes of product-attribute and theory cards across 312 cases; the 372-pair file was lost on a failed disk, so the pre-loss record (supplementary material) is non-evidence.
+\plre{} pairs five archetypes of product-attribute and theory cards across 312 cases; the 372-pair file was lost on a failed disk, so the pre-loss record is non-evidence.
