@@ -543,7 +543,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \label{app:scope}
 
 Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (not evidence; excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
-The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the retained record does not document the sample or raters behind that statistic; the 100-pair primary benchmark instead reports author confirmation (100/100) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation; Appendix~\ref{app:blind}).
+The 372-pair labels carry annotator provenance and report $\kappa=0.71$; this is a separate statistic from the 400-case VIGIL-Dataset adjudication agreement ($\kappa=0.74$, dataset adjudication record in the full-length appendix), and the retained record does not document the sample or raters behind $\kappa=0.71$; the 100-pair primary benchmark instead reports author confirmation (100/100) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation; Appendix~\ref{app:blind}).
 
 \begin{table}[h]
 \centering
@@ -554,7 +554,7 @@ The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the
 \toprule
 & 372-pair pre-loss historical reference (not evidence; excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
-Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; 50-pair LLM (Claude) label-consistency check $\kappa=0.953$ (not human annotation); proposal, review sheet, and notes released \\
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented; a separate statistic from the 400-case VIGIL-Dataset $\kappa=0.74$) & Author-proposed, author-confirmed 100/100; 50-pair LLM (Claude) label-consistency check $\kappa=0.953$ (not human annotation); proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replications (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\

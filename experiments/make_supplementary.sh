@@ -227,7 +227,10 @@ PATTERNS+='|/home/[a-z]|/Users/[A-Za-z]|Signed-off-by|Co-Authored-By'
 
 status=0
 echo "== scanning text files for identifying strings (case-insensitive)"
-if hits="$(grep -rIniE --binary-files=without-match -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
+# ijcai27.sty is the official IJCAI-27 author-kit style file (byte-identical
+# to the public kit, see paper/VENUE.md); its comments contain the upstream
+# template maintainers' e-mail addresses, which are not author identifiers.
+if hits="$(grep -rIniE --binary-files=without-match --exclude=ijcai27.sty -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
   printf '%s\n' "$hits" | sed "s|$ROOT/||" | cut -c1-200
   status=1
 fi

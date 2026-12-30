@@ -34,6 +34,6 @@ pdflatex appendix_moved && bibtex appendix_moved && pdflatex appendix_moved && p
 preamble loads the metric-compatible Liberation Serif Times clone via fontspec).
 
 Rebuilt 2026-12-30 in the IJCAI template: 36 pp., SHA-256
-`e624bd96c614a0ce6d3f64121f53effb384771c6b35c7aa94ba6541d294a704a`; it now
+`1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`; it now
 includes `ijcai_trimmed_from_main.tex` (material moved out of the 9-page main
 paper).

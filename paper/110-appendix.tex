@@ -26,7 +26,7 @@ Closure is non-monotonic (reinstatement boundary, Props.~\ref{prop:depth}--\ref{
 No training-free external baseline exceeds F1 0.533 (best: date-window BM25); a LODO logistic stack reaches 0.529 without and 0.657 with oracle-validity features. & Table~\ref{tab:ext_baselines}; App.~\ref{app:external} & yes & 100 pairs; the oracle-validity feature is not a deployable baseline \\
 The 372-pair pre-loss record is non-evidence (file and predictions lost on a failed disk). & Table~\ref{tab:plre}; App.~\ref{app:preloss} & no (lost) & Cannot be recomputed by any archive; no claim rests on it \\
 VIGIL-Dataset (1{,}247 dockets) and the global graph (1,812 nodes) are not used in the primary claims and are withheld until publication. & Tables~\ref{tab:dataset}, \ref{tab:availability}; App.~\ref{app:triage}, \ref{app:availability} & no (withheld) & Released with the dataset at publication; the primary benchmark reproduces without them \\
-All primary claims rest on 100 pairs, 30 positives and 27 disputes with author-confirmed labels (100/100; one author, 0 changed, 29 notes). & \S\ref{sec:plre_recovery}; App.~\ref{app:scope}, \ref{app:label_flip}, \ref{app:humanprotocol} & yes & Single-author labels; one single non-author return on the 100-pair packet (71/100, $\kappa=0.303$, one rater, no IAA) and one blind annotator on the 50-pair kit \\
+All primary claims rest on 100 pairs, 30 positives and 27 disputes with author-confirmed labels (100/100; one author, 0 changed, 29 notes). & \S\ref{sec:plre_recovery}; App.~\ref{app:scope}, \ref{app:label_flip}, \ref{app:humanprotocol} & yes & Single-author labels; one single non-author return on the 100-pair packet (71/100, $\kappa=0.303$, one rater, no IAA) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -44,6 +44,7 @@ These experiments evaluate the surrounding risk-analysis system rather than the 
 \S\ref{sec:annotation} reports the VIGIL-Dataset adjudication: three legal research specialists reviewed a stratified sample of 400 of the 1{,}247 dockets under a fixed guideline (docket text, product attributes, theory cards and query dates; not system identity or pre-labeler scores), and the remaining 847 dockets retain automated pre-labels (5\% spot-check: 91\% agreement with at least one specialist).
 Inter-annotator agreement on the 400-case sample is mean pairwise Cohen's $\kappa=0.74$ (Fleiss' $\kappa=0.72$).
 The retained record for these figures is the summary statement only: the 400-case per-record labels, the stratification frame, the per-rater returns and the agreement computation are not in this anonymous release (VIGIL-Dataset, guidelines and splits are withheld until publication; Table~\ref{tab:availability}), and no rater-level file for these statistics is present in the repository.
+These figures concern the 400-case VIGIL-Dataset sample only; the $\kappa=0.71$ reported for the lost 372-pair PLRE labels (App.~\ref{app:scope}) is a separate statistic whose sample and raters are undocumented.
 They are therefore dataset-provenance summary statistics that cannot be recomputed from the supplement, and they enter no primary \plre{} claim: VIGIL-Dataset is not used in the primary experiments, and the appendix studies below use the smaller human-adjudicated subsets ($n=82$ severity; $n=15$ reports).
 
 \paragraph{Baselines.}
@@ -1328,7 +1329,7 @@ Qwen 3.8-27B & 8 & 5 & 0.28 \\
 \label{app:scope}
 
 Table~\ref{tab:scope} states what separates the pre-loss historical 372-pair reference (not evidence; excluded from primary claims) from the primary 100-pair controlled benchmark, so that neither is read as a substitute for the other.
-The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the retained record does not document the sample or raters behind that statistic; the 100-pair primary benchmark instead reports author confirmation (100/100) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation; Appendix~\ref{app:blind}).
+The 372-pair labels carry annotator provenance and report $\kappa=0.71$; this is a separate statistic from the 400-case VIGIL-Dataset adjudication agreement ($\kappa=0.74$, dataset adjudication record), and the retained record does not document the sample or raters behind $\kappa=0.71$; the 100-pair primary benchmark instead reports author confirmation (100/100) and an LLM (Claude) label-consistency check on the 50-pair kit (not human annotation; Appendix~\ref{app:blind}).
 
 \begin{table}[h]
 \centering
@@ -1339,7 +1340,7 @@ The 372-pair labels carry annotator provenance and report $\kappa=0.71$, but the
 \toprule
 & 372-pair pre-loss historical reference (not evidence; excluded from primary claims; Tab.~\ref{tab:plre}) & 100-pair primary controlled benchmark (Tab.~\ref{tab:controlled}) \\
 \midrule
-Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented) & Author-proposed, author-confirmed 100/100; 50-pair LLM (Claude) label-consistency check $\kappa=0.953$ (not human annotation); proposal, review sheet, and notes released \\
+Labels & Annotators under the \S\ref{sec:plre} guideline; $\kappa = 0.71$ reported (sample and raters undocumented; a separate statistic from the 400-case VIGIL-Dataset $\kappa=0.74$) & Author-proposed, author-confirmed 100/100; 50-pair LLM (Claude) label-consistency check $\kappa=0.953$ (not human annotation); proposal, review sheet, and notes released \\
 Harness & Loop with chaining and triage; numeric $w(\cdot)$ & Single call over 2--4 passages; labels in the prompt \\
 Uncertainty & Point estimates; predictions lost with the file; not primary evidence & Paired bootstrap intervals; two reported GPT-4o seeds; five-seed open-weight replications (Qwen2.5-7B-Instruct, Mistral-7B-Instruct-v0.3); predictions, metrics, and analyses released \\
 Recoverable & No & Yes: predictions, pairs, labels \\

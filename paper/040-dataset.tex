@@ -8,7 +8,7 @@ VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
 \label{sec:annotation}
 
 The dataset compiles CourtListener/RECAP filings and legal-news signals (2020--December 2025), screened for AI development, training, or deployment: 1{,}247 dockets, 8{,}934 documents, 43 unique defendants (top three 41.3\%), 312 product-mapping-ground-truth cases, and 3 risk labels (High/Medium/Low; status counts 298/695/148/106 for initial/active/settled/dismissed; full statistics in the supplementary appendix).
-An automated pre-labeler assigns triage scores from a keyword matrix; three legal research specialists review a stratified 400-case sample under a fixed guideline, and the other 847 retain pre-labels (5\% spot-check: 91\% agreement; $\kappa=0.74$).
+An automated pre-labeler assigns triage scores from a keyword matrix; three legal research specialists review a stratified 400-case sample under a fixed guideline (inter-annotator agreement: mean pairwise Cohen's $\kappa=0.74$; supplementary appendix), and the remaining 847 retain pre-labels (5\% spot-check: 91\% agreement with at least one specialist).
 Dataset-level claims use only the 400 adjudicated cases; VIGIL-Dataset is not used in the primary \plre{} experiments and is withheld until publication (supplementary material).
 
 \subsection{The Primary 100-Pair Controlled Benchmark}
