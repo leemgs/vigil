@@ -13,7 +13,7 @@ The target changed to IJCAI on 2026-12-29. See
 submission PDF is now built: `paper/main.pdf` is 9 pages (≤7 pages of body, then
 Ethical Statement, Use of AI and 26 references on the remaining pages), US
 Letter, two-column, anonymous, no broken references
-(SHA-256 `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`);
+(SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1`);
 the supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is rebuilt
 as well (36 pp.). This target change does not establish submission or withdrawal
 on any conference portal.
@@ -282,25 +282,33 @@ vigil/
 | [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
-| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data and published predictions, scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
+| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data, labels and the appendix PDF (no per-run prediction files; see below), scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
 | [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
 
-The per-instance predictions and aggregate results live in
-`experiments/plre_reexperiment/outputs/`, which is git-ignored and travels
-inside the anonymous supplementary zip built by `make_supplementary.sh`
-(`experiments/dist/supplementary_anonymous.zip`).
+Per-run model predictions and aggregate outputs are written to
+`experiments/plre_reexperiment/outputs/`, which is git-ignored and **empty** in
+this repository (no per-run prediction file exists in the repository history).
+The anonymous supplementary archive built by `make_supplementary.sh`
+(`experiments/dist/supplementary_anonymous.zip`) contains scripts, tests, data,
+labels, the appendix PDF and the manifest — it does **not** contain `outputs/`
+or per-run prediction files. Prediction-dependent numbers are therefore
+reported only in the supplementary appendix tables and cannot be re-derived
+from the archive (paper §4.3, Table 1 caption, Limitations).
 
 ## Running the tests and analyses
 
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 245 passed, 1 skipped with outputs/ restored; 107 passed, 139 skipped on a bare clone
+python -m pytest -q tests          # 149 passed, 154 skipped on a bare clone (outputs/ empty; 2026-12-31)
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
-The offline analyses re-derive the paper's numbers from the released
-predictions and confirmed pairs under `outputs/` (no API key, no network):
+The offline analyses use the authors' internal stored predictions under
+`outputs/` together with the committed confirmed pairs (no API key, no
+network). They require `outputs/`, which is not in this repository or the
+anonymous archive; `python reproduce_vigil.py --mode bare` verifies the
+committed data/graph checks that need no predictions:
 
 ```bash
 python scripts/analyze_validity_algebra.py      # Appendix M: non-monotonic validity algebra
@@ -337,13 +345,14 @@ python scripts/verify_courtlistener_primary.py  # Appendix L: primary-record che
 **Two-command prerequisite for `reproduce_vigil.py --mode full`.** Four of the
 aggregate summaries are deterministic derived outputs (not in git). If
 `outputs/` was restored without them, generate them first; the script then
-verifies all 360 checks (every manifest SHA-256 and the headline numbers):
+verifies every manifest SHA-256 and the headline numbers (with the internal
+stored predictions restored under `outputs/`):
 
 ```bash
 python scripts/analyze_baselines_primary.py         # -> outputs/baselines_primary_summary.{md,csv}
 python scripts/analyze_support_gate_sensitivity.py  # -> outputs/support_gate_sensitivity_summary.{md,csv}
-python reproduce_vigil.py --mode full               # 387/387 checks
-# `--generate-derived` runs the two scripts above first; `--mode bare` is 54/54 checks without outputs/
+python reproduce_vigil.py --mode full               # requires outputs/ (internal stored predictions)
+# `--generate-derived` runs the two scripts above first; `--mode bare` is the no-predictions check (see experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md)
 ```
 
 Re-running the controlled harness needs API access and the same model snapshot;
@@ -373,29 +382,32 @@ which uses the metric-compatible Liberation Serif Times clone through
 IJCAI formatting. The anonymous supplementary research archive is built and scanned by:
 
 ```bash
-bash experiments/make_supplementary.sh    # expected: OK: 274 files -> experiments/dist/supplementary_anonymous.zip
+cd experiments && ANON_PATTERNS='leemgs|geunsik|hyeonjun|samsung|skku|sungkyunkwan|임근식|임현준|gmail\.com|AUTHOR TO FILL|blind annotator|/workspace/' bash make_supplementary.sh -o dist/supplementary_anonymous.zip
+# expected: OK: 225 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**IJCAI 2027 submission build (2026-12-30):** `paper/main.pdf` 9 pages
-(SHA-256 `59ed176156c68e0bee94a812134e1cab0269852b693a8fd544124ca264dfb9fc`):
-§8 Conclusion and Limitations end on p. 7 (last body line 640),
-Ethical Statement (line 641) + Use of AI (line 675) on pp. 7–8, References
-(26 entries, heading line 699) end on p. 9 (line 818); US Letter, two-column, line-numbered as in the official kit,
-`Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 3 deliberate
+**IJCAI 2027 submission build (2026-12-31, Round-3 mock-review pass):** `paper/main.pdf` 9 pages
+(SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1`, Tectonic 0.15.0;
+pdfLaTeX + `times` cross-check from the same sources: 9 pages, body ends p. 7, 0 overfull):
+§8 Conclusion and Limitations end on p. 7 (last body line 657),
+Ethical Statement (line 658) + Use of AI on pp. 7–8, References
+(26 entries, heading line 730) end on p. 9 (line 852); US Letter, two-column, line-numbered as in the official kit,
+`Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 0
 `[AUTHOR TO FILL]` placeholders; `python3 paper/make_slim_appendix.py --check`
-PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp.). The anonymous
-supplementary ZIP was not rebuilt in this pass.
+PASS; `paper/appendix_moved/appendix_moved.pdf` unchanged (36 pp.). The anonymous
+supplementary ZIP was rebuilt (225 files, 0 scan hits; SHA-256 recorded in the
+task report and commit message).
 
-**Latest verification (2026-12-24, pre-IJCAI draft):** `pytest -q tests` 245 passed, 1 skipped (107 passed, 139 skipped
-on a bare clone); `pdflatex` 3-pass 67 pages, Conclusion ends on page 8, Limitations starts on
-page 9 (ends p.10), 0 overfull, 0 undefined references;
-`reproduce_vigil.py --mode full` 387/387 (after the two generator commands above) and
-`--mode bare` 54/54; `aclpubcheck -p long` (final mode) All Clear;
-`make_supplementary.sh` anonymous supplement rebuilt with 0 scan hits.
+**Latest verification (2026-12-31, IJCAI 9-page submission):** `pytest -q tests` 149 passed, 154 skipped
+on a bare clone (`outputs/` empty); `reproduce_vigil.py --mode bare` 88/88;
+`pdflatex + times` cross-check 9 pages, body ends p. 7, 0 overfull, 0 undefined;
+Tectonic build 9 pages, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
+`make_supplementary.sh` anonymous supplement rebuilt (225 files, 0 scan hits).
+Earlier (2026-12-24, pre-IJCAI draft): 67 pages, `aclpubcheck -p long` All Clear.
 
 ## Data notes
 
@@ -425,10 +437,13 @@ page 9 (ends p.10), 0 overfull, 0 undefined references;
   retained record states annotation-team hand-labeling (relation type and
   polarity) with disagreement adjudication, and no annotator count, guideline
   file or IAA statistic is recorded (released with the dataset at publication).
-  **Reproducibility boundary:** the released 100-pair set, predictions and
-  49-authority subgraph reproduce the full primary benchmark tables and checks,
-  and the committed prospective 100-pair / 28-dispute / 30-authority set with
-  its supplement predictions reproduces Appendix S, but not VIGIL-Dataset-level
+  **Reproducibility boundary:** the released 100-pair set, labels and
+  49-authority subgraph support the data/graph checks (`reproduce_vigil.py
+  --mode bare`); the prediction-dependent benchmark tables require the
+  authors' internal stored predictions, which are not in the repository or the
+  anonymous archive (see above), and the committed prospective 100-pair /
+  28-dispute / 30-authority set has no predictions in the archive either; the
+  release does not reproduce VIGIL-Dataset-level
   claims, the global 1,812-node/4,760-edge graph, the 600 gold spans, or P2
   citator-content agreement (dataset, global graph and spans withheld until
   publication; commercial citator content and product name withheld for

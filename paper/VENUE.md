@@ -2,27 +2,31 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2026-12-30, after precheck v2 follow-up and Round-2 mock-review sentence pass):** the IJCAI 2027 submission PDF **is built**:
+- **Current status (2026-12-31, after Round-3 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
   `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 657; Ethical Statement begins on
-  p. 7 at line 658; Use of AI and References on pp. 8–9, References p. 8 line 729 to p. 9
-  line 848), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
+  p. 7 at line 658; Use of AI and References on pp. 8–9, References p. 8 line 730 to p. 9
+  line 852), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
   anonymous (`Anonymous IJCAI submission`), 0 `??` / undefined references, 0 overfull boxes,
   0 `AUTHOR TO FILL` placeholders, no ACL footer.
-  SHA-256 `f415c14d2ab90fc7a7a69cbf42cda019aeb7ab665beb116507afaf809ad4faeb`.
+  SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1` (Tectonic 0.15.0,
+  `paper/run.sh`). The same sources were also built with **pdfLaTeX + `times`** (TinyTeX,
+  TeX Live 2026): **9 pages**, body ends p. 7 (line 647), Ethical Statement p. 7 (line 648),
+  References p. 8–9, 0 overfull, 0 undefined, SHA-256
+  `4dc907753a5dc2ad6676537ffd376627b80a11489d1dd91d0ec6b7635abf368d` — official IJCAI template
+  fit confirmed.
   The supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is unchanged in the
   IJCAI template (36 pp., SHA-256
   `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`).
   The anonymous supplementary ZIP is rebuilt: `experiments/dist/supplementary_anonymous.zip`
-  — 225 files, 1,504,415 bytes (1.44 MB, ≤ 50 MB), SHA-256
-  `446713f41fb2104669e321552210e0677cdb666302ee2c1487d535144564be0e`, 0 identifying-string hits.
-  See "IJCAI 2027 build record", "Follow-up fixes from VIGIL_IJCAI2027_precheck_v2" and
-  "Round-2 mock-review follow-up" below.
+  — 225 files, ≤ 50 MB, 0 identifying-string hits (exact byte size and SHA-256 are recorded in
+  the commit message and the task report; `dist/` is
+  git-ignored). See "Round-3 mock-review follow-up (2026-12-31)" below.
 - **Previous submission:** status on the earlier venue's submission portal is
   separate and must be verified there (ACL/ARR withdrawal evidence is an
   author-side requirement).
 - **Not yet done (author-side):** ChairingTool, ORCID, reciprocal reviewer and dual-submission items are
   unchanged (see section C); the human-confirmation items P0-B/R1, P0-3/R2 and P1-B/R3 of the
-  integrity audit (below) and the P1-C pdfLaTeX/`times` final build remain open.
+  integrity audit (below) remain open. P1-C (pdfLaTeX + `times` build check) is now verified.
 
 ## Official deadlines (verify on the IJCAI 2027 CFP / ChairingTool)
 
@@ -323,3 +327,30 @@ Source: `downloads/r2-mock-review-2026-12-30/1a2c56b81800dffb_ANGjdJ8N_Review_v2
 - `python3 paper/make_slim_appendix.py --check` → exit 0.
 - `python3 experiments/plre_reexperiment/scripts/audit_artifact_availability.py` regenerated `MANIFEST_SHA256.csv` (272 hashed files + 9 absent items); `python3 experiments/plre_reexperiment/reproduce_vigil.py --mode bare` → **88/88 checks passed**.
 - Anonymous ZIP rebuilt with the same `ANON_PATTERNS` command: **225 files, 1,504,415 bytes (1.44 MB)**, SHA-256 `446713f41fb2104669e321552210e0677cdb666302ee2c1487d535144564be0e`, 0 scan hits; still no `outputs/` or `preds_*.jsonl` inside (225 files, contents changed only by the regenerated `MANIFEST_SHA256.csv` hashes). `dist/` remains git-ignored.
+
+## Round-3 mock-review follow-up (2026-12-31)
+
+Source: `downloads/r3-mock-review-2026-12-31/1a2c9ed3ae12f470_ANGjdJ9G_Review_v3_ACL2027_Truthprint_Semantos_IJCAI2027_VIGIL.md` (VIGIL section, IJCAI 2027). Base commit `880323189f2ce2ff17cfa2381bd5449e42037869`. Full itemized status: `docs/r3_hardening_2026-12-31.md`.
+
+### Fixed / changed in this pass
+- **§2 Gonzalez sentence (Round-3 new finding)**: restored the accurate contrast — "The Gonzalez criterion **differs from** the extraction error of §5.3: the CSL closes only the two Ninth Circuit dispositions that the Supreme Court order formally vacated and remanded, whereas the extractor predicted that cautionary 'declined to resolve' passage as Vacates against 13 authorities outside its gold scope." The self-contradictory "is consistent with … whereas" wording (introduced in `a8345b9`) is gone.
+- **Fig. 1 caption precision**: "matched removal is null against no gate" → "matched removal detects no large gain over no gate (underpowered for small effects)" so the caption no longer reads as an equivalence claim (§5.1).
+- **§4.3 prediction-file disclosure**: states that the git-ignored `outputs/` directory is empty and **no per-run file exists in the repository history** (answers Q5 directly), in addition to listing the absent seed-0 files and §4.2/Table 1/Limitations/audit-matrix disclosures.
+- **README / supplementary-doc contradictions fixed**: the top-level `README.md`, `experiments/plre_reexperiment/README.md`, `experiments/SUPPLEMENTARY_README_EN.md`, `experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md` and `experiments/plre_reexperiment/DATA_AND_GRAPH_CARD.md` (and the generator scripts `scripts/audit_artifact_availability.py`, `scripts/export_authority_graph.py`) previously said or implied that per-run predictions/`outputs/` travel inside the anonymous ZIP. They now state that `outputs/` is empty and the archive ships scripts, tests, data, labels, the appendix PDF and the manifest only; prediction-dependent numbers appear in appendix tables only. Stale counts and `--mode bare` check counts were updated.
+- **`paper/run.sh`**: the pdfLaTeX branch now runs a fourth `pdflatex` pass; the 3-pass test build stopped with "Label(s) may have changed. Rerun" and the fourth pass is needed for stable cross-references.
+- **Reference/docs sync**: `paper/main.pdf` rebuilt; `paper/VENUE.md` and README hashes/status updated; `MANIFEST_SHA256.csv` and `ARTIFACT_AVAILABILITY.md` regenerated (274 hashed files + 9 absent items); anonymous ZIP rebuilt and scanned.
+
+### Verified
+- `paper/main.pdf` (Tectonic 0.15.0): **9 pages**, US Letter, body ends p. 7 (last body line 657), Ethical Statement p. 7 (line 658), Use of AI pp. 7–8, References pp. 8–9 (line 730 to line 852); 0 overfull, 0 `??`/undefined, 0 `AUTHOR TO FILL`, 0 anonymity hits; SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1`.
+- **pdfLaTeX + `times` build** (same sources, TinyTeX TeX Live 2026): **9 pages**, body ends p. 7 (line 647), Ethical Statement p. 7 (line 648), References pp. 8–9, 0 overfull, 0 undefined, SHA-256 `4dc907753a5dc2ad6676537ffd376627b80a11489d1dd91d0ec6b7635abf368d` — confirms official IJCAI template fit.
+- `paper/appendix_moved/appendix_moved.pdf`: unchanged, 36 pp., SHA-256 `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`.
+- `python3 paper/make_slim_appendix.py --check` → PASS; `export_authority_graph.py --check` → OK.
+- `pytest -q tests` (bare, `outputs/` empty): **149 passed, 154 skipped, 0 failed**; `reproduce_vigil.py --mode bare`: **88/88 checks passed**.
+- Anonymous ZIP rebuilt from the staged tree with the documented `ANON_PATTERNS` scan: **225 files, 0 hits**; no `outputs/` directory and no `preds_*.jsonl` inside (verified independently).
+
+### Author-action-required (not fixable by editing; no number was invented)
+- **Strict Eq. (1) / Raw Story-open gate F1 and removal contrasts (W1, Q1, Q3)**: cannot be recomputed because no per-run prediction files exist in the repository, its history, the archive or the workspace. Reach-only counts (strict 4/243 in 4 gold-NO pairs, all `d_andersen`; broad appellate 19/243; Raw Story open 19/243) remain in §2/Table 1/Limitations. To answer Q1, the authors must supply the 100-pair per-run prediction files.
+- **Human-label reliability (W2, Q4)**: primary labels remain single-author confirmed (100/100, 0 changed, 29 notes; one non-author return 71/100, κ=0.303; 50-pair kit is an LLM label-consistency check, not human). Independent blind legal-expert adjudication (≥2–3 raters, at least the 76 Medium rows) and IAA require new human data.
+- **Power and generality (W4)**: MDE 9–18 points over 27 disputes; more disputes or a pre-specified equivalence margin require new runs/data.
+- **Use-of-AI / provenance confirmations (P0-B/R1, P0-3/R2, P1-B/R3)** remain author confirmations (no new repository evidence).
+- **Portal items (P0)**: ChairingTool abstract (2027-01-05 20:59 KST) and full paper/supplementary (2027-01-12 20:59 KST), ORCID, reciprocal reviewer, 8-paper cap/fee, COI, dual-submission evidence.

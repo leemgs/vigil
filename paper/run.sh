@@ -17,6 +17,7 @@ if command -v pdflatex >/dev/null 2>&1; then
   bibtex ijcai_main
   pdflatex -interaction=nonstopmode ijcai_main.tex
   pdflatex -interaction=nonstopmode ijcai_main.tex
+  pdflatex -interaction=nonstopmode ijcai_main.tex
   cp -f ijcai_main.pdf main.pdf
   rm -f ijcai_main.aux ijcai_main.log ijcai_main.out ijcai_main.blg
 else

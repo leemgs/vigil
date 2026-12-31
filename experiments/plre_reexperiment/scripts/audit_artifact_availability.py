@@ -326,25 +326,33 @@ def main() -> None:
     if facts.get("evidence_present"):
         a("- `outputs/authority_evidence_summary.{csv,md}`: derived per-authority citation evidence over the 66 stored runs "
           "(supplement-only; not committed).")
-    a("- Frozen prospective set (`data/prospective/`): 100 candidate pairs with proposed labels (42 YES / 58 NO), "
-      "28 dispute clusters, 30 CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), "
-      "protocol and freeze manifest; the four prospective prediction files, summary and analysis script are in "
-      "`outputs/prospective/qwen2.5-7b-instruct-prospective/` (supplement-only).")
+    if facts["output_files"] > 0:
+        a("- Frozen prospective set (`data/prospective/`): 100 candidate pairs with proposed labels (42 YES / 58 NO), "
+          "28 dispute clusters, 30 CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), "
+          "protocol and freeze manifest; the four prospective prediction files, summary and analysis script are in "
+          "`outputs/prospective/qwen2.5-7b-instruct-prospective/` (supplement-only).")
+    else:
+        a("- Frozen prospective set (`data/prospective/`): 100 candidate pairs with proposed labels (42 YES / 58 NO), "
+          "28 dispute clusters, 30 CourtListener-verified authorities (22 open, 5 narrowed, 2 cautionary, 1 closed), "
+          "protocol and freeze manifest; its prospective prediction files and summaries are internal "
+          "stored outputs that are **not** included in the archive (`outputs/` is empty in this checkout).")
     a("")
     a("## 3. What is in the repository and what is only in the supplement")
     a("")
     a("- The git repository contains no per-instance prediction files: `outputs/` is git-ignored "
       "(`experiments/plre_reexperiment/.gitignore`). Per-instance predictions and the aggregate "
       "summaries are staged into the anonymous supplementary archive by "
-      "`experiments/make_supplementary.sh`.")
-    if facts["outputs_present"]:
+      "`experiments/make_supplementary.sh` only if they exist under `outputs/`.")
+    if facts["output_files"] > 0:
         a(f"- In this checkout (after restoring the stored predictions into `outputs/`): "
           f"{facts['output_files']} files, {facts['prediction_files']} JSONL files "
           f"(per-instance predictions and the 39-pair subset). Every file under `outputs/` is hashed in "
           "`MANIFEST_SHA256.csv`.")
     else:
-        a("- `outputs/` is not present in this checkout, so the checksum list contains no "
-          "supplement-only rows.")
+        a("- `outputs/` is present but empty in this checkout (0 files), so the checksum list contains no "
+          "supplement-only rows and the anonymous archive contains no `outputs/` directory and no "
+          "`preds_*.jsonl` files. Prediction-dependent numbers are reported only in the appendix tables "
+          "(paper §4.3, Table 1 caption, Limitations) and cannot be re-derived from the archive.")
     a("- **Why the dated-closure test failed on a bare clone.** "
       "`tests/test_validity_algebra.py::test_dated_closure_sensitivity_and_reinstatement_simulation` "
       "asserts the released/dated stale-citation counts of the stored prediction runs (released 108, "
@@ -352,31 +360,31 @@ def main() -> None:
       "so the assertion failed (as reported for the 2026-12-22 review commit `3df3132`). The test now "
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
-    a("- Measured test status on 2026-12-25 (after adding the open-weight "
-      "extracted-status analyses and tests, on top of the TOST, label-sensitivity, "
-      "propagation, external-baseline, phase-boundary, premature-sensitivity, prospective-mechanism, "
-      "reinstatement-theory, full-interval-gate, noisy-status-sensitivity, support-gate-operating-condition "
-      "and release-package-audit analyses, the committed 100-pair blind packet, and their tests):")
-    a("  - bare repository clone (no `outputs/`): `python -m pytest -q tests` -> 115 passed, 142 skipped, 0 failed.")
-    a("  - with the stored predictions restored under `outputs/` (from the anonymous supplement): "
-      "`python -m pytest -q tests` -> 255 passed, 2 skipped.")
+    a("- Measured test status on 2026-12-31 (bare checkout, `outputs/` empty): "
+      "`python -m pytest -q tests` -> 149 passed, 154 skipped, 0 failed; "
+      "`python reproduce_vigil.py --mode bare` -> 88/88 checks passed. "
+      "With the internal stored predictions restored under `outputs/` the suite runs more "
+      "prediction tests (the earlier 2026-12-25 record: 255 passed, 2 skipped).")
     a("")
     a("## 4. What is reproducible right now (from committed files alone or with the supplement)")
     a("")
     a("- **Derived summaries (two-command prerequisite for full mode).** Four aggregate summaries "
       "are deterministic derived outputs that are not stored in git: "
       "`outputs/baselines_primary_summary.{csv,md}` and "
-      "`outputs/support_gate_sensitivity_summary.{csv,md}`. If `outputs/` was restored without them, "
-      "generate them first from `experiments/plre_reexperiment/` (offline, no API key) and then run "
-      "the full check: `python scripts/analyze_baselines_primary.py`, "
+      "`outputs/support_gate_sensitivity_summary.{csv,md}`. If `outputs/` is restored with the "
+      "internal stored predictions but without them, generate them first from "
+      "`experiments/plre_reexperiment/` (offline, no API key) and then run the full check: "
+      "`python scripts/analyze_baselines_primary.py`, "
       "`python scripts/analyze_support_gate_sensitivity.py`, "
       "`python reproduce_vigil.py --mode full` (or pass `--generate-derived`, which runs the two "
       "generator scripts first; without them the full check prints this exact hint and fails).")
-    a("- One-command verification: `python reproduce_vigil.py --mode full` (with `outputs/`; verifies all manifest "
-      "hashes, recomputes every headline number -- Table 3, label-induced FPs, matched control, support-gate CV and "
-      "gold-YES risk, LOAO/LODO ranges, open-weight 5-seed means, MDE/power, CourtListener checks -- and asserts each "
-      "against the paper claim); `python reproduce_vigil.py --mode bare` (bare clone: verifies committed manifest rows "
-      "and data/graph/unit checks, and lists the output-backed tables that need the supplement archive).")
+    a("- One-command verification: `python reproduce_vigil.py --mode bare` (this release: verifies "
+      "all committed manifest hashes and data/graph/unit checks and lists the prediction-backed tables "
+      "that need the authors' internal stored predictions); `python reproduce_vigil.py --mode full` "
+      "(requires the authors' internal stored predictions restored under `outputs/`; recomputes the "
+      "prediction-dependent headline numbers -- Table 3, label-induced FPs, matched control, support-gate "
+      "CV and gold-YES risk, LOAO/LODO ranges, open-weight 5-seed means, MDE/power, CourtListener checks "
+      "-- and asserts each against the paper claim).")
     a("- Committed authority-graph exports and data card: `python scripts/export_authority_graph.py --check` "
       "recomputes `data/authority_graph_{nodes,edges}.csv`, `data/authority_validity_intervals.csv`, "
       "`data/authority_query_states.csv`, `data/dispute_clusters.csv`, `data/archetype_summary.csv` and "
@@ -386,8 +394,10 @@ def main() -> None:
       "section needs `outputs/`), the released 49-authority subgraph and card, CourtListener primary verification "
       "checks, the 50-pair LLM (Claude) label-consistency score (not human annotation), the committed 100-pair blind packet hashes (equal to Table 75), "
       "the schemas, and all offline validation tests that do not read `outputs/`.")
-    a("- From the stored predictions in the supplement (all offline, no API call): every table and "
-      "number of the primary controlled benchmark and its appendices -- `analyze_inference.py`, "
+    a("- With the authors' internal stored predictions restored under `outputs/` (NOT included in "
+      "this repository or the anonymous archive; offline, no API call), the analysis scripts recompute "
+      "every prediction-dependent table and number of the primary controlled benchmark and its "
+      "appendices -- `analyze_inference.py`, "
       "`analyze_generalization.py`, `analyze_error_anatomy.py`, `analyze_label_effect.py`, "
       "`analyze_matched_gate.py`, `analyze_mechanism.py`, `analyze_crossmodel.py`, "
       "`analyze_openweight_multiseed.py`, `analyze_loao_instability.py`, `analyze_weighting_paths.py`, "
@@ -404,7 +414,7 @@ def main() -> None:
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> 387/387 checks (with `outputs/`; `--generate-derived` runs the two scripts first); `--mode bare` -> 54/54 checks")
+    a("  - `python reproduce_vigil.py --mode full` -> requires `outputs/` (internal stored predictions; `--generate-derived` runs the two scripts first); `--mode bare` -> 88/88 checks (this release)")
     a("  - `python scripts/analyze_full_interval_gate.py` -> `outputs/full_interval_gate_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_noisy_status_sensitivity.py` -> `outputs/noisy_status_sensitivity_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_support_gate_operating_condition.py` -> `outputs/support_gate_operating_condition_summary.{md,csv,json}`")
@@ -424,13 +434,15 @@ def main() -> None:
     a("  - `python scripts/analyze_generalization.py` -> `outputs/generalization_summary.{md,csv}`")
     a("- Rebuilding the anonymous supplement archive: `experiments/make_supplementary.sh -o <out.zip>` "
       "stages scripts, tests, data, `blind_annotation/`, `human_eval_packet_100/` (blank, key excluded), the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md` "
-      "and `outputs/`; it scans text files and xlsx XML parts for identifying strings before writing the zip.")
+      "and `outputs/` only if present (it is empty in this checkout, so the built archive has no "
+      "`outputs/` directory); it scans text files and xlsx XML parts for identifying strings before writing the zip.")
     a("")
     a("## 5. Not in this repository, not in the supplement")
     a("")
     a("Two released subgraphs are reproducible: the 49-authority subgraph of the primary 100-pair benchmark "
       "(49 nodes, 9 closing + 3 weakening edges, intervals, query-date states) and the prospective 30-authority "
-      "set (100 pairs, 28 disputes, protocol, freeze manifest; predictions in the supplement). The global "
+      "set (100 pairs, 28 disputes, protocol, freeze manifest; its prospective predictions are internal "
+      "stored outputs and are not in the archive). The global "
       "1,812-node/4,760-edge treatment graph is withheld for publication and is not reconstructed or invented here. "
       "The 372 blank shells in `tool/plre_test_shells_372.zip` are not data.")
     a("")
