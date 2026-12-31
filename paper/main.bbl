@@ -111,10 +111,11 @@ Matthew Dahl, Varun Magesh, Mirac Suzgun, and Daniel~E. Ho. 2024.
 
 \bibitem[{de~Martim(2025)}]{deMartim2025satgraph}
 Hudson de~Martim. 2025.
-\newblock \href {https://doi.org/10.48550/arXiv.2505.00039} {An ontology-driven
-  graph {RAG} for legal norms: A structural, temporal, and deterministic
-  approach}.
-\newblock \emph{Preprint}, arXiv:2505.00039.
+\newblock \href {https://doi.org/10.3233/faia251598} {An ontology-driven graph
+  {RAG} for legal norms: A hierarchical, temporal, and deterministic approach}.
+\newblock In \emph{Legal Knowledge and Information Systems ({JURIX} 2025)},
+  volume 416 of \emph{Frontiers in Artificial Intelligence and Applications},
+  pages 282--287. {IOS} Press, 2025.
 
 \bibitem[{Demir and Canbaz(2025)}]{demir2025validate}
 M.~Mikail Demir and M.~Abdullah Canbaz. 2025.
@@ -300,10 +301,11 @@ Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
 
 \bibitem[{Li et~al.(2025)Li, Niu, Ai, Zou, Qi, and Liu}]{li2025tgrag}
 Dong Li, Yichen Niu, Ying Ai, Xiang Zou, Biqing Qi, and Jianxing Liu. 2025.
-\newblock \href {https://doi.org/10.48550/arXiv.2508.01680} {{T-GRAG}: A
-  dynamic {GraphRAG} framework for resolving temporal conflicts and redundancy
-  in knowledge retrieval}.
-\newblock \emph{Preprint}, arXiv:2508.01680.
+\newblock \href {https://doi.org/10.1145/3746027.3755628} {{T-GRAG}: A dynamic
+  {GraphRAG} framework for resolving temporal conflicts and redundancy in
+  knowledge retrieval}.
+\newblock In \emph{Proceedings of the 33rd ACM International Conference on
+  Multimedia (MM '25)}, pages 11880--11889. ACM, 2025.
 
 \bibitem[{Li{\v{s}}ka et~al.(2022)Li{\v{s}}ka, Ko{\v{c}}isk{\'y}, Gribovskaya,
   Terzi, Sezener, Agrawal et~al.}]{liska2022streamingqa}
@@ -534,9 +536,11 @@ Yuchen Yao, Yiran Hu, Kaixiang Zhang, Yixin Su, Jiani Ge, and Yun Liu. 2026.
 \bibitem[{Zhang et~al.(2025{\natexlab{a}})Zhang, Savelka, and
   Ashley}]{zhang2025overruled}
 Li~Zhang, Jaromir Savelka, and Kevin Ashley. 2025{\natexlab{a}}.
-\newblock \href {https://doi.org/10.48550/arXiv.2510.20941} {Do {LLMs} truly
+\newblock \href {https://doi.org/10.3233/FAIA251592} {Do {LLMs} truly
   ``understand'' when a precedent is overruled?}
-\newblock \emph{Preprint}, arXiv:2510.20941.
+\newblock In \emph{Legal Knowledge and Information Systems ({JURIX} 2025)},
+  volume 416 of \emph{Frontiers in Artificial Intelligence and Applications},
+  pages 239--250. {IOS} Press, 2025.
 
 \bibitem[{Zhang and Choi(2021)}]{zhang2021situatedqa}
 Michael Zhang and Eunsol Choi. 2021.
