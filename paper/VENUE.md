@@ -2,23 +2,23 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2026-12-31, after Round-4 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
-  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 666; Ethical Statement begins on
-  p. 8 at line 667; Use of AI and References on p. 8, References p. 8 line 738 to p. 9
+- **Current status (2027-01-01, after loop iteration-1 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
+  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 667; Ethical Statement begins on
+  p. 8 at line 668; Use of AI and References on p. 8, References p. 8 line 738 to p. 9
   line 860), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
   anonymous (`Anonymous IJCAI submission`), 0 `??` / undefined references, 0 overfull boxes,
   0 `AUTHOR TO FILL` placeholders, no ACL footer.
-  SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e` (Tectonic 0.15.0,
-  `paper/run.sh`, 173,550 bytes).
+  SHA-256 `66386b7960b891f4d2ef6a925bb69f4715d270f1774f4dca3c389853292ce0d5` (Tectonic 0.15.0,
+  `paper/run.sh`, 173,814 bytes).
   Supplementary appendix PDFs: `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp.,
-  SHA-256 `853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`);
+  SHA-256 `61451a6e559e334e7354d5259ac4c2fba67285d2ca01ee526374d43f987000b8`, Material Moved tables 118–123);
   `paper/appendix_slim.pdf` built from `110-appendix-slim.tex` (25 pp., SHA-256
-  `ac2b37cd85a9aa215ef9057b7eeb783756ce55a8558822e5ea7bce26860b49fb`) and staged into the ZIP
+  `d75c660759772110d36f7c4cd6c72112d63cf4df9d61faf1300aa885ba7d7f29`) and staged into the ZIP
   as `supplementary/appendix_slim.pdf`.
   The anonymous supplementary ZIP is rebuilt: `experiments/dist/supplementary_anonymous.zip`
   — 226 files, ≤ 50 MB, 0 identifying-string hits (exact byte size and SHA-256 are recorded in
   the commit message and the task report; `dist/` is
-  git-ignored). See "Round-4 mock-review follow-up (2026-12-31)" below.
+  git-ignored). See "Loop 2027-01-01 mock-review follow-up" below and `docs/review_fix_2027-01-01.md`.
 - **Previous submission:** status on the earlier venue's submission portal is
   separate and must be verified there (ACL/ARR withdrawal evidence is an
   author-side requirement).
@@ -376,3 +376,27 @@ Source: `reviews/acl-ijcai-2026-12-31/vigil_ijcai2027_review.md` (VIGIL, IJCAI 2
 - `python3 paper/make_slim_appendix.py --check` PASS; `export_authority_graph.py --check` OK.
 - `pytest -q tests` (outputs/ empty): 149 passed, 154 skipped in the git working tree; 148 passed, 155 skipped in the extracted anonymous archive. `reproduce_vigil.py --mode bare`: 88/88 in both.
 - Anonymous ZIP rebuilt with the documented `ANON_PATTERNS`: 226 files, 0 scan hits; no `outputs/`, no `preds_*.jsonl`; exact byte size/SHA-256 in the commit message and task report.
+
+## Loop 2027-01-01 mock-review follow-up (iteration 1)
+
+Source: independent mock review of commit `5f3bb68` (`reviews/loop-20270101/vigil_iter1.md`). Itemized status: `docs/review_fix_2027-01-01.md`. No number, prediction, label or citation was invented.
+
+### Fixed in this pass
+- **A1 (factual typo)**: appendix Table 87 caption "46-run consequence check" → "66-run consequence check" (canonical `paper/110-appendix.tex`, regenerated `paper/110-appendix-slim.tex`).
+- **A2 (stale cross-reference)**: slim appendix "verification audit matrix of the main text (Table 4)" → "of the full-length build (Table 4, reproduced in the Material Moved section of `appendix_moved.pdf`)".
+- **A3 (table-number collision across the two appendix PDFs)**: Material Moved tables in `appendix_moved.pdf` now start at Table 118 (counter set to 117 before `ijcai_trimmed_from_main`) so they are Tables 118–123 and no longer collide with `appendix_slim.pdf` Tables 113–117; guides (`guide.tex`, regenerated slim guide, `appendix_moved/README.md`) updated to "Tables 1–117" + "Material Moved Tables 118–123".
+- **A4 (transparency, main body)**: §2 now states that one of the 21 CSL closures is ex post (closing edge 81 days after t_q; dated closure 242/243, no decision change; App. P), and §4.3 compresses the seed-0 prediction-filename list to keep the body within 7 pages.
+
+### Verified (2027-01-01)
+- `paper/main.pdf`: 9 pp., body ends p. 7 (line 667), Ethical Statement p. 8 (line 668), References heading p. 8 line 738 – p. 9 line 860; 0 overfull, 0 `??`/undefined, 0 `[AUTHOR TO FILL]`, 0 anonymity hits; SHA-256 `66386b7960b891f4d2ef6a925bb69f4715d270f1774f4dca3c389853292ce0d5` (173,814 bytes).
+- `paper/appendix_slim.pdf`: 25 pp., SHA-256 `d75c660759772110d36f7c4cd6c72112d63cf4df9d61faf1300aa885ba7d7f29`.
+- `paper/appendix_moved/appendix_moved.pdf`: 36 pp., SHA-256 `61451a6e559e334e7354d5259ac4c2fba67285d2ca01ee526374d43f987000b8`.
+- `python3 paper/make_slim_appendix.py --check` PASS; `export_authority_graph.py --check` OK.
+- `pytest -q tests` (outputs/ empty): 149 passed, 154 skipped (git tree); 148 passed, 155 skipped (extracted archive); `reproduce_vigil.py --mode bare`: 88/88 both.
+- Anonymous ZIP rebuilt with the documented `ANON_PATTERNS`: 226 files, 0 scan hits; no `outputs/`, no `preds_*.jsonl`.
+
+### Not fixed (external blockers; unchanged honest ceiling)
+- Strict Eq. (1) gate F1 / removal sensitivity: per-run prediction files do not exist anywhere in the repository, history, archive or workspace; legal-expert closure adjudication is external.
+- Independent blind legal-expert labels/IAA (single-author labels; one single-rater return κ=0.303; 50-pair kit is an LLM consistency check).
+- P2-quality end-to-end extractor run; more disputes/seeds and pre-specified equivalence margins.
+- Honest mock-review Overall after iteration 1: **2.5 (Weak Reject)** — see `reviews/loop-20270101/vigil_iter2.md`.

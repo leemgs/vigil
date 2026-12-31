@@ -398,21 +398,21 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**IJCAI 2027 submission build (2026-12-31, Round-4 mock-review pass):** `paper/main.pdf` 9 pages
-(SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e`, Tectonic 0.15.0, 173,550 bytes):
-§8 Conclusion and Limitations end on p. 7 (last body line 666),
-Ethical Statement (line 667) + Use of AI on p. 8, References
+**IJCAI 2027 submission build (2027-01-01, loop iteration-1 mock-review pass; supersedes the 2026-12-31 Round-4 build):** `paper/main.pdf` 9 pages
+(SHA-256 `66386b7960b891f4d2ef6a925bb69f4715d270f1774f4dca3c389853292ce0d5`, Tectonic 0.15.0, 173,814 bytes):
+§8 Conclusion and Limitations end on p. 7 (last body line 667),
+Ethical Statement (line 668) + Use of AI on p. 8, References
 (26 entries, heading line 738) end on p. 9 (line 860); US Letter, two-column, line-numbered as in the official kit,
 `Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 0
 `[AUTHOR TO FILL]` placeholders; `python3 paper/make_slim_appendix.py --check`
 PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp., SHA-256
-`853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`);
+`61451a6e559e334e7354d5259ac4c2fba67285d2ca01ee526374d43f987000b8`, Material Moved tables 118–123);
 `paper/appendix_slim.pdf` built (25 pp., SHA-256
-`ac2b37cd85a9aa215ef9057b7eeb783756ce55a8558822e5ea7bce26860b49fb`). The anonymous
+`d75c660759772110d36f7c4cd6c72112d63cf4df9d61faf1300aa885ba7d7f29`). The anonymous
 supplementary ZIP was rebuilt (226 files, 0 scan hits; exact byte size and SHA-256
-recorded in the commit message and the task report).
+recorded in the commit message and the task report). Details: `docs/review_fix_2027-01-01.md`.
 
-**Latest verification (2026-12-31, IJCAI 9-page submission):** `pytest -q tests` 149 passed, 154 skipped
+**Latest verification (2027-01-01, IJCAI 9-page submission):** `pytest -q tests` 149 passed, 154 skipped
 in the git working tree (`notebooks/` present; 148 passed, 155 skipped in the extracted archive) with `outputs/` empty; `reproduce_vigil.py --mode bare` 88/88;
 Tectonic build 9 pages, body ends p. 7, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
 `make_supplementary.sh` anonymous supplement rebuilt (226 files, 0 scan hits).

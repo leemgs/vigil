@@ -12,7 +12,7 @@ The compiled file is `appendix_moved.pdf` (rebuilt 2026-12-30 in the IJCAI 2027 
 | U | `S4_retrieval_stage_comparator_audit.tex` | Offline retrieval-stage comparator audit on the 100-pair benchmark (exact-date filter, BM25 top-k, recency hybrids) with the comparator table. | 106--108 |
 | V | `S5_external_baselines.tex` | External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features). | 109 |
 | W | `S6_support_gate_sensitivity.tex` | Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample). | 110--112 |
-| - (unnumbered) | `ijcai_trimmed_from_main.tex` | Material moved out of the 9-page IJCAI 2027 main paper (`ijcai_main.tex`): the two-panel Figure 1, the units / treatment-layer / dataset / audit-matrix tables and the full rows/panels of the controlled-benchmark and end-to-end tables. Kept verbatim so no main-paper source is lost. | continuation |
+| - (unnumbered) | `ijcai_trimmed_from_main.tex` | Material moved out of the 9-page IJCAI 2027 main paper (`ijcai_main.tex`): the two-panel Figure 1, the units / treatment-layer / dataset / audit-matrix tables and the full rows/panels of the controlled-benchmark and end-to-end tables. Kept verbatim so no main-paper source is lost. | 118--123 |
 
 ## Files
 

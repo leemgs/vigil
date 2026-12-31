@@ -1,5 +1,5 @@
 \appendix
-\noindent\emph{Appendix letters and table numbers.} Appendix letters and table numbers follow the full-length appendix (Tables~1--118), so every ``App.~$X$'' and ``Table~$k$'' citation in the paper keeps its number. The anonymous supplementary archive contains two appendix PDFs: \texttt{appendix\_slim.pdf} (this file), with the appendices kept in Table~G1, and \texttt{appendix\_moved/appendix\_moved.pdf}, with the appendices moved out of the main paper (Table~G2; their tables are stored verbatim in the folder \texttt{appendix\_moved/} and compiled under the same letters and table numbers, followed by the unnumbered ``Material Moved from the 9-Page Main Paper'' section). The supplementary archive contains data, labels, scripts and these two appendix PDFs; per-run prediction files and aggregate \path{outputs/} summaries are not included, so prediction-dependent numbers are reported in the appendix tables and are not re-derivable from stored predictions in the archive; \path{outputs/} paths cited in the appendices name the authors' internal stored runs and summaries used for verification.
+\noindent\emph{Appendix letters and table numbers.} Appendix letters and table numbers follow the full-length appendix (Tables~1--117), so every ``App.~$X$'' and ``Table~$k$'' citation in the paper keeps its number; the Material Moved tables of \texttt{appendix\_moved.pdf} continue the sequence as Tables~118--123 so that no number is shared between the two PDFs. The anonymous supplementary archive contains two appendix PDFs: \texttt{appendix\_slim.pdf} (this file), with the appendices kept in Table~G1, and \texttt{appendix\_moved/appendix\_moved.pdf}, with the appendices moved out of the main paper (Table~G2; their tables are stored verbatim in the folder \texttt{appendix\_moved/} and compiled under the same letters and table numbers, followed by the unnumbered ``Material Moved from the 9-Page Main Paper'' section). The supplementary archive contains data, labels, scripts and these two appendix PDFs; per-run prediction files and aggregate \path{outputs/} summaries are not included, so prediction-dependent numbers are reported in the appendix tables and are not re-derivable from stored predictions in the archive; \path{outputs/} paths cited in the appendices name the authors' internal stored runs and summaries used for verification.
 
 \section*{Appendix Guide: this PDF and the supplementary archive}
 
@@ -53,7 +53,7 @@ U & \texttt{S4\_\allowbreak retrieval\_\allowbreak stage\_\allowbreak comparator
 V & \texttt{S5\_\allowbreak external\_\allowbreak baselines.tex} & External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features). & 109 \\
 W & \texttt{S6\_\allowbreak support\_\allowbreak gate\_\allowbreak sensitivity.tex} & Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample). & 110--112 \\
 \midrule
--- & \texttt{ijcai\_trimmed\_from\_main.tex} & Unnumbered ``Material Moved from the 9-Page Main Paper'': two-panel Figure~1, units and treatment-layer tables, dataset summary, verification audit matrix, full controlled-benchmark and end-to-end tables. & 113--118 \\
+-- & \texttt{ijcai\_trimmed\_from\_main.tex} & Unnumbered ``Material Moved from the 9-Page Main Paper'': two-panel Figure~1, units and treatment-layer tables, dataset summary, verification audit matrix, full controlled-benchmark and end-to-end tables. & 118--123 \\
 \bottomrule\end{tabularx}\end{table*}
 
 % Cross-reference bridge (prints nothing): labels of the appendices moved to
@@ -111,7 +111,7 @@ W & \texttt{S6\_\allowbreak support\_\allowbreak gate\_\allowbreak sensitivity.t
 
 Table~\ref{tab:claimmap} maps each headline claim of the abstract and \S\ref{sec:introduction} to its evidence, whether it can be re-derived from this anonymous release alone, and the limit that remains.
 ``Re-derivable'' means recomputed from the released 100-pair file, labels, 49-authority subgraph and scripts in the supplementary archive (data/graph checks verified by \texttt{reproduce\_vigil.py --mode bare}); per-run prediction files are not included in the archive, so prediction-dependent numbers are marked \emph{tables only}: they are reported in the appendix tables from the authors' internal stored runs (\path{outputs/} paths cited in this appendix name those internal records, not files in the archive) and cannot be re-derived from stored predictions in the release. Figures whose reference record is withheld or licensed are marked \emph{no} even when their aggregate counts are released.
-The verification audit matrix of the main text (Table~\ref{tab:audit}) is the short form of the same statement for the dataset and treatment layer.
+The verification audit matrix of the full-length build (Table~\ref{tab:audit}, reproduced in the Material Moved section of \texttt{appendix\_moved.pdf}) is the short form of the same statement for the dataset and treatment layer.
 The four negative or null statements (matched removal, the failed pre-registered replication, the degraded extracted-status end-to-end run and the non-evidence 372-pair record) are as much a part of the claim list as the positive ones.
 
 \begin{table*}[t]
@@ -826,7 +826,7 @@ Stale citations, released vs.\ dated statuses (66 runs) & 108 vs.\ 95 of 7{,}739
 Reinstatement simulation ($2^5$ source-closure subsets) & 32 scenarios; 21/21 reopened when all 5 close \\
 \bottomrule
 \end{tabular}
-\caption{Registry audit of the non-monotonic validity algebra (Appendix~\ref{app:algebra}); the 46-run consequence check uses the stored predictions.}
+\caption{Registry audit of the non-monotonic validity algebra (Appendix~\ref{app:algebra}); the 66-run consequence check uses the stored predictions.}
 \label{tab:algebra_audit}
 \end{table*}
 
