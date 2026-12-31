@@ -361,7 +361,10 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     a("- Measured test status on 2026-12-31 (bare checkout, `outputs/` empty): "
-      "`python -m pytest -q tests` -> 149 passed, 154 skipped, 0 failed; "
+      "in the anonymized supplementary archive (notebooks/ not staged) `python -m pytest -q tests` -> "
+      "148 passed, 155 skipped, 0 failed; in the full git working tree with `notebooks/` present -> "
+      "149 passed, 154 skipped, 0 failed (the extra pass is "
+      "`tests/test_openweight_multiseed.py::test_notebook_is_valid_and_wired`); "
       "`python reproduce_vigil.py --mode bare` -> 88/88 checks passed. "
       "With the internal stored predictions restored under `outputs/` the suite runs more "
       "prediction tests (the earlier 2026-12-25 record: 255 passed, 2 skipped).")
@@ -433,7 +436,8 @@ def main() -> None:
     a("  - `python scripts/analyze_support_gate.py` -> `outputs/support_gate_summary.{md,csv}`")
     a("  - `python scripts/analyze_generalization.py` -> `outputs/generalization_summary.{md,csv}`")
     a("- Rebuilding the anonymous supplement archive: `experiments/make_supplementary.sh -o <out.zip>` "
-      "stages scripts, tests, data, `blind_annotation/`, `human_eval_packet_100/` (blank, key excluded), the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md` "
+      "stages scripts, tests, data, `blind_annotation/`, `human_eval_packet_100/` (blank, key excluded), the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md`, "
+      "the two appendix PDFs (`appendix_slim.pdf` and `appendix_moved/appendix_moved.pdf`) "
       "and `outputs/` only if present (it is empty in this checkout, so the built archive has no "
       "`outputs/` directory); it scans text files and xlsx XML parts for identifying strings before writing the zip.")
     a("")

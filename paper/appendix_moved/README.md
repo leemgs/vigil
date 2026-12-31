@@ -33,7 +33,11 @@ pdflatex appendix_moved && bibtex appendix_moved && pdflatex appendix_moved && p
 (or `tectonic -X compile appendix_moved.tex --outdir out`; under XeTeX the
 preamble loads the metric-compatible Liberation Serif Times clone via fontspec).
 
-Rebuilt 2026-12-30 in the IJCAI template: 36 pp., SHA-256
-`1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`; it now
-includes `ijcai_trimmed_from_main.tex` (material moved out of the 9-page main
-paper).
+Rebuilt 2026-12-31 in the IJCAI template: 36 pp., SHA-256
+`853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`; it includes
+`ijcai_trimmed_from_main.tex` (material moved out of the 9-page main paper) and
+the corrected main-paper label bridge (tab:audit=4, tab:controlled=5, tab:e2e=6,
+sec:plre_recovery=4.2). The kept appendices (registry audit, human-evaluation
+protocol, 32-scenario check, prospective evaluation) are compiled separately as
+`../appendix_slim.pdf` (25 pp.) by `../build_appendix_slim.sh` and shipped in
+the anonymous ZIP as `appendix_slim.pdf`.

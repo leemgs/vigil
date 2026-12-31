@@ -1,4 +1,4 @@
-\noindent\emph{Appendix letters and table numbers.} Appendix letters and table numbers follow the full-length appendix (Tables~1--117), so every ``App.~$X$'' and ``Table~$k$'' citation in the paper keeps its number. The appendices kept in this PDF are listed in Table~G1; the appendices not printed here, with all of their tables, are stored verbatim in the folder \texttt{appendix\_moved/} of the anonymous supplementary ZIP and compiled there as \texttt{appendix\_moved/appendix\_moved.pdf} under the same letters and table numbers (Table~G2). The supplementary archive contains data, labels and scripts only: per-run prediction files and aggregate \path{outputs/} summaries are not included, so prediction-dependent numbers are reported in the appendix tables and are not re-derivable from stored predictions in the archive; \path{outputs/} paths cited in the appendices name the authors' internal stored runs and summaries used for verification.
+\noindent\emph{Appendix letters and table numbers.} Appendix letters and table numbers follow the full-length appendix (Tables~1--118), so every ``App.~$X$'' and ``Table~$k$'' citation in the paper keeps its number. The anonymous supplementary archive contains two appendix PDFs: \texttt{appendix\_slim.pdf} (this file), with the appendices kept in Table~G1, and \texttt{appendix\_moved/appendix\_moved.pdf}, with the appendices moved out of the main paper (Table~G2; their tables are stored verbatim in the folder \texttt{appendix\_moved/} and compiled under the same letters and table numbers, followed by the unnumbered ``Material Moved from the 9-Page Main Paper'' section). The supplementary archive contains data, labels, scripts and these two appendix PDFs; per-run prediction files and aggregate \path{outputs/} summaries are not included, so prediction-dependent numbers are reported in the appendix tables and are not re-derivable from stored predictions in the archive; \path{outputs/} paths cited in the appendices name the authors' internal stored runs and summaries used for verification.
 
 \section*{Appendix Guide: this PDF and the supplementary archive}
 
@@ -6,7 +6,7 @@
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\parbox{\textwidth}{\textbf{Table G1.} Appendices kept in this PDF (summary evidence, protocol, statistics and the human-evaluation protocol). Letters follow the full-length appendix; a letter missing here is listed in Table~G2.}\\[2pt]
+\parbox{\textwidth}{\textbf{Table G1.} Appendices kept in this PDF (\texttt{appendix\_slim.pdf}; summary evidence, protocol, statistics and the human-evaluation protocol). Letters follow the full-length appendix; a letter missing here is listed in Table~G2.}\\[2pt]
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.0cm}X@{}}
 \toprule
 App. & Title & Contents \\
@@ -51,9 +51,9 @@ Q & \texttt{S3\_\allowbreak channel\_\allowbreak decomposition\_\allowbreak supp
 U & \texttt{S4\_\allowbreak retrieval\_\allowbreak stage\_\allowbreak comparator\_\allowbreak audit.tex} & Offline retrieval-stage comparator audit on the 100-pair benchmark (exact-date filter, BM25 top-k, recency hybrids) with the comparator table. & 106--108 \\
 V & \texttt{S5\_\allowbreak external\_\allowbreak baselines.tex} & External and standard baselines on the 100 pairs (lexical, BM25, temporal, NLI, LODO logistic stack with and without oracle validity features). & 109 \\
 W & \texttt{S6\_\allowbreak support\_\allowbreak gate\_\allowbreak sensitivity.tex} & Offline support-gate threshold/policy sweep, abstention-risk calibration curve, stability and subsampling checks (exploratory, in-sample). & 110--112 \\
-\bottomrule
-\end{tabularx}
-\end{table*}
+\midrule
+-- & \texttt{ijcai\_trimmed\_from\_main.tex} & Unnumbered ``Material Moved from the 9-Page Main Paper'': two-panel Figure~1, units and treatment-layer tables, dataset summary, verification audit matrix, full controlled-benchmark and end-to-end tables. & 113--118 \\
+\bottomrule\end{tabularx}\end{table*}
 
 % Cross-reference bridge (prints nothing): labels of the appendices moved to
 % appendix_moved/, with their full-length values, so that every \ref in the kept

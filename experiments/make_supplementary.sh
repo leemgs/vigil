@@ -65,6 +65,12 @@ if [[ -d "$HERE/../paper/appendix_moved" ]]; then
         "$ROOT/appendix_moved/appendix_moved.out" "$ROOT/appendix_moved/appendix_moved.blg" \
         "$ROOT/appendix_moved/appendix_moved.bbl"
 fi
+# Slim appendix (appendices kept out of the moved set: registry audit, human-
+# evaluation protocol, 32-scenario check, prospective evaluation, mechanism),
+# built by paper/build_appendix_slim.sh -> paper/appendix_slim.pdf.
+if [[ -f "$HERE/../paper/appendix_slim.pdf" ]]; then
+  cp "$HERE/../paper/appendix_slim.pdf" "$ROOT/appendix_slim.pdf"
+fi
 # Frozen 100-pair blind human-adjudication kit (blank response columns; the private
 # reference key is excluded and stays with the authors).
 if [[ -d "$SRC/human_eval_packet_100" ]]; then

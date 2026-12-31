@@ -13,19 +13,19 @@ SAT-Graph RAG models normative versions, LawInForce-eCFR compares date-filtered 
 CaseFacts~\citep{putta2026casefacts} verifies lay legal claims against Supreme Court precedents (including overruled claims); \plre{} instead conditions product--risk entailment on a query-date graph and isolates removal from wording.
 
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\columnwidth}{@{}p{1.85cm}X@{}}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.35cm}@{}}
 \toprule
-System & Validity treatment and limit \\
+System & Validity treatment & Limit \\
 \midrule
-CAR & known deterministic authority closure assumed \\
-CaseFacts & Supreme Court precedent validity supplied \\
-SAT-Graph RAG & normative versions as document metadata \\
-LawInForce-eCFR & date-filtered vs.\ authority-first BM25 \\
-LegalSearch-R1 & temporal consistency trained by RL \\
-\sysname{} & closing edges from later opinions under measured error; query-date gate; prompt-matched removal audit (negative) \\
+CAR & deterministic authority closure (assumed) & not extracted \\
+CaseFacts & Supreme Court validity (supplied) & SCOTUS only \\
+SAT-Graph RAG & normative versions as metadata & no treatment extraction \\
+LawInForce-eCFR & date-filtered vs.\ authority-first BM25 & amendments, not case law \\
+LegalSearch-R1 & temporal consistency via RL & trained method only \\
+\sysname{} & closing edges under measured error; query-date gate & removal audit (negative) \\
 \bottomrule
 \end{tabularx}
-\caption{Closest systems compared: CAR~\citep{bacellar2026car}, CaseFacts~\citep{putta2026casefacts}, SAT-Graph RAG~\citep{deMartim2025satgraph}, LawInForce-eCFR~\citep{yao2026lawinforce}, LegalSearch-R1~\citep{fan2026legalsearchr1}. None above extracts closing edges under measured error or separates removal from prompt wording; \sysname{} does both on a query-date graph.}
+\caption{Closest systems compared, treatment and limit separated: CAR~\citep{bacellar2026car}, CaseFacts~\citep{putta2026casefacts}, SAT-Graph RAG~\citep{deMartim2025satgraph}, LawInForce-eCFR~\citep{yao2026lawinforce}, LegalSearch-R1~\citep{fan2026legalsearchr1}. None above extracts closing edges under measured error or separates removal from prompt wording; \sysname{} does both on a query-date graph.}
 \label{tab:closest}
 \end{table}

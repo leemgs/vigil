@@ -1,0 +1,131 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Target: IJCAI 2027 (IJCAI-27 template, ijcai27.sty).
+% Standalone slim appendix (appendices kept out of the moved set; the human-
+% evaluation protocol, registry audit, 32-scenario check and prospective
+% evaluation live here). Build: ./build_appendix_slim.sh -> appendix_slim.pdf
+% (staged into the anonymous supplementary ZIP as appendix_slim.pdf).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
+% Times fonts (official IJCAI-27 template uses \usepackage{times}).
+% pdfLaTeX: PSNFSS Times (ptm). XeTeX/tectonic: a metric-compatible Times clone.
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \IfFontExistsTF{Liberation Serif}
+    {\setmainfont{Liberation Serif}\setsansfont{Liberation Sans}\setmonofont{Liberation Mono}}
+    {\IfFontExistsTF{TeX Gyre Termes}
+      {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Heros}\setmonofont{TeX Gyre Cursor}}
+      {\IfFontExistsTF{Times New Roman}
+        {\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Courier New}}
+        {}}}
+\else
+  \usepackage{times}
+\fi
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[small]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage[switch]{lineno}
+\linenumbers
+\urlstyle{same}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{adjustbox} % shrink over-wide floats to the column
+\usepackage{xurl}      % allow line breaks anywhere in long reference URLs
+\usepackage[normalem]{ulem}
+\usepackage{tabularx} % Appendix Guide table (R19)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{textcomp}
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{observation}{Observation}
+\newtheorem{corollary}{Corollary}
+
+\DeclareMathOperator{\E}{\mathbb{E}}
+\newcommand{\given}{\;\vert\;}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+% System name
+\newcommand{\sysname}{VIGIL\xspace}
+\newcommand{\plre}{PLRE\xspace}
+
+% Reference URL helper
+\newcommand{\refurl}[1]{\url{#1}}
+\ifdefined\pdfinfo
+  \pdfinfo{/TemplateVersion (IJCAI.2027.1)}
+\else
+  \special{pdf:docinfo<</TemplateVersion (IJCAI.2027.1)>>}
+\fi
+% Anonymous, timezone-free PDF metadata (pdfTeX primitives; harmless if undefined).
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=-1
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% document %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Supplementary Appendix (appendices kept in the slim appendix of the VIGIL submission)}
+\author{Anonymous IJCAI Submission}
+\begin{document}
+\maketitle
+
+% Cross-reference bridge (prints nothing): labels of items in the main paper,
+% with their full-length numbers (the companion full build, main.tex), so that
+% refs from the kept appendices resolve exactly as in the full-length appendix.
+\makeatletter
+\begingroup
+\phantomsection\def\@currentlabel{1}\label{eq:end}%
+\phantomsection\def\@currentlabel{3}\label{eq:gate}%
+\phantomsection\def\@currentlabel{2}\label{eq:gatebound}%
+\phantomsection\def\@currentlabel{5}\label{eq:support}%
+\phantomsection\def\@currentlabel{2}\label{obs:nonmonotone}%
+\phantomsection\def\@currentlabel{1}\label{obs:notadate}%
+\phantomsection\def\@currentlabel{3}\label{prop:depth}%
+\phantomsection\def\@currentlabel{2}\label{prop:gate}%
+\phantomsection\def\@currentlabel{1}\label{prop:local}%
+\phantomsection\def\@currentlabel{4}\label{prop:reinst}%
+\phantomsection\def\@currentlabel{4.1}\label{sec:annotation}%
+\phantomsection\def\@currentlabel{4.1}\label{sec:construction}%
+\phantomsection\def\@currentlabel{5.2}\label{sec:controlled}%
+\phantomsection\def\@currentlabel{1}\label{sec:introduction}%
+\phantomsection\def\@currentlabel{3}\label{sec:method}%
+\phantomsection\def\@currentlabel{3.4}\label{sec:plre}%
+\phantomsection\def\@currentlabel{4.2}\label{sec:plre_recovery}%
+\phantomsection\def\@currentlabel{3.2}\label{sec:rag}%
+\phantomsection\def\@currentlabel{6}\label{sec:related}%
+\phantomsection\def\@currentlabel{5.1}\label{sec:setup}%
+\phantomsection\def\@currentlabel{3.3}\label{sec:temporal}%
+\phantomsection\def\@currentlabel{4}\label{tab:audit}%
+\phantomsection\def\@currentlabel{5}\label{tab:controlled}%
+\phantomsection\def\@currentlabel{3}\label{tab:dataset}%
+\phantomsection\def\@currentlabel{6}\label{tab:e2e}%
+\phantomsection\def\@currentlabel{2}\label{tab:treatment}%
+\endgroup
+\makeatother
+
+\input{./110-appendix-slim}
+
+\bibliographystyle{named}
+\bibliography{references}
+\end{document}

@@ -13,9 +13,10 @@ The target changed to IJCAI on 2026-12-29. See
 submission PDF is now built: `paper/main.pdf` is 9 pages (≤7 pages of body, then
 Ethical Statement, Use of AI and 26 references on the remaining pages), US
 Letter, two-column, anonymous, no broken references
-(SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1`);
-the supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is rebuilt
-as well (36 pp.). This target change does not establish submission or withdrawal
+(SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e`);
+the supplementary appendixes `paper/appendix_slim.pdf` (25 pp., the kept
+appendices) and `paper/appendix_moved/appendix_moved.pdf` (36 pp., the moved
+appendices) are rebuilt as well. This target change does not establish submission or withdrawal
 on any conference portal.
 
 VIGIL (Validity-Interval Gating in Litigation) implements **Product–Litigation
@@ -282,7 +283,7 @@ vigil/
 | [experiments/plre_reexperiment/notebooks/](experiments/plre_reexperiment/notebooks/) | Kaggle notebooks for the five-seed Qwen2.5-7B-Instruct and Mistral-7B-Instruct-v0.3 runs, and for the pre-registered prospective single-look test (`vigil_prospective_openweight_kaggle.ipynb`) |
 | [experiments/SUPPLEMENTARY_README_EN.md](experiments/SUPPLEMENTARY_README_EN.md) | Detailed description of every script, the published result files and the data |
 | [experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md](experiments/plre_reexperiment/ARTIFACT_AVAILABILITY.md) · `MANIFEST_SHA256.csv` | Availability audit and SHA-256 checksums of every repository and `outputs/` file (withheld/lost items listed with an empty checksum) |
-| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data, labels and the appendix PDF (no per-run prediction files; see below), scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
+| [experiments/make_supplementary.sh](experiments/make_supplementary.sh) | Stages scripts, tests, data, labels, and the two appendix PDFs (`appendix_slim.pdf`, `appendix_moved/appendix_moved.pdf`) (no per-run prediction files; see below), scans staged text files for identifying strings, and writes `experiments/dist/supplementary_anonymous.zip` |
 | [tool/](tool/) | Archived zips of the re-experiment harness and pair templates |
 
 Per-run model predictions and aggregate outputs are written to
@@ -290,7 +291,8 @@ Per-run model predictions and aggregate outputs are written to
 this repository (no per-run prediction file exists in the repository history).
 The anonymous supplementary archive built by `make_supplementary.sh`
 (`experiments/dist/supplementary_anonymous.zip`) contains scripts, tests, data,
-labels, the appendix PDF and the manifest — it does **not** contain `outputs/`
+labels, the two appendix PDFs (`appendix_slim.pdf` and
+`appendix_moved/appendix_moved.pdf`) and the manifest — it does **not** contain `outputs/`
 or per-run prediction files. Prediction-dependent numbers are therefore
 reported only in the supplementary appendix tables and cannot be re-derived
 from the archive (paper §4.3, Table 1 caption, Limitations).
@@ -300,7 +302,7 @@ from the archive (paper §4.3, Table 1 caption, Limitations).
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 149 passed, 154 skipped on a bare clone (outputs/ empty; 2026-12-31)
+python -m pytest -q tests          # 149 passed, 154 skipped in the git working tree (notebooks/ present); 148 passed, 155 skipped in the extracted archive (notebooks/ not staged) (outputs/ empty; 2026-12-31)
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -364,12 +366,18 @@ offline plumbing check only (its records are marked `"mock": true`).
 
 ```bash
 cd paper
-./run.sh      # builds ijcai_main.tex -> main.pdf (pdflatex+bibtex if installed, else tectonic)
+./run.sh                  # builds ijcai_main.tex -> main.pdf (pdflatex+bibtex if installed, else tectonic)
+bash build_appendix_slim.sh   # builds 110-appendix-slim.tex -> appendix_slim.pdf (staged into the anonymous ZIP)
 ```
 
 `main.pdf` is the IJCAI 2027 submission build from `ijcai_main.tex` (9 pages:
 ≤7 pages body, then Ethical Statement, Use of AI and References). `main.tex` is
-the full companion build (body + slim appendix) and is not the submission PDF.
+the full companion build (body + slim appendix) and is not the submission PDF;
+`appendix_slim.pdf` is the standalone slim appendix (kept appendices only:
+registry audit, human-evaluation protocol, 32-scenario check, prospective
+evaluation) that is shipped inside the anonymous supplementary archive, next to
+`appendix_moved/appendix_moved.pdf` (the moved appendices E, L, Q, U, V, W and
+the material trimmed from the 9-page main paper).
 `ijcai27.sty` and `named.bst` are byte-identical to the official IJCAI-27
 author kit (`FormattingGuidelines-IJCAI-27.zip`). The sources are anonymous
 (`Anonymous IJCAI submission`); the PDF Info dict has empty Title/Author, the
@@ -383,30 +391,31 @@ IJCAI formatting. The anonymous supplementary research archive is built and scan
 
 ```bash
 cd experiments && ANON_PATTERNS='leemgs|geunsik|hyeonjun|samsung|skku|sungkyunkwan|임근식|임현준|gmail\.com|AUTHOR TO FILL|blind annotator|/workspace/' bash make_supplementary.sh -o dist/supplementary_anonymous.zip
-# expected: OK: 225 files -> experiments/dist/supplementary_anonymous.zip
+# expected: OK: 226 files -> experiments/dist/supplementary_anonymous.zip
 ```
 
 The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**IJCAI 2027 submission build (2026-12-31, Round-3 mock-review pass):** `paper/main.pdf` 9 pages
-(SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1`, Tectonic 0.15.0;
-pdfLaTeX + `times` cross-check from the same sources: 9 pages, body ends p. 7, 0 overfull):
-§8 Conclusion and Limitations end on p. 7 (last body line 657),
-Ethical Statement (line 658) + Use of AI on pp. 7–8, References
-(26 entries, heading line 730) end on p. 9 (line 852); US Letter, two-column, line-numbered as in the official kit,
+**IJCAI 2027 submission build (2026-12-31, Round-4 mock-review pass):** `paper/main.pdf` 9 pages
+(SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e`, Tectonic 0.15.0, 173,550 bytes):
+§8 Conclusion and Limitations end on p. 7 (last body line 666),
+Ethical Statement (line 667) + Use of AI on p. 8, References
+(26 entries, heading line 738) end on p. 9 (line 860); US Letter, two-column, line-numbered as in the official kit,
 `Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 0
 `[AUTHOR TO FILL]` placeholders; `python3 paper/make_slim_appendix.py --check`
-PASS; `paper/appendix_moved/appendix_moved.pdf` unchanged (36 pp.). The anonymous
-supplementary ZIP was rebuilt (225 files, 0 scan hits; SHA-256 recorded in the
-task report and commit message).
+PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp., SHA-256
+`853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`);
+`paper/appendix_slim.pdf` built (25 pp., SHA-256
+`ac2b37cd85a9aa215ef9057b7eeb783756ce55a8558822e5ea7bce26860b49fb`). The anonymous
+supplementary ZIP was rebuilt (226 files, 0 scan hits; exact byte size and SHA-256
+recorded in the commit message and the task report).
 
 **Latest verification (2026-12-31, IJCAI 9-page submission):** `pytest -q tests` 149 passed, 154 skipped
-on a bare clone (`outputs/` empty); `reproduce_vigil.py --mode bare` 88/88;
-`pdflatex + times` cross-check 9 pages, body ends p. 7, 0 overfull, 0 undefined;
-Tectonic build 9 pages, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
-`make_supplementary.sh` anonymous supplement rebuilt (225 files, 0 scan hits).
+in the git working tree (`notebooks/` present; 148 passed, 155 skipped in the extracted archive) with `outputs/` empty; `reproduce_vigil.py --mode bare` 88/88;
+Tectonic build 9 pages, body ends p. 7, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
+`make_supplementary.sh` anonymous supplement rebuilt (226 files, 0 scan hits).
 Earlier (2026-12-24, pre-IJCAI draft): 67 pages, `aclpubcheck -p long` All Clear.
 
 ## Data notes

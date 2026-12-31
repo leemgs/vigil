@@ -2,25 +2,23 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2026-12-31, after Round-3 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
-  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 657; Ethical Statement begins on
-  p. 7 at line 658; Use of AI and References on pp. 8–9, References p. 8 line 730 to p. 9
-  line 852), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
+- **Current status (2026-12-31, after Round-4 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
+  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 666; Ethical Statement begins on
+  p. 8 at line 667; Use of AI and References on p. 8, References p. 8 line 738 to p. 9
+  line 860), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
   anonymous (`Anonymous IJCAI submission`), 0 `??` / undefined references, 0 overfull boxes,
   0 `AUTHOR TO FILL` placeholders, no ACL footer.
-  SHA-256 `d3d2484476105cf9c635738385d435a501b0e72b87c80be0e5a814f147ae1bd1` (Tectonic 0.15.0,
-  `paper/run.sh`). The same sources were also built with **pdfLaTeX + `times`** (TinyTeX,
-  TeX Live 2026): **9 pages**, body ends p. 7 (line 647), Ethical Statement p. 7 (line 648),
-  References p. 8–9, 0 overfull, 0 undefined, SHA-256
-  `4dc907753a5dc2ad6676537ffd376627b80a11489d1dd91d0ec6b7635abf368d` — official IJCAI template
-  fit confirmed.
-  The supplementary appendix `paper/appendix_moved/appendix_moved.pdf` is unchanged in the
-  IJCAI template (36 pp., SHA-256
-  `1462149a8267ba8f097fb4757e7ad69ccf11b4a293d9562d8e026d39945f4f3d`).
+  SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e` (Tectonic 0.15.0,
+  `paper/run.sh`, 173,550 bytes).
+  Supplementary appendix PDFs: `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp.,
+  SHA-256 `853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`);
+  `paper/appendix_slim.pdf` built from `110-appendix-slim.tex` (25 pp., SHA-256
+  `ac2b37cd85a9aa215ef9057b7eeb783756ce55a8558822e5ea7bce26860b49fb`) and staged into the ZIP
+  as `supplementary/appendix_slim.pdf`.
   The anonymous supplementary ZIP is rebuilt: `experiments/dist/supplementary_anonymous.zip`
-  — 225 files, ≤ 50 MB, 0 identifying-string hits (exact byte size and SHA-256 are recorded in
+  — 226 files, ≤ 50 MB, 0 identifying-string hits (exact byte size and SHA-256 are recorded in
   the commit message and the task report; `dist/` is
-  git-ignored). See "Round-3 mock-review follow-up (2026-12-31)" below.
+  git-ignored). See "Round-4 mock-review follow-up (2026-12-31)" below.
 - **Previous submission:** status on the earlier venue's submission portal is
   separate and must be verified there (ACL/ARR withdrawal evidence is an
   author-side requirement).
@@ -71,7 +69,7 @@
 | Ethical Statement + Use of AI | `main.pdf` pp. 7–8 | ~0.6 pp. (p. 7 bottom + p. 8 top) | Unnumbered statements on the references pages (allowed) |
 | References (26 entries cited in the submission) | `main.pdf` pp. 8–9 | ~1.1 pp. | **Within the ≤ 2-page allowance** (References start p. 8 line 735 and end on p. 9, line 854) |
 | Supplementary appendix (moved appendices E, L, Q, U, V, W + material moved from the 9-page main paper) | `appendix_moved/appendix_moved.pdf` | 36 pp. | Separate anonymous supplementary PDF, IJCAI template |
-| Slim appendix / full companion build | `110-appendix.tex`, `110-appendix-slim.tex`, `main.tex` | — | Internal companion build only; **not** the submission PDF |
+| Slim appendix (kept appendices: registry audit App. M/N, 32-scenario App. O, human-evaluation protocol App. S, prospective App. X/Y, and the rest kept) | `appendix_slim.pdf` (built by `build_appendix_slim.sh`) | 25 pp. | Separate anonymous supplementary PDF, IJCAI template; also the companion-build source `110-appendix-slim.tex` / `main.tex` is **not** the submission PDF |
 
 ### What moved out of the 9-page main paper (source kept, nothing deleted)
 
@@ -354,3 +352,27 @@ Source: `downloads/r3-mock-review-2026-12-31/1a2c9ed3ae12f470_ANGjdJ9G_Review_v3
 - **Power and generality (W4)**: MDE 9–18 points over 27 disputes; more disputes or a pre-specified equivalence margin require new runs/data.
 - **Use-of-AI / provenance confirmations (P0-B/R1, P0-3/R2, P1-B/R3)** remain author confirmations (no new repository evidence).
 - **Portal items (P0)**: ChairingTool abstract (2027-01-05 20:59 KST) and full paper/supplementary (2027-01-12 20:59 KST), ORCID, reciprocal reviewer, 8-paper cap/fee, COI, dual-submission evidence.
+
+## Round-4 mock-review follow-up (2026-12-31)
+
+Source: `reviews/acl-ijcai-2026-12-31/vigil_ijcai2027_review.md` (VIGIL, IJCAI 2027 Main Track mock review of commit `e95ac1d`). Itemized status: `docs/review_fix_2026-12-31.md`. No number, prediction, label or citation was invented.
+
+### Fixed in this pass
+- **§5.2 wording (W7-1)**: every dispute-cluster interval now names its replication set — announced prompt pooled over GPT-4o seed 0 + Gemini seeds 0–1 (n=300) `+0.052 [+0.017,+0.093]`; GPT-4o seeds 0–1 (n=200) label display `−0.108 [−0.168,−0.054]` and Full vs. no gate `−0.057 [−0.096,−0.022]`; all four API replications label contrast `−0.043 [−0.089,+0.001]` includes zero (p=0.277); Gemini Full vs. no gate `+0.083 [+0.012,+0.156]`. Intro bullet and Limitations say "GPT-4o seeds 0–1" for the −0.057 result. Claim-map row in the appendix updated the same way.
+- **CI reconciliation (W7-2)**: the appendix prose for matched removal now gives both intervals explicitly — paired-bootstrap 95% CI `[−0.043,+0.009]` and primary dispute-cluster 95% CI `[−0.044,+0.009]` (Table 53) — and the caption states the two deterministic scripts' resampling units and draws (`analyze_inference.py`: 10,000 stratified pair-bootstrap draws; `analyze_dispute_clustered.py`: 2,000 dispute-cluster draws within each stratum). The difference is the resampling unit, not rounding; the values were not re-derived because per-run prediction files are absent. Stale dispute-cluster prose values `[+0.017,+0.092]`, `[−0.171,−0.055]`, `[−0.090,+0.002]` were aligned to the tabulated `[+0.017,+0.093]`, `[−0.168,−0.054]`, `[−0.089,+0.001]`.
+- **Packaging (W4, P0-2)**: built `paper/appendix_slim.pdf` (25 pp.) from `110-appendix-slim.tex` via new `appendix_slim.tex` wrapper + `build_appendix_slim.sh` (body-label bridge with full-length numbers, bibliography included) and staged it into the anonymous ZIP as `supplementary/appendix_slim.pdf`. It contains the appendices the 9-page paper cites: registry audit (App. M/N), reinstatement/32-scenario (App. O), human-evaluation protocol (App. S), prospective evaluation and mechanism (App. X/Y), plus the rest of the kept appendices. `appendix_moved.pdf` rebuilt (36 pp.) with the corrected main-paper label bridge (`tab:audit=4`, `tab:controlled=5`, `tab:e2e=6`, `sec:plre_recovery=4.2`), corrected trimmed-section table numbers (Tables 3–6 / caption Table 5) and "Tables 1–118". `guide.tex` Table G1/G2 now name both PDFs and list the unnumbered trimmed-material section (Tables 113–118).
+- **Stale docs/counts**: `experiments/SUPPLEMENTARY_README_EN.md` line 12 ("earlier anonymous draft … has not yet been prepared or validated") replaced with the current IJCAI 2027 package statement, appendix letters updated to the IJCAI numbering, and the measured test counts stated per environment (archive without `notebooks/`: 148 passed, 155 skipped; git working tree with `notebooks/`: 149 passed, 154 skipped). `ARTIFACT_AVAILABILITY.md` and `MANIFEST_SHA256.csv` regenerated. `paper/main.bbl` regenerated from the full companion build (40 entries instead of the stale 71-entry list).
+- **Minor clarity (W7-5, comments 2/5)**: Table 2 split into `Validity treatment` and `Limit` columns; Figure 1 caption states 27 disputes, 80%-power MDE 9–18 points, n=100, and that the gate-only bar uses the announced-removal prompt; Table 1 caption states the closed count is at the passage-instance (case/order-level CSL) unit; stale "not yet been rebuilt" headers in `main.tex` / `appendix_moved.tex` fixed.
+
+### Not changed / author-action-required
+- **Title (W7-3)** left unchanged: the title is registered on ChairingTool `#679` and §1/§2 already define "oracle" as shorthand for the curated status layer and state it is not a formal-supersession ground truth. Changing it is an author/portal decision.
+- **Abstract density (W7-6)** left as-is (173 words, question-led; numbers are the headline results).
+- **W1/W3 prediction-file sensitivity, W2 independent expert labels/IAA, W5 P2-quality end-to-end run, W6 more disputes/seeds**: require data or human annotation that do not exist in the repository; no numbers were invented.
+
+### Verified (2026-12-31)
+- `paper/main.pdf`: 9 pp., body ends p. 7 (line 666), Ethical Statement p. 8 (line 667), References p. 8 line 738 – p. 9 line 860; 0 overfull, 0 `??`/undefined, 0 `[AUTHOR TO FILL]`, 0 anonymity hits; SHA-256 `c3087c7bb8150bc5cd1bc8fdca6e0f10a78b142c352c2e1021ef3611ec80fb7e`.
+- `paper/appendix_slim.pdf`: 25 pp., 0 overfull, 0 `??`, SHA-256 `ac2b37cd85a9aa215ef9057b7eeb783756ce55a8558822e5ea7bce26860b49fb`.
+- `paper/appendix_moved/appendix_moved.pdf`: 36 pp., 0 overfull, 0 `??`, SHA-256 `853d2e7ccbe624cdcf3bc37f783e7eef0672d826f9e43f621b9a7b839d2639a0`.
+- `python3 paper/make_slim_appendix.py --check` PASS; `export_authority_graph.py --check` OK.
+- `pytest -q tests` (outputs/ empty): 149 passed, 154 skipped in the git working tree; 148 passed, 155 skipped in the extracted anonymous archive. `reproduce_vigil.py --mode bare`: 88/88 in both.
+- Anonymous ZIP rebuilt with the documented `ANON_PATTERNS`: 226 files, 0 scan hits; no `outputs/`, no `preds_*.jsonl`; exact byte size/SHA-256 in the commit message and task report.

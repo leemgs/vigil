@@ -8,22 +8,34 @@
 > tables only and are not re-derivable from this archive (paper §4.3, Table 1
 > caption, Limitations). `python reproduce_vigil.py --mode bare` verifies the
 > committed manifest hashes and data/graph checks (88/88).
+>
+> **Appendix PDFs in this archive.** `appendix_slim.pdf` (25 pp.) holds the
+> appendices kept out of the moved set: registry audit (App. M), non-monotonic
+> validity algebra and registry audit (App. N), reinstatement boundary and
+> 32-scenario check (App. O), the independent human-evaluation protocol
+> (App. S), the pre-registered prospective evaluation (App. X), its failure
+> mechanism (App. Y) and the remaining kept appendices; every
+> "supplementary appendix" reference in the 9-page paper points to a section
+> in this PDF or in `appendix_moved/appendix_moved.pdf`. The second PDF
+> (`appendix_moved/appendix_moved.pdf`, 36 pp.) holds App. E, L, Q, U, V, W
+> and the unnumbered material moved from the 9-page main paper (including the
+> full verification audit matrix).
 
-This research archive was prepared for the earlier anonymous draft.
-The current intended venue is IJCAI 2027; an IJCAI-specific submission package
-has not yet been prepared or validated. It contains the code used to
-compare retrieval-time validity gating with ungated conditions on PLRE pairs,
-the tests that check that code, the 100-pair replacement evaluation set with its
-author-reviewed labels and review sheets, and the offline analysis scripts for
-the paper's controlled re-run (§5.4, App. K) for both decoding seeds (0 and 1),
-the prompt-matched gate control (App. K.3), the cross-model check on Gemini 3.5
-Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B (App. K.4), the five-seed
-open-weight Qwen2.5-7B-Instruct check (App. K.13), the error anatomy (App. K.5),
-the paired inference and per-archetype error decomposition (App. K.7), the
-generalization and sensitivity checks -- leave-one-archetype-out,
-dispute-blocked inference and the top-3 defendant split (App. K.8) -- and the
-CourtListener audit of the 49-authority registry with its primary-record check
-(App. L). The per-instance predictions and aggregate results themselves are
+These materials are the IJCAI 2027 submission package (9-page main paper
+submitted separately, plus this anonymous supplementary archive; an
+IJCAI-specific package prepared and validated on 2026-12-31). It contains the
+code used to compare retrieval-time validity gating with ungated conditions on
+PLRE pairs, the tests that check that code, the 100-pair replacement evaluation
+set with its author-reviewed labels and review sheets, the offline analysis
+scripts for the paper's controlled re-run (App. L; §5.2) for both decoding
+seeds (0 and 1), the prompt-matched gate control (App. L.3), the cross-model
+check on Gemini 3.5 Flash-Lite, GPT-OSS-20B/120B and Qwen 3.8-27B (App. L.4),
+the five-seed open-weight Qwen2.5-7B-Instruct check (App. L.15), the error
+anatomy (App. L.5), the paired inference and per-archetype error decomposition
+(App. L.7), the generalization and sensitivity checks --
+leave-one-archetype-out, dispute-blocked inference and the top-3 defendant
+split (App. L.8) -- and the CourtListener audit of the 49-authority registry
+with its primary-record check (App. M). The per-instance predictions and aggregate results themselves are
 **not** in this archive: prediction-dependent numbers are reported in the
 supplementary appendix tables only (see the availability note above), while
 the data/graph checks and committed manifest hashes are re-derivable here
@@ -46,15 +58,15 @@ in git: if they are missing from `outputs/`, run the two offline generator
 commands first (`python scripts/analyze_baselines_primary.py` and
 `python scripts/analyze_support_gate_sensitivity.py`, or add `--generate-derived`).
 The archive also contains the novelty-strengthening analyses added after the
-strict review: external/standard baselines on the 100 pairs (App. U;
+strict review: external/standard baselines on the 100 pairs (App. V;
 `outputs/external_baselines_summary.*`, with the zero-shot pretrained-NLI score
 table committed at `data/external_baseline_nli_scores.csv`), the noisy-extraction
 phase boundary and error-injected simulation (App. E;
 `outputs/extraction_phase_summary.*`), the premature-closure sensitivity table
-(App. W; `outputs/premature_sensitivity_summary.*`), the reinstatement-boundary
-theorem and 32-scenario invariants (App. W;
+(App. P; `outputs/premature_sensitivity_summary.*`), the reinstatement-boundary
+theorem and 32-scenario invariants (App. O;
 `outputs/reinstatement_theory_summary.*`), and the prospective support-gate
-failure mechanism (App. X;
+failure mechanism (App. Y;
 `outputs/prospective_mechanism_summary.*`). All five are deterministic offline
 scripts (no model call); `reproduce_vigil.py --mode full` asserts their headline
 numbers. The paper's primary result on the reproducible 100-pair benchmark is a negative
@@ -65,7 +77,7 @@ and 49-authority subgraph checks (`--mode bare`) and provides the frozen
 prospective 100-pair / 28-dispute / 30-authority set, but it contains no
 per-run prediction files or `outputs/` summaries, so it cannot reproduce the
 prediction-dependent primary benchmark tables or the prospective single-look
-analysis (Appendix S) from stored predictions, and cannot
+analysis (Appendix X) from stored predictions, and cannot
 reproduce VIGIL-Dataset-level claims (1,247 dockets), the global 1,812-node
 graph, the 600 gold citation spans, or P2 citator-content agreement (withheld;
 see the withheld boundary below).
@@ -87,9 +99,12 @@ The archive root carries integrity files, identical to the ones committed at
   repository / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status (bare checkout, `outputs/` empty, 2026-12-31: `pytest -q tests` 149
-  passed, 154 skipped; earlier record with the internal stored predictions
-  restored under `outputs/`: 255 passed, 2 skipped).
+  status (2026-12-31): in this anonymized archive (`notebooks/` not staged,
+  `outputs/` empty) `pytest -q tests` 148 passed, 155 skipped, 0 failed; in the
+  full git working tree with `notebooks/` present 149 passed, 154 skipped (the
+  extra pass is `tests/test_openweight_multiseed.py::test_notebook_is_valid_and_wired`);
+  earlier record with the internal stored predictions restored under `outputs/`:
+  255 passed, 2 skipped).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
   `python reproduce_vigil.py --mode full` (requires the authors' internal
   stored predictions under `outputs/`; `--generate-derived` runs the two
@@ -107,7 +122,7 @@ The archive root carries integrity files, identical to the ones committed at
   lists explicitly which output-backed tables need this archive (and that the
   lost 372-pair tables cannot be reproduced from any archive).
 
-The paper reports the same partition in Appendix O (Table 72). To regenerate
+The paper reports the same partition in Appendix R (Table 72). To regenerate
 both files with `outputs/` restored, run
 `python experiments/plre_reexperiment/scripts/audit_artifact_availability.py`
 from the repository root; the script hashes the working tree and makes no
@@ -285,7 +300,7 @@ fail (`acceptance_met = false`, a failed replication) -- `prospective_gate_summa
 re-verify its 30 authorities against the CourtListener API.
 `run_extracted_status_stage_a_openweight.py`, `derive_extracted_status.py` and
 `analyze_extracted_status_openweight.py` are the open-weight extracted-status
-end-to-end run (Appendix L.16; $0 protocol `extracted_status_protocol_openweight.md`,
+end-to-end run (Appendix L.17; $0 protocol `extracted_status_protocol_openweight.md`,
 Qwen2.5-7B-Instruct 4-bit on free Kaggle T4 x2, no paid API): Stage A re-extracts
 1,170 ordered authority pairs from four non-oracle registry fields (11 parse failures,
 251 predicted negative edges, passage status accuracy 0.346 [0.289, 0.407]; degenerate
@@ -423,7 +438,7 @@ budget of `b5`.
 
 ## Published results
 
-`outputs/` holds the run reported in §5.4 and App. K, one file per condition and
+`outputs/` holds the run reported in §5.2 and App. L, one file per condition and
 seed, so the numbers can be checked without spending API budget:
 
 | File | Content |
@@ -565,7 +580,7 @@ archive.
   and `run_all.sh` writes the across-seed summary for those seeds. The published
   GPT-4o results cover seeds 0 and 1; GPT-4o seeds 2–4 were not executed. The
   open-weight Qwen2.5-7B-Instruct run was executed on a Kaggle GPU (Tesla T4,
-  4-bit NF4) for seeds 0–4 and all four core conditions (2,000 calls; App. K.13,
+  4-bit NF4) for seeds 0–4 and all four core conditions (2,000 calls; App. L.15,
   `outputs/openweight/qwen2.5-7b-instruct/`): F1 0.797 ± 0.021 (VIGIL Full),
   0.866 ± 0.007 (gate only), 0.871 ± 0.012 (matched), 0.868 ± 0.018 (no gate);
   matched removal fixes 11 and breaks 10 (pooled McNemar p = 1.0, 0 of 400
