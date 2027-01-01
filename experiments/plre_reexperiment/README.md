@@ -1,15 +1,16 @@
 # PLRE re-experiment toolkit (VIGIL — IJCAI 2027 target)
 
-> **Availability note (2027-01-01e).** `outputs/` is git-ignored and empty in
-> this repository. The anonymous supplementary archive built in pass c ships the
-> released per-run predictions under `outputs/` (231 files) and the 459-file
-> archive is the only carrier of them; the archive copy in `experiments/dist/`
-> on a bare clone is older and holds no `outputs/`. On a clone without
-> `outputs/`, `python reproduce_vigil.py --mode bare` verifies the committed
-> manifest hashes and data/graph checks (95/95) and lists the output-backed
-> tables; with `outputs/` present, `--mode full` re-derives every
-> prediction-dependent number (506 checks at pass d; 513 with the seven
-> committed-data checks added in pass e).
+> **Availability note (2027-01-02 snapshot).** `outputs/` is git-ignored and empty
+> in this repository and is not included in the anonymous supplementary snapshot.
+> The 231 stored per-run prediction and aggregate-summary files came from a
+> separate distributed execution environment and are not on hand; their SHA-256
+> hashes are preserved as 231 external-verification rows in `MANIFEST_SHA256.csv`
+> (no placeholder or synthesized file exists). On this snapshot,
+> `python reproduce_vigil.py --mode bare` verifies the committed manifest hashes
+> and data/graph checks (95/95) and lists the output-backed tables; with the 231
+> files restored under `outputs/`, `--mode full` re-derives every
+> prediction-dependent number (513 checks = 506 output-backed + 7 committed-data).
+> See `../SUPPLEMENTARY_CONTENTS.md` and `ARTIFACT_AVAILABILITY.md`.
 
 The current venue target is IJCAI 2027 (see [venue status](../../paper/VENUE.md)).
 These P0/P1 experiments were originally designed for the earlier draft;
@@ -278,9 +279,9 @@ reproduces the labels exactly by construction. Rebuild/verify:
   `notebooks/plre_openweight_5seed_kaggle.ipynb` was run on a Kaggle GPU
   (Tesla T4, 4-bit NF4, Internet on) with `Qwen/Qwen2.5-7B-Instruct`, seeds
   `0,1,2,3,4`, the four core conditions and the confirmed 100-pair file
-  (2,000 single calls, temperature 0.2). Results (predictions in
-  `outputs/openweight/qwen2.5-7b-instruct/`, git-ignored like the other
-  outputs, staged into the supplementary zip):
+  (2,000 single calls, temperature 0.2). Results (predictions were stored in
+  `outputs/openweight/qwen2.5-7b-instruct/`, git-ignored like the other outputs;
+  not included in this snapshot, SHA-256 in `MANIFEST_SHA256.csv`):
   - F1 mean ± std over seeds: `vigil_full` 0.797 ± 0.021, `gate_only`
     0.866 ± 0.007, `gate_only_matched` 0.871 ± 0.012, `vigil_no_gate`
     0.868 ± 0.018 (per seed: Full 0.786/0.839/0.780/0.793/0.786; gate only

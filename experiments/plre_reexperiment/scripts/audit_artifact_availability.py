@@ -278,7 +278,7 @@ def main() -> None:
       "`experiments/plre_reexperiment/MANIFEST_SHA256.csv` (this file and the CSV are not hashed in "
       "themselves). Categories are literal: a file is listed as `repo-*` only if it is committed in "
       "this git repository, and as `supplement-only` only if it exists under `outputs/` and is "
-      "therefore shipped only in the anonymous supplement.")
+      "stored under outputs/ (not committed to git).")
     a("")
     a("## 1. Checksums")
     a("")
@@ -351,9 +351,10 @@ def main() -> None:
           "`MANIFEST_SHA256.csv`.")
     else:
         a("- `outputs/` is present but empty in this checkout (0 files), so the checksum list contains no "
-          "supplement-only rows and the anonymous archive contains no `outputs/` directory and no "
-          "`preds_*.jsonl` files. Prediction-dependent numbers are reported only in the appendix tables "
-          "(paper §4.3, Table 1 caption, Limitations) and cannot be re-derived from the archive.")
+          "supplement-only rows generated from disk in this run and the anonymous archive contains no "
+          "`outputs/` directory and no `preds_*.jsonl` files. Prediction-dependent numbers are reported "
+          "only in the appendix tables (paper §4.3, Table 1 caption, Limitations) and cannot be "
+          "re-derived from the archive without restoring outputs/.")
     a("- **Why the dated-closure test failed on a bare clone.** "
       "`tests/test_validity_algebra.py::test_dated_closure_sensitivity_and_reinstatement_simulation` "
       "asserts the released/dated stale-citation counts of the stored prediction runs (released 108, "
@@ -362,7 +363,7 @@ def main() -> None:
       "skips (`pytest.skip`) when there are no runs, and the same is true for every script that reads "
       "`outputs/`: on a bare clone they report no result rather than a zero.")
     if has_out:
-        a("- Measured test status on 2027-01-01. With the released predictions under `outputs/`: "
+        a("- Measured test status on 2027-01-01. With the stored predictions under `outputs/`: "
           "in the repository working tree (`notebooks/` present) `python -m pytest -q tests` -> "
           "303 passed, 2 skipped, 0 failed; in the extracted anonymous archive (`notebooks/` absent) -> "
           "302 passed, 3 skipped, 0 failed (the skips need the private blind-annotation key or a GPU); "
@@ -388,7 +389,7 @@ def main() -> None:
       "generator scripts first; without them the full check prints this exact hint and fails).")
     if has_out:
         a("- One-command verification: `python reproduce_vigil.py --mode full` (with the released "
-          "predictions under `outputs/`, as in the anonymous archive: verifies every manifest hash including "
+          "predictions restored under `outputs/` (not included in the snapshot): verifies every manifest hash including "
           "`outputs/`, and recomputes and asserts the prediction-dependent headline numbers -- Table 1/3, "
           "label-induced FPs, matched control and the reach-only closure sensitivity, support-gate CV and "
           "gold-YES risk, LOAO/LODO ranges, open-weight 5-seed means, MDE/power, CourtListener checks). "
@@ -397,7 +398,7 @@ def main() -> None:
     else:
         a("- One-command verification: `python reproduce_vigil.py --mode bare` (this checkout: verifies "
           "all committed manifest hashes and data/graph/unit checks and lists the prediction-backed tables "
-          "that need the released predictions under `outputs/`); `python reproduce_vigil.py --mode full` "
+          "that need the stored predictions under `outputs/`); `python reproduce_vigil.py --mode full` "
           "(requires `outputs/`; recomputes the prediction-dependent headline numbers -- Table 1/3, "
           "label-induced FPs, matched control, support-gate CV and gold-YES risk, LOAO/LODO ranges, "
           "open-weight 5-seed means, MDE/power, CourtListener checks -- and asserts each against the paper claim).")
@@ -410,7 +411,7 @@ def main() -> None:
       "section needs `outputs/`), the released 49-authority subgraph and card, CourtListener primary verification "
       "checks, the 50-pair LLM (Claude) label-consistency score (not human annotation), the committed 100-pair blind packet hashes (equal to Table 75), "
       "the schemas, and all offline validation tests that do not read `outputs/`.")
-    a("- With the released predictions under `outputs/` (shipped in the anonymous archive, git-ignored "
+    a("- With the stored predictions restored under `outputs/` (not included in the snapshot, git-ignored "
       "in the repository; offline, no API call), the analysis scripts recompute "
       "every prediction-dependent table and number of the primary controlled benchmark and its "
       "appendices -- `analyze_inference.py`, "
@@ -431,7 +432,7 @@ def main() -> None:
     a("- Example commands from `experiments/plre_reexperiment/`:")
     a("  - `python scripts/analyze_baselines_primary.py` -> `outputs/baselines_primary_summary.{md,csv}` (derived summary 1/2)")
     a("  - `python scripts/analyze_support_gate_sensitivity.py` -> `outputs/support_gate_sensitivity_summary.{md,csv}` (derived summary 2/2)")
-    a("  - `python reproduce_vigil.py --mode full` -> uses the released predictions in `outputs/` (`--generate-derived` runs the two derived-summary scripts first)")
+    a("  - `python reproduce_vigil.py --mode full` -> uses the stored predictions in `outputs/` once restored (`--generate-derived` runs the two derived-summary scripts first)")
     a("  - `python scripts/analyze_closure_reach_sensitivity.py` -> `outputs/closure_reach_sensitivity_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_full_interval_gate.py` -> `outputs/full_interval_gate_summary.{md,csv,json}`")
     a("  - `python scripts/analyze_noisy_status_sensitivity.py` -> `outputs/noisy_status_sensitivity_summary.{md,csv,json}`")
@@ -454,7 +455,7 @@ def main() -> None:
         a("- Rebuilding the anonymous supplement archive: `experiments/make_supplementary.sh -o <out.zip>` "
           "stages scripts, tests, data, `blind_annotation/`, `human_eval_packet_100/` (blank, key excluded), "
           "the English supplement README, `reproduce_vigil.py`, `DATA_AND_GRAPH_CARD.md`, the two appendix "
-          "PDFs (`appendix_slim.pdf` and `appendix_moved/appendix_moved.pdf`) and the released per-run "
+          "PDFs (`appendix_slim.pdf` and `appendix_moved/appendix_moved.pdf`) and the stored per-run "
           "predictions and summaries under `outputs/` (staged from this checkout); it scans text files and "
           "xlsx XML parts for identifying strings before writing the zip.")
     else:

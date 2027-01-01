@@ -26,10 +26,10 @@ The frozen prospective set for the pre-registered single-look test (100 pairs, 2
 \subsection{Verification Audit}
 \label{sec:audit_matrix}
 
-The anonymous archive releases the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts and the per-run predictions under \texttt{outputs/}; \texttt{reproduce\_vigil.py --mode full} re-derives every prediction-dependent number offline, \texttt{--mode bare} checks the committed files alone.
+The anonymous archive contains the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts, and the SHA-256 manifest of 231 per-run prediction/summary files under \texttt{outputs/}; the per-run files themselves are not included in this snapshot. \texttt{reproduce\_vigil.py --mode bare} checks the committed files (95/95); \texttt{--mode full} re-derives prediction-dependent numbers offline only after \texttt{outputs/} is restored.
 
 Under strict Eq.~\eqref{eq:end} only 4/243 passage instances in 4 gold-NO pairs would be closed---\texttt{plre\_00019}, \texttt{plre\_00020}, \texttt{plre\_00029} and \texttt{plre\_00060}, all in dispute \texttt{d\_andersen}, through the single \textsc{Supersedes} edge from \texttt{t\_andersen\_2024} closing rank-1 \texttt{t\_andersen\_2023} (2024-08-12).
-From the released predictions the matched-prompt gate returns F1 0.857 under this literal closure and 0.870 under the broad reading---equal to, or at most $+0.013$ over, no gate (0.857); Table~\ref{tab:readings} lists the three readings with the range over the one unrun input, \texttt{plre\_00020}.
+From the stored predictions (SHA-256 in the manifest) the matched-prompt gate returns F1 0.857 under this literal closure and 0.870 under the broad reading---equal to, or at most $+0.013$ over, no gate (0.857); Table~\ref{tab:readings} lists the three readings with the range over the one unrun input, \texttt{plre\_00020}.
 Relative to no gate the matched gate flips 0 (literal), 1 (broad) and 2 (CSL) of the 100 pair decisions: one false positive removed, and one true positive lost only under the CSL reading.
 
 Gold spans (0.80) are withheld with their predictions and labels, so extraction figures are not independently verifiable; the P2 citator (0.81) releases counts and Wilson intervals (129/156, 129/162, 7/156) but no content or crosswalk; the global graph, VIGIL-Dataset and the lost 372-pair file are unavailable (supplementary appendix).
@@ -67,7 +67,7 @@ Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defend
 Evidence (headline) & Verify & Limit \\
 \midrule
 100-pair set, labels, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); prospective set; scripts & yes & in archive; data/graph checks by \texttt{reproduce\_vigil.py} \\
-Per-run model prediction files & no & not in archive; numbers in supplementary tables only \\
+Per-run model prediction files & no & not in this snapshot (SHA-256 manifest only); numbers in appendix tables \\
 600 gold spans (0.80): aggregate summary & no & spans, per-span predictions, label record withheld $\Rightarrow$ not independently verifiable \\
 P2 citator (0.81): counts 129/156, 129/162, 7/156 & partial & counts and Wilson intervals released; citator content, crosswalk withheld (licence) \\
 Global graph (1{,}812/4{,}760); VIGIL-Dataset (1{,}247 dockets) & no & withheld to publication; only the 49-authority subgraph is released \\

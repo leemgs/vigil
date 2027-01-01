@@ -3,9 +3,11 @@
 
 Two deterministic, offline modes (no network, no model call):
 
-  --mode full   Requires the released per-run predictions under outputs/
-                (shipped in the anonymous supplementary archive; git-ignored in
-                the repository). Verifies every SHA-256 in MANIFEST_SHA256.csv,
+  --mode full   Requires the stored per-run predictions under outputs/
+                (not included in the 2027-01-02 anonymous snapshot; git-ignored
+                in the repository; their SHA-256 are kept as 231
+                external-verification rows in MANIFEST_SHA256.csv). Verifies
+                every SHA-256 in MANIFEST_SHA256.csv,
                 checks the committed authority-graph exports and data card,
                 recomputes the headline numbers directly from the released
                 prediction files, and asserts that each matches the value stated
@@ -19,7 +21,7 @@ Two deterministic, offline modes (no network, no model call):
   --mode bare   Works on a clone without outputs/ (the git repository does not
                 track outputs/). Verifies the committed manifest entries, runs
                 bare-clone-safe data/graph/unit checks, and lists explicitly
-                which output-backed tables need the released predictions in
+                which output-backed tables need the stored predictions in
                 outputs/ (and that the lost 372-pair tables cannot be
                 reproduced from any archive).
 
@@ -1723,7 +1725,7 @@ def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) 
 
 
 def closure_reach_checks(rep: Report, exp_dir: Path) -> None:
-    """Matched-prompt gate F1 under alternative closure readings, from released predictions."""
+    """Matched-prompt gate F1 under alternative closure readings, from stored predictions."""
     import analyze_closure_reach_sensitivity as acrs
     g = "closure_reach"
     data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
@@ -1803,8 +1805,9 @@ def closure_readings_audit_checks(rep: Report, exp_dir: Path) -> None:
 
 
 def print_bare_scope(rep: Report) -> None:
-    rep.info("output-backed tables that need the released per-run predictions under outputs/ "
-             "(shipped in the anonymous supplementary archive; run --mode full there):")
+    rep.info("output-backed tables that need the stored per-run predictions under outputs/ "
+             "(not included in this snapshot; SHA-256 in MANIFEST_SHA256.csv; run --mode full "
+             "after restoring outputs/):")
     for name, files in OUTPUT_BACKED:
         print(f"        - {name}  [{files}]")
     rep.info("Table 4 (pre-loss 372-pair pipeline) is NOT in any archive: the file and "
@@ -1823,8 +1826,8 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     has_outputs = (outputs_dir / "preds_vigil_full_seed0.jsonl").exists()
     if mode == "full" and not has_outputs:
         print(f"ERROR: --mode full requires stored predictions under {outputs_dir}; "
-              "use --mode bare on a checkout without outputs/ (the anonymous supplementary "
-              "archive ships outputs/, so --mode full runs there).", file=sys.stderr)
+              "use --mode bare on a checkout without outputs/ (this snapshot does not include "
+              "outputs/; restore the 231 stored files to run --mode full).", file=sys.stderr)
         return 2
     if generate_derived and mode != "full":
         print("ERROR: --generate-derived requires --mode full (with the stored predictions present).",

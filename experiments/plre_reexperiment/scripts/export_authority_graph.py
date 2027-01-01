@@ -21,8 +21,8 @@ Outputs (committed under data/ and the experiment root):
   data/archetype_summary.csv             5 archetypes with pair/passage composition
   DATA_AND_GRAPH_CARD.md                 anonymous data & authority-graph card
 
-With --preds-dir outputs (the released stored predictions, 66 runs; shipped in
-the anonymous supplementary archive) it
+With --preds-dir outputs (the stored predictions, 66 runs; not included in the
+2027-01-02 anonymous snapshot; SHA-256 rows in MANIFEST_SHA256.csv) it
 also writes the derived citation-level evidence metrics:
   outputs/authority_evidence_summary.csv
   outputs/authority_evidence_summary.md
@@ -605,7 +605,8 @@ def render_card(exports: dict) -> str:
     a("## 5. Derived citation-level evidence metrics (supplement-only)")
     a("")
     a("`outputs/authority_evidence_summary.csv` / `.md` (a derived file under the "
-      "git-ignored `outputs/`, released in the anonymous archive) report per-authority "
+      "git-ignored `outputs/`, stored but not included in this snapshot; SHA-256 in "
+      "`MANIFEST_SHA256.csv`) report per-authority "
       "citation counts across all 66 stored runs: number of citations, runs citing the authority, "
       "citations inside gold-YES YES answers, stale citations of closed authorities, and how often "
       "the authority was the sole open support of a gold-YES YES answer. These are derived "
@@ -633,7 +634,7 @@ def render_card(exports: dict) -> str:
     a("- **VIGIL-Dataset (1,247 dockets, 8,934 documents, 43 defendants, 312 product-mapping cases), splits, seed lists**: released at publication (camera-ready) as a public research archive with a data statement, the annotation guidelines and per-record provenance. It is withheld from this anonymous review only for double-blind anonymity. Annotations and metadata are licensed **CC-BY-4.0**; underlying docket text stays under the original CourtListener/RECAP terms of use (public court filings; no attorney-authored complaint text is redistributed beyond the public record).")
     a("- **Global treatment graph (1,812 nodes, 4,760 edges) and per-edge extraction records**: released at publication with node/edge tables and extraction provenance. It cannot be reconstructed from the 49-authority subgraph released here; no vertex or edge is fabricated in this supplement.")
     a("- **P2 citator study (commercial citator; product name omitted for licensing)**: used under the authors' institutional research subscription. The vendor contract and terms of use forbid redistribution of citator content, and the product name is omitted for licensing; therefore no raw citator text, per-edge cross-walk or proprietary label is released, and P2 is not reproducible from this supplement by a non-subscriber. Only aggregate agreement statistics and the mapping rules that let an institutional subscriber re-run the agreement calculation are released.")
-    a("- **Licensing summary**: CC-BY-4.0 for first-party annotations/metadata; CourtListener/RECAP terms for the underlying public docket text; commercial citator content is never redistributed. The first-party 100-pair benchmark data, labels, 49-authority registry and scripts are released in this supplement (data/graph checks re-derivable with `reproduce_vigil.py --mode bare`), together with the per-run prediction files and `outputs/` summaries in the anonymous archive (`reproduce_vigil.py --mode full`).")
+    a("- **Licensing summary**: CC-BY-4.0 for first-party annotations/metadata; CourtListener/RECAP terms for the underlying public docket text; commercial citator content is never redistributed. The first-party 100-pair benchmark data, labels, 49-authority registry and scripts are released in this supplement (data/graph checks re-derivable with `reproduce_vigil.py --mode bare`); the per-run prediction files and `outputs/` summaries are stored under `outputs/` with SHA-256 rows in `MANIFEST_SHA256.csv` but are not included in this snapshot (`reproduce_vigil.py --mode full` runs once they are restored).")
     a("")
     return "\n".join(L)
 

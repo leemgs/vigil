@@ -4,10 +4,10 @@
 #   ./make_supplementary.sh [-o OUT.zip] [-x EXTRA_DIR]...
 #
 # Stages the evaluation harness (scripts, tests, data schema and templates) with
-# the English README, adds the published predictions and aggregate results of
-# the controlled re-run (experiments/plre_reexperiment/outputs), adds each
-# EXTRA_DIR under extra/, scans every staged text file for identifying strings,
-# and zips only if the scan is clean.
+# the English README and SUPPLEMENTARY_CONTENTS.md, adds the stored predictions
+# and aggregate results of the controlled re-run (experiments/plre_reexperiment/
+# outputs) only if they exist on disk, adds each EXTRA_DIR under extra/, scans
+# every staged text file for identifying strings, and zips only if the scan is clean.
 #
 # Extra directories are where the author-held artifacts go (dataset, annotation
 # guidelines, split files, SCOTUS testbed, ...). Nothing here creates them.
@@ -57,6 +57,9 @@ if [[ -f "$SRC/blind_annotation/blind_50_annotator.csv" ]]; then
   done
 fi
 cp "$HERE/SUPPLEMENTARY_README_EN.md" "$ROOT/README.md"
+if [[ -f "$HERE/SUPPLEMENTARY_CONTENTS.md" ]]; then
+  cp "$HERE/SUPPLEMENTARY_CONTENTS.md" "$ROOT/SUPPLEMENTARY_CONTENTS.md"
+fi
 # R19 appendix slimming: appendices moved out of the main PDF (paper/appendix_moved/)
 if [[ -d "$HERE/../paper/appendix_moved" ]]; then
   mkdir -p "$ROOT/appendix_moved"
@@ -217,6 +220,8 @@ if [[ -d "$ROUNDIR" ]]; then
       cp -r "$ROUNDIR/extracted_status/openweight/"/. "$ROOT/outputs/extracted_status/openweight/" 2>/dev/null || true
     fi
   fi
+else
+  echo "NOTE: outputs/ not present; building the snapshot without per-run predictions (see SUPPLEMENTARY_CONTENTS.md)"
 fi
 
 if [[ ${#EXTRAS[@]} -gt 0 ]]; then

@@ -76,7 +76,7 @@ Expected extra missed instances from date error: $0.227$ of 21 ($1.08\%$), an or
 \subsection{Noisy-Status End-to-End Sensitivity Sweep and Help/Hurt Thresholds}
 \label{app:noisysens}
 
-The derived statuses of a 1{,}170-pair open-weight extraction from non-oracle fields are released as \path{data/plre_test_100.extracted_status.jsonl} (Appendix~\ref{app:extracted}); the per-edge extraction records, Stage B predictions and summaries are released under \path{outputs/extracted_status/} in the supplementary archive, and the original global-graph per-edge extractor outputs remain withheld (Appendix~\ref{app:phase}), so no oracle-extractor replay can be built from the released files.
+The derived statuses of a 1{,}170-pair open-weight extraction from non-oracle fields are released as \path{data/plre_test_100.extracted_status.jsonl} (Appendix~\ref{app:extracted}); the per-edge extraction records, Stage B predictions and summaries are stored under \path{outputs/extracted_status/} (not included in this snapshot; SHA-256 in the manifest), and the original global-graph per-edge extractor outputs remain withheld (Appendix~\ref{app:phase}), so no oracle-extractor replay can be built from the released files.
 This appendix instead gives a deterministic, calibrated sensitivity experiment (\path{scripts/analyze_noisy_status_sensitivity.py}; \path{outputs/noisy_status_sensitivity_summary.*}; no model call, no new annotation).
 
 \paragraph{Protocol.}
