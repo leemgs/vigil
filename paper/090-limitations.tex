@@ -3,7 +3,7 @@
 
 \paragraph{Negative result and power.}
 The primary result is negative: matched removal detects no large gate gain, the gate-only gain is not reproduced under the matched prompt (prompt framing plus decoding noise), and \sysname{} Full falls below no gate on GPT-4o seeds 0--1 by the dispute-cluster interval but not the sign-flip test (\S\ref{sec:controlled}).
-Powered only for large effects (80\%-power MDE 9--18 F1 points) and with no pre-specified equivalence margin, the post hoc TOST (unregistered margins) is descriptive: ``no large gain detected'' (underpowered for small effects), not equivalence; a small effect needs a much larger benchmark.
+Powered only for large effects (MDE 9--18 points), with no pre-specified equivalence margin, post hoc TOST is descriptive: ``no large gain detected'', not equivalence; small effects need a much larger benchmark.
 
 \paragraph{Validity reference.}
 Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: only 4/21 closed instances match Eq.~\eqref{eq:end}'s literal \textsc{Overrules}/\textsc{Supersedes} relation set (4/243 passages in 4 pairs); adding \textsc{Reverses} and \textsc{Vacates} closes 19/21 (19 pairs), and treating the two Raw Story not-followed rulings as open leaves 19/21 dated closed (19 pairs).
@@ -19,4 +19,4 @@ Relabeling the 29 noted pairs keeps the matched-removal null but voids the three
 \paragraph{Scope and recoverability.}
 Extraction figures (0.80, 0.81) are summary metrics from non-public intermediate artifacts and not independently auditable; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one blanket Gonzalez v.\ Google vacatur), a diagnostic finding about extraction brittleness rather than a validated end-to-end system, and the post hoc support gate failed all four criteria of its pre-registered prospective test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels, single seed and model).
 The 372-pair file was lost on a failed disk and is non-evidence; gold spans, per-span predictions, annotator records and citator content are withheld.
-The corpus is U.S.-federal and skewed toward large defendants; transfer to other jurisdictions or regulatory corpora is untested and inadvisable without re-validation, and pre-training exposure to the underlying opinions cannot be ruled out. Full analyses are in the supplementary material.
+The U.S.-federal, large-defendant-skewed corpus does not transfer without re-validation; pre-training exposure cannot be ruled out. Full analyses: supplementary material.

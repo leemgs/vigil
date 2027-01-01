@@ -21,6 +21,15 @@ Andre Bacellar.
 \newblock Controlling authority retrieval: A missing retrieval objective for
   authority-governed knowledge, 2026.
 
+\bibitem[\protect\citeauthoryear{Bean \bgroup \em et al.\egroup
+  }{2025}]{bean2025construct}
+Andrew~M. Bean, Ryan~Othniel Kearns, Angelika Romanou, Franziska~Sofia Hafner,
+  Harry Mayne, et~al.
+\newblock Measuring what matters: Construct validity in large language model
+  benchmarks.
+\newblock In {\em NeurIPS 2025 (Datasets and Benchmarks)}, 2025.
+\newblock arXiv:2511.04703.
+
 \bibitem[\protect\citeauthoryear{Chalkidis \bgroup \em et al.\egroup
   }{2020}]{chalkidis2020legalbert}
 Ilias Chalkidis, Manos Fergadiotis, Prodromos Malakasiotis, Nikolaos Aletras,
@@ -137,6 +146,22 @@ Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
 \newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
 \newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
   volume~33, pages 9459--9474, 2020.
+
+\bibitem[\protect\citeauthoryear{Magesh \bgroup \em et al.\egroup
+  }{2025}]{magesh2024hallucination}
+Varun Magesh, Faiz Surani, Matthew Dahl, Mirac Suzgun, Christopher~D. Manning,
+  and Daniel~E. Ho.
+\newblock Hallucination-free? {A}ssessing the reliability of leading {AI} legal
+  research tools.
+\newblock {\em Journal of Empirical Legal Studies}, 22(2):216--242, 2025.
+
+\bibitem[\protect\citeauthoryear{Northcutt \bgroup \em et al.\egroup
+  }{2021}]{northcutt2021labelerrors}
+Curtis~G. Northcutt, Anish Athalye, and Jonas Mueller.
+\newblock Pervasive label errors in test sets destabilize machine learning
+  benchmarks.
+\newblock In {\em NeurIPS 2021 (Datasets and Benchmarks)}, 2021.
+\newblock arXiv:2103.14749.
 
 \bibitem[\protect\citeauthoryear{{LexisNexis}}{2024}]{shepards2024}
 {LexisNexis}.

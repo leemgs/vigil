@@ -4,18 +4,15 @@
 % The Use of AI statement is the next unnumbered section in 086-use-of-ai.tex.
 
 \paragraph{Decision-support boundary.}
-\sysname{} emits risk intelligence and evidence summaries with provenance and residual uncertainty for qualified human reviewers.
-It is not legal advice: it does not replace counsel, predict litigation outcomes, or recommend business decisions, and severity labels are triage proxies, not liability conclusions.
-High- and Medium-risk items and unresolved legal-status atoms are surfaced for qualified review, not resolved automatically.
+\sysname{} emits risk intelligence with provenance and residual uncertainty for qualified reviewers; it is not legal advice, does not replace counsel or predict outcomes, and severity labels are triage proxies, not liability conclusions. High/Medium-risk items and unresolved status atoms are surfaced for review, not resolved automatically.
 
 \paragraph{Misuse and over-reliance.}
 A risk register that looks authoritative invites over-reliance: a missed negative-treatment edge can let stale authority support a report, and a Low label can be misread as clearance.
 Gold labels are single-author confirmed judgments (100/100, 0 changed, 29 notes) and may err (Limitations); a system built on an erroneous label could systematically misstate exposure, so labels are treated as auditable claims, high-stakes use requires counsel to review the cited authority, and low-confidence negative-treatment edges enter a human review queue.
-Validity here is U.S.\ federal common-law closure; applying these relations to another jurisdiction or a statutory/regulatory corpus risks mistaking a different supersession mechanism for closure and requires re-validation, and the large-defendant-skewed corpus may under-represent theories relevant to smaller vendors.
+Validity here is U.S.\ federal common-law closure; other jurisdictions or statutory corpora require re-validation, and the large-defendant-skewed corpus may under-represent smaller-vendor theories.
 
 \paragraph{Data and annotators.}
-Released data are public docket metadata and machine-generated CourtListener/RECAP summaries (CC-BY-4.0 for our annotations); we redistribute no attorney-authored complaint text or proprietary citator content.
-Public court records include party and counsel names; no other personal information is collected.
+Released data are public docket metadata and machine-generated CourtListener/RECAP summaries (CC-BY-4.0 annotations); no attorney-authored text or proprietary citator content is redistributed, and no personal information beyond public party/counsel names is collected.
 Label sources are distinct: the 100-pair primary labels are single-author confirmed (100/100, 0 changed, 29 notes) and are not independent adjudication; one non-author rater returned the 100-pair packet (71/100, $\kappa=0.303$; credentials unverified; no IAA); the 50-pair blinded kit file was filled by an LLM (Claude) as a model label-consistency check, not by a human annotator (Use of AI).
 The three legal research specialists who reviewed the 400-case VIGIL-Dataset sample were institutional staff within paid duties, with verbal consent recorded; institutional policy for secondary analysis of public records did not require IRB review.
-Their inter-annotator agreement (mean pairwise Cohen's $\kappa=0.74$; Fleiss' $\kappa=0.72$) is a summary-only dataset-provenance statistic that cannot be recomputed from the release and enters no primary claim; it is distinct from the pre-loss 372-pair reference ($\kappa=0.71$), whose sample and raters are undocumented.
+Their IAA (mean pairwise $\kappa=0.74$; Fleiss' $\kappa=0.72$) is summary-only provenance, not recomputable from the release and in no primary claim; distinct from the undocumented pre-loss 372-pair reference ($\kappa=0.71$).
