@@ -6,17 +6,16 @@ The primary result is negative: matched removal detects no large gate gain, the 
 Powered only for large effects (MDE 9--18 points), with no pre-specified equivalence margin, post hoc TOST is descriptive: ``no large gain detected'', not equivalence; small effects need a much larger benchmark.
 
 \paragraph{Validity reference.}
-Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: only 4/21 closed instances match Eq.~\eqref{eq:end}'s literal \textsc{Overrules}/\textsc{Supersedes} relation set (4/243 passages in 4 pairs); adding \textsc{Reverses} and \textsc{Vacates} closes 19/21 (19 pairs), and treating the two Raw Story not-followed rulings as open leaves 19/21 dated closed (19 pairs).
-At least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures) (\S\ref{sec:problem}).
-Per-run prediction files are not in the release, so gate F1 under these reclassifications is not recomputable (the four strict pairs are all gold-NO in one dispute, \S\ref{sec:audit_matrix}), and the CSL is not an F1 upper bound; strict formal-closure reclassification with legal-expert review remains future work.
+Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: Eq.~\eqref{eq:end} read literally closes 4/21 closed instances (4/243 passages in 4 pairs), broad appellate readings 19/21, and at least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures; \S\ref{sec:problem}).
+Per-run prediction files are not in the release, so gate F1 under these reclassifications is not recomputable, and the CSL is not an F1 upper bound; strict formal-closure reclassification with legal-expert review remains future work.
 
 \paragraph{Labels.}
-All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), without independent adjudication; this single-author confirmation is not multi-rater legal consensus.
-One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$): 23/24 ($\kappa=0.913$) on High- vs.\ 48/76 ($\kappa=0.050$) on Medium-confidence rows; the return gives no multi-annotator IAA and the rater's legal expertise is unverified, so pre-registered multi-expert adjudication remains necessary.
-The 50-pair blinded kit file was filled by an LLM (Claude) as a model label-consistency check (49/50, $\kappa=0.953$), not by a human annotator; it is not human-agreement evidence.
+All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), not multi-rater legal consensus.
+One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$): 23/24 ($\kappa=0.913$) on High- vs.\ 48/76 ($\kappa=0.050$) on Medium-confidence rows, with no IAA and unverified legal expertise; pre-registered multi-expert adjudication remains necessary.
+The 50-pair blinded kit file is an LLM (Claude) label-consistency check (49/50, $\kappa=0.953$), not human annotation or human-agreement evidence.
 Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions.
 
 \paragraph{Scope and recoverability.}
-Extraction figures (0.80, 0.81) are summary metrics from non-public intermediate artifacts and not independently auditable; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one blanket Gonzalez v.\ Google vacatur), a diagnostic finding about extraction brittleness rather than a validated end-to-end system, and the post hoc support gate failed all four criteria of its pre-registered prospective test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels, single seed and model).
+Extraction figures (0.80, 0.81) are non-auditable summary metrics; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one blanket Gonzalez v.\ Google vacatur; \S\ref{sec:e2e}), a diagnostic of extraction brittleness rather than a validated system, and the post hoc support gate failed all four criteria of its pre-registered prospective test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels, single seed and model).
 The 372-pair file was lost on a failed disk and is non-evidence; gold spans, per-span predictions, annotator records and citator content are withheld.
 The U.S.-federal, large-defendant-skewed corpus does not transfer without re-validation; pre-training exposure cannot be ruled out. Full analyses: supplementary material.

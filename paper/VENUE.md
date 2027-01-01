@@ -2,14 +2,16 @@
 
 - **Current intended venue:** IJCAI 2027 (International Joint Conference on Artificial Intelligence).
 - **Target changed:** 2026-12-29.
-- **Current status (2027-01-01, after loop iteration-1 mock-review pass):** the IJCAI 2027 submission PDF **is built**:
-  `paper/main.pdf` — **9 pages** (body ends on p. 7 at line 667; Ethical Statement begins on
-  p. 8 at line 668; Use of AI and References on p. 8, References p. 8 line 738 to p. 9
-  line 860), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
+- **Current status (2027-01-01, after the `c88f4cc` repair pass):** the IJCAI 2027 submission PDF **is built**:
+  `paper/main.pdf` — **9 pages** (§8 Conclusion and Limitations end on p. 7, last line 670;
+  Ethical Statement begins on p. 7 at line 671 and continues on p. 8; Use of AI on p. 8 at line 712;
+  References heading p. 8 line 733, last entry p. 9 line 873; Table 2 is a full-width float at the top
+  of p. 8), US Letter, two-column, line-numbered as in the official IJCAI-27 kit,
   anonymous (`Anonymous IJCAI submission`), 0 `??` / undefined references, 0 overfull boxes,
   0 `AUTHOR TO FILL` placeholders, no ACL footer.
-  SHA-256 `66386b7960b891f4d2ef6a925bb69f4715d270f1774f4dca3c389853292ce0d5` (Tectonic 0.15.0,
-  `paper/run.sh`, 173,814 bytes).
+  SHA-256 `de2eb8a4c3543d9669aaee4bc9a2debc550ee2edbf1e7a241423e9cd19cdd4e4` (Tectonic 0.15.0,
+  `paper/run.sh`, 176,249 bytes). pdflatex (`times`, TinyTeX 1.40.29) cross-build: 9 pp.,
+  Limitations ends p. 7 line 663, Ethics p. 7 line 664, References p. 8–9 (line 724–865), 0 overfull, 0 undefined.
   Supplementary appendix PDFs: `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp.,
   SHA-256 `61451a6e559e334e7354d5259ac4c2fba67285d2ca01ee526374d43f987000b8`, Material Moved tables 118–123);
   `paper/appendix_slim.pdf` built from `110-appendix-slim.tex` (25 pp., SHA-256

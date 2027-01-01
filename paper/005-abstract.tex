@@ -2,8 +2,7 @@
 A precedent does not carry its validity in its date; validity is written later, by another court, often in words that retrieval cannot see.
 We formalize Product--Litigation Risk Entailment (\plre{})---whether a product attribute entails a legal-risk theory under authority valid at query date---with validity intervals fixed by relational closing edges, and ask whether a retrieval-time validity gate improves it.
 Our audit is a negative result on a 100-pair benchmark whose validity reference is a curated status layer (CSL), not a formal-supersession ground truth: literal Eq.~(1) covers only 4/21 closed instances.
-First, supersession is not a date: no document-local filter implements relational closure, and the CSL gate removes every released-closed instance.
-Second, this oracle-status audit shows the bottleneck is not stale documents: even with perfect closure handed to it, matched removal detects no large gain over no gate (0.853 vs.\ 0.857; minimum detectable effect 9--18 points at 80\% power), so the apparent gate-only gain is prompt wording---evidence use, not evidence staleness.
-Third, a pre-registered prospective test fails all four criteria ($\Delta$F1 $-0.0943$), and an open-weight extracted-status layer fails end-to-end (accuracy 0.346).
-Third, measurement validity caps every conclusion: labels are single-author confirmed (100/100, 0 changed); the one non-author return agrees at $\kappa=0.303$ ($\kappa=0.050$ on Medium rows), so label construction---not the gate---sets the ceiling.
+First, relational validity: no document-local filter implements relational closure, and the CSL gate removes every released-closed instance.
+Second, the oracle-status audit: even with the curated CSL closure supplied, matched removal detects no large gain over no gate (0.853 vs.\ 0.857), at an 80\%-power minimum detectable effect of 9--18 points---no large gain detected, not equivalence---and the apparent gate-only gain is prompt wording.
+Third, the measurement-validity audit: a pre-registered prospective test fails all four criteria ($\Delta$F1 $-0.0943$), an open-weight extracted-status layer fails end-to-end (accuracy 0.346), and label construction caps every conclusion---labels are single-author confirmed (100/100, 0 changed), and the one non-author return agrees at $\kappa=0.303$ ($\kappa=0.050$ on Medium rows).
 \end{abstract}

@@ -4,7 +4,7 @@
 \subsection{Overview}
 \label{sec:overview}
 
-\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with a retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{}, and the agentic loop is peripheral.
+\sysname{} couples a document-sensing front end (CourtListener/RECAP~\citep{courtlistener2023}; not evaluated) with LegalRisk-RAG (\S\ref{sec:rag}), a temporal precedent graph with a retrieval-time gate (\S\ref{sec:temporal}), and the \plre{} decision procedure (\S\ref{sec:plre}); claims rest on the graph and \plre{}.
 
 \subsection{LegalRisk-RAG}
 \label{sec:rag}
@@ -31,8 +31,8 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, ma
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
 Extraction reliability: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material).
-Both figures are summary metrics from non-public intermediate artifacts (spans, per-span predictions, annotator records, citator content and crosswalk are withheld), so neither is independently auditable without that release; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
-The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) illustrates extraction brittleness: 251 predicted negative edges against 12 gold, status accuracy 0.346, and 74/79 false closures from predicting one Gonzalez v.\ Google ``declined to resolve'' passage as \textsc{Vacates}---one diagnostic operating point, not a test of a P2-quality extractor.
+Both are summary metrics from withheld intermediate artifacts (spans, per-span predictions, annotator records, citator content, crosswalk), hence not independently auditable; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
+The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) is one diagnostic operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one Gonzalez v.\ Google passage), not a test of a P2-quality extractor.
 
 \ifijcaisub\else
 \begin{table}[t]

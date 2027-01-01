@@ -127,8 +127,10 @@ support, not legal advice.
   intact in 99/100 cases (the single exception, the stale-distractor YES pair
   plre_00021, makes it significantly negative) and flipping all 29 noted pairs
   keeps it (+0.005 [−0.014, +0.026]). The three cluster-CI exclusions are
-  conditional on the single-author label set: 5–6 single-label flips, or
-  relabeling the 29 noted pairs, remove them; uniform label-noise breakpoints
+  conditional on the single-author label set: random single-label flips change the
+  CI status in 6/100 (announced prompt), 0/100 (label display) and 5/100
+  (Full vs. no gate) cases, 1–2 targeted pair flips remove each exclusion, and
+  relabeling the 29 noted pairs removes all three; uniform label-noise breakpoints
   are 10% (announced prompt) and 20% (label display, Full vs. no gate).
 - **Retrieval-stage comparator audit (Appendix Q; §5.2).** A deterministic,
   model-free audit on the 100-pair candidate passages: the oracle validity
@@ -398,23 +400,23 @@ The script exits non-zero if any staged text file contains an e-mail address,
 a GitHub/GitLab user URL, an ORCID iD, an absolute home path, a
 `Signed-off-by` line, or any pattern supplied in `ANON_PATTERNS`.
 
-**IJCAI 2027 submission build (2027-01-01, loop iteration-1 mock-review pass; supersedes the 2026-12-31 Round-4 build):** `paper/main.pdf` 9 pages
-(SHA-256 `66386b7960b891f4d2ef6a925bb69f4715d270f1774f4dca3c389853292ce0d5`, Tectonic 0.15.0, 173,814 bytes):
-§8 Conclusion and Limitations end on p. 7 (last body line 667),
-Ethical Statement (line 668) + Use of AI on p. 8, References
-(26 entries, heading line 738) end on p. 9 (line 860); US Letter, two-column, line-numbered as in the official kit,
+**IJCAI 2027 submission build (2027-01-01, `c88f4cc` repair pass; supersedes the loop iteration-1 build):** `paper/main.pdf` 9 pages
+(SHA-256 `de2eb8a4c3543d9669aaee4bc9a2debc550ee2edbf1e7a241423e9cd19cdd4e4`, Tectonic 0.15.0, 176,249 bytes):
+§8 Conclusion and Limitations end on p. 7 (Limitations last line 670),
+Ethical Statement (line 671) starts on p. 7 and continues on p. 8, Use of AI p. 8 (line 712), References
+(heading line 733, 43 entries) end on p. 9 (line 873); Table 2 is a full-width float at the top of p. 8; US Letter, two-column, line-numbered as in the official kit,
 `Anonymous IJCAI submission`, 0 `??`, 0 overfull boxes, 0
-`[AUTHOR TO FILL]` placeholders; `python3 paper/make_slim_appendix.py --check`
+`[AUTHOR TO FILL]` placeholders; pdflatex cross-build (`times`, TinyTeX 1.40.29) gives 9 pp. with Limitations ending p. 7 (line 663), 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check`
 PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp., SHA-256
 `61451a6e559e334e7354d5259ac4c2fba67285d2ca01ee526374d43f987000b8`, Material Moved tables 118–123);
 `paper/appendix_slim.pdf` built (25 pp., SHA-256
 `d75c660759772110d36f7c4cd6c72112d63cf4df9d61faf1300aa885ba7d7f29`). The anonymous
 supplementary ZIP was rebuilt (226 files, 0 scan hits; exact byte size and SHA-256
-recorded in the commit message and the task report). Details: `docs/review_fix_2027-01-01.md`.
+recorded in the commit message and the task report). Details: `docs/review_fix_2027-01-01b.md`.
 
 **Latest verification (2027-01-01, IJCAI 9-page submission):** `pytest -q tests` 149 passed, 154 skipped
-in the git working tree (`notebooks/` present; 148 passed, 155 skipped in the extracted archive) with `outputs/` empty; `reproduce_vigil.py --mode bare` 88/88;
-Tectonic build 9 pages, body ends p. 7, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
+in the git working tree (`notebooks/` present; 148 passed, 155 skipped in the extracted archive) with `outputs/` empty; `reproduce_vigil.py --mode bare` 88/88 in both;
+Tectonic build 9 pages, body+Limitations end p. 7, 0 overfull, 0 undefined; `python3 paper/make_slim_appendix.py --check` PASS;
 `make_supplementary.sh` anonymous supplement rebuilt (226 files, 0 scan hits).
 Earlier (2026-12-24, pre-IJCAI draft): 67 pages, `aclpubcheck -p long` All Clear.
 
