@@ -2,8 +2,8 @@
 \label{sec:limitations}
 
 \paragraph{Negative result and power.}
-The primary result is negative: matched removal detects no large gate gain, the gate-only gain is not reproduced under the matched prompt (prompt framing plus decoding noise), and \sysname{} Full falls below no gate on GPT-4o seeds 0--1 by the dispute-cluster interval but not the sign-flip test (\S\ref{sec:controlled}).
-Powered only for large effects (MDE 9--18 points), with no pre-specified equivalence margin, post hoc TOST is descriptive: ``no large gain detected'', not equivalence; small effects need a much larger benchmark.
+The primary result is negative: matched removal detects no large gate gain, the gate-only gain is not reproduced under the matched prompt, and \sysname{} Full falls below no gate on GPT-4o seeds 0--1 by the dispute-cluster interval only (\S\ref{sec:controlled}).
+Powered only for large effects (MDE 9--18 points) and without a pre-specified equivalence margin, post hoc TOST is descriptive: ``no large gain detected'', not equivalence.
 
 \paragraph{Validity reference.}
 Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: Eq.~\eqref{eq:end} read literally closes 4/21 closed instances (4/243 passages in 4 pairs), broad appellate readings 19/21, and at least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures; \S\ref{sec:problem}).
@@ -11,8 +11,8 @@ Released predictions give matched-prompt gate F1 under both reclassifications (0
 
 \paragraph{Labels.}
 All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), not multi-rater legal consensus.
-One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$): 23/24 ($\kappa=0.913$) on High- vs.\ 48/76 ($\kappa=0.050$) on Medium-confidence rows, with no IAA and unverified legal expertise; pre-registered multi-expert adjudication remains necessary.
-The 50-pair blinded kit file is an LLM (Claude) label-consistency check (49/50, $\kappa=0.953$), not human annotation or human-agreement evidence.
+One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$; 23/24, $\kappa=0.913$ on High- vs.\ 48/76, $\kappa=0.050$ on Medium-confidence rows), with no IAA and unverified legal expertise; multi-expert adjudication remains necessary.
+The 50-pair blinded kit file is an LLM (Claude) consistency check (49/50, $\kappa=0.953$), not human annotation.
 Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions.
 
 \paragraph{Scope and recoverability.}

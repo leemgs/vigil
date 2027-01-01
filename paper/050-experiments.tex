@@ -1,5 +1,7 @@
 \section{Experiments}
 \label{sec:experiments}
+\label{sec:rq1}
+\label{sec:rq2}
 
 We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipeline is excluded (not evidence).
 
@@ -38,7 +40,7 @@ Date filter only & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.85 & $+0.064$ $[+0.003,
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels, not independent; one non-author return 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances; the full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions and the date filter removes only the 11 post-query passages. Reach-only, from the released predictions (\S\ref{sec:audit_matrix}): literal Eq.~\eqref{eq:end} closes 4/243 in 4 gold-NO pairs (\texttt{plre\_00019/00020/00029/00060}, all \texttt{d\_andersen}), broad and Raw-Story-open readings 19/243 in 19 pairs; matched-prompt gate F1 0.857 (literal) / 0.870 (broad); \texttt{plre\_00020} unresolved (0.845 / 0.857 if YES). $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Further rows: supplementary appendix.}
+\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels, not independent; one non-author return 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances; the full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions and the date filter removes only the 11 post-query passages. Recomputed from the released predictions (\S\ref{sec:audit_matrix}): literal Eq.~\eqref{eq:end} closes 4/243 in 4 gold-NO pairs (\texttt{plre\_00019/00020/00029/00060}, all \texttt{d\_andersen}), broad and Raw-Story-open readings 19/243 in 19 pairs; matched-prompt gate F1 0.857 (literal) / 0.870 (broad); \texttt{plre\_00020} unresolved (0.845 / 0.857 if YES). $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Further rows: supplementary appendix.}
 \label{tab:controlled}
 \end{table*}
 
@@ -47,7 +49,7 @@ Matched removal detects no large F1 gain (pooled). At seed 0, no gate vs.\ \sysn
 Gate only (0.896) announces removal; matched-prompt F1 is 0.853, and prompt-only (gate only vs.\ matched, GPT-4o s0) is $b/c=3/2$ (exact McNemar $p=1.00$; 1 fixed / 4 broken vs.\ gold, $p=0.375$): prompt framing plus decoding noise.
 Pooled $b/c$: matched removal 3/6 ($p=0.51$); gate only vs.\ no gate (announced prompt; $n=300$) 3/16 ($p=0.004$; supplementary material).
 In a pre-registered $2\times2$ factorial on two open-weight 7B models no contrast is supported (Holm $p\ge0.1875$; MDE 12--19, not equivalence).
-Relabeling the 29 noted pairs keeps the matched-removal null ($+0.005$ $[-0.014,+0.026]$) but voids the three cluster-CI exclusions (\S\ref{sec:plre_recovery}).
+Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions (\S\ref{sec:plre_recovery}).
 No training-free external baseline exceeds F1 0.533 (date-window BM25); a leave-one-dispute-out (LODO) logistic stack reaches 0.529/0.657 without/with CSL-validity features ($p=0.16$ vs.\ \sysname{} Full; supplementary material).
 
 \paragraph{Prompt-label interference.}
@@ -98,9 +100,3 @@ Matched gate $-$ no gate, $\Delta$F1 [95\% CI] & $-0.0616$ $[-0.1077, -0.0230]$ 
 \label{tab:e2e}
 \end{table}
 \fi
-
-\subsection{Pre-Loss 372-Pair Record (Not Evidence; Excluded From Primary Claims)}
-\label{sec:rq1}
-\label{sec:rq2}
-
-\plre{} pairs five archetypes of product-attribute and theory cards across 312 cases; the 372-pair file was lost on a failed disk, so the pre-loss record is non-evidence.

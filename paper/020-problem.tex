@@ -13,17 +13,24 @@ e_v(t) = \min\big(&\{\tau \le t : \exists u,\ (u \to v, \tau) \in E_t^{\mathrm{c
 \end{split}
 \end{equation}
 where $E_t^{\mathrm{close}}$ contains the \textsc{Overrules} and \textsc{Supersedes} edges.
+\paragraph{Validity reference.}
 In the empirical registry of \S\ref{sec:plre_recovery}, Eq.~\eqref{eq:end} is instantiated by the \emph{curated status layer} (CSL) of this benchmark rather than by the literal relation set: its nine closing edges (supplementary appendix, registry audit) carry labels \textsc{Supersedes} (1 edge), \textsc{Reverses} (4), \textsc{Vacates} (2) and \textsc{Not followed} (2), with per-label instance counts in \S\ref{sec:plre_recovery}.
 We write ``oracle'' only as shorthand for this CSL (as in the title), not for a formal-supersession ground truth.
-Read literally, Eq.~\eqref{eq:end} would close only 4/21 instances (4/243 passages in 4 pairs); adding \textsc{Reverses} and \textsc{Vacates} closes 19/21 (19 pairs), and treating the two Raw Story not-followed rulings as open leaves 19/21 dated closed (19 pairs; contested boundary closures).
-Even under that broad appellate reading, at least 5/21 (23.8\%) remain contested: 3 rest on the cautionary \texttt{d\_gonzalez\_2023} decision, which declined to resolve and ``left the question open'', and 2 on same-district contrary rulings (\texttt{t\_rawstory\_2024}/\texttt{2024b}) recorded as ``no formal supersession''.
-This Gonzalez criterion differs from the extraction error of \S\ref{sec:e2e}: the CSL closes only the two Ninth Circuit dispositions that the Supreme Court order formally vacated and remanded, whereas the extractor predicted the cautionary ``declined to resolve'' passage as \textsc{Vacates} against 13 authorities outside its gold scope.
-The released per-run predictions (\S\ref{sec:audit_matrix}) make both reclassifications computable under the matched prompt: gate F1 is 0.857 under the literal reading (0.845 if one unrun input, \texttt{plre\_00020}, flips) and 0.870 under the broad reading---at most $+0.013$, far below the 9--18-point MDE; expert review of the closing labels remains future work.
+We read the same closure three ways: \emph{literal}---Eq.~\eqref{eq:end} as written (\textsc{Overrules}/\textsc{Supersedes} only), closing 4/21 instances (4/243 passages in 4 pairs); \emph{broad appellate}---adds \textsc{Reverses} and \textsc{Vacates}, closing 19/21 (19 pairs); \emph{CSL as shipped}---broad plus the two Raw Story \textsc{Not followed} rulings, closing 21/21 instances (20 pairs).
+At least 5/21 (23.8\%) of the CSL-closed instances rest on contested signals: 3 on the cautionary \texttt{d\_gonzalez\_2023} decision (which declined to resolve and ``left the question open'') and 2 on same-district contrary rulings (\texttt{t\_rawstory\_2024}/\texttt{2024b}; ``no formal supersession'', not closed under the broad reading).
+This cautionary Gonzalez closure differs from the extraction error of \S\ref{sec:e2e}: the CSL closes only the two Ninth Circuit dispositions that the Supreme Court order formally vacated and remanded, whereas the extractor predicted the ``declined to resolve'' passage as \textsc{Vacates} against 13 authorities outside its gold scope.
+The released per-run predictions (\S\ref{sec:audit_matrix}) make the literal and broad readings computable under the matched prompt: gate F1 is 0.857 under the literal reading (0.845 if one unrun input, \texttt{plre\_00020}, flips) and 0.870 under the broad reading---at most $+0.013$, far below the 9--18-point MDE; expert review of the closing labels remains future work.
+
+\paragraph{Units and the historical gate.}
 For $v \in \mathcal{V}_t := \{v : s_v \le t\}$, we call $v$ \emph{operative} at $t$ iff $s_v \le t < e_v(t)$, and \emph{closed} otherwise.
 The endpoint is relational: it is fixed by a later document, not by $v$'s own text or decision date.
-Units are fixed throughout: a node is an issue-scoped holding, not a whole case; an edge is a typed later treatment dated $\tau$; a dispute cluster groups pairs sharing one litigation dispute; F1 is over pairs and closure over holdings; ``unrecognized'' citations are never closing evidence; the gate is \emph{historical} (state at $t_q$), so post-query passages are excluded separately from closed ones.
+Units are fixed throughout: a node is an issue-scoped holding, not a whole case; an edge is a typed later treatment dated $\tau$; a dispute cluster groups pairs sharing one litigation dispute; F1 is over pairs and closure over holdings; ``unrecognized'' citations are never closing evidence.
+The gate is \emph{historical}: it reads the state at $t_q$, not a forecast, so post-query passages are excluded separately from closed ones.
 One of the 21 CSL closures is ex post (its closing edge postdates $t_q$ by 81 days; dated closure matches 242/243 and changes no decision; App.~P of the supplementary material).
 The holding unit is the definition; the released 49-node registry is curated at the case/order level, so every empirical closure in this paper is a case-level benchmark summary (the CSL) rather than an issue-level annotation.
+
+\paragraph{Oracle status vs.\ deployment.}
+A supplied CSL closure is an oracle assumption---no extraction error---so it isolates the removal effect, not a deployable system; the only deployment-facing run extracts its own status layer (\S\ref{sec:e2e}) and fails end-to-end (accuracy 0.346). Neither bounds all systems.
 
 \ifijcaisub\else
 \begin{table}[t]

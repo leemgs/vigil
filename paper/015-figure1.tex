@@ -5,21 +5,21 @@
 \centering
 \begin{tikzpicture}[font=\scriptsize, >=Stealth, line width=0.45pt, x=1cm, y=1cm]
 
-\node[anchor=west, font=\footnotesize\bfseries] at (0,2.55) {Gate-only advantage, matched prompt};
+\node[anchor=west, font=\footnotesize\bfseries] at (0,2.55) {Gate scores: announced vs.\ matched prompt};
 \node[anchor=west, font=\scriptsize, text=black!70] at (0,2.27)
   {GPT-4o, 100-pair primary benchmark, \plre{} F1 (seed 0)};
 
 % bars: F1 values from Table~\ref{tab:controlled} (seed 0); scale 1.0 F1 = 3.6 cm
-\node[anchor=east, font=\scriptsize] at (1.70,1.90) {gate only};
+\node[anchor=east, font=\scriptsize] at (1.70,1.90) {gate only (announced)};
 \fill[green!55!black] (1.75,1.78) rectangle (1.75+0.896*3.6,2.02);
 \node[anchor=west, font=\scriptsize] at (1.80+0.896*3.6,1.90) {0.896};
-\node[anchor=east, font=\scriptsize] at (1.70,1.55) {date filter};
+\node[anchor=east, font=\scriptsize] at (1.70,1.55) {date filter only};
 \fill[black!35] (1.75,1.43) rectangle (1.75+0.870*3.6,1.67);
 \node[anchor=west, font=\scriptsize] at (1.80+0.870*3.6,1.55) {0.870};
 \node[anchor=east, font=\scriptsize] at (1.70,1.20) {no gate};
 \fill[black!22] (1.75,1.08) rectangle (1.75+0.857*3.6,1.32);
 \node[anchor=west, font=\scriptsize] at (1.80+0.857*3.6,1.20) {0.857};
-\node[anchor=east, font=\scriptsize] at (1.70,0.85) {gate only, matched};
+\node[anchor=east, font=\scriptsize] at (1.70,0.85) {gate only (matched)};
 \fill[blue!45!black] (1.75,0.73) rectangle (1.75+0.853*3.6,0.97);
 \node[anchor=west, font=\scriptsize] at (1.80+0.853*3.6,0.85) {0.853};
 \node[anchor=east, font=\scriptsize] at (1.70,0.50) {\sysname{} Full (labels)};
@@ -33,8 +33,8 @@
   {4-rep.\ sign-flip $p=0.688$; labels: 7 NO$\to$YES, 2 YES$\to$NO.};
 
 \end{tikzpicture}
-\caption{Gate-only advantage under the matched prompt (GPT-4o, 100 pairs, 27 disputes, \plre{} F1, seed 0; Table~\ref{tab:controlled}).
-The gate-only bar uses the announced-removal prompt; matched removal (same no-gate prompt, closed passages dropped) detects no large gain over no gate (80\%-power MDE 9--18 points).
+\caption{What each condition scores (GPT-4o, 100 pairs, 27 disputes, \plre{} F1, seed 0; Table~\ref{tab:controlled}).
+The \emph{announced} gate-only prompt tells the model that closed passages were removed; \emph{matched} removal drops the same closed passages with the no-gate prompt and detects no large gain over no gate (0.853 vs.\ 0.857; 80\%-power MDE 9--18 points).
 Gate only and \sysname{} Full see identical passages and differ only in the status labels; a date filter removes none of the 21 closed passages.}
 \label{fig:teaser}
 \end{figure}
