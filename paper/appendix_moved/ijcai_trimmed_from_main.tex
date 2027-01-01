@@ -172,7 +172,7 @@ Status counts 298+695+148+106=1{,}247. ``Unique defendants'' $=$ distinct defend
 Evidence (headline) & Verify & Limit \\
 \midrule
 100-pair set, labels, 49-authority subgraph (49 nodes, 12 edges, 1{,}274 rows); prospective set; scripts & yes & in archive; data/graph checks by \texttt{reproduce\_vigil.py} \\
-Per-run model prediction files & no & not in archive; numbers in supplementary tables only \\
+Per-run model prediction files & yes & released in archive (\texttt{outputs/}); recomputed by \texttt{reproduce\_vigil.py --mode full} \\
 600 gold spans (0.80): aggregate summary & no & spans, per-span predictions, label record withheld $\Rightarrow$ not independently verifiable \\
 P2 citator (0.81): counts 129/156, 129/162, 7/156 & partial & counts and Wilson intervals released; citator content, crosswalk withheld (licence) \\
 Global graph (1{,}812/4{,}760); VIGIL-Dataset (1{,}247 dockets) & no & withheld to publication; only the 49-authority subgraph is released \\

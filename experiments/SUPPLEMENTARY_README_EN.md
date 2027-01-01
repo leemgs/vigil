@@ -1,15 +1,14 @@
 # PLRE gate evaluation harness (anonymous supplementary material)
 
-> **Availability note (2026-12-31).** `outputs/` is git-ignored and empty in the
-> released repository, and this anonymous archive contains **no** `outputs/`
-> directory and **no** per-run prediction files (`preds_*.jsonl`). References
-> below to `outputs/...` name the authors' internal stored runs and summaries:
-> prediction-dependent numbers are reported in the supplementary appendix
-> tables only and are not re-derivable from this archive (paper §4.3, Table 1
-> caption, Limitations). `python reproduce_vigil.py --mode bare` verifies the
-> committed manifest hashes and data/graph checks (88/88).
+> **Availability note (2027-01-01).** This anonymous archive contains the
+> released per-run prediction files and aggregate summaries under `outputs/`
+> (231 files, 9.5 MB; git-ignored in the repository). `python reproduce_vigil.py
+> --mode full` verifies every manifest hash including `outputs/` and re-derives
+> every prediction-dependent number offline (all checks pass, no model call);
+> `--mode bare` checks a clone without `outputs/`. Paper §4.3 and Table 1
+> caption state the released set.
 >
-> **Appendix PDFs in this archive.** `appendix_slim.pdf` (25 pp.) holds the
+> **Appendix PDFs in this archive.** `appendix_slim.pdf` (26 pp.) holds the
 > appendices kept out of the moved set: registry audit (App. M), non-monotonic
 > validity algebra and registry audit (App. N), reinstatement boundary and
 > 32-scenario check (App. O), the independent human-evaluation protocol
@@ -35,11 +34,10 @@ anatomy (App. L.5), the paired inference and per-archetype error decomposition
 (App. L.7), the generalization and sensitivity checks --
 leave-one-archetype-out, dispute-blocked inference and the top-3 defendant
 split (App. L.8) -- and the CourtListener audit of the 49-authority registry
-with its primary-record check (App. M). The per-instance predictions and aggregate results themselves are
-**not** in this archive: prediction-dependent numbers are reported in the
-supplementary appendix tables only (see the availability note above), while
-the data/graph checks and committed manifest hashes are re-derivable here
-(`python reproduce_vigil.py --mode bare`, 88/88); re-running the harness on
+with its primary-record check (App. M). The per-instance predictions and aggregate results themselves are released
+under `outputs/` in this archive, with the data/graph checks and manifest
+hashes; `python reproduce_vigil.py --mode full` re-derives every
+prediction-dependent number offline, while re-running the harness on
 `data/plre_test_100.confirmed.jsonl` requires API access.
 `MANIFEST_SHA256.csv` (SHA-256 of every repository and output file, plus the
 withheld/lost items with an empty checksum), `ARTIFACT_AVAILABILITY.md`
@@ -73,11 +71,10 @@ numbers. The paper's primary result on the reproducible 100-pair benchmark is a 
 result for accuracy: VIGIL Full 0.806 vs. no gate 0.857; matched removal 0.853
 vs. 0.857 (dispute p = 0.688); the gate-only gain (0.896) is prompt wording.
 **Reproducibility boundary:** this archive reproduces the 100-pair data, labels
-and 49-authority subgraph checks (`--mode bare`) and provides the frozen
-prospective 100-pair / 28-dispute / 30-authority set, but it contains no
-per-run prediction files or `outputs/` summaries, so it cannot reproduce the
-prediction-dependent primary benchmark tables or the prospective single-look
-analysis (Appendix X) from stored predictions, and cannot
+and 49-authority subgraph checks (`--mode bare`), the released per-run
+predictions under `outputs/` (`--mode full`: prediction-dependent primary
+benchmark tables and the prospective single-look analysis, Appendix X) and the
+frozen prospective 100-pair / 28-dispute / 30-authority set, but it cannot
 reproduce VIGIL-Dataset-level claims (1,247 dockets), the global 1,812-node
 graph, the 600 gold citation spans, or P2 citator-content agreement (withheld;
 see the withheld boundary below).
@@ -87,11 +84,10 @@ see the withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 283 rows, of
-  which 274 are hashed files (all committed in the git repository; 0 under
-  `outputs/`, which is empty in this release) and 9 are withheld/lost items
-  listed with an empty checksum and a reason (no checksum is invented for a
-  missing file).
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 523 rows, of
+  which 514 are hashed files (283 committed in the git repository and 231
+  released under `outputs/`) and 9 are withheld/lost items listed with an empty
+  checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
   `experiments/plre_reexperiment/scripts/...` in the manifest and `scripts/...`
   in this archive.
@@ -99,19 +95,18 @@ The archive root carries integrity files, identical to the ones committed at
   repository / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status (2026-12-31): in this anonymized archive (`notebooks/` not staged,
-  `outputs/` empty) `pytest -q tests` 148 passed, 155 skipped, 0 failed; in the
-  full git working tree with `notebooks/` present 149 passed, 154 skipped (the
-  extra pass is `tests/test_openweight_multiseed.py::test_notebook_is_valid_and_wired`);
-  earlier record with the internal stored predictions restored under `outputs/`:
-  255 passed, 2 skipped).
+  status (2027-01-01): in this archive (with the released predictions under
+  `outputs/`, `notebooks/` absent) `pytest -q tests` 302 passed, 3 skipped,
+  0 failed and `reproduce_vigil.py --mode full` 506/506 checks; in the
+  repository working tree with `outputs/` 303 passed, 2 skipped; without
+  `outputs/` 150 passed, 155 skipped and `reproduce_vigil.py --mode bare` 88/88.
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
-  `python reproduce_vigil.py --mode full` (requires the authors' internal
-  stored predictions under `outputs/`; `--generate-derived` runs the two
-  derived-summary scripts first) or
-  `python reproduce_vigil.py --mode bare` (no `outputs/`, 88 checks). In full
-  mode it verifies every SHA-256 in the manifest, checks the committed graph
-  exports and data card, recomputes directly from the stored predictions: seed
+  `python reproduce_vigil.py --mode full` (uses the released predictions under
+  `outputs/`; `--generate-derived` runs the two derived-summary scripts first)
+  or `python reproduce_vigil.py --mode bare` (a clone without `outputs/`). In
+  full mode it verifies every SHA-256 in the manifest, checks the committed
+  graph exports and data card, recomputes directly from the released
+  predictions: seed
   0/1 P/R/F1 and false positives (VIGIL Full vs gate-only: 13 vs 7 at seed 0,
   15 vs 6 at seed 1; label-induced 7 of 13 and 9 of 15), the prompt-matched
   control, the support-gate mean ΔF1 (+0.0377), the `d_garcia_2025`
@@ -152,11 +147,11 @@ The committed exports it describes are:
 | `data/dispute_clusters.csv` | 27 | dispute groupings: defendant proxy, pairs, YES/NO, distractors, archetypes, authorities, query-date ranges |
 | `data/archetype_summary.csv` | 5 | per-archetype pairs, labels, disputes, authorities, passages and status counts |
 
-`outputs/authority_evidence_summary.csv` / `.md` annotate the 66 stored
-internal runs with derived citation-level evidence (per-authority citations,
-runs citing, stale citations, sole-open support of gold-YES YES answers); like
-all `outputs/` files they are **not** in this archive. Nothing in these files
-is a new annotation, a model judgement, or a reconstructed lost datum.
+`outputs/authority_evidence_summary.csv` / `.md` annotate the 66 stored runs
+with derived citation-level evidence (per-authority citations, runs citing,
+stale citations, sole-open support of gold-YES YES answers); they are released
+under `outputs/` with the other summaries. Nothing in these files is a new
+annotation, a model judgement, or a reconstructed lost datum.
 
 ### What is withheld, and why (exact boundary)
 
@@ -481,6 +476,7 @@ seed, so the numbers can be checked without spending API budget:
 | `gate_error_propagation_summary.md` / `.csv` / `.json` | `analyze_gate_error_propagation.py`: hypothetical status-error propagation to the 100-pair gate removal decision (instance-independent and closing-edge-clustered; 10,000 draws) and two extended deterministic comparators (BM25×recency hybrid, date-then-BM25) |
 | `prospective_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_prospective_label_sensitivity.py`: post hoc label-uncertainty sensitivity of the prospective test (no label confirmed): single-label flips, exhaustive 2^12 helpful-subset enumeration and tipping points, most favourable relabeling, random label noise |
 | `primary_label_sensitivity_summary.md` / `.csv` / `.json` | `analyze_primary_label_sensitivity.py`: post hoc label-flip sensitivity of the primary 100-pair contrasts (no label changed): single-label flips, the 29 reviewer-note relabelings, uniform label noise and minimal targeted flips |
+| `closure_reach_sensitivity_summary.md` / `.csv` / `.json` | `analyze_closure_reach_sensitivity.py`: reach-only matched-prompt gate F1 under the literal Eq. (1) and broad appellate closure readings, composed from the released predictions (literal .8571, broad .8696, CSL .8529; `plre_00020` bounded) |
 | `authority_evidence_summary.md` / `.csv` | `export_authority_graph.py`: per-authority derived citation evidence across the 66 stored runs (citations, runs citing, gold-YES citations, stale citations, sole-open support counts) |
 | `courtlistener_audit.csv` / `.md` / `.json` | `audit_courtlistener.py`: per-authority CourtListener resolution, date/court/docket match, and the citing-graph check for the closed authorities |
 | `courtlistener_primary_verification.json` / `.md` | `verify_courtlistener_primary.py`: manual reading of the CourtListener opinion pages for the five closed decisions (closing record, relationship, quoted primary text, why the citation graph misses the edge); 4 of 5 closing events confirmed, the fifth a same-district conflict |

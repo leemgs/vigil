@@ -132,6 +132,7 @@ if [[ -d "$ROUNDIR" ]]; then
              'reinstatement_theory_summary.*' 'full_interval_gate_summary.*' \
              'noisy_status_sensitivity_summary.*' 'support_gate_operating_condition_summary.*' \
              'p2_rate_bins_summary.*' 'power_curve_summary.*' \
+             'closure_reach_sensitivity_summary.*' \
              'release_package_audit.*' \
              'human_100_score.json' 'human_100_summary.csv' 'human_100_score.md' \
              'matched_gate_summary.*' 'crossmodel_summary.*' \

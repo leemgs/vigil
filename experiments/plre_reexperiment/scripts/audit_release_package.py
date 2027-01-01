@@ -2,11 +2,10 @@
 """Release-package audit: what can be packaged safely and what is withheld, and why (offline).
 
 Review question W1/W6 (reproducibility): the supplement provides the 100-pair
-benchmark data, labels and scripts, but the per-instance prediction files
-(authors' internal stored outputs; prediction-dependent numbers are reported
-in the appendix tables), the full treatment graph, per-edge extraction
-records, 600 gold spans, VIGIL-Dataset and P2 citator content are not
-released.  This script audits the package boundary in literal terms:
+benchmark data, labels, scripts and the released per-instance prediction files
+(outputs/, shipped in the anonymous archive), while the full treatment graph,
+per-edge extraction records, 600 gold spans, VIGIL-Dataset and P2 citator
+content are not released.  This script audits the package boundary in literal terms:
 
   * which release-package artifacts are packaged (committed),
   * which are packaged as anonymized aggregate statistics only
@@ -110,8 +109,8 @@ def inventory(exp: Path) -> list[dict]:
          "W1/W3/Q3", "packaged-committed", "public-court-records",
          "data/plre_test_100.confirmed.jsonl (100 pairs, 30 YES, 27 disputes)"),
         ("Per-instance predictions, 7 primary conditions x seeds + cross-model + open-weight + prospective",
-         "W1/W4", "absent", "not-in-archive",
-         "internal stored outputs/preds_*.jsonl, outputs/matched_gate/, outputs/crossmodel/, outputs/openweight/, outputs/prospective/ (not included in the supplementary archive; numbers in appendix tables)"),
+         "W1/W4", "packaged-archive", "released-archive",
+         "outputs/preds_*.jsonl, outputs/matched_gate/, outputs/crossmodel/, outputs/openweight/, outputs/prospective/ (shipped in the anonymous supplementary archive; re-derived by reproduce_vigil.py --mode full)"),
         ("49-authority treatment subgraph (nodes, edges, intervals, query states)",
          "W2", "packaged-committed", "public-court-records",
          "data/authority_graph_nodes.csv, authority_graph_edges.csv, authority_validity_intervals.csv, authority_query_states.csv"),
@@ -144,7 +143,7 @@ def inventory(exp: Path) -> list[dict]:
          "lost on a failed disk; blank shells in tool/plre_test_shells_372.zip are not the data"),
         ("Prospective 100-pair / 28-dispute frozen set (proposed labels, 30 new authorities)",
          "W5/Q5", "packaged-committed", "public-court-records",
-         "data/prospective/plre_prospective_candidates.jsonl + freeze manifest; predictions are internal stored outputs, not in the supplementary archive"),
+         "data/prospective/plre_prospective_candidates.jsonl + freeze manifest; its predictions are released under outputs/prospective/ in the supplementary archive"),
         ("Independent multi-annotator labels for the 100 pairs",
          "W3/Q3", "absent", "requires-human",
          "frozen 100-pair blind packet is committed (human_eval_packet_100/) with one single-rater return (human_eval_packet_100/returns/; 71/100, kappa 0.303); no second rater, so multi-annotator labels are absent"),
@@ -212,8 +211,8 @@ def render_md(res: dict) -> str:
     L.append("- Packaged: the 100-pair benchmark data and labels, the 49-authority subgraph, the prospective frozen set, "
              "the blind 100-pair packet, all scripts/tests and an exact SHA-256 manifest; plus two anonymized aggregate "
              "extractor summary tables in the committed data (per-relation P/R/F1 and P2 action counts — no citator content, no span text). "
-             "Per-instance prediction files are not packaged: they are the authors' internal stored outputs, and "
-             "prediction-dependent numbers are reported in the appendix tables.")
+             "Per-instance prediction files are shipped in the anonymous supplementary archive under outputs/ "
+             "(git-ignored in the repository), and reproduce_vigil.py --mode full re-derives the prediction-dependent numbers from them offline.")
     L.append("- Not redistributable: P2 citator raw content and crosswalk (licensing), the global graph and per-edge extraction "
              "records, the 600 gold spans with per-span labels/predictions, and VIGIL-Dataset (all withheld for publication), "
              "the 372-pair file (lost), and independent multi-annotator labels (one single-rater return on the frozen 100-pair packet; no second rater yet, so multi-annotator labels remain pending).")

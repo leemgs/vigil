@@ -3,27 +3,25 @@
 
 Two deterministic, offline modes (no network, no model call):
 
-  --mode full   Requires the authors' internal stored predictions under
-                outputs/ (not included in the supplementary archive, which
-                provides data, labels and scripts only; prediction-dependent
-                numbers are reported in the appendix tables). Verifies every
-                SHA-256 in MANIFEST_SHA256.csv, checks the committed authority-graph
-                exports and data card, recomputes the headline numbers directly
-                from the stored prediction files, and asserts that each matches
-                the value stated in the paper.
+  --mode full   Requires the released per-run predictions under outputs/
+                (shipped in the anonymous supplementary archive; git-ignored in
+                the repository). Verifies every SHA-256 in MANIFEST_SHA256.csv,
+                checks the committed authority-graph exports and data card,
+                recomputes the headline numbers directly from the released
+                prediction files, and asserts that each matches the value stated
+                in the paper.
                 If the four deterministic derived summaries
                 (outputs/baselines_primary_summary.{csv,md} and
                 outputs/support_gate_sensitivity_summary.{csv,md}) are absent,
                 the check fails and prints the exact two offline generator
                 commands to run first; --generate-derived runs those two
                 scripts automatically before checking.
-  --mode bare   Works on a bare clone without outputs/; this is the mode for
-                the extracted supplementary archive. Verifies the committed
-                manifest entries, runs bare-clone-safe data/graph/unit checks,
-                and lists explicitly which output-backed tables depend on the
-                authors' internal stored outputs/ that are not in the archive
-                (and that the lost 372-pair tables cannot be reproduced from
-                any archive).
+  --mode bare   Works on a clone without outputs/ (the git repository does not
+                track outputs/). Verifies the committed manifest entries, runs
+                bare-clone-safe data/graph/unit checks, and lists explicitly
+                which output-backed tables need the released predictions in
+                outputs/ (and that the lost 372-pair tables cannot be
+                reproduced from any archive).
 
 Usage (from experiments/plre_reexperiment/ or from the extracted supplement):
   python reproduce_vigil.py --mode full
@@ -1592,6 +1590,8 @@ def r3_checks(rep: Report, exp_dir: Path) -> None:
                (sum(1 for r in inv if r["status"] == "packaged-summary-only"),
                 sum(1 for r in inv if r["status"] == "absent"),
                 any(r["reason_or_category"] == "licensing" for r in inv)), (2, 6, True))
+        rep.eq(g, "per-instance predictions released in the archive (packaged-archive rows)",
+               sum(1 for r in inv if r["status"] == "packaged-archive"), 1)
 
 
 def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) -> None:
@@ -1722,9 +1722,43 @@ def extracted_status_checks(rep: Report, exp_dir: Path, pairs_list: list[dict]) 
                ("VIGIL-EXTRACTED-STATUS-OPENWEIGHT", "dfb4df8"))
 
 
+def closure_reach_checks(rep: Report, exp_dir: Path) -> None:
+    """Matched-prompt gate F1 under alternative closure readings, from released predictions."""
+    import analyze_closure_reach_sensitivity as acrs
+    g = "closure_reach"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    res = acrs.compute(data, exp_dir)
+    v = res["verification"]
+    rep.eq(g, "CSL reading equals the stored matched run (disagreements)",
+           v["csl_reading_equals_stored_matched_disagreements"], 0)
+    rep.eq(g, "pairs with no dropped passage / same-prompt two-run agreement",
+           (v["pairs_without_drop"], v["same_prompt_two_runs_agree"]), (80, 80))
+    rep.eq(g, "no-gate and CSL matched F1 (seed 0)",
+           (round(res["no_gate_s0"]["F1"], 4), round(res["matched_csl_s0"]["F1"], 4)), (0.8571, 0.8529))
+    lit = res["readings"]["literal"]
+    rep.eq(g, "literal Eq. (1): removed instances/pairs, resolved pairs, F1 and range",
+           (lit["removed_instances"], lit["removed_pairs"], lit["resolved_pairs"],
+            round(lit["metrics_resolved"]["F1"], 4),
+            [round(x, 4) for x in lit["F1_range_over_unresolved"]]),
+           (4, 4, 99, 0.8571, [0.8451, 0.8571]))
+    rep.eq(g, "literal Eq. (1): decision changes vs. no gate (none)",
+           lit["changed_vs_no_gate"], [])
+    brd = res["readings"]["broad"]
+    rep.eq(g, "broad reading: removed instances/pairs, resolved pairs, F1 and range",
+           (brd["removed_instances"], brd["removed_pairs"], brd["resolved_pairs"],
+            round(brd["metrics_resolved"]["F1"], 4),
+            [round(x, 4) for x in brd["F1_range_over_unresolved"]]),
+           (19, 19, 99, 0.8696, [0.8571, 0.8696]))
+    rep.eq(g, "broad reading: the one changed decision", brd["changed_vs_no_gate"], ["plre_00017"])
+    rep.eq(g, "unresolved input is plre_00020 in both readings",
+           ([u["pair_id"] for u in lit["unresolved"]], [u["pair_id"] for u in brd["unresolved"]]),
+           (["plre_00020"], ["plre_00020"]))
+
+
 def print_bare_scope(rep: Report) -> None:
-    rep.info("output-backed tables that depend on the authors' internal stored outputs/ "
-             "(not included in the supplementary archive; numbers in the appendix tables):")
+    rep.info("output-backed tables that need the released per-run predictions under outputs/ "
+             "(shipped in the anonymous supplementary archive; run --mode full there):")
     for name, files in OUTPUT_BACKED:
         print(f"        - {name}  [{files}]")
     rep.info("Table 4 (pre-loss 372-pair pipeline) is NOT in any archive: the file and "
@@ -1743,7 +1777,8 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     has_outputs = (outputs_dir / "preds_vigil_full_seed0.jsonl").exists()
     if mode == "full" and not has_outputs:
         print(f"ERROR: --mode full requires stored predictions under {outputs_dir}; "
-              "use --mode bare on a bare clone or the extracted supplementary archive.", file=sys.stderr)
+              "use --mode bare on a checkout without outputs/ (the anonymous supplementary "
+              "archive ships outputs/, so --mode full runs there).", file=sys.stderr)
         return 2
     if generate_derived and mode != "full":
         print("ERROR: --generate-derived requires --mode full (with the stored predictions present).",
@@ -1795,6 +1830,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         novelty_checks(rep, exp_dir)
         r3_checks(rep, exp_dir)
         extracted_status_checks(rep, exp_dir, ctx["pairs"])
+        closure_reach_checks(rep, exp_dir)
     else:
         print_bare_scope(rep)
     total = len(rep.checks)
