@@ -1,11 +1,15 @@
 # PLRE re-experiment toolkit (VIGIL — IJCAI 2027 target)
 
-> **Availability note (2026-12-31).** `outputs/` is git-ignored and empty in
-> this repository, and the anonymous supplementary archive contains no
-> `outputs/` directory and no per-run prediction files (`preds_*.jsonl`).
-> Prediction-dependent numbers are reported in the supplementary appendix
-> tables only; `python reproduce_vigil.py --mode bare` verifies the committed
-> manifest hashes and data/graph checks (88/88).
+> **Availability note (2027-01-01e).** `outputs/` is git-ignored and empty in
+> this repository. The anonymous supplementary archive built in pass c ships the
+> released per-run predictions under `outputs/` (231 files) and the 459-file
+> archive is the only carrier of them; the archive copy in `experiments/dist/`
+> on a bare clone is older and holds no `outputs/`. On a clone without
+> `outputs/`, `python reproduce_vigil.py --mode bare` verifies the committed
+> manifest hashes and data/graph checks (95/95) and lists the output-backed
+> tables; with `outputs/` present, `--mode full` re-derives every
+> prediction-dependent number (506 checks at pass d; 513 with the seven
+> committed-data checks added in pass e).
 
 The current venue target is IJCAI 2027 (see [venue status](../../paper/VENUE.md)).
 These P0/P1 experiments were originally designed for the earlier draft;

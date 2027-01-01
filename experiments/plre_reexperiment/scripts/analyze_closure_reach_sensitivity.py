@@ -28,7 +28,7 @@ new model call:
 Readings (closing relations of data/authority_graph_edges.csv):
   * csl        : supersedes, reverses, vacates, not followed (9 edges, 21 instances) -- reproduces the stored matched run exactly;
   * literal    : supersedes only (Eq. (1) relation set; 1 edge, 4 instances);
-  * broad      : supersedes, reverses, vacates (8 edges, 19 instances).
+  * broad      : supersedes, reverses, vacates (7 edges, 19 instances).
 
 All numbers are deterministic functions of the released 100-pair file, the
 49-authority closing-edge table and the released prediction files.  No model

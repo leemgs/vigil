@@ -84,8 +84,8 @@ see the withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 523 rows, of
-  which 514 are hashed files (283 committed in the git repository and 231
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 528 rows, of
+  which 519 are hashed files (288 committed in the git repository and 231
   released under `outputs/`) and 9 are withheld/lost items listed with an empty
   checksum and a reason (no checksum is invented for a missing file).
   Paths are relative to the repository root, so a submission file is
@@ -99,7 +99,9 @@ The archive root carries integrity files, identical to the ones committed at
   `outputs/`, `notebooks/` absent) `pytest -q tests` 302 passed, 3 skipped,
   0 failed and `reproduce_vigil.py --mode full` 506/506 checks; in the
   repository working tree with `outputs/` 303 passed, 2 skipped; without
-  `outputs/` 150 passed, 155 skipped and `reproduce_vigil.py --mode bare` 88/88.
+  `outputs/` 154 passed, 155 skipped and `reproduce_vigil.py --mode bare` 95/95
+  (pass e, 2027-01-01e: 88 + 7 new committed-data checks; with `outputs/`
+  present the script's check list is 513 long = 506 + 7).
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
   `python reproduce_vigil.py --mode full` (uses the released predictions under
   `outputs/`; `--generate-derived` runs the two derived-summary scripts first)
@@ -505,6 +507,14 @@ released at publication, not in this archive; see the withheld boundary above.
 `data/plre_test.example.jsonl` shows the format with three fictional pairs. It
 is not evaluation data. The original 372-pair held-out set is not part of this
 archive.
+
+`data/closure_readings_audit.json` (committed; no `outputs/` needed) holds the
+closure-reading ladder over the nine closing edges (edges 1/7/9, closed
+instances 4/19/21 of 243 with Wilson 95% CIs, pairs 4/19/20, contested
+5/21 = 23.8%) and the agreement diagnostics of the returned single non-author
+annotation (PABAK 0.42, Gwet AC1 0.50, exact McNemar p = 1.00), recomputed by
+`scripts/analyze_closure_readings_audit.py` and checked by `reproduce_vigil.py`
+in both modes.
 
 ## Blind annotation kit, 5-seed and open-weight readiness
 

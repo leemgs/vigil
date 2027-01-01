@@ -10,18 +10,18 @@ We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipel
 
 The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372.
 LLM systems share GPT-4o settings; we report P/R/F1 and stale-citation rate (citations to a closed authority).
-Protocol summary (supplementary material): conditions, prompts, and the single pre-registered support-gate test (four criteria, one look, frozen prospective set) were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, dispute-level sign-flip tests, pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided tests (TOST, $\pm5$/$\pm10$) are post hoc with unregistered margins, descriptive only.
+Protocol summary (supplementary material): conditions, prompts, and the single pre-registered support-gate test were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, dispute-level sign-flip tests, pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided tests (TOST, $\pm5$/$\pm10$) are post hoc with unregistered margins.
 
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
 
 One harness runs every condition on 100 pairs: one call to \texttt{gpt-4o-2024-08-06} (temperature 0.2, seeds 0--1) returns a label and citations.
 Conditions differ in passages and, for \sysname{} Full only, label display; B5 is an iteration-matched self-refinement baseline run for three iterations; gate only announces removal (\emph{announced prompt}), matched uses the no-gate prompt with closed passages dropped (\emph{matched prompt}), and the post-hoc regeneration filter re-runs once if a cited passage is closed.
-Labels are single-author confirmed with one non-author return, as detailed in \S\ref{sec:plre_recovery}; neither is multi-rater IAA or legal consensus.
+Labels are single-author confirmed (\S\ref{sec:plre_recovery}).
 Gate conditions remove CSL-closed passages (\S\ref{sec:problem}); the full Eq.~\eqref{eq:gate} gate also excludes 11 post-query passages (32/243), and weighting is prompt-level labels, not $w(\cdot)$ (supplementary material).
 \footnote{Evaluation-script assistance: parts of the evaluation code for this section were written or restored with an AI coding assistant at the authors' direction; see Use of AI.}
 
-Contrasts use the dispute (27 clusters) as the primary unit. Pooled over GPT-4o seed 0 and Gemini seeds 0--1 ($n=300$), the announced-prompt gate only $-$ no gate has cluster 95\% CI $+0.052$ $[+0.017,+0.093]$ (sign-flip $p=0.055$). On GPT-4o seeds 0--1 ($n=200$), label display (\sysname{} Full $-$ gate only) is $-0.108$ $[-0.168,-0.054]$ ($p=0.094$) and \sysname{} Full $-$ no gate is $-0.057$ $[-0.096,-0.022]$ ($p=0.375$); across all four API replications (GPT-4o and Gemini seeds 0--1) the label contrast is $-0.043$ $[-0.089,+0.001]$, which includes zero ($p=0.277$), and Gemini alone shows $+0.083$ $[+0.012,+0.156]$ for \sysname{} Full $-$ no gate. Matched removal (four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, $p=0.688$).
+Contrasts use the dispute (27 clusters) as the primary unit. Pooled over GPT-4o seed 0 and Gemini seeds 0--1 ($n=300$), the announced-prompt gate only $-$ no gate has cluster 95\% CI $+0.052$ $[+0.017,+0.093]$ (sign-flip $p=0.055$). On GPT-4o seeds 0--1 ($n=200$), label display (\sysname{} Full $-$ gate only) is $-0.108$ $[-0.168,-0.054]$ ($p=0.094$) and \sysname{} Full $-$ no gate is $-0.057$ $[-0.096,-0.022]$ ($p=0.375$); across all four API replications (GPT-4o and Gemini seeds 0--1) the label contrast is $-0.043$ $[-0.089,+0.001]$ ($p=0.277$), and Gemini alone shows $+0.083$ $[+0.012,+0.156]$ for \sysname{} Full $-$ no gate. Matched removal (four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0) is null ($\Delta$F1 $-0.015$ $[-0.044,+0.009]$, $p=0.688$).
 
 \begin{table*}[t]
 \centering
@@ -40,16 +40,32 @@ Date filter only & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.85 & $+0.064$ $[+0.003,
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels, not independent; one non-author return 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances; the full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions and the date filter removes only the 11 post-query passages. Recomputed from the released predictions (\S\ref{sec:audit_matrix}): literal Eq.~\eqref{eq:end} closes 4/243 in 4 gold-NO pairs (\texttt{plre\_00019/00020/00029/00060}, all \texttt{d\_andersen}), broad and Raw-Story-open readings 19/243 in 19 pairs; matched-prompt gate F1 0.857 (literal) / 0.870 (broad); \texttt{plre\_00020} unresolved (0.845 / 0.857 if YES). $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Further rows: supplementary appendix.}
+\caption{Primary controlled benchmark (100 pairs; GPT-4o seed 0; single-author labels, not independent; one non-author return 71/100, $\kappa=0.303$, no IAA; \S\ref{sec:plre_recovery}). Gate rows exclude the 21/243 CSL-closed instances; the full Eq.~\eqref{eq:gate} gate (32/243) gives identical decisions and the date filter removes only the 11 post-query passages. $\Delta$F1: seed-0 pair-bootstrap 95\% CI vs.\ \sysname{} Full (descriptive). Alternative closure readings (literal/broad/CSL) and their matched-prompt gate F1: Table~\ref{tab:readings}.}
 \label{tab:controlled}
 \end{table*}
 
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{@{}lccc c@{}}
+\toprule
+Reading (edges) & Closed inst.\ [95\% CI] & Pairs & Gate F1 & $\Delta$ \\
+\midrule
+Literal Eq.~\eqref{eq:end} (1) & 4/243 [0.6, 4.2] & 4 & 0.857 [0.845, 0.857] & 0.000 \\
+Broad appellate (7) & 19/243 [5.1, 11.9] & 19 & 0.870 [0.857, 0.870] & $+0.013$ \\
+CSL as shipped (9) & 21/243 [5.7, 12.9] & 20 & 0.853 & $-0.004$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Closure-reading ladder: closing edges (\texttt{authority\_graph\_edges.csv}), closed passage instances of 243 (Wilson 95\% CI, \%), closed pairs of 100; matched-prompt gate F1 (GPT-4o seed 0, released predictions; range over the one unrun input \texttt{plre\_00020}); $\Delta$ from no gate (0.857). Contested: 5/21 CSL-closed instances (23.8\% [10.6, 45.1]\%). Announced-prompt runs exist only for the CSL closure.}
+\label{tab:readings}
+\end{table}
+
 \paragraph{Removal versus prompt wording.}
-Matched removal detects no large F1 gain (pooled). At seed 0, no gate vs.\ \sysname{} Full (0.857 vs.\ 0.806) has pair-bootstrap $\Delta$F1 $+0.052$ $[-0.012,+0.127]$ (Table~\ref{tab:controlled}); pooled over GPT-4o seeds 0--1, the dispute-cluster CI excludes zero for Full vs.\ no gate ($-0.057$) but the sign-flip test does not ($p=0.375$): no confirmatory evidence.
+Matched removal detects no large F1 gain (pooled). At seed 0, no gate vs.\ \sysname{} Full (0.857 vs.\ 0.806) has pair-bootstrap $\Delta$F1 $+0.052$ $[-0.012,+0.127]$; pooled over GPT-4o seeds 0--1, the dispute-cluster CI excludes zero for Full vs.\ no gate ($-0.057$) but the sign-flip test does not ($p=0.375$): no confirmatory evidence.
 Gate only (0.896) announces removal; matched-prompt F1 is 0.853, and prompt-only (gate only vs.\ matched, GPT-4o s0) is $b/c=3/2$ (exact McNemar $p=1.00$; 1 fixed / 4 broken vs.\ gold, $p=0.375$): prompt framing plus decoding noise.
 Pooled $b/c$: matched removal 3/6 ($p=0.51$); gate only vs.\ no gate (announced prompt; $n=300$) 3/16 ($p=0.004$; supplementary material).
 In a pre-registered $2\times2$ factorial on two open-weight 7B models no contrast is supported (Holm $p\ge0.1875$; MDE 12--19, not equivalence).
-Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions (\S\ref{sec:plre_recovery}).
 No training-free external baseline exceeds F1 0.533 (date-window BM25); a leave-one-dispute-out (LODO) logistic stack reaches 0.529/0.657 without/with CSL-validity features ($p=0.16$ vs.\ \sysname{} Full; supplementary material).
 
 \paragraph{Prompt-label interference.}

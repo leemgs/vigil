@@ -31,7 +31,7 @@ The monotone schedule $w(\cdot)$ gives open authorities 1.0, cautionary 0.75, ma
 \paragraph{Why not a date filter?}
 Eq.~\eqref{eq:gate} is a metadata filter once intervals are known; the endpoint comes from a later document (Observation~\ref{obs:notadate}; Propositions~\ref{prop:local}--\ref{prop:gate}).
 Extraction reliability is summary-only: negative-treatment micro-F1 0.80 on 600 hand-labeled gold spans (spans withheld) and 0.81 against a citator on 400 edges (Protocol~P2; supplementary material).
-Both come from withheld intermediate artifacts (spans, per-span predictions, annotator records, citator content, crosswalk), hence are not independently auditable; 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
+Both are non-auditable summary metrics from withheld intermediate artifacts (\S\ref{sec:audit_matrix}); 20.4\% relation misses / 4.5\% action-changing errors do not estimate closure FNR/FPR.
 The only extracted-status end-to-end evaluation (Qwen2.5-7B-Instruct 4-bit; \S\ref{sec:e2e}) is one diagnostic operating point, not a test of a P2-quality extractor.
 
 \ifijcaisub\else

@@ -11,6 +11,7 @@ Time-sensitive QA conditions on question time~\citep{chen2021timeqa}; time-aware
 SAT-Graph RAG models normative versions, LawInForce-eCFR compares date-filtered BM25 with authority-first retrieval, LegalSearch-R1 trains temporal consistency into legal agentic search, and CAR assumes a known deterministic authority closure~\citep{deMartim2025satgraph,yao2026lawinforce,fan2026legalsearchr1,bacellar2026car}.
 \sysname{} instead extracts the relation from later opinions under measured error, validates it against gold spans and a citator, and tests removal with a prompt-matched control.
 CaseFacts~\citep{putta2026casefacts} verifies lay claims against Supreme Court precedents; \plre{} conditions entailment on a query-date graph and isolates removal from wording.
+We are not aware of a prior audit of a query-date validity gate against a curated closure layer with a prompt-matched control and a pre-registered replication; it is negative, and its label bound is part of the result.
 
 \paragraph{Measurement validity and selective prediction.}
 Construct-validity failures pervade LLM benchmarks~\citep{bean2025construct} and test-set label errors alone destabilize rankings~\citep{northcutt2021labelerrors}; our $\kappa$ profile and label-flip CI fragility instantiate both, hence a headline bound, not a footnote. Where validity cannot be certified, selective classification trades coverage for risk~\citep{geifman2017selective}---the rule our prospective support gate failed.

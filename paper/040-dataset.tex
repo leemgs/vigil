@@ -1,8 +1,6 @@
 \section{Dataset}
 \label{sec:dataset}
 
-VIGIL-Dataset is a curated benchmark of U.S.\ AI-related litigation.
-
 \subsection{Construction and Availability}
 \label{sec:construction}
 \label{sec:annotation}
@@ -19,22 +17,22 @@ Its 9 closing edges form the curated status layer (CSL) of \S\ref{sec:problem} r
 
 Authors confirmed 100/100 labels (one author, 0 changed, 29 notes; not independent).
 One non-author returned the 100-pair packet (71/100, $\kappa=0.303$): 23/24 (95.8\%, $\kappa=0.913$) on High-confidence vs.\ 48/76 (63.2\%, $\kappa=0.050$) on Medium-confidence rows (28/29 disagreements; rater expertise unverified, notes empty, no second return or IAA); a disagreement-selected audit flags 29/29 rationales off-item, which does not establish label correctness (supplementary material).
-Separately, the committed 50-pair blinded kit file was filled by an LLM (Claude; 49/50, $\kappa=0.953$) as a model label-consistency check, not human annotation (Use of AI); the non-author return is not multi-rater legal consensus or expert adjudication.
+Separately, the committed 50-pair blinded kit file was filled by an LLM (Claude; 49/50, $\kappa=0.953$) as a model label-consistency check, not human annotation (Use of AI).
 
-Label-flip sensitivity (supplementary material) quantifies the tolerated label error: the matched-removal null survives 99/100 single-label flips and flipping all 29 noted pairs ($\Delta$F1 $+0.005$ $[-0.014,+0.026]$, still including zero), whereas the three cluster-CI exclusions reported in \S\ref{sec:controlled} are fragile---single-label flips change the CI status in 6/100 (announced prompt), 0/100 (label display) and 5/100 (\sysname{} Full vs.\ no gate) cases, 1--2 targeted pair flips remove each exclusion, and the all-29 relabeling removes all three.
+Label-flip sensitivity (supplementary material) quantifies the tolerated label error: the matched-removal null survives 99/100 single-label flips and flipping all 29 noted pairs ($\Delta$F1 $+0.005$ $[-0.014,+0.026]$, still including zero), whereas the three cluster-CI exclusions of \S\ref{sec:controlled} are fragile (single-label flip CI changes 6/100, 0/100 and 5/100; 1--2 targeted flips remove each; the all-29 relabeling removes all three).
 We therefore treat only the null as label-robust and the exclusions as descriptive, not confirmatory.
 The frozen prospective set for the pre-registered single-look test (100 pairs, 28 disputes, 30 new authorities; proposed labels) is disjoint; the 600 gold spans are withheld, and the 372-pair file was lost on a failed disk.
 
 \subsection{Verification Audit}
 \label{sec:audit_matrix}
 
-The anonymous archive releases the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts and the per-run prediction files with their summaries under \texttt{outputs/} (all stored runs); \texttt{reproduce\_vigil.py --mode full} re-derives every prediction-dependent number offline, \texttt{--mode bare} checks the committed files alone.
+The anonymous archive releases the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts and the per-run predictions under \texttt{outputs/}; \texttt{reproduce\_vigil.py --mode full} re-derives every prediction-dependent number offline, \texttt{--mode bare} checks the committed files alone.
 
 Under strict Eq.~\eqref{eq:end} only 4/243 passage instances in 4 gold-NO pairs would be closed---\texttt{plre\_00019}, \texttt{plre\_00020}, \texttt{plre\_00029} and \texttt{plre\_00060}, all in dispute \texttt{d\_andersen}, through the single \textsc{Supersedes} edge from \texttt{t\_andersen\_2024} closing rank-1 \texttt{t\_andersen\_2023} (2024-08-12).
-From the released predictions the matched-prompt gate returns F1 0.857 under this literal closure and 0.870 under the broad reading (0.845 / 0.857 if the one unrun input, \texttt{plre\_00020}, answers YES): equal to, or at most $+0.013$ over, no gate (0.857).
+From the released predictions the matched-prompt gate returns F1 0.857 under this literal closure and 0.870 under the broad reading---equal to, or at most $+0.013$ over, no gate (0.857); Table~\ref{tab:readings} lists the three readings with the range over the one unrun input, \texttt{plre\_00020}.
 Relative to no gate the matched gate flips 0 (literal), 1 (broad) and 2 (CSL) of the 100 pair decisions: one false positive removed, and one true positive lost only under the CSL reading.
 
-Gold spans (0.80) are withheld with per-span predictions and labels, so extraction figures are not independently verifiable; the P2 citator (0.81) releases counts and Wilson intervals (129/156, 129/162, 7/156) but no content or crosswalk (licence); the global graph, VIGIL-Dataset and the lost 372-pair file are unavailable (full audit matrix in the supplementary appendix).
+Gold spans (0.80) are withheld with their predictions and labels, so extraction figures are not independently verifiable; the P2 citator (0.81) releases counts and Wilson intervals (129/156, 129/162, 7/156) but no content or crosswalk; the global graph, VIGIL-Dataset and the lost 372-pair file are unavailable (supplementary appendix).
 A public OSV/GitHub Advisory mini-benchmark (60 pairs) checks implementation only: date filter clears 0/20 withdrawn, gate 20/20.
 
 \ifijcaisub\else

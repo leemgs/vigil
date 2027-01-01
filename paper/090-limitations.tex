@@ -4,18 +4,22 @@
 \paragraph{Negative result and power.}
 The primary result is negative: matched removal detects no large gate gain, the gate-only gain is not reproduced under the matched prompt, and \sysname{} Full falls below no gate on GPT-4o seeds 0--1 by the dispute-cluster interval only (\S\ref{sec:controlled}).
 Powered only for large effects (MDE 9--18 points) and without a pre-specified equivalence margin, post hoc TOST is descriptive: ``no large gain detected'', not equivalence.
+Halving this MDE would take roughly four times as many disputes (about 108) and pairs (about 400).
 
 \paragraph{Validity reference.}
-Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth: Eq.~\eqref{eq:end} read literally closes 4/21 closed instances (4/243 passages in 4 pairs), broad appellate readings 19/21, and at least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures; \S\ref{sec:problem}).
-Released predictions give matched-prompt gate F1 under both reclassifications (0.857 literal, 0.870 broad; Table~\ref{tab:controlled}), but the CSL is not an F1 upper bound and legal-expert review of the closing labels remains future work.
+Gate conditions use the curated status layer (CSL), not a formal-supersession ground truth (Table~\ref{tab:readings}): literal Eq.~\eqref{eq:end} closes 4/21 closed instances (4/243 passages in 4 pairs), broad appellate readings 19/21, and at least 5/21 (23.8\%) remain contested (3 cautionary \texttt{d\_gonzalez\_2023} closures, 2 Raw Story same-district closures; \S\ref{sec:problem}).
+The CSL is not an F1 upper bound; legal-expert review of the closing labels remains future work.
 
 \paragraph{Labels.}
 All primary labels were proposed and confirmed by one author (100/100, 0 changed, 29 notes), not multi-rater legal consensus.
 One non-author rater returned the 100-pair packet at 71/100 ($\kappa=0.303$; 23/24, $\kappa=0.913$ on High- vs.\ 48/76, $\kappa=0.050$ on Medium-confidence rows), with no IAA and unverified legal expertise; multi-expert adjudication remains necessary.
+The low $\kappa$ is not a directional artefact: disagreements split 14 vs.\ 15 (exact McNemar $p=1.00$), and chance-corrected agreement stays at best moderate after prevalence adjustment (PABAK 0.42; Gwet AC1 0.50; Medium 0.26 / 0.40).
 The 50-pair blinded kit file is an LLM (Claude) consistency check (49/50, $\kappa=0.953$), not human annotation.
 Relabeling the 29 noted pairs keeps the matched-removal null but voids the three cluster-CI exclusions.
 
 \paragraph{Scope and recoverability.}
-Extraction figures (0.80, 0.81) are non-auditable summary metrics; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (251 predicted negative edges vs.\ 12 gold; status accuracy 0.346; 74/79 false closures from one blanket Gonzalez v.\ Google vacatur; \S\ref{sec:e2e}), a diagnostic of extraction brittleness rather than a validated system, and the post hoc support gate failed all four criteria of its pre-registered prospective test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels, single seed and model).
+Extraction figures (0.80, 0.81) are non-auditable summary metrics; the only extracted-status end-to-end run (Qwen2.5-7B 4-bit) is a degenerate operating point (\S\ref{sec:e2e}; 251 predicted negative edges vs.\ 12 gold; status accuracy 0.346), a diagnostic of extraction brittleness rather than a validated system, and the post hoc support gate failed all four criteria of its pre-registered test ($\Delta$F1 $-0.0943$ $[-0.2136,-0.0124]$; 25.6\% gold-YES abstention; proposed labels).
 The 372-pair file was lost on a failed disk and is non-evidence; gold spans, per-span predictions, annotator records and citator content are withheld.
-The U.S.-federal, large-defendant-skewed corpus does not transfer without re-validation; pre-training exposure cannot be ruled out. Full analyses: supplementary material.
+The U.S.-federal, large-defendant-skewed corpus does not transfer without re-validation; pre-training exposure cannot be ruled out.
+What would change the conclusion is new data: independent multi-expert labels, a larger benchmark, expert re-adjudication of the contested closures, or an extractor keeping false closures at or below 0.050, where even the announced prompt crosses no gate.
+Full analyses: supplementary material.

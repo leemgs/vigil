@@ -1,0 +1,248 @@
+{
+ "analysis": "closure_readings_audit",
+ "note": "Committed-data audit only (100-pair file, 49-authority closing-edge table, returned single non-author annotation); offline, no model call, no new annotation, no stored prediction file read.",
+ "passage_instances_total": 243,
+ "pairs_total": 100,
+ "closure_readings": {
+  "literal": {
+   "relations": [
+    "supersedes"
+   ],
+   "closing_edges": 1,
+   "closed_instances": 4,
+   "instances_total": 243,
+   "instance_share": 0.0165,
+   "instance_wilson95": [
+    0.0064,
+    0.0416
+   ],
+   "closed_pairs": 4,
+   "pairs_total": 100,
+   "pair_share": 0.04,
+   "pair_wilson95": [
+    0.0157,
+    0.0984
+   ],
+   "disputes": 1,
+   "pair_ids": [
+    "plre_00019",
+    "plre_00020",
+    "plre_00029",
+    "plre_00060"
+   ]
+  },
+  "broad": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates"
+   ],
+   "closing_edges": 7,
+   "closed_instances": 19,
+   "instances_total": 243,
+   "instance_share": 0.0782,
+   "instance_wilson95": [
+    0.0506,
+    0.1189
+   ],
+   "closed_pairs": 19,
+   "pairs_total": 100,
+   "pair_share": 0.19,
+   "pair_wilson95": [
+    0.1251,
+    0.2778
+   ],
+   "disputes": 4,
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ]
+  },
+  "csl": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates",
+    "not followed"
+   ],
+   "closing_edges": 9,
+   "closed_instances": 21,
+   "instances_total": 243,
+   "instance_share": 0.0864,
+   "instance_wilson95": [
+    0.0572,
+    0.1285
+   ],
+   "closed_pairs": 20,
+   "pairs_total": 100,
+   "pair_share": 0.2,
+   "pair_wilson95": [
+    0.1334,
+    0.2888
+   ],
+   "disputes": 5,
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00023",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ]
+  },
+  "contested": {
+   "relations": [
+    "vacates",
+    "not followed"
+   ],
+   "closing_edges": 4,
+   "closed_instances": 5,
+   "csl_closed_instances": 21,
+   "share_of_csl_closed": 0.2381,
+   "wilson95": [
+    0.1063,
+    0.4509
+   ],
+   "pairs": [
+    "plre_00020",
+    "plre_00023",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ],
+   "disputes": [
+    "d_andersen",
+    "d_gonzalez",
+    "d_rawstory"
+   ]
+  },
+  "literal_bound": {
+   "assumption_seed0_no_gate_confusion": {
+    "tp": 30,
+    "fp": 10,
+    "fn": 0
+   },
+   "base_f1": 0.8571,
+   "flippable_pairs": 4,
+   "best_f1": 0.9091,
+   "worst_f1": 0.8108,
+   "best_delta": 0.0519
+  }
+ },
+ "agreement": {
+  "all": {
+   "n": 100,
+   "confusion": {
+    "TP": 15,
+    "FP": 14,
+    "FN": 15,
+    "TN": 56
+   },
+   "observed_agreement": 0.71,
+   "accuracy": 0.71,
+   "accuracy_wilson95": [
+    0.6146,
+    0.7899
+   ],
+   "cohen_kappa": 0.3029,
+   "pabak": 0.42,
+   "gwet_ac1": 0.5035,
+   "prevalence_index": 0.41,
+   "bias_index": 0.01,
+   "discordant": {
+    "gold_no_annot_yes": 14,
+    "gold_yes_annot_no": 15
+   },
+   "mcnemar_exact_p": 1.0,
+   "prevalence_yes_gold": 0.3,
+   "prevalence_yes_annot": 0.29
+  },
+  "strata": {
+   "High": {
+    "n": 24,
+    "confusion": {
+     "TP": 9,
+     "FP": 0,
+     "FN": 1,
+     "TN": 14
+    },
+    "observed_agreement": 0.9583,
+    "accuracy": 0.9583,
+    "accuracy_wilson95": [
+     0.7976,
+     0.9926
+    ],
+    "cohen_kappa": 0.913,
+    "pabak": 0.9167,
+    "gwet_ac1": 0.9201,
+    "prevalence_index": 0.2083,
+    "bias_index": 0.0417,
+    "discordant": {
+     "gold_no_annot_yes": 0,
+     "gold_yes_annot_no": 1
+    },
+    "mcnemar_exact_p": 1.0,
+    "prevalence_yes_gold": 0.4167,
+    "prevalence_yes_annot": 0.375
+   },
+   "Medium": {
+    "n": 76,
+    "confusion": {
+     "TP": 6,
+     "FP": 14,
+     "FN": 14,
+     "TN": 42
+    },
+    "observed_agreement": 0.6316,
+    "accuracy": 0.6316,
+    "accuracy_wilson95": [
+     0.5193,
+     0.7312
+    ],
+    "cohen_kappa": 0.05,
+    "pabak": 0.2632,
+    "gwet_ac1": 0.3982,
+    "prevalence_index": 0.4737,
+    "bias_index": 0.0,
+    "discordant": {
+     "gold_no_annot_yes": 14,
+     "gold_yes_annot_no": 14
+    },
+    "mcnemar_exact_p": 1.0,
+    "prevalence_yes_gold": 0.2632,
+    "prevalence_yes_annot": 0.2632
+   }
+  }
+ }
+}

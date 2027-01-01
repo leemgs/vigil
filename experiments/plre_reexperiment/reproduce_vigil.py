@@ -1756,6 +1756,52 @@ def closure_reach_checks(rep: Report, exp_dir: Path) -> None:
            (["plre_00020"], ["plre_00020"]))
 
 
+def closure_readings_audit_checks(rep: Report, exp_dir: Path) -> None:
+    """Committed-data closure-reading ladder and label-agreement diagnostics.
+
+    Deterministic and bare-clone safe: reads only committed files (100-pair
+    file, closing-edge table, returned single non-author annotation).  No
+    stored prediction file is needed or read.
+    """
+    import analyze_closure_readings_audit as acra
+    import score_human_100 as sh100
+    g = "closure_readings_audit"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader(
+        (exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    mapping, _ = sh100.load_key(exp_dir / "data" / "plre_test_100.confirmed.jsonl", None)
+    annotations = sh100._read_csv_rows(
+        exp_dir / "human_eval_packet_100" / "returns" / "human_100_annotator_responses.csv")
+    res = acra.compute(data, edges, annotations, mapping)
+    cr = res["closure_readings"]
+    rep.eq(g, "closure ladder (edges, closed instances, pairs): literal/broad/CSL",
+           ((cr["literal"]["closing_edges"], cr["literal"]["closed_instances"], cr["literal"]["closed_pairs"]),
+            (cr["broad"]["closing_edges"], cr["broad"]["closed_instances"], cr["broad"]["closed_pairs"]),
+            (cr["csl"]["closing_edges"], cr["csl"]["closed_instances"], cr["csl"]["closed_pairs"])),
+           ((1, 4, 4), (7, 19, 19), (9, 21, 20)))
+    rep.eq(g, "contested CSL-closed instances (of 21), share and Wilson 95% CI",
+           (cr["contested"]["closed_instances"], cr["contested"]["share_of_csl_closed"],
+            [round(x, 3) for x in cr["contested"]["wilson95"]]),
+           (5, 0.2381, [0.106, 0.451]))
+    lb = cr["literal_bound"]
+    rep.eq(g, "literal-reading bound on seed-0 no-gate confusion (F1 worst/base/best)",
+           (lb["worst_f1"], lb["base_f1"], lb["best_f1"]), (0.8108, 0.8571, 0.9091))
+    a = res["agreement"]["all"]
+    rep.eq(g, "returned annotation agreement: kappa/PABAK/AC1/prevalence/bias",
+           (a["cohen_kappa"], a["pabak"], a["gwet_ac1"], a["prevalence_index"], a["bias_index"]),
+           (0.3029, 0.42, 0.5035, 0.41, 0.01))
+    rep.eq(g, "returned annotation discordant cells and exact McNemar p",
+           (a["discordant"]["gold_no_annot_yes"], a["discordant"]["gold_yes_annot_no"],
+            a["mcnemar_exact_p"]), (14, 15, 1.0))
+    rep.eq(g, "Medium-stratum PABAK / Gwet AC1",
+           (res["agreement"]["strata"]["Medium"]["pabak"],
+            res["agreement"]["strata"]["Medium"]["gwet_ac1"]), (0.2632, 0.3982))
+    rec_path = exp_dir / "data" / "closure_readings_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed closure_readings_audit.json equals re-derived", recorded == res)
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that need the released per-run predictions under outputs/ "
              "(shipped in the anonymous supplementary archive; run --mode full there):")
@@ -1815,6 +1861,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
               str(lemma["node_state_comparisons"]))
     recorded = json.loads((exp_dir/"data"/"closure_semantics_audit.json").read_text())
     rep.check("closure", "committed audit equals re-derived", recorded == {"reference_relative":audit,"candidate_dag":lemma})
+    closure_readings_audit_checks(rep, exp_dir)
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])
         support_gate_checks(rep, exp_dir, ctx["pairs"])
