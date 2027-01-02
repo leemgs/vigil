@@ -1,0 +1,540 @@
+{
+ "analysis": "external_citation_graph_audit",
+ "note": "R8 external-data audit on real CourtListener (Free Law Project) U.S. Supreme Court bulk data retrieved 2027-01-02 (citation-map and parentheticals snapshots of 2026-12-31; scotus_caption_data.csv of 2025-07-28). Deterministic and offline from the committed exports; no model call, no new annotation, no fabricated case.",
+ "provenance": {
+  "dataset": "CourtListener / Free Law Project bulk legal data (public domain, CC Public Domain Mark 1.0)",
+  "retrieved_utc_date": "2027-01-02",
+  "sources": [
+   {
+    "name": "citation-map-2026-12-31.csv.bz2",
+    "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/citation-map-2026-12-31.csv.bz2",
+    "snapshot_last_modified": "2026-12-31T22:17:30.000Z",
+    "bytes": 551187233,
+    "sha256": "f5ad5ecdd21ac24f4d466751f89e62b5f1ff701be3efdd6e17bdf2f3e7eea2ff",
+    "table": "search_opinionscited (id, depth, cited_opinion_id, citing_opinion_id)",
+    "rows_total": 80608608
+   },
+   {
+    "name": "parentheticals-2026-12-31.csv.bz2",
+    "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/parentheticals-2026-12-31.csv.bz2",
+    "snapshot_last_modified": "2026-12-31T22:22:59.000Z",
+    "bytes": 314817125,
+    "sha256": "42c41389c7ae9fba99339ac1e778bb3df9740be154345a19f7d7d3c1ce1935e5",
+    "table": "search_parenthetical (id, text, score, described_opinion_id, describing_opinion_id, group_id)",
+    "rows_total": 6961194
+   },
+   {
+    "name": "scotus_caption_data.csv",
+    "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/randoms/scotus_caption_data.csv",
+    "snapshot_last_modified": "2025-07-28T18:29:36.000Z",
+    "bytes": 243879573,
+    "sha256": "3da7f0e192b1b76b38fa0d77f62f8d0413fc7c0126fe9c6401cc925736a61330",
+    "fields": "opinion_id, cluster_id, docket_id, docket_number, case_name, citations, date_filed, date_filed_is_approximate, opinion_type",
+    "rows_total": 521306,
+    "rows_parsed": 521305,
+    "rows_unparsed": 1,
+    "unique_clusters": 499017
+   },
+   {
+    "name": "scotus_network.csv (inspected only; not used in the audit)",
+    "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/randoms/scotus_network.csv",
+    "snapshot_last_modified": "2024-04-04T16:26:44.000Z",
+    "bytes": 6955630,
+    "sha256": "c20e06cce8e65ae971f6f0660af5feb5428130cd7dcb76fe91d2aef708c03ac0",
+    "rows_total": 262042,
+    "overlap_with_current_edges": 139521,
+    "note": "cross-snapshot auxiliary file; only 53.24% of its pairs coincide with the caption-restricted 2026-12-31 edges, so it is reported for provenance only and is not used in any number of the audit"
+   }
+  ],
+  "extraction": {
+   "step1_edges": "citation-map-2026-12-31 rows with both cited_opinion_id and citing_opinion_id present in the scotus_caption_data.csv opinion-id set (521,305 ids): 498,532 opinion-level edges",
+   "step2_clusters": "opinion ids mapped to cluster_id via scotus_caption_data.csv; self-cluster edges dropped (7,036); duplicate cluster pairs collapsed (181,786): 309,710 cluster-level edges over 45,952 clusters",
+   "step3_closure": "parentheticals-2026-12-31 rows with both described_opinion_id and describing_opinion_id in the caption opinion-id set: 37,443 rows; fixed negative-treatment cue lexicon + citation-after-cue resolution to a unique SCOTUS cluster; orientation and exclusion rules in scripts/analyze_external_citation_graph.py (CUE_RULES); date check source_date > target_date; 72 unique cluster-level closing edges over 134 clusters with 201 evidence rows",
+   "dates": "date_filed from scotus_caption_data.csv; graph nodes span 1762-04-01 to 2024-03-19; no missing dates among the 45,952 graph clusters"
+  },
+  "license": "CourtListener bulk data files are free of known copyright restrictions (Public Domain Mark 1.0; https://wiki.free.law/c/courtlistener/help/api/bulk-data/bulk-legal-data)."
+ },
+ "graph": {
+  "n_nodes": 45952,
+  "n_edges": 309710,
+  "date_min": "1762-04-01",
+  "date_max": "2024-03-19",
+  "n_cited_nodes": 32157,
+  "indegree_distribution": {
+   "indegree_1": 8937,
+   "indegree_ge2": 23220,
+   "indegree_1_share": 0.2779,
+   "indegree_ge2_share": 0.7221,
+   "indegree": {
+    "n": 32157,
+    "min": 1,
+    "median": 4,
+    "mean": 9.631,
+    "p90": 23,
+    "max": 1190,
+    "sum": 309710
+   },
+   "outdegree": {
+    "n": 37324,
+    "min": 1,
+    "median": 3.0,
+    "mean": 8.298,
+    "p90": 22,
+    "max": 200,
+    "sum": 309710
+   }
+  },
+  "gini_indegree": 0.6257,
+  "top10pct_cited_share": 0.4687,
+  "top10_hubs": [
+   {
+    "cluster_id": "109532",
+    "case_name": "Gregg v. Georgia",
+    "date_filed": "1976-07-22",
+    "indegree": 1190
+   },
+   {
+    "cluster_id": "96405",
+    "case_name": "United States v. Detroit Timber & Lumber Co.",
+    "date_filed": "1906-02-19",
+    "indegree": 748
+   },
+   {
+    "cluster_id": "112790",
+    "case_name": "Martin v. District of Columbia Court of Appeals",
+    "date_filed": "1992-11-02",
+    "indegree": 659
+   },
+   {
+    "cluster_id": "85272",
+    "case_name": "M'culloch v. State of Maryland",
+    "date_filed": "1819-03-18",
+    "indegree": 419
+   },
+   {
+    "cluster_id": "137739",
+    "case_name": "United States v. Booker",
+    "date_filed": "2004-10-01",
+    "indegree": 341
+   },
+   {
+    "cluster_id": "107252",
+    "case_name": "Miranda v. Arizona",
+    "date_filed": "1966-06-13",
+    "indegree": 307
+   },
+   {
+    "cluster_id": "111075",
+    "case_name": "82-6907 82-6956 83-5040 83-5100 83-5349 Theodis Brown v. Herald Co., Inc., Etc",
+    "date_filed": "1983-10-31",
+    "indegree": 288
+   },
+   {
+    "cluster_id": "84759",
+    "case_name": "Marbury v. Madison",
+    "date_filed": "1803-02-24",
+    "indegree": 281
+   },
+   {
+    "cluster_id": "8954562",
+    "case_name": "Gideon v. Wainwright",
+    "date_filed": "1963-03-18",
+    "indegree": 277
+   },
+   {
+    "cluster_id": "85412",
+    "case_name": "Gibbons v. Ogden",
+    "date_filed": "1824-03-18",
+    "indegree": 274
+   }
+  ],
+  "top10_hub_share": 0.0154,
+  "temporal": {
+   "edges_with_dates": 309710,
+   "forward": 306521,
+   "same_day": 2353,
+   "backward": 836,
+   "forward_share": 0.9897,
+   "lag_days": {
+    "n_positive": 306521,
+    "min": 1,
+    "median": 5234,
+    "p90": 22260,
+    "max": 86816,
+    "mean": 9001.361,
+    "within_30_days": 2486,
+    "within_365_days": 22792,
+    "over_3650_days": 184046,
+    "share_over_3650_days": 0.6004
+   }
+  },
+  "depth_longest_chain": {
+   "max_depth": 257,
+   "median": 48.0,
+   "share_ge2": 0.7044,
+   "share_ge5": 0.6694,
+   "share_ge10": 0.6406,
+   "deepest_cluster_id": "4770835",
+   "deepest_case": "Calvary Chapel Dayton Valley v. Sisolak",
+   "deepest_date": "2020-07-24"
+  },
+  "citations": {
+   "share_with_us_citation": 0.9536,
+   "family_count_distribution": {
+    "0": 571,
+    "1": 14489,
+    "2": 1011,
+    "3": 5741,
+    "4": 24140
+   },
+   "share_parallel_ge2_families": 0.6723
+  },
+  "parenthetical_coverage": {
+   "opinion_edges": 498532,
+   "parenthetical_rows": 37443,
+   "unique_opinion_pairs": 33102,
+   "opinion_edge_coverage_share": 0.0664,
+   "unique_cluster_pairs": 19690,
+   "cluster_edge_coverage_share": 0.0636,
+   "rows_mentioning_overrul": 263,
+   "share_rows_mentioning_overrul": 0.007,
+   "evidence_rows_committed": 198,
+   "unique_parenthetical_ids": 180
+  }
+ },
+ "closure_audit": {
+  "mining_stats": {
+   "parenthetical_rows_scotus": 37443,
+   "cue_hits": 279,
+   "no_uscitation_after_cue": 81,
+   "excluded_nonjudicial": 9,
+   "excluded_negated": 4,
+   "citation_unresolved_or_ambiguous": 11,
+   "edge_hits_kept": 201,
+   "unique_cluster_edges": 72
+  },
+  "n_edges": 72,
+  "n_nodes": 134,
+  "n_targets": 71,
+  "n_sources": 64,
+  "n_nodes_both_source_and_target": 1,
+  "cue_class_counts": {
+   "direct_declining_to_follow": 1,
+   "direct_overruling": 67,
+   "reported_other_grounds": 3,
+   "reported_overruled_by": 1
+  },
+  "source_date_min": "1930-01-06",
+  "source_date_max": "2010-01-21",
+  "target_date_min": "1878-01-21",
+  "target_date_max": "1990-06-27",
+  "lag_days": {
+   "min": 744,
+   "median": 7659.0,
+   "max": 39145,
+   "median_years": 21.0
+  },
+  "backed_by_direct_citation_edge": 71,
+  "not_backed_by_direct_citation_edge": 1,
+  "landmark_checks": [
+   {
+    "source_key": "Brown v. Board of Education",
+    "target_key": "Plessy v. Ferguson",
+    "present": true
+   },
+   {
+    "source_key": "West Coast Hotel Co. v. Parrish",
+    "target_key": "Adkins v. Children's Hospital",
+    "present": true
+   },
+   {
+    "source_key": "Mapp v. Ohio",
+    "target_key": "Wolf v. Colorado",
+    "present": true
+   },
+   {
+    "source_key": "Gideon v. Wainwright",
+    "target_key": "Betts v. Brady",
+    "present": true
+   },
+   {
+    "source_key": "Miranda v. Arizona",
+    "target_key": "Crooker v. California",
+    "present": true
+   },
+   {
+    "source_key": "Katz v. United States",
+    "target_key": "Olmstead v. United States",
+    "present": true
+   },
+   {
+    "source_key": "Lawrence v. Texas",
+    "target_key": "Bowers v. Hardwick",
+    "present": true
+   },
+   {
+    "source_key": "Citizens United v. Federal Election",
+    "target_key": "Austin v. Michigan State Chamber",
+    "present": true
+   },
+   {
+    "source_key": "Seminole Tribe of Florida v. Florida",
+    "target_key": "Pennsylvania v. Union Gas Co.",
+    "present": true
+   },
+   {
+    "source_key": "Garcia v. San Antonio Metropolitan",
+    "target_key": "National League of Cities v. Usery",
+    "present": true
+   }
+  ],
+  "landmarks_present": 10,
+  "reinstatement_chains": [
+   {
+    "source_cluster_id": "109499",
+    "source_case": "National League of Cities v. Usery",
+    "source_as_target_of": [
+     "111308"
+    ],
+    "target_cluster_id": "107734",
+    "target_case": "Maryland v. Wirtz"
+   }
+  ]
+ },
+ "closure_cut": {
+  "active_closed_targets": 70,
+  "active_closed_share_of_targets": 0.9859,
+  "reinstated_targets": 1,
+  "reinstated_cases": [
+   {
+    "cluster_id": "107734",
+    "case_name": "Maryland v. Wirtz",
+    "date_filed": "1968-06-10"
+   }
+  ],
+  "cut_distribution_all_targets": {
+   "0": 1,
+   "1": 69,
+   "2": 1
+  },
+  "cut_distribution_active_targets": {
+   "1": 69,
+   "2": 1
+  },
+  "cut1_share_of_active": 0.9857,
+  "cut_ge2_targets": [
+   {
+    "target_cluster_id": "106365",
+    "target_case": "Kesler v. Department of Public Safety of Utah",
+    "sources": [
+     "Swift & Co. v. Wickham",
+     "Perez. v. Campbell"
+    ]
+   }
+  ]
+ },
+ "blast_radius": {
+  "overruled_targets": 71,
+  "direct_citers_1hop": {
+   "n": 71,
+   "min": 4,
+   "median": 28,
+   "mean": 39.732,
+   "p90": 88,
+   "max": 151,
+   "sum": 2821
+  },
+  "direct_citers_max_target": {
+   "cluster_id": "106170",
+   "case_name": "Monroe v. Pape",
+   "indegree": 151
+  },
+  "two_hop": {
+   "n": 71,
+   "min": 53,
+   "median": 502,
+   "mean": 663.197,
+   "p90": 1596,
+   "max": 2154,
+   "sum": 47087
+  },
+  "transitive": {
+   "min": 27251,
+   "max": 27828,
+   "share_of_nodes_min": 0.593,
+   "share_of_nodes_max": 0.6056,
+   "note": "reverse reachability saturates in one giant citation component"
+  },
+  "reinstatement": {
+   "unique_support_sources": 61,
+   "reopened_targets_if_all_sources_closed": 69,
+   "union_direct_citers_of_cut1_targets": 2081,
+   "union_share_of_nodes": 0.0453,
+   "top_sources": [
+    {
+     "source_cluster_id": "109881",
+     "source_case": "Monell v. New York City Dept. of Social Servs.",
+     "source_date": "1978-06-06",
+     "targets_reopened": 2,
+     "target_cases": [
+      "Monroe v. Pape",
+      "United States v. Classic"
+     ],
+     "direct_citers_sum": 234,
+     "direct_citers_union": 211
+    },
+    {
+     "source_cluster_id": "107564",
+     "source_case": "Katz v. United States",
+     "source_date": "1967-12-18",
+     "targets_reopened": 1,
+     "target_cases": [
+      "Olmstead v. United States"
+     ],
+     "direct_citers_sum": 138,
+     "direct_citers_union": 138
+    },
+    {
+     "source_cluster_id": "109721",
+     "source_case": "Shaffer v. Heitner",
+     "source_date": "1977-06-24",
+     "targets_reopened": 1,
+     "target_cases": [
+      "Pennoyer v. Neff"
+     ],
+     "direct_citers_sum": 131,
+     "direct_citers_union": 131
+    },
+    {
+     "source_cluster_id": "106285",
+     "source_case": "Mapp v. Ohio",
+     "source_date": "1961-10-09",
+     "targets_reopened": 1,
+     "target_cases": [
+      "Wolf v. Colorado"
+     ],
+     "direct_citers_sum": 103,
+     "direct_citers_union": 103
+    },
+    {
+     "source_cluster_id": "108990",
+     "source_case": "Edelman v. Jordan",
+     "source_date": "1974-05-13",
+     "targets_reopened": 1,
+     "target_cases": [
+      "Shapiro v. Thompson"
+     ],
+     "direct_citers_sum": 102,
+     "direct_citers_union": 102
+    }
+   ]
+  }
+ },
+ "augmentation": {
+  "vulnerable_cut1_targets": 69,
+  "min_additions_uniform_all_cut1": 69,
+  "candidates": 133,
+  "candidates_with_nonempty_cover": 131,
+  "max_cover_size": 3,
+  "greedy_set_cover_actions": 62,
+  "greedy_set_cover_size_histogram": {
+   "1": 55,
+   "2": 6,
+   "3": 1
+  },
+  "budget_rows": [
+   {
+    "B": 1,
+    "greedy_weight": 234,
+    "exact_weight": 234,
+    "optimality_gap": 0,
+    "greedy_equals_exact": true,
+    "greedy_example": [
+     "109881"
+    ],
+    "exact_example": [
+     "109881"
+    ],
+    "greedy_evaluations": 133,
+    "exact_evaluations": 133,
+    "evaluation_ratio": 1.0
+   },
+   {
+    "B": 2,
+    "greedy_weight": 372,
+    "exact_weight": 372,
+    "optimality_gap": 0,
+    "greedy_equals_exact": true,
+    "greedy_example": [
+     "109881",
+     "101320"
+    ],
+    "exact_example": [
+     "101320",
+     "109881"
+    ],
+    "greedy_evaluations": 266,
+    "exact_evaluations": 8778,
+    "evaluation_ratio": 33.0
+   },
+   {
+    "B": 3,
+    "greedy_weight": 503,
+    "exact_weight": 503,
+    "optimality_gap": 0,
+    "greedy_equals_exact": true,
+    "greedy_example": [
+     "109881",
+     "101320",
+     "109721"
+    ],
+    "exact_example": [
+     "101320",
+     "109721",
+     "109881"
+    ],
+    "greedy_evaluations": 399,
+    "exact_evaluations": 383306,
+    "evaluation_ratio": 960.7
+   }
+  ],
+  "greedy_equals_exact_all_tested": true,
+  "next_exact_budget_B4_combinations": 12457445,
+  "scalability": "exact enumeration needs C(133,B) subsets (383,306 at B=3, 12,457,445 at B=4) while greedy needs B*133 evaluations (399 at B=3)"
+ },
+ "comparison": {
+  "vigil_committed_subgraph": {
+   "authorities": 49,
+   "edges": 12,
+   "closing_edges": 9,
+   "weakening_edges": 3,
+   "closing_indegree_max": 1,
+   "closing_indegree_1_targets": 9,
+   "authority_graph_max_depth": 1,
+   "pairs": 100,
+   "disputes": 27,
+   "gold_yes": 30,
+   "r7_pair_min_cut_distribution_csl": {
+    "0": 80,
+    "1": 19,
+    "2": 1
+   },
+   "r7_quorum_k_ge_2_closed_instances": 0,
+   "r7_temporal_margin_median_positive_days": 1077.0,
+   "r7_temporal_margin_negative_days": -81,
+   "r7_reinstatement_blast_instances": 21,
+   "r7_reinstatement_sources": 5,
+   "r7_min_additions_all_csl_pairs": 8,
+   "r7_greedy_equals_exact": true
+  },
+  "external_scotus_graph": {
+   "nodes": 45952,
+   "edges": 309710,
+   "max_indegree": 1190,
+   "indegree_1_share": 0.2779,
+   "max_depth": 257,
+   "closing_edges": 72,
+   "closure_cut1_share_of_active": 0.9857
+  }
+ }
+}

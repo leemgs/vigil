@@ -6,8 +6,8 @@
 > not on the build host). Their SHA-256 hashes are preserved as 231
 > external-verification rows in `MANIFEST_SHA256.csv`; no placeholder, empty or
 > synthesized prediction file was created. `python reproduce_vigil.py --mode
-> bare` verifies the committed files in this snapshot (134/134 checks pass, no
-> model call); `--mode full` (552 checks: 506 output-backed + 46 committed-data)
+> bare` verifies the committed files in this snapshot (143/143 checks pass, no
+> model call); `--mode full` (561 checks: 506 output-backed + 55 committed-data)
 > requires the 231 files to be restored under `outputs/` and cannot run here.
 > See `SUPPLEMENTARY_CONTENTS.md` for the exact bundle inventory and
 > `ARTIFACT_AVAILABILITY.md` for the availability audit. Paper §4.3 and Table 1
@@ -54,7 +54,7 @@ are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
 `data/authority_query_states.csv`, `data/dispute_clusters.csv` and
 `data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
 bare`, verifies the committed manifest checksums and data/graph checks in this
-snapshot (134/134); `--mode full` verifies every manifest checksum and recomputes
+snapshot (143/143); `--mode full` verifies every manifest checksum and recomputes
 the headline numbers from the stored files once `outputs/` is restored. Four deterministic derived summaries
 (`outputs/baselines_primary_summary.{csv,md}` and
 `outputs/support_gate_sensitivity_summary.{csv,md}`) are generated, not stored
@@ -93,8 +93,8 @@ withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 554 rows, of
-  which 545 are hashed rows (314 committed in the git repository and 231
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 563 rows, of
+  which 554 are hashed rows (323 committed in the git repository and 231
   stored under `outputs/`, kept as external-verification reference rows and not
   included in this snapshot) and 9 are withheld/lost items listed with an empty
   checksum and a reason (no checksum is invented for a missing file).
@@ -107,8 +107,8 @@ The archive root carries integrity files, identical to the ones committed at
   withheld-artifact schema/counts/reproduction boundary and the measured test
   status (2027-01-02 R5 snapshot without `outputs/`): `pytest -q tests` 191 passed,
   155 skipped, 0 failed (189 passed, 157 skipped in the extracted archive) and
-  `reproduce_vigil.py --mode bare` 134/134 checks (88 + 46 committed-data checks).
-  With `outputs/` restored, `--mode full` lists 552 checks (506 + 46); the earlier
+  `reproduce_vigil.py --mode bare` 143/143 checks (88 + 55 committed-data checks).
+  With `outputs/` restored, `--mode full` lists 561 checks (506 + 55); the earlier
   pass-e run with `outputs/` recorded 303 passed (302 in the extracted archive)
   and 506/506 full checks.
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:

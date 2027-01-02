@@ -1,0 +1,53 @@
+{
+ "dataset": "CourtListener / Free Law Project bulk legal data (public domain, CC Public Domain Mark 1.0)",
+ "retrieved_utc_date": "2027-01-02",
+ "sources": [
+  {
+   "name": "citation-map-2026-12-31.csv.bz2",
+   "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/citation-map-2026-12-31.csv.bz2",
+   "snapshot_last_modified": "2026-12-31T22:17:30.000Z",
+   "bytes": 551187233,
+   "sha256": "f5ad5ecdd21ac24f4d466751f89e62b5f1ff701be3efdd6e17bdf2f3e7eea2ff",
+   "table": "search_opinionscited (id, depth, cited_opinion_id, citing_opinion_id)",
+   "rows_total": 80608608
+  },
+  {
+   "name": "parentheticals-2026-12-31.csv.bz2",
+   "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/parentheticals-2026-12-31.csv.bz2",
+   "snapshot_last_modified": "2026-12-31T22:22:59.000Z",
+   "bytes": 314817125,
+   "sha256": "42c41389c7ae9fba99339ac1e778bb3df9740be154345a19f7d7d3c1ce1935e5",
+   "table": "search_parenthetical (id, text, score, described_opinion_id, describing_opinion_id, group_id)",
+   "rows_total": 6961194
+  },
+  {
+   "name": "scotus_caption_data.csv",
+   "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/randoms/scotus_caption_data.csv",
+   "snapshot_last_modified": "2025-07-28T18:29:36.000Z",
+   "bytes": 243879573,
+   "sha256": "3da7f0e192b1b76b38fa0d77f62f8d0413fc7c0126fe9c6401cc925736a61330",
+   "fields": "opinion_id, cluster_id, docket_id, docket_number, case_name, citations, date_filed, date_filed_is_approximate, opinion_type",
+   "rows_total": 521306,
+   "rows_parsed": 521305,
+   "rows_unparsed": 1,
+   "unique_clusters": 499017
+  },
+  {
+   "name": "scotus_network.csv (inspected only; not used in the audit)",
+   "url": "https://com-courtlistener-storage.s3.us-west-2.amazonaws.com/bulk-data/randoms/scotus_network.csv",
+   "snapshot_last_modified": "2024-04-04T16:26:44.000Z",
+   "bytes": 6955630,
+   "sha256": "c20e06cce8e65ae971f6f0660af5feb5428130cd7dcb76fe91d2aef708c03ac0",
+   "rows_total": 262042,
+   "overlap_with_current_edges": 139521,
+   "note": "cross-snapshot auxiliary file; only 53.24% of its pairs coincide with the caption-restricted 2026-12-31 edges, so it is reported for provenance only and is not used in any number of the audit"
+  }
+ ],
+ "extraction": {
+  "step1_edges": "citation-map-2026-12-31 rows with both cited_opinion_id and citing_opinion_id present in the scotus_caption_data.csv opinion-id set (521,305 ids): 498,532 opinion-level edges",
+  "step2_clusters": "opinion ids mapped to cluster_id via scotus_caption_data.csv; self-cluster edges dropped (7,036); duplicate cluster pairs collapsed (181,786): 309,710 cluster-level edges over 45,952 clusters",
+  "step3_closure": "parentheticals-2026-12-31 rows with both described_opinion_id and describing_opinion_id in the caption opinion-id set: 37,443 rows; fixed negative-treatment cue lexicon + citation-after-cue resolution to a unique SCOTUS cluster; orientation and exclusion rules in scripts/analyze_external_citation_graph.py (CUE_RULES); date check source_date > target_date; 72 unique cluster-level closing edges over 134 clusters with 201 evidence rows",
+  "dates": "date_filed from scotus_caption_data.csv; graph nodes span 1762-04-01 to 2024-03-19; no missing dates among the 45,952 graph clusters"
+ },
+ "license": "CourtListener bulk data files are free of known copyright restrictions (Public Domain Mark 1.0; https://wiki.free.law/c/courtlistener/help/api/bulk-data/bulk-legal-data)."
+}

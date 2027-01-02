@@ -2087,6 +2087,70 @@ def decision_risk_checks(rep: Report, exp_dir: Path) -> None:
     rep.check(g, "committed decision_risk_audit.json equals re-derived", recorded == res)
 
 
+def external_citation_graph_checks(rep: Report, exp_dir: Path) -> None:
+    """R8 external CourtListener SCOTUS citation-graph audit (committed exports)."""
+    import analyze_external_citation_graph as aec
+    g = "external_citation_graph"
+    res = aec.compute(exp_dir / "data")
+    gr = res["graph"]
+    ca = res["closure_audit"]
+    cc = res["closure_cut"]
+    bl = res["blast_radius"]
+    au = res["augmentation"]
+    rep.eq(g, "external graph: 45,952 nodes / 309,710 edges; max indegree 1,190 (Gregg); indeg-1 8,937/32,157; forward .9897",
+           (gr["n_nodes"], gr["n_edges"], gr["indegree_distribution"]["indegree"]["max"],
+            gr["top10_hubs"][0]["case_name"], gr["indegree_distribution"]["indegree_1"],
+            gr["n_cited_nodes"], gr["temporal"]["forward_share"]),
+           (45952, 309710, 1190, "Gregg v. Georgia", 8937, 32157, 0.9897))
+    rep.eq(g, "temporal lag median 5,234 d, max 86,816 d, 60.04% >10y; depth max 257, median 48; backward 836, same-day 2,353",
+           (gr["temporal"]["lag_days"]["median"], gr["temporal"]["lag_days"]["max"],
+            gr["temporal"]["lag_days"]["share_over_3650_days"],
+            gr["depth_longest_chain"]["max_depth"], gr["depth_longest_chain"]["median"],
+            gr["temporal"]["backward"], gr["temporal"]["same_day"]),
+           (5234.0, 86816, 0.6004, 257, 48.0, 836, 2353))
+    rep.eq(g, "closure edges 72 (134 nodes, 71 targets, 64 sources); direct 67; lag median 7,659 d; 71/72 backed; 10/10 landmarks",
+           (ca["n_edges"], ca["n_nodes"], ca["n_targets"], ca["n_sources"],
+            ca["cue_class_counts"]["direct_overruling"], ca["lag_days"]["median"],
+            ca["backed_by_direct_citation_edge"], ca["landmarks_present"]),
+           (72, 134, 71, 64, 67, 7659.0, 71, 10))
+    rep.eq(g, "active closure 70, reinstated 1 (Wirtz); cut dist 1:69, 2:1; cut1 share .9857; Kesler cut-2",
+           (cc["active_closed_targets"], cc["reinstated_targets"],
+            cc["reinstated_cases"][0]["case_name"],
+            cc["cut_distribution_active_targets"]["1"], cc["cut_distribution_active_targets"]["2"],
+            cc["cut1_share_of_active"], cc["cut_ge2_targets"][0]["target_case"]),
+           (70, 1, "Maryland v. Wirtz", 69, 1, 0.9857,
+            "Kesler v. Department of Public Safety of Utah"))
+    rep.eq(g, "blast: 1-hop median 28 (min 4, max 151 Monroe v. Pape, sum 2,821); 2-hop median 502; transitive 27,251-27,828",
+           (bl["direct_citers_1hop"]["median"], bl["direct_citers_1hop"]["min"],
+            bl["direct_citers_1hop"]["max"], bl["direct_citers_max_target"]["case_name"],
+            bl["direct_citers_1hop"]["sum"], bl["two_hop"]["median"],
+            bl["transitive"]["min"], bl["transitive"]["max"]),
+           (28, 4, 151, "Monroe v. Pape", 2821, 502, 27251, 27828))
+    r = bl["reinstatement"]
+    rep.eq(g, "reinstatement: 61 sources, 69 reopened targets, union citers 2,081; Monell top (2 targets, 234 citers)",
+           (r["unique_support_sources"], r["reopened_targets_if_all_sources_closed"],
+            r["union_direct_citers_of_cut1_targets"], r["top_sources"][0]["source_case"],
+            r["top_sources"][0]["targets_reopened"], r["top_sources"][0]["direct_citers_sum"]),
+           (61, 69, 2081, "Monell v. New York City Dept. of Social Servs.", 2, 234))
+    rep.eq(g, "augmentation: 69 cut-1 targets, 133 candidates, greedy set cover 62; greedy=exact at B=1..3 (234/372/503); 383,306 vs 399 evals",
+           (au["vulnerable_cut1_targets"], au["candidates"], au["greedy_set_cover_actions"],
+            tuple(x["greedy_weight"] for x in au["budget_rows"]),
+            au["greedy_equals_exact_all_tested"], au["budget_rows"][2]["exact_evaluations"],
+            au["budget_rows"][2]["greedy_evaluations"]),
+           (69, 133, 62, (234, 372, 503), True, 383306, 399))
+    cov = gr["parenthetical_coverage"]
+    ci = gr["citations"]
+    rep.eq(g, "coverage: 37,443 rows / 33,102 opinion pairs = 6.64% of 498,532 edges; 263 overrul rows; U.S. cite 95.36%; parallel >=2 families 67.23%",
+           (cov["parenthetical_rows"], cov["unique_opinion_pairs"],
+            cov["opinion_edge_coverage_share"], cov["opinion_edges"],
+            cov["rows_mentioning_overrul"], ci["share_with_us_citation"],
+            ci["share_parallel_ge2_families"]),
+           (37443, 33102, 0.0664, 498532, 263, 0.9536, 0.6723))
+    rec_path = exp_dir / "data" / "external_citation_graph_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed external_citation_graph_audit.json equals re-derived", recorded == res)
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that need the stored per-run predictions under outputs/ "
              "(not included in this snapshot; SHA-256 in MANIFEST_SHA256.csv; run --mode full "
@@ -2153,6 +2217,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     committed_statistics_checks(rep, exp_dir)
     closure_design_space_checks(rep, exp_dir)
     decision_risk_checks(rep, exp_dir)
+    external_citation_graph_checks(rep, exp_dir)
     claim_number_audit_checks(rep, exp_dir)
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])

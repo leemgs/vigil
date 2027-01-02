@@ -7,9 +7,9 @@
 > hashes are preserved as 231 external-verification rows in `MANIFEST_SHA256.csv`
 > (no placeholder or synthesized file exists). On this snapshot,
 > `python reproduce_vigil.py --mode bare` verifies the committed manifest hashes
-> and data/graph checks (134/134) and lists the output-backed tables; with the 231
+> and data/graph checks (143/143) and lists the output-backed tables; with the 231
 > files restored under `outputs/`, `--mode full` re-derives every
-> prediction-dependent number (552 checks = 506 output-backed + 46 committed-data).
+> prediction-dependent number (561 checks = 506 output-backed + 55 committed-data).
 > See `../SUPPLEMENTARY_CONTENTS.md` and `ARTIFACT_AVAILABILITY.md`.
 
 The current venue target is IJCAI 2027 (see [venue status](../../paper/VENUE.md)).

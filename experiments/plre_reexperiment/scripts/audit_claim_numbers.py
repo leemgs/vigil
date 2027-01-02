@@ -124,6 +124,7 @@ def build_checks(exp_dir: Path, paper_dir: Path | None,
     stats = json.loads((data_dir / "committed_statistics_audit.json").read_text(encoding="utf-8"))
     cds = json.loads((data_dir / "closure_design_space.json").read_text(encoding="utf-8"))
     dr = json.loads((data_dir / "decision_risk_audit.json").read_text(encoding="utf-8"))
+    ext = json.loads((data_dir / "external_citation_graph_audit.json").read_text(encoding="utf-8"))
     human = json.loads((exp_dir / "human_eval_packet_100" / "returns" /
                         "human_100_score.json").read_text(encoding="utf-8"))
 
@@ -520,6 +521,93 @@ def build_checks(exp_dir: Path, paper_dir: Path | None,
         f"and the CSL exposure split moves from {rl['csl_exposure_split_author']['yes']}/"
         f"{rl['csl_exposure_split_author']['no']} to {rl['csl_exposure_split_rater']['yes']}/"
         f"{rl['csl_exposure_split_rater']['no']} rater-YES/NO", ["appendix"])
+
+    # ---- A2. R8 external CourtListener SCOTUS citation-graph audit ----------
+    gr, ca, cc = ext["graph"], ext["closure_audit"], ext["closure_cut"]
+    bl, au = ext["blast_radius"], ext["augmentation"]
+
+    def _th(n: int) -> str:
+        return f"{n:,}".replace(",", "{,}")
+
+    ideg = gr["indegree_distribution"]
+    add("r8_graph_scale", "data_claim",
+        "external SCOTUS graph: 45,952 cases / 309,710 cluster citation edges",
+        f"{_th(gr['n_edges'])} cluster-level case-citation edges over {_th(gr['n_nodes'])} Supreme Court cases",
+        ["appendix"])
+    add("r8_max_indegree", "data_claim",
+        "max in-degree 1,190 (Gregg v. Georgia)",
+        f"maximum \\textbf{{{_th(ideg['indegree']['max'])}}} (Gregg v.\\ Georgia)", ["appendix"])
+    add("r8_indegree_spof", "data_claim",
+        "8,937 / 32,157 cited cases have a single citer (27.79%)",
+        f"{_th(ideg['indegree_1'])} (\\textbf{{{ideg['indegree_1_share'] * 100:.2f}\\%}}) are supported by a single citing decision",
+        ["appendix"])
+    tm_ext = gr["temporal"]
+    add("r8_temporal_residuals", "data_claim",
+        "306,521 forward (98.97%), 2,353 same-day, 836 backward (0.27%)",
+        f"{_th(tm_ext['forward'])} edges ({tm_ext['forward_share'] * 100:.2f}\\%) with strictly later citing date, but "
+        f"{_th(tm_ext['same_day'])} edges ({tm_ext['same_day'] / tm_ext['edges_with_dates'] * 100:.2f}\\%) are same-day and "
+        f"\\textbf{{{tm_ext['backward']} ({tm_ext['backward'] / tm_ext['edges_with_dates'] * 100:.2f}\\%) point to a later-dated case}}",
+        ["appendix"])
+    lg = tm_ext["lag_days"]
+    med_lag = _th(int(lg["median"]))
+    add("r8_temporal_lag", "data_claim",
+        "median lag 5,234 days (14.3 y), max 86,816 days (237.8 y), 60.04% >10y",
+        f"median \\textbf{{{med_lag} days}} (14.3 years), "
+        f"90th percentile {_th(lg['p90'])} days, maximum {_th(lg['max'])} days (237.8 years)", ["appendix"])
+    add("r8_temporal_over10y", "data_claim",
+        "184,046 edges (60.04%) exceed ten years",
+        f"{_th(lg['over_3650_days'])} ({lg['share_over_3650_days'] * 100:.2f}\\%) exceed ten years", ["appendix"])
+    dp = gr["depth_longest_chain"]
+    add("r8_chain_depth", "data_claim",
+        "longest citation chain 257 hops; median 48; 64.06% >=10",
+        f"longest citation chain reaches \\textbf{{{dp['max_depth']} hops}} (Calvary Chapel Dayton Valley", ["appendix"])
+    cov = gr["parenthetical_coverage"]
+    add("r8_parenthetical_coverage", "data_claim",
+        "37,443 parenthetical rows cover 33,102 opinion pairs = 6.64% of 498,532 edges",
+        f"has {_th(cov['parenthetical_rows'])} rows covering {_th(cov['unique_opinion_pairs'])} distinct opinion pairs, only "
+        f"\\textbf{{{cov['opinion_edge_coverage_share'] * 100:.2f}\\%}} of the {_th(cov['opinion_edges'])} opinion edges",
+        ["appendix"])
+    add("r8_closure_edges", "data_claim",
+        "72 closing edges over 134 cases (71 targets, 64 sources), 67 direct",
+        f"\\textbf{{{ca['n_edges']} unique cluster-level closing edges over {ca['n_nodes']} cases}} "
+        f"({ca['n_targets']} targets, {ca['n_sources']} sources, one case both)", ["appendix"])
+    add("r8_closure_lag_landmarks", "data_claim",
+        "closing lag median 7,659 days (21.0 y); 10/10 landmarks present",
+        f"median \\textbf{{{_th(int(ca['lag_days']['median']))} days}} (21.0 years) and maximum {_th(ca['lag_days']['max'])} days. "
+        f"{ca['backed_by_direct_citation_edge']} of the {ca['n_edges']} edges are backed by a direct citation edge",
+        ["appendix"])
+    add("r8_closure_cut_spof", "data_claim",
+        "70/71 active closed; 1 reinstated (Wirtz); 69/70 cut 1 (98.57%); Kesler cut 2",
+        f"leaves \\textbf{{{cc['active_closed_targets']} of {ca['n_targets']} targets actively closed}}; one target, Maryland v.\\ Wirtz",
+        ["appendix"])
+    add("r8_closure_cut1", "data_claim",
+        "69 of 70 active targets cut 1 (98.57%)",
+        f"1 for \\textbf{{{cc['cut_distribution_active_targets']['1']} of {cc['active_closed_targets']}}} active targets "
+        f"(\\textbf{{{cc['cut1_share_of_active'] * 100:.2f}\\%}})", ["appendix"])
+    one = bl["direct_citers_1hop"]
+    add("r8_blast_1hop", "data_claim",
+        "1-hop blast median 28, max 151 (Monroe v. Pape), total 2,821",
+        f"median \\textbf{{{one['median']}}} (minimum {one['min']}, 90th percentile {one['p90']}, maximum {one['max']} "
+        f"for Monroe v.\\ Pape, mean {one['mean']:.1f}, total {_th(one['sum'])} citation links)", ["appendix"])
+    r_inst = bl["reinstatement"]
+    add("r8_reinstatement_blast", "data_claim",
+        "61 unique-support sources, 69 reopened targets, union citers 2,081 (4.53%); Monell 2 targets/234",
+        f"Monell ({r_inst['top_sources'][0]['targets_reopened']} targets, {r_inst['top_sources'][0]['direct_citers_sum']} citers)",
+        ["appendix"])
+    add("r8_reinstatement_union", "data_claim",
+        "union of direct citers of the 69 cut-1 targets = 2,081 cases (4.53%)",
+        f"is {_th(r_inst['union_direct_citers_of_cut1_targets'])} cases ({r_inst['union_share_of_nodes'] * 100:.2f}\\% of the graph)",
+        ["appendix"])
+    add("r8_augmentation", "data_claim",
+        "69 vulnerable cut-1 targets; greedy set cover 62 actions; B=1..3 greedy=exact 234/372/503",
+        f"greedy set cover protects all {cc['active_closed_targets']} with \\textbf{{{au['greedy_set_cover_actions']} actions}}",
+        ["appendix"])
+    br3 = au["budget_rows"][2]
+    add("r8_augmentation_scalability", "data_claim",
+        "exact 383,306 evaluations at B=3 vs greedy 399 (factor 960.7); B=4 12,457,445",
+        f"\\textbf{{{_th(br3['exact_evaluations'])}}} at $B=1,2,3$, and {_th(au['next_exact_budget_B4_combinations'])} at $B=4$), "
+        f"while greedy needs $133B$ evaluations (133, 266 and \\textbf{{{br3['greedy_evaluations']}}}); at $B=3$ that is a factor "
+        f"{br3['evaluation_ratio']:.1f} fewer evaluations", ["appendix"])
 
     # ---- B. cross-document reported-number consistency ----------------------
     for needle in ("0.853", "0.857", "0.870", "9--18", "0.0943", "0.346"):

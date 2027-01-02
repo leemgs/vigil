@@ -17,8 +17,8 @@
   "root_readme",
   "toolkit_readme"
  ],
- "checks_total": 87,
- "checks_passed": 87,
+ "checks_total": 104,
+ "checks_passed": 104,
  "checks_failed": 0,
  "checks_skipped_no_paper": [],
  "failed_ids": [],
@@ -1176,6 +1176,278 @@
    "ok": true
   },
   {
+   "id": "r8_graph_scale",
+   "kind": "data_claim",
+   "description": "external SCOTUS graph: 45,952 cases / 309,710 cluster citation edges",
+   "needle": "309{,}710 cluster-level case-citation edges over 45{,}952 Supreme Court cases",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_max_indegree",
+   "kind": "data_claim",
+   "description": "max in-degree 1,190 (Gregg v. Georgia)",
+   "needle": "maximum \\textbf{1{,}190} (Gregg v.\\ Georgia)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_indegree_spof",
+   "kind": "data_claim",
+   "description": "8,937 / 32,157 cited cases have a single citer (27.79%)",
+   "needle": "8{,}937 (\\textbf{27.79\\%}) are supported by a single citing decision",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_temporal_residuals",
+   "kind": "data_claim",
+   "description": "306,521 forward (98.97%), 2,353 same-day, 836 backward (0.27%)",
+   "needle": "306{,}521 edges (98.97\\%) with strictly later citing date, but 2{,}353 edges (0.76\\%) are same-day and \\textbf{836 (0.27\\%) point to a later-dated case}",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_temporal_lag",
+   "kind": "data_claim",
+   "description": "median lag 5,234 days (14.3 y), max 86,816 days (237.8 y), 60.04% >10y",
+   "needle": "median \\textbf{5{,}234 days} (14.3 years), 90th percentile 22{,}260 days, maximum 86{,}816 days (237.8 years)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_temporal_over10y",
+   "kind": "data_claim",
+   "description": "184,046 edges (60.04%) exceed ten years",
+   "needle": "184{,}046 (60.04\\%) exceed ten years",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_chain_depth",
+   "kind": "data_claim",
+   "description": "longest citation chain 257 hops; median 48; 64.06% >=10",
+   "needle": "longest citation chain reaches \\textbf{257 hops} (Calvary Chapel Dayton Valley",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_parenthetical_coverage",
+   "kind": "data_claim",
+   "description": "37,443 parenthetical rows cover 33,102 opinion pairs = 6.64% of 498,532 edges",
+   "needle": "has 37{,}443 rows covering 33{,}102 distinct opinion pairs, only \\textbf{6.64\\%} of the 498{,}532 opinion edges",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_closure_edges",
+   "kind": "data_claim",
+   "description": "72 closing edges over 134 cases (71 targets, 64 sources), 67 direct",
+   "needle": "\\textbf{72 unique cluster-level closing edges over 134 cases} (71 targets, 64 sources, one case both)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_closure_lag_landmarks",
+   "kind": "data_claim",
+   "description": "closing lag median 7,659 days (21.0 y); 10/10 landmarks present",
+   "needle": "median \\textbf{7{,}659 days} (21.0 years) and maximum 39{,}145 days. 71 of the 72 edges are backed by a direct citation edge",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_closure_cut_spof",
+   "kind": "data_claim",
+   "description": "70/71 active closed; 1 reinstated (Wirtz); 69/70 cut 1 (98.57%); Kesler cut 2",
+   "needle": "leaves \\textbf{70 of 71 targets actively closed}; one target, Maryland v.\\ Wirtz",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_closure_cut1",
+   "kind": "data_claim",
+   "description": "69 of 70 active targets cut 1 (98.57%)",
+   "needle": "1 for \\textbf{69 of 70} active targets (\\textbf{98.57\\%})",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_blast_1hop",
+   "kind": "data_claim",
+   "description": "1-hop blast median 28, max 151 (Monroe v. Pape), total 2,821",
+   "needle": "median \\textbf{28} (minimum 4, 90th percentile 88, maximum 151 for Monroe v.\\ Pape, mean 39.7, total 2{,}821 citation links)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_reinstatement_blast",
+   "kind": "data_claim",
+   "description": "61 unique-support sources, 69 reopened targets, union citers 2,081 (4.53%); Monell 2 targets/234",
+   "needle": "Monell (2 targets, 234 citers)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_reinstatement_union",
+   "kind": "data_claim",
+   "description": "union of direct citers of the 69 cut-1 targets = 2,081 cases (4.53%)",
+   "needle": "is 2{,}081 cases (4.53\\% of the graph)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_augmentation",
+   "kind": "data_claim",
+   "description": "69 vulnerable cut-1 targets; greedy set cover 62 actions; B=1..3 greedy=exact 234/372/503",
+   "needle": "greedy set cover protects all 70 with \\textbf{62 actions}",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r8_augmentation_scalability",
+   "kind": "data_claim",
+   "description": "exact 383,306 evaluations at B=3 vs greedy 399 (factor 960.7); B=4 12,457,445",
+   "needle": "\\textbf{383{,}306} at $B=1,2,3$, and 12{,}457{,}445 at $B=4$), while greedy needs $133B$ evaluations (133, 266 and \\textbf{399}); at $B=3$ that is a factor 960.7 fewer evaluations",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
    "id": "crossdoc_0.853",
    "kind": "cross_doc",
    "description": "headline value 0.853 consistent across paper sections",
@@ -1393,7 +1665,7 @@
    "id": "doc_manifest_contents",
    "kind": "doc_consistency",
    "description": "SUPPLEMENTARY_CONTENTS quotes the manifest row counts",
-   "needle": "554 rows: 314 committed rows",
+   "needle": "563 rows: 323 committed rows",
    "sources": [
     "contents"
    ],
@@ -1409,7 +1681,7 @@
    "id": "doc_manifest_readme",
    "kind": "doc_consistency",
    "description": "supplementary README quotes total/hashed/committed/outputs rows",
-   "needle": "554 rows, of which 545 are hashed rows (314 committed in the git repository and 231 stored under",
+   "needle": "563 rows, of which 554 are hashed rows (323 committed in the git repository and 231 stored under",
    "sources": [
     "readme_en"
    ],
@@ -1425,7 +1697,7 @@
    "id": "doc_manifest_artifact",
    "kind": "doc_consistency",
    "description": "ARTIFACT_AVAILABILITY quotes hashed/committed/outputs rows",
-   "needle": "Files hashed in this manifest: 545 (314 committed in git, 231 stored under",
+   "needle": "Files hashed in this manifest: 554 (323 committed in git, 231 stored under",
    "sources": [
     "artifact"
    ],

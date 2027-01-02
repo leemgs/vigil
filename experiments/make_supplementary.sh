@@ -243,8 +243,17 @@ echo "== scanning text files for identifying strings (case-insensitive)"
 # to the public kit, see paper/VENUE.md); its comments contain the upstream
 # template maintainers' e-mail addresses, which are not author identifiers.
 if hits="$(grep -rIniE --binary-files=without-match --exclude=ijcai27.sty -e "$PATTERNS" "$ROOT" 2>/dev/null)"; then
-  printf '%s\n' "$hits" | sed "s|$ROOT/||" | cut -c1-200
-  status=1
+  # One documented exception (R8): the real U.S. Supreme Court case name
+  # "Samsung Electronics Co. v. Apple Inc." (580 U.S. 53, 2016) is a public
+  # party name in the CourtListener case-metadata export, not an author
+  # identifier; every other hit still fails the scan.
+  hits_filtered="$(printf '%s\n' "$hits" | grep -vE 'external_scotus_cases\.csv:[0-9]+:[0-9]+,Samsung Electronics Co\. v\. Apple Inc\.,' || true)"
+  if [[ -n "$hits_filtered" ]]; then
+    printf '%s\n' "$hits_filtered" | sed "s|$ROOT/||" | cut -c1-200
+    status=1
+  else
+    echo "scan exception applied: 1 real public SCOTUS case-name row (Samsung Electronics Co. v. Apple Inc.)"
+  fi
 fi
 
 echo "== scanning Office (xlsx/docx/pptx) XML parts for identifying strings (case-insensitive)"
