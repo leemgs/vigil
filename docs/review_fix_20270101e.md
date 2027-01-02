@@ -1,5 +1,52 @@
 # VIGIL — 2027-01-01e pass (Round 4: committed-data diagnostics, closure-reading ladder table, clarity trims; IJCAI 9-page submission)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the 2027-01-01e pass (Round 4) — committed-data diagnostics, the new closure-reading ladder (Table 2), a prediction-free literal bound, agreement diagnostics and power scaling, one factual fix, and why `--mode full` could not be re-run in this pass.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Base | Round 3 final `cd51660` (9 pp.) | header |
+| `outputs/` on disk | ❌ not present → `--mode full` not re-run, ZIP not rebuilt | Constraint |
+| Change areas | 9 | What changed |
+| New checks | 7 (bare 88 → **95**) | What changed, Verification |
+| Tests | ✅ 154 passed · 155 skipped (bare clone) | Verification |
+| Literal-reading F1 bound | ≤ **0.909** (+0.052, below the 9–18-point MDE) | What changed |
+| Factual fix | broad appellate reading: "8 edges" → **7** edges | What changed |
+| `paper/main.pdf` / `appendix_slim.pdf` | 9 pp. / 26 pp. | Verification |
+
+**Closure-reading ladder** (new Table 2; What changed):
+
+| Reading | Closing edges | Closed instances (of 243) | Closed pairs (of 100) | Matched-gate F1 | Δ vs no gate |
+|---|---:|---:|---:|---:|---:|
+| literal Eq. (1) | 1 | 4 | 4 | 0.857 | 0.000 |
+| broad appellate | 7 | 19 | 19 | 0.870 | +0.013 |
+| CSL | 9 | 21 | 20 | 0.853 | −0.004 |
+
+```mermaid
+xychart-beta
+    title "Closed passage instances by reading (of 243)"
+    x-axis [ "literal", "broad appellate", "CSL" ]
+    y-axis "Instances" 0 --> 25
+    bar [4, 19, 21]
+```
+
+**Agreement of the single non-author return** (Limitations; App. S.1):
+
+```mermaid
+xychart-beta
+    title "Prevalence-aware agreement"
+    x-axis [ "PABAK all", "AC1 all", "PABAK High", "AC1 High", "PABAK Medium", "AC1 Medium" ]
+    y-axis "Value" 0 --> 1
+    bar [0.420, 0.503, 0.917, 0.920, 0.263, 0.398]
+```
+
+> [!WARNING]
+> The 231 stored predictions live only in the pass-c archive and were not on disk; no prediction-dependent number was recomputed or changed here.
+
+---
+
 Source: Round 3 final `cd51660` (`paper/main.pdf` 9 pp., SHA-256 `99b3af9ec2d886855f08d160ffbd0a255ee5ea7ccb8578cec02749083b57da6f`),
 rebuilt from `paper/run.sh` (Tectonic 0.15.0) at the start of this pass and reproduced byte-identically.
 Ethics: no number, label, citation, prediction or expert judgement was invented or altered; no model call,

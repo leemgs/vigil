@@ -1,5 +1,61 @@
 # VIGIL 참고문헌 라이브 전수 검증 · 주장–문헌 정합성 감사 및 갱신 (2027-01-02)
 
+<!-- at-a-glance -->
+> **이 문서로 알 수 있는 것:** 참고문헌 73개 전수 라이브 재검증과 **주장–문헌 정합성 감사**(2027-01-02) — 본문 문구 3건 수정, DOI·arXiv·URL·판례 검증 상세, 빌드·재현 결과, 73개 검증표.
+
+## 한눈에 보기
+
+| 항목 | 값 | 근거(아래 절) |
+|---|---|---|
+| `.bib` 전체 항목 | **73개** (중복 0, 필수 필드 누락 0) | §1 |
+| 9쪽 PDF 실제 인용 | **30개** (`\bibitem` 30과 1:1) | §1 |
+| 슬림 부록만 인용 · 미인용 | 13개 · 30개 | §1, §6 |
+| DOI 라이브 검증 | **45개** (Crossref 43/43 HTTP 200 + arXiv DOI 2) | §1, §3-1 |
+| URL 검증 | 56개 (200: 51 · 발행사 봇 차단 403: 5) | §1, §3-4 |
+| 철회 | ✅ 0 | §1 |
+| `.bib` 메타 오류 수정 | ✅ 0 (`references.bib` 무변경) | §1, §2-C |
+| 본문 주장–문헌 정합성 수정 | 🔧 **3건** (`paper/060-related.tex`) | §2-A |
+| 검증 | `reproduce_vigil.py --mode bare` 95/95 · `pytest` 154 passed, 155 skipped, 0 failed | §7 |
+| `paper/main.pdf` | **9쪽** (7+2) · 참고문헌 30개 | §7 |
+
+**검증 경로별 항목 수** (§1):
+
+```mermaid
+xychart-beta
+    title "라이브 검증 대상 수"
+    x-axis [ "URL", "DOI", "ACL Anthology bib", "arXiv ID", "OpenReview", "PMLR" ]
+    y-axis "개수" 0 --> 60
+    bar [56, 45, 23, 9, 3, 2]
+```
+
+**73개 항목의 인용 위치** (§1):
+
+```mermaid
+pie showData
+    title 73개 bib 항목의 인용 위치
+    "9쪽 본문 인용" : 30
+    "슬림 부록만 인용" : 13
+    "미인용 (검증 후 유지)" : 30
+```
+
+**이번 감사의 2단 구조**:
+
+```mermaid
+flowchart TD
+    B["references.bib 73개"] --> M["1단: 메타데이터 라이브 대조<br/>DOI, arXiv, ACL, PMLR, URL, 판례"]
+    B --> C["2단: 본문 인용 30개의 주장을<br/>인용 문헌 초록·본문과 대조"]
+    M --> R1["메타 오류 0<br/>bib 무변경"]
+    C --> R2{"주장과 문헌이 부합?"}
+    R2 -- 예 --> OK["✅ 유지"]
+    R2 -- 아니오 --> FIX["✏️ 060-related.tex 문구 3건 수정"]
+    FIX --> BLD["재빌드 9쪽<br/>pdflatex 교차 빌드도 9쪽"]
+```
+
+> [!NOTE]
+> 73개 전수 검증표(§9)는 아래에 접어 두었습니다. `--mode full`은 `outputs/`가 없는 스냅샷이라 exit 2로 끝나며, 이는 논문 §4.3의 공시와 같습니다.
+
+---
+
 - 저장소: `leemgs/vigil` (로컬 `/workspace/repos/vigil`). 브리프 기준 base commit `cd51660e1e4d196c2366fb91c3d81b6b26ed969b` → 감사 전 `origin/main` HEAD **`acf9473343ccb7f7fd89eb25a1a44b1cf12b25d0`** (`cd51660`의 후속이며 `cd51660`을 조상으로 포함함을 확인).
 - 감사 대상: IJCAI 2027 제출 9쪽 빌드(`paper/ijcai_main.tex` → `paper/main.pdf`)의 본문(7쪽) + Ethical Statement/Use of AI/References(2쪽). 보충 슬림 부록(`paper/110-appendix-slim.tex`)의 인용도 함께 점검.
 - 감사일: 2027-01-02 (KST).
@@ -209,6 +265,8 @@
 
 ## 9. `.bib` 73개 전수 검증표
 
+<details><summary>`.bib` 73개 전수 검증표 (펼치기)</summary>
+
 | # | 키 | 인용 | 식별자 | 라이브 검증 |
 |---|---|---|---|---|
 | 1 | `getty_stability_2023` | 미인용 | — | URL 200; CourtListener docket 66788385 일치 |
@@ -284,6 +342,8 @@
 | 71 | `putta2026casefacts` | 본문 | DOI 10.18653/v1/2026.acl-long.785 | Crossref 200; URL 200; 초록 대조 |
 | 72 | `bean2025construct` | 본문 | — | arXiv 2511.04703 API 일치(NeurIPS 2025 D&B) |
 | 73 | `northcutt2021labelerrors` | 본문 | — | arXiv 2103.14749 API 일치(NeurIPS 2021 D&B) |
+
+</details>
 
 ## 10. 남긴 메모 · 후속
 

@@ -1,5 +1,43 @@
 # VIGIL — 2027-01-01d pass (Round 3: $0 readability + Phase-1 narrative, 9-page IJCAI submission)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the 2027-01-01d pass (Round 3) — a text-only readability and narrative pass on the 9-page submission: Figure 1 relabelled, §2/§4 split into scannable paragraphs, a decision-flip diagnostic, acronyms defined, duplication trimmed.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Base | Round 2 final `29558db` (9 pp.) | header |
+| Numbers changed | ❌ none (checked programmatically) | header, What changed |
+| Change areas | 7 | What changed |
+| `paper/main.pdf` | **9 pp.** · body + Limitations end p.7 | Verification |
+| Appendix PDFs | unchanged (26 pp. / 36 pp.) | What was NOT changed |
+| `reproduce_vigil.py --mode full` | ✅ 506/506 | Verification |
+| Manifest | 514 hashed files + 9 absent | Verification |
+
+**Figure 1 bars after relabelling** (values unchanged; What changed):
+
+```mermaid
+xychart-beta
+    title "Figure 1 gate scores (F1)"
+    x-axis [ "gate only (announced)", "date filter only", "no gate", "gate only (matched)", "VIGIL Full (labels)" ]
+    y-axis "F1" 0.75 --> 0.92
+    bar [0.896, 0.870, 0.857, 0.853, 0.806]
+```
+
+**Decision flips of the matched gate relative to no gate** (of 100 pair decisions):
+
+| Closure reading | Flips |
+|---|---:|
+| literal | 0 |
+| broad | 1 |
+| CSL | 2 |
+
+> [!TIP]
+> The tallest bar is the *announced*-prompt gate, the number the paper attributes to prompt wording; the matched gate (0.853) does not beat no gate (0.857).
+
+---
+
 Source: Round 2 final `29558db` (9-page PDF, SHA-256 `23c49635921748da4744080132130fc0759e17486b6370d234109535e35b2542`)
 rebuilt from `paper/run.sh` (Tectonic 0.15.0) during this pass and reproduced byte-identically.
 Ethics rule: no number, label, citation, prediction or expert judgement was invented or altered.

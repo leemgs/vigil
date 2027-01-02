@@ -1,5 +1,46 @@
 # VIGIL — 2027-01-01c pass (baseline audit 5c62915 → released per-run predictions + reach-only closure recomputation)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the 2027-01-01c pass — the stored per-run predictions restored to the release, the new reach-only closure recomputation, the text and package updates that followed, provenance of the restored files, and verification.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Baseline audit | strict IJCAI audit of `5c62915` (9-page PDF) | header |
+| Items fixed | 🔧 **5** (P0-1, P1-1, P0-2, P0-3, P1-2) | What changed |
+| Restored `outputs/` | **231** files (9.5 MB) | P0-1 |
+| `reproduce_vigil.py --mode full` | ✅ **506/506** (no model call, no API key) | P0-1 |
+| `--mode bare` (without `outputs/`) | ✅ 88/88 | P0-1 |
+| Manifest | 514 hashed files (283 committed + 231 `outputs/`) + 9 absent | P0-1 |
+| Tests | ✅ 303 passed · 2 skipped (with `outputs/`); 150 / 155 (without) | P0-1 |
+| `paper/main.pdf` / `appendix_slim.pdf` | 9 pp. / **26 pp.** (new App. P.2) | Verification |
+
+**Matched-prompt gate F1 under three closure readings** (GPT-4o seed 0, 100 pairs; P1-1):
+
+```mermaid
+xychart-beta
+    title "Matched-prompt gate F1 by closure reading"
+    x-axis [ "literal Eq. 1 (4/243)", "broad appellate (19/243)", "CSL as shipped" ]
+    y-axis "F1" 0.80 --> 0.90
+    bar [0.8571, 0.8696, 0.8529]
+```
+
+*No-gate reference F1: 0.8571 (same section).*
+
+```mermaid
+flowchart LR
+    O["Stored outputs/<br/>231 files"] --> C{"Cell-for-cell match<br/>with Table 1?"}
+    C -- yes --> F["reproduce_vigil --mode full<br/>506/506"]
+    F --> Z["Anonymous ZIP rebuilt<br/>0 scan hits"]
+    O --> R["Reach-only recomputation<br/>literal and broad readings"]
+```
+
+> [!NOTE]
+> The recomputation is reach-only and matched-prompt only; announced-prompt runs exist only for the CSL closure. The CSL remains a curated status layer, not a formal-supersession ground truth.
+
+---
+
 Source: strict IJCAI 2027 Main Track audit of commit `5c6291594a6886856a9f0aa30c46cb7e7a71eb97`
 (9-page PDF, SHA-256 `de2eb8a4c3543d9669aaee4bc9a2debc550ee2edbf1e7a241423e9cd19cdd4e4`).
 Ethics rule: no number, label, prediction, citation or expert judgement was invented. Every new

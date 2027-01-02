@@ -1,5 +1,51 @@
 # VIGIL — Round 3 → Round 4 hardening map (2026-12-31)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the Round 3 → Round 4 hardening map (2026-12-31) — the status of every desk-reject check, weakness, question, comment and priority item from the Round-3 mock review, the ACL → IJCAI transition checks, extra consistency fixes, and the verification record.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Review acted on | Round-3 mock review of `8803231` (IJCAI 2027 section) | header |
+| `paper/main.pdf` | **9 pp.** · body ends p.7 (Tectonic and pdfLaTeX cross-build) | §1 a, §8 |
+| Rows in §1–§4 | **31** → ✅ 10 already satisfied · 🔧 9 fixed · 🟡 4 partially fixed · ⏳ 8 author-action (산출) | §1–§4 |
+| Tests | ✅ 149 passed · 154 skipped · 0 failed | §8 |
+| `reproduce_vigil.py --mode bare` | ✅ 88/88 | §8 |
+| Anonymous ZIP | 225 files · 0 scan hits · no `outputs/` | §1 d, §8 |
+| Extra consistency fixes | 6 files/scripts | §7 |
+
+**Status of the 31 tracked rows** (§1 desk 13 · §2 weaknesses 7 · §3 questions 5 · §4 comments 6; 산출 from the status columns):
+
+```mermaid
+xychart-beta
+    title "Round-4 status by section (rows)"
+    x-axis [ "Desk checks", "Weaknesses", "Questions", "Comments" ]
+    y-axis "Rows" 0 --> 14
+    bar [13, 7, 5, 6]
+```
+
+| Section | 🔧 Fixed | 🟡 Partially | ✅ Already satisfied | ⏳ Author-action |
+|---|---:|---:|---:|---:|
+| §1 Desk-reject checks | 3 | 1 | 5 | 4 |
+| §2 Weaknesses | 1 | 2 | 2 | 2 |
+| §3 Questions | 2 | 1 | 0 | 2 |
+| §4 Comments | 3 | 0 | 3 | 0 |
+
+```mermaid
+pie showData
+    title 31 rows by Round-4 status
+    "Already satisfied" : 10
+    "Fixed" : 9
+    "Author-action-required" : 8
+    "Partially fixed" : 4
+```
+
+> [!IMPORTANT]
+> The blockers that remain are all author-side: portal items (abstract, reciprocal reviewing, paper cap, COI) and evidence that does not exist in the repository — per-run prediction files and independent legal-expert labels.
+
+---
+
 Source review: `downloads/r3-mock-review-2026-12-31/1a2c9ed3ae12f470_ANGjdJ9G_Review_v3_ACL2027_Truthprint_Semantos_IJCAI2027_VIGIL.md` (VIGIL / IJCAI 2027 section, mock review of commit `880323189f2ce2ff17cfa2381bd5449e42037869`).
 Ethics rule applied: no number, prediction, label, annotator identity or author confirmation was invented. Only existing verified artifacts/code/data and honest disclosure were edited.
 

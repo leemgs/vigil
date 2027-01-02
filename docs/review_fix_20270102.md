@@ -1,5 +1,34 @@
 # Review fix pass 2027-01-02 (f): honest supplementary-availability alignment
 
+<!-- at-a-glance -->
+> **What this page gives you:** the 2027-01-02 (f) pass — wording aligned with what the snapshot actually ships (stored predictions hashed but not included), the files touched, and the verification record.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Snapshot | `origin/main` = `fd4f301` (Round 4 $0 hardening) | header |
+| `outputs/` | 231 stored files **not in this snapshot** (SHA-256 kept in manifest) | header, What changed |
+| Result numbers changed | ❌ none | header |
+| Change areas | 5 (paper text · appendices · PDFs · docs/scripts · manifest) | What changed |
+| `reproduce_vigil.py --mode bare` | ✅ 95/95 | Verification |
+| Tests | ✅ 154 passed · 155 skipped · 0 failed | Verification |
+| `--mode full` | ⏸️ not run (needs `outputs/`) | Verification |
+| PDFs | main 9 pp. · slim 26 pp. · moved 36 pp. | What changed |
+
+```mermaid
+flowchart LR
+    S["This snapshot"] --> C["Committed files<br/>100 pairs, labels, subgraph,<br/>prospective set, scripts"]
+    S --> H["231 outputs/ files<br/>hashed only, not bundled"]
+    C --> B["--mode bare<br/>95/95"]
+    H --> F["--mode full<br/>only after outputs/ restored"]
+```
+
+> [!NOTE]
+> "Released predictions" now reads "stored predictions" wherever the files are not in the snapshot, and the claim-evidence table marks prediction-dependent rows "needs outputs/".
+
+---
+
 Snapshot context: `leemgs/vigil` `origin/main` = `fd4f301` (Round 4 $0 hardening).
 The stored `experiments/plre_reexperiment/outputs/` tree (231 per-run prediction and
 aggregate-summary files from the pass-c distributed run) was not on disk. This pass

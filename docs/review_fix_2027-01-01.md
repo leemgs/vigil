@@ -1,5 +1,38 @@
 # VIGIL — Loop 2027-01-01, iteration 1 (independent mock review → fixes)
 
+<!-- at-a-glance -->
+> **What this page gives you:** loop 2027-01-01 iteration 1 — four checkable fixes from an independent mock review (caption count, table cross-reference, cross-PDF table numbering, ex-post closure disclosure), what was not changed and why, and the verification record.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Review acted on | independent mock review of `5f3bb68` (IJCAI 2027, `#679`) | header |
+| Fixes | 🔧 **4** (A1–A4) | What changed |
+| Not changed (needs external data) | 5 items (W1, W2, W3, W5, W6) | What was NOT changed |
+| Mock-review Overall after fixes | **2.5 (Weak Reject)** | What was NOT changed |
+| `paper/main.pdf` | **9 pp.** · body ends p.7 | Verification |
+| `appendix_slim.pdf` / `appendix_moved.pdf` | 25 pp. / 36 pp. | Verification |
+| Tests | ✅ 149 passed · 154 skipped (repo); 148 / 155 (ZIP) | Verification |
+| `reproduce_vigil.py --mode bare` | ✅ 88/88 | Verification |
+| Anonymous ZIP | 226 files · 0 scan hits | Verification |
+
+**Table numbering across the two supplementary PDFs after fix A3** — no number is shared any more:
+
+```mermaid
+flowchart LR
+    S["appendix_slim.pdf<br/>kept appendices<br/>Tables 6-117"] --> M["appendix_moved.pdf<br/>Material Moved<br/>Tables 118-123"]
+```
+
+| Fix | Area | Change |
+|---|---|---|
+| A1 | Appendix Table 87 caption | "46-run" → **66-run** consequence check |
+| A2 | Slim appendix cross-reference | audit matrix pointed to the full-length build's Table 4 |
+| A3 | Cross-PDF table numbers | Material Moved tables 113–118 → **118–123** |
+| A4 | Main paper §2 | discloses the one ex-post CSL closure (81 days after $t_q$) |
+
+---
+
 Source review: `reviews/loop-20270101/vigil_iter1.md` (independent mock review of commit `5f3bb689e516f6e493869055901d3b23d8935609`, IJCAI 2027 Main Track, ChairingTool `#679`).
 Ethics rule applied: no number, prediction, label, citation or expert judgement was invented. Only verified artifacts/code/data and precise, checkable wording/formatting/numbering changes were made.
 

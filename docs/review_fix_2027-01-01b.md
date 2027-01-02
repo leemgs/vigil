@@ -1,5 +1,39 @@
 # VIGIL — c88f4cc repair pass (2027-01-01, independent mock review of c88f4cc)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the `c88f4cc` repair pass (2027-01-01) — abstract and claim-wording corrections, the fix that brought the PDF back from 10 to 9 pages, the regenerated manifest, repackaging, and the verification record.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Review acted on | independent mock review of `c88f4cc` | header |
+| Items fixed | 🔧 **6** (P0-3a, P0-3b, P0-3c, P0-1, P0-2, packaging) | What changed |
+| Page count | Tectonic **10 → 9 pp.**; body + Limitations end p.7 (both toolchains) | P0-1 |
+| `reproduce_vigil.py --mode bare` | 87/89 FAIL → ✅ **88/88** | P0-2 |
+| Manifest | 280 hashed files + 9 absent items | P0-2 |
+| Tests | ✅ 149 passed · 154 skipped (repo); 148 / 155 (archive) | Verification |
+| Appendix PDFs | unchanged (25 pp. / 36 pp.) | What was NOT changed |
+
+```mermaid
+flowchart LR
+    T["Tectonic build<br/>10 pages"] --> A["Table 2 to full-width<br/>table* at top of p.8"]
+    T --> B["Prose compression<br/>no claim or number removed"]
+    A --> N["9 pages<br/>body + Limitations end p.7"]
+    B --> N
+    N --> X["pdflatex cross-build<br/>also 9 pages"]
+```
+
+**Wording corrections** (P0-3):
+
+| Before | After |
+|---|---|
+| duplicate "Third," in the abstract | three layers: relational validity / oracle-status audit / measurement-validity audit |
+| "even with perfect closure handed to it", "the bottleneck is not stale documents" | "even with the curated CSL closure supplied … no large gain detected, not equivalence" |
+| "vanish under 5–6 label flips" | single-label flips change CI status in 6/100, 0/100 and 5/100 cases |
+
+---
+
 Source review: `reviews/2027-01-01-1823/vigil-ijcai2027-review-c88f4cc.md` (independent mock review of commit `c88f4cc82664292d65dd06b622d441b9d1c56d74`, IJCAI 2027 Main Track, ChairingTool `#679`).
 Ethics rule applied: no number, prediction, label, citation or expert judgement was invented. Only verified artifacts/code/data and precise, checkable wording/formatting changes were made. The three-layer framing (relational validity / oracle-status audit / measurement-validity audit) and the four new citations (Bean 2025, Northcutt 2021, Geifman 2017, Magesh 2025) are preserved.
 

@@ -1,5 +1,55 @@
 # VIGIL 참고문헌 전수 라이브 검증 감사 (2026-12-31)
 
+<!-- at-a-glance -->
+> **이 문서로 알 수 있는 것:** IJCAI 2027 제출본의 참고문헌 71개 전수를 라이브 출처와 대조한 결과(2026-12-31) — 무엇을 고쳤는지(Before → After), 71개 항목별 검증표, 소스 간 충돌과 저자 결정 사항, 재빌드 검증.
+
+## 한눈에 보기
+
+| 항목 | 값 | 근거(아래 절) |
+|---|---|---|
+| `.bib` 전체 항목 | **71개** (키 중복 0, 미정의 인용 0) | §1 |
+| 실재 확인 | ✅ **71 / 71** (가짜·환각 0) | §1 |
+| 철회 논문 | ✅ 0 | §1 |
+| 9쪽 PDF 실제 인용 | **26개** (`\cite` 26 = `\bibitem` 26) | §1, §3 동기화 |
+| 슬림 부록만 인용 · 미인용 | 14개 · 31개 (삭제 없이 검증 후 유지) | §1 |
+| 확인된 오류 수정 | 🔧 **3개 항목** (저자 1 · 게재처/유형 2) + `main.bbl` 레거시 3건 동기화 | §2 |
+| 검증 DOI 추가 · 공식 URL 추가 | **16개** · **3개** | §2-A |
+| 저자 결정 필요(충돌) | ⚠️ 3건 유지 | §4 |
+| `paper/main.pdf` | **9쪽** (본문 p.7 종료), 익명 메타데이터 | §5 |
+
+**71개 검증표의 상태 분포** (§3 상태 칸에서 산출):
+
+```mermaid
+pie showData
+    title 71개 참고문헌 상태
+    "일치 (DOI/URL 추가 포함)" : 65
+    "수정함" : 3
+    "충돌, 원고 유지" : 3
+```
+
+```mermaid
+xychart-beta
+    title "이번 감사의 변경 유형별 건수 (§1, §2)"
+    x-axis [ "DOI 추가", "공식 URL 추가", "내용 수정", "main.bbl 동기화" ]
+    y-axis "건수" 0 --> 18
+    bar [16, 3, 3, 3]
+```
+
+```mermaid
+flowchart LR
+    B["paper/references.bib<br/>71개"] --> L["라이브 대조<br/>Crossref, OpenAlex, arXiv,<br/>ACL Anthology, PMLR, NeurIPS 등"]
+    L --> J{"원고 기재와 일치?"}
+    J -- 예 --> OK["유지 (DOI/URL만 보강)"]
+    J -- 아니오, 근거 명확 --> FIX["수정 3건"]
+    J -- 소스 간 충돌 --> KEEP["원고 유지 + 저자 결정 메모"]
+    FIX --> R["Tectonic 재빌드<br/>9쪽, 익명성 확인"]
+```
+
+> [!NOTE]
+> 71개 전수 검증표(§3)는 아래에 접어 두었습니다. 펼치면 원문 그대로 모든 행을 볼 수 있습니다.
+
+---
+
 - 저장소: `leemgs/vigil` (로컬 `reviews/repos/vigil`)
 - 감사 대상: IJCAI 2027 제출본 VIGIL (`paper/ijcai_main.tex` → `paper/main.pdf`, 9쪽)
 - 감사 전 `main` HEAD: `a8345b9c4eb4487e3476a10588476c397df77d67`
@@ -87,6 +137,8 @@
 
 상태: ✅ = 라이브 대조 결과 원고 기재와 일치 · ✏️ = 수정함 · ⚠️ = 소스 간 메타데이터 충돌, 원고 유지(§4).
 
+<details><summary>참고문헌 71개 전수 검증표 (펼치기)</summary>
+
 | # | 키 | 참고문헌(저자·연도·게재처) | 검증 출처 / 식별자 | 상태 |
 |---|---|---|---|---|
 | 1 | `getty_stability_2023` | Getty Images v. Stability AI, No. 1:23-cv-00135 (D. Del., 2023) | CourtListener docket 66788385 (filed 2023-02-03, D. Del.); N.D. Cal. 3:25-cv-06891로 이관·재제소(2025-08-14) 확인 | ✅ |
@@ -160,6 +212,8 @@
 | 69 | `zhao2026canlegal` | CANLEGALRAGBENCH (NLLP 2026, 322–322) | ACL `2026.nllp-1.28` + DOI 10.18653/2026.nllp-1.28 (ACL 표기 pp.322–322 그대로) | ✅ |
 | 70 | `hou2025clerc` | CLERC (Findings NAACL 2025, 7913–7928) | ACL `2025.findings-naacl.441` + DOI 10.18653/v1/2025.findings-naacl.441 (ACL 공식 .bib pp.7913--7928) | ⚠️ 유지 (§4-3) |
 | 71 | `putta2026casefacts` | CaseFacts (ACL 2026, 17246–17265) | ACL `2026.acl-long.785` + DOI 10.18653/v1/2026.acl-long.785 | ✅ |
+
+</details>
 
 ### \cite ↔ \bibitem ↔ .bib 동기화
 

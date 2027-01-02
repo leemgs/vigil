@@ -1,5 +1,45 @@
 # VIGIL — Round 4 review fixes (2026-12-31)
 
+<!-- at-a-glance -->
+> **What this page gives you:** the Round-4 review fixes (2026-12-31) — the six task-plan items, status of weaknesses W1–W7, other comments and questions, repository consistency fixes, and the verification record for the 9-page IJCAI build and both appendix PDFs.
+
+## At a glance
+
+| Item | Value | Source (section below) |
+|---|---|---|
+| Review acted on | mock review of `e95ac1d` (IJCAI 2027 Main Track) | header |
+| Task-plan items | 6 → 🔧 5 fixed/verified · ✅ 1 done | §1 |
+| Weakness rows W1–W7 | 12 → 🔧 5 fixed · 🟡 1 partially · ⏳ 4 author-action · ⏸️ 2 kept (산출) | §2 |
+| `paper/main.pdf` | **9 pp.** · body ends p.7 · 26 references | §1 item 4, §5 |
+| `appendix_slim.pdf` / `appendix_moved.pdf` | 25 pp. (new) / 36 pp. | §1 item 3c, §5 |
+| Tests | ✅ 149 passed · 154 skipped (repo tree); 148 / 155 (extracted archive) | §1 item 3b, §5 |
+| `reproduce_vigil.py --mode bare` | ✅ 88/88 | §5 |
+| Anonymous ZIP | 226 files · 0 scan hits | §1 item 4 |
+
+```mermaid
+pie showData
+    title W1-W7 rows by status
+    "Fixed" : 5
+    "Author-action-required" : 4
+    "Kept" : 2
+    "Partially fixed" : 1
+```
+
+**Why the two CI bounds differ** (§1 item 2 — two resampling units, not rounding):
+
+```mermaid
+flowchart LR
+    P["Matched removal contrast"] --> A["analyze_inference.py<br/>10,000 stratified pair-bootstrap draws"]
+    P --> B["analyze_dispute_clustered.py<br/>2,000 dispute-cluster draws, seed 101"]
+    A --> CA["[-0.043, +0.009]<br/>App. L.9"]
+    B --> CB["[-0.044, +0.009]<br/>Table 1, primary"]
+```
+
+> [!NOTE]
+> Exact bounds were not re-derived because per-run prediction files were absent at this point; both intervals are now stated with their units.
+
+---
+
 Source review: `reviews/acl-ijcai-2026-12-31/vigil_ijcai2027_review.md` (independent mock review of commit `e95ac1d1b4922d3e40a409f4e631ac3833680ce1`, IJCAI 2027 Main Track).
 Ethics rule applied: no number, prediction, label, citation or expert judgement was invented. Only existing verified artifacts/code/data and precise, checkable wording/formatting/packaging changes were made.
 
