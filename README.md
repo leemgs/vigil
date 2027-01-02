@@ -11,9 +11,9 @@ Entailment* (current submission target: **IJCAI 2027**; sources in [paper/](pape
 The target changed to IJCAI on 2026-12-29. See
 [venue status](paper/VENUE.md) for the current preparation status. The IJCAI 2027
 submission PDF is now built: `paper/main.pdf` is 9 pages (≤7 pages of body, then
-Ethical Statement, Use of AI and 26 references on the remaining pages), US
+Ethical Statement, Use of AI and 30 references on the remaining pages), US
 Letter, two-column, anonymous, no broken references
-(SHA-256 `74b4bd8726173f3c2f293059e788124008cc299f340882b2286f082a19fe0aa1`);
+(SHA-256 `1f8966418e20d373c13038de94f56fdf1e0b85655d4713e52591fc4c678c8a6e`);
 the supplementary appendixes `paper/appendix_slim.pdf` (26 pp., the kept
 appendices) and `paper/appendix_moved/appendix_moved.pdf` (36 pp., the moved
 appendices) are rebuilt as well. This target change does not establish submission or withdrawal
@@ -415,6 +415,8 @@ PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp., SHA-256
 `d75c660759772110d36f7c4cd6c72112d63cf4df9d61faf1300aa885ba7d7f29`). The anonymous
 supplementary ZIP was rebuilt (226 files, 0 scan hits; exact byte size and SHA-256
 recorded in the commit message and the task report). Details: `docs/review_fix_2027-01-01b.md`.
+
+**Latest verification (2027-01-02 reference audit; full live reference verification + claim-to-reference alignment; no result number changed).** All 73 `.bib` entries re-verified live (45 DOIs: 43 Crossref HTTP 200 + 2 arXiv DOIs via the arXiv API; 9 arXiv IDs; 23 ACL Anthology `.bib` records; 2 PMLR pages; 56 URLs, of which 5 publisher bot-blocked 403s resolved through doi.org targets/alternate sources; 3 CourtListener dockets and the registry case records named in the paper), 0 retractions, `.bib` metadata unchanged; 3 claim–reference wording fixes in `paper/060-related.tex` (Dahl et al. study public LLMs, not RAG tools; Xie et al. alone cited for memory over-reliance under knowledge conflicts, Lewis et al. remains cited in §1; HoH is a benchmark, hence "scores against timestamps or evaluates outdated evidence"). `paper/main.pdf` rebuilt (Tectonic 0.15.0, reproducible; pdflatex cross-build 9 pp., 0 overfull): 9 pp., 176,859 bytes, SHA-256 `1f8966418e20d373c13038de94f56fdf1e0b85655d4713e52591fc4c678c8a6e`, 30 references; `MANIFEST_SHA256.csv` rows for `paper/060-related.tex`, `paper/main.pdf`, `README.md` updated and `docs/reference_audit_2027-01-02.md` added; `reproduce_vigil.py --mode bare` 95/95; `pytest` 154 passed, 155 skipped, 0 failed; `reproduce_vigil.py --mode full` exits 2 because `outputs/` is absent from this snapshot (not runnable, as disclosed in §4.3). Details: `docs/reference_audit_2027-01-02.md`.
 
 **Latest verification (2027-01-02 snapshot, honest-supplementary-availability pass; no result number changed).** `paper/main.pdf` 9 pp., 176,997 bytes, SHA-256 `74b4bd8726173f3c2f293059e788124008cc299f340882b2286f082a19fe0aa1` (Tectonic 0.15.0, reproducible rebuild; pdflatex cross-build 9 pp., 0 overfull, 0 undefined): body+Limitations end p. 7 (Ethical Statement starts p. 7), Use of AI p. 8, References pp. 8–9; 0 overfull, 0 `??`, empty Title/Author, `/TemplateVersion (IJCAI.2027.1)`; `paper/appendix_slim.pdf` 26 pp., 331,439 bytes, SHA-256 `22c6b095443d87d9058ebcbd5c9733f1f4a48a1ec650fe9104287db751c13cf6`; `paper/appendix_moved/appendix_moved.pdf` 36 pp., 401,610 bytes, SHA-256 `a3db798ed4036e5111d797f5bdbbd62075e1f1f94be2981c6fc58f8e923e092a`; `python3 paper/make_slim_appendix.py --check` PASS. The paper, both appendices and the READMEs now state that the 231 stored per-run prediction/summary files under `outputs/` are not included in this snapshot (their SHA-256 are kept as 231 external-verification rows in `MANIFEST_SHA256.csv`; no placeholder file exists). `reproduce_vigil.py --mode bare` 95/95; `pytest` 154 passed, 155 skipped, 0 failed; `--mode full` was not run because `outputs/` is absent. `experiments/dist/supplementary_anonymous.zip` rebuilt without `outputs/` (232 files, 0 scan hits; exact bytes and SHA-256 in the commit message and task report). Details: `docs/review_fix_20270102.md`.
 
