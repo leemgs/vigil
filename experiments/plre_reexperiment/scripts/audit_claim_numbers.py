@@ -8,6 +8,8 @@ The audit is a deterministic function of the committed files in this snapshot:
   data/gate_exposure_audit.json           (R5 gate-exposure audit)
   data/closure_edge_criticality.json      (R6 edge criticality and envelopes)
   data/committed_statistics_audit.json    (R6 precision / design / multiplicity)
+  data/closure_design_space.json          (R7 design space / fault tolerance)
+  data/decision_risk_audit.json           (R7 power / label flips / decision risk)
   human_eval_packet_100/returns/human_100_score.json
   MANIFEST_SHA256.csv
 
@@ -120,6 +122,8 @@ def build_checks(exp_dir: Path, paper_dir: Path | None,
     exposure = json.loads((data_dir / "gate_exposure_audit.json").read_text(encoding="utf-8"))
     crit = json.loads((data_dir / "closure_edge_criticality.json").read_text(encoding="utf-8"))
     stats = json.loads((data_dir / "committed_statistics_audit.json").read_text(encoding="utf-8"))
+    cds = json.loads((data_dir / "closure_design_space.json").read_text(encoding="utf-8"))
+    dr = json.loads((data_dir / "decision_risk_audit.json").read_text(encoding="utf-8"))
     human = json.loads((exp_dir / "human_eval_packet_100" / "returns" /
                         "human_100_score.json").read_text(encoding="utf-8"))
 
@@ -346,6 +350,176 @@ def build_checks(exp_dir: Path, paper_dir: Path | None,
         "High vs Medium accuracy 23/24 vs 48/76, Fisher p=0.0016",
         f"(23/24 vs.\\ 48/76; exact Fisher $p={lab['high_vs_medium']['fisher_exact_two_sided_p']:.4f}$)",
         ["appendix"])
+
+    # ---- R7 design-space / fault-tolerance / decision-risk claims ----------
+    ds = cds["design_space"]
+    m = ds["pareto_optimal"]["minimal"]
+    mx = ds["pareto_optimal"]["max_instances"]
+    add("r7_design_space_cells", "data_claim",
+        "512 subsets realize 63 cells; 16 zero-gold-YES; 384 non-trivial caps",
+        f"The subsets realize {len(ds['achievable_cells'])} distinct $(y, n)$ cells", ["appendix"])
+    add("r7_design_space_caps", "data_claim",
+        "16 subsets expose no gold-YES; 384 of 512 have a non-trivial cap",
+        f"{ds['counts']['subsets_with_zero_gold_yes']} subsets expose no gold-YES pair and "
+        f"{ds['counts']['subsets_with_non_trivial_upper_bound']} of {ds['subsets_enumerated']} "
+        f"have a non-trivial F1 upper cap ($n<10$)", ["appendix"])
+    add("r7_pareto_set", "data_claim",
+        "Pareto set: 14 instances in 14 pairs, 0 gold-YES, 14 gold-NO, 2 dispute clusters",
+        f"({m['closed_instances']} closed instances in {m['closed_pairs']} pairs: {m['gold_yes']} gold-YES, "
+        f"{m['gold_no']} gold-NO, {m['disputes_exposed']} dispute clusters", ["appendix"])
+    add("r7_pareto_maxinst", "data_claim",
+        "with E09 added: 15 instances, same 14 pairs",
+        f"equivalently with E09 added ({mx['closed_instances']} instances, the same {mx['closed_pairs']} pairs)",
+        ["appendix"])
+    add("r7_pareto_envelope", "data_claim",
+        "Pareto envelope [0.7143, 1.0000], headroom +0.1429",
+        f"$[{m['envelope_conditional_seed0']['f1_min']:.4f}, "
+        f"{m['envelope_conditional_seed0']['f1_max']:.4f}]$ with a headroom of "
+        f"$+{m['envelope_conditional_seed0']['best_delta_vs_base']:.4f}$", ["appendix"])
+    gye = ds["pareto_optimal"]["gold_yes_exposure_edges"]
+    add("r7_gold_yes_edges", "data_claim",
+        "gold-YES-exposing edges E03/E04/E05/E06/E08 (1,1,2,1,1); gold-NO-only E01/E02/E07/E09",
+        "E03/E04/E05/E06/E08, exposing "
+        + ", ".join(str(gye[e]) for e in ("E03", "E04", "E05", "E06"))
+        + f" and {gye['E08']} gold-YES pairs; the gold-NO-only edges are E01/E02/E07/E09", ["appendix"])
+    ft = cds["fault_tolerance"]
+    dist = ft["pair_min_cut_distribution_csl"]
+    add("r7_min_cut", "data_claim",
+        "19 of 20 CSL-closed pairs min-cut 1; plre_00020 min-cut 2; 80 never closed",
+        f"{dist['1']} of the 20 CSL-closed pairs have closure min-cut 1 (removing their single closing edge "
+        f"reopens them) and only \\texttt{{plre\\_00020}} has min-cut "
+        f"{max(int(k) for k in dist if k != '0' and dist[k] > 0)} (E07 and E09); "
+        f"{dist['0']} pairs are never closed", ["appendix"])
+    dc = {r["dispute_id"]: r for r in ft["dispute_min_cuts_csl"]}
+    add("r7_dispute_cuts", "data_claim",
+        "dispute unexpose-all min-cut: four disputes 2, d_rawstory 1; reduce 5 disputes",
+        f"and one for \\texttt{{d\\_rawstory}} (E08); one removal always suffices to reduce exposure "
+        f"({sum(1 for r in dc.values() if r['min_removals_to_reduce'] == 1)} disputes)", ["appendix"])
+    ra = ft["redundancy_augmentation"]
+    add("r7_augment_additions", "data_claim",
+        "9/8/3 additions for all targets / all CSL pairs / Pareto pairs",
+        f"making all nine targets min-cut 2 takes {ra['min_additions_all_9_targets_min_cut_2']} additions, "
+        f"making all 20 CSL-closed pairs min-cut 2 takes {ra['min_additions_all_csl_pairs_min_cut_2']} "
+        f"(E09's only pair already has two supports), and making the 14 Pareto pairs min-cut 2 takes "
+        f"{ra['min_additions_pareto_pairs_min_cut_2']} (E01, E02, E07)", ["appendix"])
+    add("r7_augment_budget", "data_claim",
+        "exact budget optimum equals greedy (1,6,11,...,20)",
+        "protected pairs (min-cut $\\ge2$) are "
+        + ", ".join(str(b["exact_max_pairs_min_cut_ge_2"]) for b in ra["optimum_by_budget"][:-1])
+        + f", {ra['optimum_by_budget'][-1]['exact_max_pairs_min_cut_ge_2']} for $B = 0..9$", ["appendix"])
+    ef = {str(r["failure_p"]): r for r in ft["expected_failure_curve"]}
+    add("r7_failure_curve", "data_claim",
+        "p=0.10: gold-NO 12.69 for CSL/Pareto; gold-YES 5.40 vs 0; +3 aug 13.86",
+        f"at $p=0.10$ the expected exposed gold-NO pairs are {ef['0.1']['csl_expected_exposed_gold_no']} for both CSL "
+        f"and the Pareto set (the same 14 gold-NO pairs), the expected exposed gold-YES pairs are "
+        f"{ef['0.1']['csl_expected_exposed_gold_yes']:.2f} for CSL and 0 for the Pareto set, and the three "
+        f"augmentation edges raise the Pareto set's expected gold-NO exposure to "
+        f"{ef['0.1']['pareto_plus_3_aug_expected_gold_no']} with still 0 gold-YES pairs", ["appendix"])
+    tm = ft["temporal_margin"]
+    add("r7_temporal_margin", "data_claim",
+        "20/21 positive margins (min 20, median 1,077, max 2,620; 1<=30d, 5<=180d); one -81",
+        f"(min {tm['min_positive_days']} days, median {tm['median_positive_days']:,.0f} days, max "
+        f"{tm['max_positive_days']:,} days; {tm['within_30_days']} instance within 30 days, "
+        f"{tm['within_180_days']} within 180 days) and negative for the single premature closure "
+        f"(${tm['negative_instances'][0]['margin_days']}$ days, E09 at 2024-12-01)", ["appendix"])
+    agg = cds["aggregation_rules"]
+    add("r7_quorum", "data_claim",
+        "quorum k=1 closes 21 instances in 20 pairs; k>=2 closes 0",
+        f"A $k$-of-$m$ quorum closure closes {agg['quorum_k_of_m']['k_1']['closed_instances']} instances in "
+        f"{agg['quorum_k_of_m']['k_1']['closed_pairs']} pairs at $k=1$ and exactly "
+        f"{agg['quorum_k_of_m']['k_ge_2']['closed_instances']} at $k\\ge2$", ["appendix"])
+    add("r7_status_counts", "data_claim",
+        "statuses 179 open, 36 narrowed, 7 cautionary, 21 closed",
+        f"released statuses are {agg['treatment_status_counts']['open']} open, "
+        f"{agg['treatment_status_counts']['narrowed']} narrowed, "
+        f"{agg['treatment_status_counts']['cautionary']} cautionary and "
+        f"{agg['treatment_status_counts']['closed']} closed", ["appendix"])
+    ss = agg["strict_vs_soft_on_exposed_pairs"]
+    add("r7_strict_soft", "data_claim",
+        "strict vs soft mean normalized weight 0.8313 vs 0.5479, gap 0.2833",
+        f"the mean normalized passage weight falls from {ss['hard_gate_mean_normalized_weight']:.4f} to "
+        f"{ss['soft_weight_mean_normalized_weight']:.4f}, a gap of {ss['mean_normalized_weight_gap']:.4f}",
+        ["appendix"])
+    be = dr["decision_risk_envelopes"]["break_even_tau_star"]
+    add("r7_tau_star", "data_claim",
+        "tau* = 1.00 sup+rev, 0.40 broad, 0.3333 CSL; unbounded for y=0",
+        f"the break-even ratio is $\\tau^*={be['supersedes_reverses']['break_even_tau_star']:.2f}$ for "
+        f"supersedes$+$reverses, {be['broad']['break_even_tau_star']:.2f} for broad and "
+        f"{be['csl']['break_even_tau_star']:.4f} for CSL, and unbounded ($\\infty$) for a closure set with $y=0$",
+        ["appendix"])
+    sb = dr["exact_sign_flip"]
+    ks = ",".join(str(sb["critical_k_by_D"][str(d)]) for d in (6, 8, 10, 14, 20, 27, 54, 108))
+    add("r7_signflip_crit", "data_claim",
+        "critical concordant K*(D) at D=6..108: 6,8,9,12,15,20,35,65",
+        f"$K^*(D)={ks}$ at $D=6,8,10,14,20,27,54,108$", ["appendix"])
+    curve = {r["delta"]: r for r in sb["power_curve"]}
+    add("r7_signflip_power", "data_claim",
+        "80% power D=199,90,49,30,20,12 for delta .2,.3,.4,.5,.6,.8",
+        f"at $D={curve[0.2]['D_for_80pct_power']}$ clusters for $\\delta=0.2$, "
+        f"{curve[0.3]['D_for_80pct_power']} for 0.3, {curve[0.4]['D_for_80pct_power']} for 0.4, "
+        f"{curve[0.5]['D_for_80pct_power']} for 0.5, {curve[0.6]['D_for_80pct_power']} for 0.6 and "
+        f"{curve[0.8]['D_for_80pct_power']} for 0.8", ["appendix"])
+    mde = {r["D"]: r["delta_mde_80pct"] for r in sb["mde_80pct_by_D"]}
+    add("r7_signflip_mde", "data_claim",
+        "MDE delta 0.575 at D=27; 0.273 at D=108 (~400 pairs)",
+        f"the 80\\%-power minimum detectable $\\delta$ is {mde[27]:.3f}; reducing it to {mde[108]:.3f} takes "
+        f"108 disputes (about 400 pairs)", ["appendix"])
+    le = dr["label_flip_envelopes"]
+    cc = le["conditions"]
+    add("r7_label_flip_no_gate", "data_claim",
+        "no-gate: k1 [0.8406, 0.8732]; min k below .80=4, .75=7, .70=9",
+        f"one flip moves F1 to $[{cc['no_gate']['bounds_by_k']['1'][0]:.4f}, "
+        f"{cc['no_gate']['bounds_by_k']['1'][1]:.4f}]$, "
+        f"{cc['no_gate']['min_k_for_f1_min_below']['0.80']} flips take the worst case below 0.80, "
+        f"{cc['no_gate']['min_k_for_f1_min_below']['0.75']} below 0.75 and "
+        f"{cc['no_gate']['min_k_for_f1_min_below']['0.70']} below 0.70", ["appendix"])
+    add("r7_label_flip_others", "data_claim",
+        "matched 6 flips below .75; gate-only 8; Full 1",
+        f"for the matched gate: {cc['matched']['min_k_for_f1_min_below']['0.75']} flips below 0.75; "
+        f"for the gate-only condition: {cc['gate_only']['min_k_for_f1_min_below']['0.75']}; "
+        f"for \\sysname{{}} Full: {cc['full']['min_k_for_f1_min_below']['0.80']}", ["appendix"])
+    mv, gv = le["matched_vs_no_gate"], le["gate_only_vs_no_gate"]
+    add("r7_joint_delta", "data_claim",
+        "matched dF1 -0.0042; k1 [-0.0327, +0.0251]",
+        f"the exact point difference is ${mv['delta_at_k0']:.4f}$, one flip already allows "
+        f"$[{mv['bounds_by_k']['1'][0]:.4f}, +{mv['bounds_by_k']['1'][1]:.4f}]$", ["appendix"])
+    add("r7_joint_delta_gate", "data_claim",
+        "gate-only +0.0384 turns negative after two flips (-0.0193)",
+        f"The announced gate-only contrast ($+{gv['delta_at_k0']:.4f}$) turns negative after two flips "
+        f"(${gv['bounds_by_k']['2'][0]:.4f}$)", ["appendix"])
+    ce = dr["cluster_correlated_label_error"]
+    ac = ce["agreement_cluster_design"]
+    ec = ce["exposure_conditional_agreement"]
+    add("r7_agreement_icc", "data_claim",
+        "agreement ICC 0.1529, deff 1.40, n_eff 71.3",
+        f"has ICC {ac['icc']:.4f}, design effect {ac['design_effect']:.2f} and effective $n$ "
+        f"{ac['effective_n']:.1f}", ["appendix"])
+    add("r7_exposure_agreement", "data_claim",
+        "exposed 13/20=65.0% vs unexposed 58/80=72.5%, Fisher p=0.584",
+        f"Agreement on the 20 CSL-exposed pairs is {ec['exposed_agree']}/{ec['exposed_pairs']} = "
+        f"{ec['exposed_accuracy'] * 100:.1f}\\% versus {ec['unexposed_agree']}/{ec['unexposed_pairs']} = "
+        f"{ec['unexposed_accuracy'] * 100:.1f}\\% on unexposed pairs", ["appendix"])
+    add("r7_exposure_fisher", "data_claim",
+        "exposure agreement Fisher p=0.584",
+        f"exact Fisher $p={ec['fisher_exact_two_sided_p']:.3f}$", ["appendix"])
+    mc = ce["minimal_cluster_set_for_csl_zero_gold_yes"]
+    add("r7_cluster_flip", "data_claim",
+        "3 clusters (7 labels) -> CSL 0/20, envelope [0.6667, 1.0000]; vs six single flips",
+        f"(\\texttt{{d\\_fox}}, \\texttt{{d\\_gonzalez}}, \\texttt{{d\\_rawstory}}; "
+        f"{mc['labels_flipped']} pair labels) moves CSL to {mc['csl_split_after_flip']['gold_yes']}/"
+        f"{mc['csl_split_after_flip']['gold_no']} gold-YES/NO with envelope "
+        f"$[{mc['envelope_after_flip_conditional_seed0']['f1_min']:.4f}, "
+        f"{mc['envelope_after_flip_conditional_seed0']['f1_max']:.4f}]$, versus "
+        f"{ {1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'}.get(mc['compare_single_label_flips_needed'], mc['compare_single_label_flips_needed']) } single-label flips", ["appendix"])
+    rl = cds["rater_label_sensitivity"]
+    rp = rl["rater_pareto"]
+    add("r7_rater_pareto", "data_claim",
+        "rater gold-safe set E03/E04/E06/E09 (4 pairs, 0 rater-YES); CSL 6/14 -> 7/13",
+        f"$\\{{\\texttt{{E03}}, \\texttt{{E04}}, \\texttt{{E06}}, \\texttt{{E09}}\\}}$ "
+        f"({rp['closed_pairs']} pairs, {rp['rater_yes_exposed']} rater-YES; disjoint from the author Pareto set) "
+        f"and the CSL exposure split moves from {rl['csl_exposure_split_author']['yes']}/"
+        f"{rl['csl_exposure_split_author']['no']} to {rl['csl_exposure_split_rater']['yes']}/"
+        f"{rl['csl_exposure_split_rater']['no']} rater-YES/NO", ["appendix"])
 
     # ---- B. cross-document reported-number consistency ----------------------
     for needle in ("0.853", "0.857", "0.870", "9--18", "0.0943", "0.346"):

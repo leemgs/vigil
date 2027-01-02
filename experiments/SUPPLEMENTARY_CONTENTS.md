@@ -25,7 +25,7 @@ of the committed repository assets; the exact file list is in `MANIFEST.txt`.
 - `human_eval_packet_100/` and `human_eval_packet_v2/` — the frozen 100-pair
   blind adjudication kit, the single returned non-author response and the v2
   structured response kit (private key excluded).
-- `MANIFEST_SHA256.csv` — 547 rows: 307 committed rows (verified in this
+- `MANIFEST_SHA256.csv` — 554 rows: 314 committed rows (verified in this
   snapshot), 231 stored `outputs/` rows (SHA-256 reference only; see below), and
   9 withheld or lost items with an empty checksum.
 - `ARTIFACT_AVAILABILITY.md`, `DATA_AND_GRAPH_CARD.md`, `README.md`,
@@ -57,19 +57,19 @@ is stripped in this archive):
 
 ```bash
 python reproduce_vigil.py --mode bare
-# expected: == 118/118 checks passed ==
+# expected: == 134/134 checks passed ==
 # (committed manifest rows, data/graph and unit checks; no network, no model call)
 
 python -m pytest -q tests
-# expected in this archive: 175 passed, 157 skipped, 0 failed
-# (177 passed, 155 skipped in the repository checkout with notebooks/;
+# expected in this archive: 189 passed, 157 skipped, 0 failed
+# (191 passed, 155 skipped in the repository checkout with notebooks/;
 #  skips need the stored predictions under outputs/ or optional extras)
 ```
 
 `python reproduce_vigil.py --mode full` cannot run on this snapshot: it requires
 the 231 stored files restored under `outputs/`. Once they are restored it
-verifies all manifest hashes and the prediction-dependent numbers (536 checks:
-506 output-backed + 30 committed-data). The four deterministic derived summaries
+verifies all manifest hashes and the prediction-dependent numbers (552 checks:
+506 output-backed + 46 committed-data). The four deterministic derived summaries
 (`outputs/baselines_primary_summary.{csv,md}` and
 `outputs/support_gate_sensitivity_summary.{csv,md}`) can be regenerated offline
 with `python scripts/analyze_baselines_primary.py` and

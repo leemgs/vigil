@@ -1950,6 +1950,143 @@ def claim_number_audit_checks(rep: Report, exp_dir: Path) -> None:
                   f"{res['checks_total']} checks in supplementary environment")
 
 
+def closure_design_space_checks(rep: Report, exp_dir: Path) -> None:
+    """R7 closure-design space, fault tolerance, aggregation stress tests."""
+    import analyze_closure_design_space as acd
+    g = "closure_design_space"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader((exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    nodes = list(csv.DictReader((exp_dir / "data" / "authority_graph_nodes.csv").open(encoding="utf-8")))
+    qs = list(csv.DictReader((exp_dir / "data" / "authority_query_states.csv").open(encoding="utf-8")))
+    rater = exp_dir / "human_eval_packet_100" / "returns" / "human_100_annotator_responses.csv"
+    res = acd.compute(data, edges, nodes, qs, rater)
+    ds = res["design_space"]
+    po = ds["pareto_optimal"]
+    rep.eq(g, "design space: 512 subsets, 63 achievable cells, 16 zero-gold-YES subsets, 0 rungs Pareto-optimal",
+           (ds["subsets_enumerated"], len(ds["achievable_cells"]),
+            ds["counts"]["subsets_with_zero_gold_yes"],
+            ds["counts"]["rungs_pareto_optimal"], ds["counts"]["rungs_dominated_by_pareto"]),
+           (512, 63, 16, 0, 4))
+    rep.eq(g, "Pareto gold-safe: E01/E02/E07 (14 pairs, 0 YES, 14 NO, 2 disputes, [0.7143, 1.0]); +E09 15 inst",
+           (tuple(po["minimal"]["edge_ids"]), po["minimal"]["closed_pairs"],
+            po["minimal"]["gold_yes"], po["minimal"]["gold_no"],
+            po["minimal"]["disputes_exposed"],
+            po["minimal"]["envelope_conditional_seed0"]["f1_min"],
+            po["minimal"]["envelope_conditional_seed0"]["f1_max"],
+            tuple(po["max_instances"]["edge_ids"]), po["max_instances"]["closed_instances"]),
+           (("E01", "E02", "E07"), 14, 0, 14, 2, 0.7143, 1.0,
+            ("E01", "E02", "E07", "E09"), 15))
+    ft = res["fault_tolerance"]
+    dc = {r["dispute_id"]: r for r in ft["dispute_min_cuts_csl"]}
+    cuts = {r["pair_id"]: r["min_cut"] for r in ft["pair_min_cuts_csl"]}
+    rep.eq(g, "min cuts: pair dist {0:80,1:19,2:1}; plre_00020=2; dispute unexpose-all 2,2,2,2,1",
+           (tuple(ft["pair_min_cut_distribution_csl"][k] for k in ("0", "1", "2")),
+            cuts["plre_00020"],
+            tuple(dc[d]["min_removals_to_unexpose_all"]
+                  for d in ("d_andersen", "d_fox", "d_gonzalez", "d_oracle", "d_rawstory"))),
+           ((80, 19, 1), 2, (2, 2, 2, 2, 1)))
+    ra = ft["redundancy_augmentation"]
+    rep.eq(g, "redundancy augmentation: 9/8/3 additions; exact budget optimum equals greedy",
+           (ra["min_additions_all_9_targets_min_cut_2"], ra["min_additions_all_csl_pairs_min_cut_2"],
+            ra["min_additions_pareto_pairs_min_cut_2"],
+            tuple(b["exact_max_pairs_min_cut_ge_2"] for b in ra["optimum_by_budget"]),
+            ra["greedy_equals_exact_all_budgets"]),
+           (9, 8, 3, (1, 6, 11, 14, 16, 17, 18, 19, 20, 20), True))
+    agg = res["aggregation_rules"]
+    ss = agg["strict_vs_soft_on_exposed_pairs"]
+    rep.eq(g, "aggregation: quorum k>=2 closes 0; strict/soft mean weights .8313/.5479 (gap .2833); statuses 179/36/7/21",
+           (agg["quorum_k_of_m"]["k_ge_2"]["closed_instances"],
+            agg["quorum_k_of_m"]["k_ge_2"]["closed_pairs"],
+            ss["hard_gate_mean_normalized_weight"], ss["soft_weight_mean_normalized_weight"],
+            ss["mean_normalized_weight_gap"],
+            tuple(agg["treatment_status_counts"][k] for k in ("open", "narrowed", "cautionary", "closed"))),
+           (0, 0, 0.8313, 0.5479, 0.2833, (179, 36, 7, 21)))
+    tm = ft["temporal_margin"]
+    blast = ft["reinstatement_blast_radius"]
+    rep.eq(g, "temporal margin (-81 single negative, min +20, median 1077, <=180d 5); blast 21 inst / 5 sources",
+           (len(tm["negative_instances"]), tm["negative_instances"][0]["margin_days"],
+            tm["min_positive_days"], tm["median_positive_days"], tm["within_180_days"],
+            sum(b["closed_instances"] for b in blast), len(blast)),
+           (1, -81, 20, 1077.0, 5, 21, 5))
+    rl = res["rater_label_sensitivity"]
+    rp = rl["rater_pareto"]
+    rep.eq(g, "rater-label sensitivity: pareto E03/E04/E06/E09 (4 pairs, 0 rater-YES), 0 overlap; CSL split 7/13",
+           (tuple(rp["edge_ids"]), rp["closed_pairs"], rp["rater_yes_exposed"],
+            len(rl["edge_set_overlap_with_author_pareto"]),
+            rl["csl_exposure_split_rater"]["yes"], rl["csl_exposure_split_rater"]["no"],
+            rp["any_shared_solution_with_author_pareto"]),
+           (("E03", "E04", "E06", "E09"), 4, 0, 0, 7, 13, False))
+    rec_path = exp_dir / "data" / "closure_design_space.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed closure_design_space.json equals re-derived", recorded == res)
+
+
+def decision_risk_checks(rep: Report, exp_dir: Path) -> None:
+    """R7 exact sign-flip power, label-flip envelopes, decision-risk envelopes."""
+    import analyze_decision_risk as adr
+    g = "decision_risk"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader((exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    rater = exp_dir / "human_eval_packet_100" / "returns" / "human_100_annotator_responses.csv"
+    res = adr.compute(data, edges, rater)
+    rc = res["reported_confusions"]
+    c = rc["conditions"]
+    rep.eq(g, "reported Table 1 confusions: F1 recomputation matches all five printed values",
+           (rc["f1_recompute_matches_printed"],
+            tuple(c[k]["f1"] for k in ("no_gate", "matched", "gate_only", "full", "date_filter"))),
+           (True, (0.8571, 0.8529, 0.8955, 0.8056, 0.8696)))
+    sb = res["exact_sign_flip"]
+    curve = {r["delta"]: r for r in sb["power_curve"]}
+    mde = {r["D"]: r["delta_mde_80pct"] for r in sb["mde_80pct_by_D"]}
+    rep.eq(g, "exact sign-flip: critical k D5=None/D6=6/D27=20; D80 power .4->49, .6->20; MDE D27/54/108 = .575/.383/.273",
+           (sb["critical_k_by_D"]["5"], sb["critical_k_by_D"]["6"], sb["critical_k_by_D"]["27"],
+            curve[0.4]["D_for_80pct_power"], curve[0.6]["D_for_80pct_power"],
+            mde[5], mde[27], mde[54], mde[108]),
+           (None, 6, 20, 49, 20, None, 0.575, 0.383, 0.273))
+    le = res["label_flip_envelopes"]
+    cc = le["conditions"]
+    rep.eq(g, "label-flip F1 envelopes: no-gate k1 [.8406,.8732]; min k below .80 = 4; matched k1 [.8358,.8696]",
+           (cc["no_gate"]["bounds_by_k"]["1"], cc["no_gate"]["min_k_for_f1_min_below"]["0.80"],
+            cc["matched"]["bounds_by_k"]["1"], cc["matched"]["min_k_for_f1_min_below"]["0.75"],
+            cc["gate_only"]["min_k_for_f1_min_below"]["0.75"],
+            cc["full"]["min_k_for_f1_min_below"]["0.80"]),
+           ([0.8406, 0.8732], 4, [0.8358, 0.8696], 6, 8, 1))
+    mv = le["matched_vs_no_gate"]
+    gv = le["gate_only_vs_no_gate"]
+    rep.eq(g, "joint DeltaF1 flip bounds: matched k0 -0.0042, k1 [-.0327,.0251], max<=30 .0256; gate k0 .0384, k2 negative",
+           (mv["delta_at_k0"], mv["bounds_by_k"]["1"], mv["first_k_with_max_delta_positive"],
+            mv["max_delta_up_to_30"], gv["delta_at_k0"], gv["bounds_by_k"]["2"],
+            gv["first_k_with_min_delta_nonpositive"]),
+           (-0.0042, [-0.0327, 0.0251], 1, 0.0256, 0.0384, [-0.0193, 0.0386], 2))
+    ce = res["cluster_correlated_label_error"]
+    ac = ce["agreement_cluster_design"]
+    ec = ce["exposure_conditional_agreement"]
+    rep.eq(g, "cluster label-error design: agreement ICC .1529, deff 1.40, n_eff 71.3; exposed .65 vs .725 (Fisher .584)",
+           (ac["icc"], ac["design_effect"], ac["effective_n"], ac["top3_share_of_disagreements"],
+            ec["exposed_accuracy"], ec["unexposed_accuracy"], ec["fisher_exact_two_sided_p"]),
+           (0.1529, 1.4016, 71.3, 0.3448, 0.65, 0.725, 0.584))
+    mc = ce["minimal_cluster_set_for_csl_zero_gold_yes"]
+    rep.eq(g, "cluster flip: 3 clusters (d_fox/d_gonzalez/d_rawstory), 7 labels -> CSL 0/20, F1_min .6667; Pareto broken by 1",
+           (tuple(mc["dispute_ids"]), mc["n_clusters"], mc["labels_flipped"],
+            mc["csl_split_after_flip"]["gold_yes"], mc["csl_split_after_flip"]["gold_no"],
+            mc["envelope_after_flip_conditional_seed0"]["f1_min"],
+            ce["pareto_set_cluster_fragility"]["min_clusters_to_break_gold_safety"]),
+           (("d_fox", "d_gonzalez", "d_rawstory"), 3, 7, 0, 20, 0.6667, 1))
+    be = res["decision_risk_envelopes"]["break_even_tau_star"]
+    rep.eq(g, "decision risk: tau* literal/pareto = inf, sup+rev 1.0, broad .40, CSL .3333; matched realized b/a 1.0",
+           (be["literal"]["break_even_tau_star"], be["supersedes_reverses"]["break_even_tau_star"],
+            be["broad"]["break_even_tau_star"], be["csl"]["break_even_tau_star"],
+            be["pareto_minimal"]["break_even_tau_star"],
+            be["pareto_minimal"]["guaranteed_non_harmful_for_all_tau"],
+            res["decision_risk_envelopes"]["observed_reported_points"]["matched_vs_no_gate"]["realized_b_over_a"]),
+           (None, 1.0, 0.4, 0.3333, None, True, 1.0))
+    rec_path = exp_dir / "data" / "decision_risk_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed decision_risk_audit.json equals re-derived", recorded == res)
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that need the stored per-run predictions under outputs/ "
              "(not included in this snapshot; SHA-256 in MANIFEST_SHA256.csv; run --mode full "
@@ -2014,6 +2151,8 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     gate_exposure_audit_checks(rep, exp_dir)
     closure_edge_criticality_checks(rep, exp_dir)
     committed_statistics_checks(rep, exp_dir)
+    closure_design_space_checks(rep, exp_dir)
+    decision_risk_checks(rep, exp_dir)
     claim_number_audit_checks(rep, exp_dir)
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])

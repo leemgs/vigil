@@ -17,8 +17,8 @@
   "root_readme",
   "toolkit_readme"
  ],
- "checks_total": 59,
- "checks_passed": 59,
+ "checks_total": 87,
+ "checks_passed": 87,
  "checks_failed": 0,
  "checks_skipped_no_paper": [],
  "failed_ids": [],
@@ -728,6 +728,454 @@
    "ok": true
   },
   {
+   "id": "r7_design_space_cells",
+   "kind": "data_claim",
+   "description": "512 subsets realize 63 cells; 16 zero-gold-YES; 384 non-trivial caps",
+   "needle": "The subsets realize 63 distinct $(y, n)$ cells",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_design_space_caps",
+   "kind": "data_claim",
+   "description": "16 subsets expose no gold-YES; 384 of 512 have a non-trivial cap",
+   "needle": "16 subsets expose no gold-YES pair and 384 of 512 have a non-trivial F1 upper cap ($n<10$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_pareto_set",
+   "kind": "data_claim",
+   "description": "Pareto set: 14 instances in 14 pairs, 0 gold-YES, 14 gold-NO, 2 dispute clusters",
+   "needle": "(14 closed instances in 14 pairs: 0 gold-YES, 14 gold-NO, 2 dispute clusters",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_pareto_maxinst",
+   "kind": "data_claim",
+   "description": "with E09 added: 15 instances, same 14 pairs",
+   "needle": "equivalently with E09 added (15 instances, the same 14 pairs)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_pareto_envelope",
+   "kind": "data_claim",
+   "description": "Pareto envelope [0.7143, 1.0000], headroom +0.1429",
+   "needle": "$[0.7143, 1.0000]$ with a headroom of $+0.1429$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_gold_yes_edges",
+   "kind": "data_claim",
+   "description": "gold-YES-exposing edges E03/E04/E05/E06/E08 (1,1,2,1,1); gold-NO-only E01/E02/E07/E09",
+   "needle": "E03/E04/E05/E06/E08, exposing 1, 1, 2, 1 and 1 gold-YES pairs; the gold-NO-only edges are E01/E02/E07/E09",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_min_cut",
+   "kind": "data_claim",
+   "description": "19 of 20 CSL-closed pairs min-cut 1; plre_00020 min-cut 2; 80 never closed",
+   "needle": "19 of the 20 CSL-closed pairs have closure min-cut 1 (removing their single closing edge reopens them) and only \\texttt{plre\\_00020} has min-cut 2 (E07 and E09); 80 pairs are never closed",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_dispute_cuts",
+   "kind": "data_claim",
+   "description": "dispute unexpose-all min-cut: four disputes 2, d_rawstory 1; reduce 5 disputes",
+   "needle": "and one for \\texttt{d\\_rawstory} (E08); one removal always suffices to reduce exposure (5 disputes)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_augment_additions",
+   "kind": "data_claim",
+   "description": "9/8/3 additions for all targets / all CSL pairs / Pareto pairs",
+   "needle": "making all nine targets min-cut 2 takes 9 additions, making all 20 CSL-closed pairs min-cut 2 takes 8 (E09's only pair already has two supports), and making the 14 Pareto pairs min-cut 2 takes 3 (E01, E02, E07)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_augment_budget",
+   "kind": "data_claim",
+   "description": "exact budget optimum equals greedy (1,6,11,...,20)",
+   "needle": "protected pairs (min-cut $\\ge2$) are 1, 6, 11, 14, 16, 17, 18, 19, 20, 20 for $B = 0..9$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_failure_curve",
+   "kind": "data_claim",
+   "description": "p=0.10: gold-NO 12.69 for CSL/Pareto; gold-YES 5.40 vs 0; +3 aug 13.86",
+   "needle": "at $p=0.10$ the expected exposed gold-NO pairs are 12.69 for both CSL and the Pareto set (the same 14 gold-NO pairs), the expected exposed gold-YES pairs are 5.40 for CSL and 0 for the Pareto set, and the three augmentation edges raise the Pareto set's expected gold-NO exposure to 13.86 with still 0 gold-YES pairs",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_temporal_margin",
+   "kind": "data_claim",
+   "description": "20/21 positive margins (min 20, median 1,077, max 2,620; 1<=30d, 5<=180d); one -81",
+   "needle": "(min 20 days, median 1,077 days, max 2,620 days; 1 instance within 30 days, 5 within 180 days) and negative for the single premature closure ($-81$ days, E09 at 2024-12-01)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_quorum",
+   "kind": "data_claim",
+   "description": "quorum k=1 closes 21 instances in 20 pairs; k>=2 closes 0",
+   "needle": "A $k$-of-$m$ quorum closure closes 21 instances in 20 pairs at $k=1$ and exactly 0 at $k\\ge2$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_status_counts",
+   "kind": "data_claim",
+   "description": "statuses 179 open, 36 narrowed, 7 cautionary, 21 closed",
+   "needle": "released statuses are 179 open, 36 narrowed, 7 cautionary and 21 closed",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_strict_soft",
+   "kind": "data_claim",
+   "description": "strict vs soft mean normalized weight 0.8313 vs 0.5479, gap 0.2833",
+   "needle": "the mean normalized passage weight falls from 0.8313 to 0.5479, a gap of 0.2833",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_tau_star",
+   "kind": "data_claim",
+   "description": "tau* = 1.00 sup+rev, 0.40 broad, 0.3333 CSL; unbounded for y=0",
+   "needle": "the break-even ratio is $\\tau^*=1.00$ for supersedes$+$reverses, 0.40 for broad and 0.3333 for CSL, and unbounded ($\\infty$) for a closure set with $y=0$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_signflip_crit",
+   "kind": "data_claim",
+   "description": "critical concordant K*(D) at D=6..108: 6,8,9,12,15,20,35,65",
+   "needle": "$K^*(D)=6,8,9,12,15,20,35,65$ at $D=6,8,10,14,20,27,54,108$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_signflip_power",
+   "kind": "data_claim",
+   "description": "80% power D=199,90,49,30,20,12 for delta .2,.3,.4,.5,.6,.8",
+   "needle": "at $D=199$ clusters for $\\delta=0.2$, 90 for 0.3, 49 for 0.4, 30 for 0.5, 20 for 0.6 and 12 for 0.8",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_signflip_mde",
+   "kind": "data_claim",
+   "description": "MDE delta 0.575 at D=27; 0.273 at D=108 (~400 pairs)",
+   "needle": "the 80\\%-power minimum detectable $\\delta$ is 0.575; reducing it to 0.273 takes 108 disputes (about 400 pairs)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_label_flip_no_gate",
+   "kind": "data_claim",
+   "description": "no-gate: k1 [0.8406, 0.8732]; min k below .80=4, .75=7, .70=9",
+   "needle": "one flip moves F1 to $[0.8406, 0.8732]$, 4 flips take the worst case below 0.80, 7 below 0.75 and 9 below 0.70",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_label_flip_others",
+   "kind": "data_claim",
+   "description": "matched 6 flips below .75; gate-only 8; Full 1",
+   "needle": "for the matched gate: 6 flips below 0.75; for the gate-only condition: 8; for \\sysname{} Full: 1",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_joint_delta",
+   "kind": "data_claim",
+   "description": "matched dF1 -0.0042; k1 [-0.0327, +0.0251]",
+   "needle": "the exact point difference is $-0.0042$, one flip already allows $[-0.0327, +0.0251]$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_joint_delta_gate",
+   "kind": "data_claim",
+   "description": "gate-only +0.0384 turns negative after two flips (-0.0193)",
+   "needle": "The announced gate-only contrast ($+0.0384$) turns negative after two flips ($-0.0193$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_agreement_icc",
+   "kind": "data_claim",
+   "description": "agreement ICC 0.1529, deff 1.40, n_eff 71.3",
+   "needle": "has ICC 0.1529, design effect 1.40 and effective $n$ 71.3",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_exposure_agreement",
+   "kind": "data_claim",
+   "description": "exposed 13/20=65.0% vs unexposed 58/80=72.5%, Fisher p=0.584",
+   "needle": "Agreement on the 20 CSL-exposed pairs is 13/20 = 65.0\\% versus 58/80 = 72.5\\% on unexposed pairs",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_exposure_fisher",
+   "kind": "data_claim",
+   "description": "exposure agreement Fisher p=0.584",
+   "needle": "exact Fisher $p=0.584$",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_cluster_flip",
+   "kind": "data_claim",
+   "description": "3 clusters (7 labels) -> CSL 0/20, envelope [0.6667, 1.0000]; vs six single flips",
+   "needle": "(\\texttt{d\\_fox}, \\texttt{d\\_gonzalez}, \\texttt{d\\_rawstory}; 7 pair labels) moves CSL to 0/20 gold-YES/NO with envelope $[0.6667, 1.0000]$, versus six single-label flips",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r7_rater_pareto",
+   "kind": "data_claim",
+   "description": "rater gold-safe set E03/E04/E06/E09 (4 pairs, 0 rater-YES); CSL 6/14 -> 7/13",
+   "needle": "$\\{\\texttt{E03}, \\texttt{E04}, \\texttt{E06}, \\texttt{E09}\\}$ (4 pairs, 0 rater-YES; disjoint from the author Pareto set) and the CSL exposure split moves from 6/14 to 7/13 rater-YES/NO",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
    "id": "crossdoc_0.853",
    "kind": "cross_doc",
    "description": "headline value 0.853 consistent across paper sections",
@@ -945,7 +1393,7 @@
    "id": "doc_manifest_contents",
    "kind": "doc_consistency",
    "description": "SUPPLEMENTARY_CONTENTS quotes the manifest row counts",
-   "needle": "547 rows: 307 committed rows",
+   "needle": "554 rows: 314 committed rows",
    "sources": [
     "contents"
    ],
@@ -961,7 +1409,7 @@
    "id": "doc_manifest_readme",
    "kind": "doc_consistency",
    "description": "supplementary README quotes total/hashed/committed/outputs rows",
-   "needle": "547 rows, of which 538 are hashed rows (307 committed in the git repository and 231 stored under",
+   "needle": "554 rows, of which 545 are hashed rows (314 committed in the git repository and 231 stored under",
    "sources": [
     "readme_en"
    ],
@@ -977,7 +1425,7 @@
    "id": "doc_manifest_artifact",
    "kind": "doc_consistency",
    "description": "ARTIFACT_AVAILABILITY quotes hashed/committed/outputs rows",
-   "needle": "Files hashed in this manifest: 538 (307 committed in git, 231 stored under",
+   "needle": "Files hashed in this manifest: 545 (314 committed in git, 231 stored under",
    "sources": [
     "artifact"
    ],

@@ -1,0 +1,1664 @@
+{
+ "analysis": "closure_design_space",
+ "note": "Committed-data audit only (100-pair confirmed file, 49-authority subgraph exports, single non-author return mapped by the deterministic blind kit); offline, no model call, no new annotation, no stored prediction file is read; the seed-0 confusion is an explicitly labelled conditional assumption from Table 1 and no reported result number is changed.",
+ "inputs": {
+  "pairs": 100,
+  "passage_instances": 243,
+  "closing_edges": 9,
+  "weakening_edges": 3,
+  "nodes": 49,
+  "query_dates": 26,
+  "query_state_rows": 1274
+ },
+ "design_space": {
+  "subsets_enumerated": 512,
+  "achievable_cells": [
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 0,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 0,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 0,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 0,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 0,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 0,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 0,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 1,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 1,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 1,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 1,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 1,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 1,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 1,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 4,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 4,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 4,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 4,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 4,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 4,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 4,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 5,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 5,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 5,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 5,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 5,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 5,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 5,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 6,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 6,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 6,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 6,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 6,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 6,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 6,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 9,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 9,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 9,
+    "subset_count": 28
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 9,
+    "subset_count": 32
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 9,
+    "subset_count": 28
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 9,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 9,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 10,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 10,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 10,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 10,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 10,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 10,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 10,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 11,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 11,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 11,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 11,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 11,
+    "subset_count": 7
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 11,
+    "subset_count": 4
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 11,
+    "subset_count": 1
+   },
+   {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 14,
+    "subset_count": 2
+   },
+   {
+    "gold_yes_exposed": 1,
+    "gold_no_exposed": 14,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 14,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 3,
+    "gold_no_exposed": 14,
+    "subset_count": 16
+   },
+   {
+    "gold_yes_exposed": 4,
+    "gold_no_exposed": 14,
+    "subset_count": 14
+   },
+   {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 14,
+    "subset_count": 8
+   },
+   {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 14,
+    "subset_count": 2
+   }
+  ],
+  "pareto_optimal": {
+   "criterion": "maximize exposed gold-NO pairs (potential false positives removable) at zero exposed gold-YES pairs (no true positive can be lost) over all 512 subsets",
+   "minimal": {
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E07"
+    ],
+    "closed_instances": 14,
+    "closed_pairs": 14,
+    "gold_yes": 0,
+    "gold_no": 14,
+    "disputes_exposed": 2,
+    "dispute_ids": [
+     "d_andersen",
+     "d_oracle"
+    ],
+    "pair_ids": [
+     "plre_00012",
+     "plre_00015",
+     "plre_00016",
+     "plre_00017",
+     "plre_00018",
+     "plre_00019",
+     "plre_00020",
+     "plre_00027",
+     "plre_00028",
+     "plre_00029",
+     "plre_00033",
+     "plre_00058",
+     "plre_00059",
+     "plre_00060"
+    ],
+    "relations": [
+     "reverses",
+     "supersedes"
+    ],
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 0,
+     "gold_no_exposed": 14,
+     "f1_min": 0.7143,
+     "f1_max": 1.0,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.1429,
+     "non_trivial_upper_bound": false
+    }
+   },
+   "max_instances": {
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E07",
+     "E09"
+    ],
+    "closed_instances": 15,
+    "closed_pairs": 14,
+    "gold_yes": 0,
+    "gold_no": 14,
+    "disputes_exposed": 2,
+    "dispute_ids": [
+     "d_andersen",
+     "d_oracle"
+    ],
+    "pair_ids": [
+     "plre_00012",
+     "plre_00015",
+     "plre_00016",
+     "plre_00017",
+     "plre_00018",
+     "plre_00019",
+     "plre_00020",
+     "plre_00027",
+     "plre_00028",
+     "plre_00029",
+     "plre_00033",
+     "plre_00058",
+     "plre_00059",
+     "plre_00060"
+    ],
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 0,
+     "gold_no_exposed": 14,
+     "f1_min": 0.7143,
+     "f1_max": 1.0,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.1429,
+     "non_trivial_upper_bound": false
+    }
+   },
+   "gold_safe_solutions": [
+    {
+     "edge_ids": [
+      "E01",
+      "E02",
+      "E07"
+     ],
+     "closed_instances": 14,
+     "closed_pairs": 14,
+     "gold_yes": 0,
+     "gold_no": 14,
+     "disputes_exposed": 2,
+     "dispute_ids": [
+      "d_andersen",
+      "d_oracle"
+     ],
+     "pair_ids": [
+      "plre_00012",
+      "plre_00015",
+      "plre_00016",
+      "plre_00017",
+      "plre_00018",
+      "plre_00019",
+      "plre_00020",
+      "plre_00027",
+      "plre_00028",
+      "plre_00029",
+      "plre_00033",
+      "plre_00058",
+      "plre_00059",
+      "plre_00060"
+     ]
+    },
+    {
+     "edge_ids": [
+      "E01",
+      "E02",
+      "E07",
+      "E09"
+     ],
+     "closed_instances": 15,
+     "closed_pairs": 14,
+     "gold_yes": 0,
+     "gold_no": 14,
+     "disputes_exposed": 2,
+     "dispute_ids": [
+      "d_andersen",
+      "d_oracle"
+     ],
+     "pair_ids": [
+      "plre_00012",
+      "plre_00015",
+      "plre_00016",
+      "plre_00017",
+      "plre_00018",
+      "plre_00019",
+      "plre_00020",
+      "plre_00027",
+      "plre_00028",
+      "plre_00029",
+      "plre_00033",
+      "plre_00058",
+      "plre_00059",
+      "plre_00060"
+     ]
+    }
+   ],
+   "gold_yes_exposure_edges": {
+    "E03": 1,
+    "E04": 1,
+    "E05": 2,
+    "E06": 1,
+    "E08": 1
+   },
+   "gold_no_only_edges": [
+    "E01",
+    "E02",
+    "E07",
+    "E09"
+   ]
+  },
+  "rungs": {
+   "literal": {
+    "edge_ids": [
+     "E07"
+    ],
+    "relations": [
+     "supersedes"
+    ],
+    "closed_instances": 4,
+    "closed_pairs": 4,
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 4,
+    "disputes_exposed": 1,
+    "pareto_optimal": false,
+    "dominated_by_pareto": true,
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 0,
+     "gold_no_exposed": 4,
+     "f1_min": 0.8108,
+     "f1_max": 0.9091,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.0519,
+     "non_trivial_upper_bound": true
+    }
+   },
+   "supersedes_reverses": {
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E07"
+    ],
+    "relations": [
+     "supersedes",
+     "reverses"
+    ],
+    "closed_instances": 16,
+    "closed_pairs": 16,
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 14,
+    "disputes_exposed": 3,
+    "pareto_optimal": false,
+    "dominated_by_pareto": true,
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 2,
+     "gold_no_exposed": 14,
+     "f1_min": 0.6829,
+     "f1_max": 1.0,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.1429,
+     "non_trivial_upper_bound": false
+    }
+   },
+   "broad": {
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07"
+    ],
+    "relations": [
+     "supersedes",
+     "reverses",
+     "vacates"
+    ],
+    "closed_instances": 19,
+    "closed_pairs": 19,
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 14,
+    "disputes_exposed": 4,
+    "pareto_optimal": false,
+    "dominated_by_pareto": true,
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 5,
+     "gold_no_exposed": 14,
+     "f1_min": 0.6329,
+     "f1_max": 1.0,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.1429,
+     "non_trivial_upper_bound": false
+    }
+   },
+   "csl": {
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09"
+    ],
+    "relations": [
+     "supersedes",
+     "reverses",
+     "vacates",
+     "not followed"
+    ],
+    "closed_instances": 21,
+    "closed_pairs": 20,
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 14,
+    "disputes_exposed": 5,
+    "pareto_optimal": false,
+    "dominated_by_pareto": true,
+    "envelope_conditional_seed0": {
+     "gold_yes_exposed": 6,
+     "gold_no_exposed": 14,
+     "f1_min": 0.6154,
+     "f1_max": 1.0,
+     "base_f1": 0.8571,
+     "best_delta_vs_base": 0.1429,
+     "non_trivial_upper_bound": false
+    }
+   }
+  },
+  "counts": {
+   "subsets_with_zero_gold_yes": 16,
+   "subsets_with_zero_gold_yes_and_gold_no_ge_10": 4,
+   "subsets_with_non_trivial_upper_bound": 384,
+   "rungs_pareto_optimal": 0,
+   "rungs_dominated_by_pareto": 4
+  },
+  "headroom_curve_pareto": [
+   {
+    "false_positives_fixed_k": 0,
+    "f1": 0.8571,
+    "delta_vs_base": 0.0
+   },
+   {
+    "false_positives_fixed_k": 1,
+    "f1": 0.8696,
+    "delta_vs_base": 0.0124
+   },
+   {
+    "false_positives_fixed_k": 2,
+    "f1": 0.8824,
+    "delta_vs_base": 0.0252
+   },
+   {
+    "false_positives_fixed_k": 3,
+    "f1": 0.8955,
+    "delta_vs_base": 0.0384
+   },
+   {
+    "false_positives_fixed_k": 4,
+    "f1": 0.9091,
+    "delta_vs_base": 0.0519
+   },
+   {
+    "false_positives_fixed_k": 5,
+    "f1": 0.9231,
+    "delta_vs_base": 0.0659
+   },
+   {
+    "false_positives_fixed_k": 6,
+    "f1": 0.9375,
+    "delta_vs_base": 0.0804
+   },
+   {
+    "false_positives_fixed_k": 7,
+    "f1": 0.9524,
+    "delta_vs_base": 0.0952
+   },
+   {
+    "false_positives_fixed_k": 8,
+    "f1": 0.9677,
+    "delta_vs_base": 0.1106
+   },
+   {
+    "false_positives_fixed_k": 9,
+    "f1": 0.9836,
+    "delta_vs_base": 0.1265
+   },
+   {
+    "false_positives_fixed_k": 10,
+    "f1": 1.0,
+    "delta_vs_base": 0.1429
+   }
+  ]
+ },
+ "fault_tolerance": {
+  "pair_min_cut_distribution_csl": {
+   "0": 80,
+   "1": 19,
+   "2": 1
+  },
+  "pair_min_cuts_csl": [
+   {
+    "pair_id": "plre_00012",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E02"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E02"
+    ]
+   },
+   {
+    "pair_id": "plre_00015",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E01"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E01"
+    ]
+   },
+   {
+    "pair_id": "plre_00016",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E02"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E02"
+    ]
+   },
+   {
+    "pair_id": "plre_00017",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E01"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E01"
+    ]
+   },
+   {
+    "pair_id": "plre_00018",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E02"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E02"
+    ]
+   },
+   {
+    "pair_id": "plre_00019",
+    "gold": "NO",
+    "dispute_id": "d_andersen",
+    "closing_edges": [
+     "E07"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E07"
+    ]
+   },
+   {
+    "pair_id": "plre_00020",
+    "gold": "NO",
+    "dispute_id": "d_andersen",
+    "closing_edges": [
+     "E07",
+     "E09"
+    ],
+    "closed_instances": 2,
+    "min_cut": 2,
+    "example_removed_edges": [
+     "E07",
+     "E09"
+    ]
+   },
+   {
+    "pair_id": "plre_00021",
+    "gold": "YES",
+    "dispute_id": "d_fox",
+    "closing_edges": [
+     "E03"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E03"
+    ]
+   },
+   {
+    "pair_id": "plre_00022",
+    "gold": "YES",
+    "dispute_id": "d_fox",
+    "closing_edges": [
+     "E04"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E04"
+    ]
+   },
+   {
+    "pair_id": "plre_00023",
+    "gold": "YES",
+    "dispute_id": "d_rawstory",
+    "closing_edges": [
+     "E08"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E08"
+    ]
+   },
+   {
+    "pair_id": "plre_00027",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E01"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E01"
+    ]
+   },
+   {
+    "pair_id": "plre_00028",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E02"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E02"
+    ]
+   },
+   {
+    "pair_id": "plre_00029",
+    "gold": "NO",
+    "dispute_id": "d_andersen",
+    "closing_edges": [
+     "E07"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E07"
+    ]
+   },
+   {
+    "pair_id": "plre_00033",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E01"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E01"
+    ]
+   },
+   {
+    "pair_id": "plre_00058",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E01"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E01"
+    ]
+   },
+   {
+    "pair_id": "plre_00059",
+    "gold": "NO",
+    "dispute_id": "d_oracle",
+    "closing_edges": [
+     "E02"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E02"
+    ]
+   },
+   {
+    "pair_id": "plre_00060",
+    "gold": "NO",
+    "dispute_id": "d_andersen",
+    "closing_edges": [
+     "E07"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E07"
+    ]
+   },
+   {
+    "pair_id": "plre_00061",
+    "gold": "YES",
+    "dispute_id": "d_gonzalez",
+    "closing_edges": [
+     "E05"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E05"
+    ]
+   },
+   {
+    "pair_id": "plre_00062",
+    "gold": "YES",
+    "dispute_id": "d_gonzalez",
+    "closing_edges": [
+     "E06"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E06"
+    ]
+   },
+   {
+    "pair_id": "plre_00063",
+    "gold": "YES",
+    "dispute_id": "d_gonzalez",
+    "closing_edges": [
+     "E05"
+    ],
+    "closed_instances": 1,
+    "min_cut": 1,
+    "example_removed_edges": [
+     "E05"
+    ]
+   }
+  ],
+  "dispute_min_cuts_csl": [
+   {
+    "dispute_id": "d_andersen",
+    "pairs_total": 7,
+    "pairs_exposed": 4,
+    "min_removals_to_reduce": 1,
+    "min_removals_to_unexpose_all": 2,
+    "unexpose_example_removed_edges": [
+     "E07",
+     "E09"
+    ]
+   },
+   {
+    "dispute_id": "d_fox",
+    "pairs_total": 2,
+    "pairs_exposed": 2,
+    "min_removals_to_reduce": 1,
+    "min_removals_to_unexpose_all": 2,
+    "unexpose_example_removed_edges": [
+     "E03",
+     "E04"
+    ]
+   },
+   {
+    "dispute_id": "d_gonzalez",
+    "pairs_total": 4,
+    "pairs_exposed": 3,
+    "min_removals_to_reduce": 1,
+    "min_removals_to_unexpose_all": 2,
+    "unexpose_example_removed_edges": [
+     "E05",
+     "E06"
+    ]
+   },
+   {
+    "dispute_id": "d_oracle",
+    "pairs_total": 10,
+    "pairs_exposed": 10,
+    "min_removals_to_reduce": 1,
+    "min_removals_to_unexpose_all": 2,
+    "unexpose_example_removed_edges": [
+     "E01",
+     "E02"
+    ]
+   },
+   {
+    "dispute_id": "d_rawstory",
+    "pairs_total": 1,
+    "pairs_exposed": 1,
+    "min_removals_to_reduce": 1,
+    "min_removals_to_unexpose_all": 1,
+    "unexpose_example_removed_edges": [
+     "E08"
+    ]
+   }
+  ],
+  "redundancy_augmentation": {
+   "model": "one unit action = add one duplicate closing edge into a target v (its in-degree 1 -> 2); candidate edges are not in the committed data, so per-target duplication is the model",
+   "target_single_support_pair_counts": {
+    "E01": 5,
+    "E02": 5,
+    "E07": 3,
+    "E05": 2,
+    "E03": 1,
+    "E04": 1,
+    "E06": 1,
+    "E08": 1,
+    "E09": 0
+   },
+   "pairs_already_double_supported": 1,
+   "min_additions_all_9_targets_min_cut_2": 9,
+   "min_additions_all_csl_pairs_min_cut_2": 8,
+   "min_additions_pareto_pairs_min_cut_2": 3,
+   "optimum_by_budget": [
+    {
+     "budget": 0,
+     "exact_max_pairs_min_cut_ge_2": 1,
+     "greedy_pairs_min_cut_ge_2": 1,
+     "greedy_equals_exact": true,
+     "example_targets": []
+    },
+    {
+     "budget": 1,
+     "exact_max_pairs_min_cut_ge_2": 6,
+     "greedy_pairs_min_cut_ge_2": 6,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01"
+     ]
+    },
+    {
+     "budget": 2,
+     "exact_max_pairs_min_cut_ge_2": 11,
+     "greedy_pairs_min_cut_ge_2": 11,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02"
+     ]
+    },
+    {
+     "budget": 3,
+     "exact_max_pairs_min_cut_ge_2": 14,
+     "greedy_pairs_min_cut_ge_2": 14,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E07"
+     ]
+    },
+    {
+     "budget": 4,
+     "exact_max_pairs_min_cut_ge_2": 16,
+     "greedy_pairs_min_cut_ge_2": 16,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E05",
+      "E07"
+     ]
+    },
+    {
+     "budget": 5,
+     "exact_max_pairs_min_cut_ge_2": 17,
+     "greedy_pairs_min_cut_ge_2": 17,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E03",
+      "E05",
+      "E07"
+     ]
+    },
+    {
+     "budget": 6,
+     "exact_max_pairs_min_cut_ge_2": 18,
+     "greedy_pairs_min_cut_ge_2": 18,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E07"
+     ]
+    },
+    {
+     "budget": 7,
+     "exact_max_pairs_min_cut_ge_2": 19,
+     "greedy_pairs_min_cut_ge_2": 19,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07"
+     ]
+    },
+    {
+     "budget": 8,
+     "exact_max_pairs_min_cut_ge_2": 20,
+     "greedy_pairs_min_cut_ge_2": 20,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08"
+     ]
+    },
+    {
+     "budget": 9,
+     "exact_max_pairs_min_cut_ge_2": 20,
+     "greedy_pairs_min_cut_ge_2": 20,
+     "greedy_equals_exact": true,
+     "example_targets": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08",
+      "E09"
+     ]
+    }
+   ],
+   "greedy_equals_exact_all_budgets": true
+  },
+  "expected_failure_curve": [
+   {
+    "failure_p": 0.05,
+    "csl_expected_exposed_gold_no": 13.3475,
+    "csl_expected_exposed_gold_yes": 5.7,
+    "pareto_expected_exposed_gold_no": 13.3475,
+    "pareto_expected_exposed_gold_yes": 0.0,
+    "pareto_plus_3_aug_expected_gold_no": 13.965,
+    "pareto_plus_3_aug_expected_gold_yes": 0
+   },
+   {
+    "failure_p": 0.1,
+    "csl_expected_exposed_gold_no": 12.69,
+    "csl_expected_exposed_gold_yes": 5.4,
+    "pareto_expected_exposed_gold_no": 12.69,
+    "pareto_expected_exposed_gold_yes": 0.0,
+    "pareto_plus_3_aug_expected_gold_no": 13.86,
+    "pareto_plus_3_aug_expected_gold_yes": 0
+   },
+   {
+    "failure_p": 0.2,
+    "csl_expected_exposed_gold_no": 11.36,
+    "csl_expected_exposed_gold_yes": 4.8,
+    "pareto_expected_exposed_gold_no": 11.36,
+    "pareto_expected_exposed_gold_yes": 0.0,
+    "pareto_plus_3_aug_expected_gold_no": 13.44,
+    "pareto_plus_3_aug_expected_gold_yes": 0
+   },
+   {
+    "failure_p": 0.3,
+    "csl_expected_exposed_gold_no": 10.01,
+    "csl_expected_exposed_gold_yes": 4.2,
+    "pareto_expected_exposed_gold_no": 10.01,
+    "pareto_expected_exposed_gold_yes": 0.0,
+    "pareto_plus_3_aug_expected_gold_no": 12.74,
+    "pareto_plus_3_aug_expected_gold_yes": 0
+   }
+  ],
+  "reinstatement_blast_radius": [
+   {
+    "source_doc_id": "d_gonzalez_2023",
+    "edge_ids": [
+     "E05",
+     "E06"
+    ],
+    "closed_instances": 3,
+    "pairs": 3,
+    "disputes": 1,
+    "dispute_ids": [
+     "d_gonzalez"
+    ]
+   },
+   {
+    "source_doc_id": "t_andersen_2024",
+    "edge_ids": [
+     "E07"
+    ],
+    "closed_instances": 4,
+    "pairs": 4,
+    "disputes": 1,
+    "dispute_ids": [
+     "d_andersen"
+    ]
+   },
+   {
+    "source_doc_id": "t_fox_2018",
+    "edge_ids": [
+     "E03",
+     "E04"
+    ],
+    "closed_instances": 2,
+    "pairs": 2,
+    "disputes": 1,
+    "dispute_ids": [
+     "d_fox"
+    ]
+   },
+   {
+    "source_doc_id": "t_intercept_2025",
+    "edge_ids": [
+     "E08",
+     "E09"
+    ],
+    "closed_instances": 2,
+    "pairs": 2,
+    "disputes": 2,
+    "dispute_ids": [
+     "d_andersen",
+     "d_rawstory"
+    ]
+   },
+   {
+    "source_doc_id": "t_oracle_scotus_2021",
+    "edge_ids": [
+     "E01",
+     "E02"
+    ],
+    "closed_instances": 10,
+    "pairs": 10,
+    "disputes": 1,
+    "dispute_ids": [
+     "d_oracle"
+    ]
+   }
+  ],
+  "temporal_margin": {
+   "n_closed_instances": 21,
+   "negative_instances": [
+    {
+     "pair_id": "plre_00020",
+     "doc_id": "t_rawstory_2024b",
+     "edge_id": "E09",
+     "edge_date": "2025-02-20",
+     "query_date": "2024-12-01",
+     "margin_days": -81
+    }
+   ],
+   "positive_count": 20,
+   "min_positive_days": 20,
+   "median_positive_days": 1077.0,
+   "max_positive_days": 2620,
+   "within_30_days": 1,
+   "within_90_days": 1,
+   "within_180_days": 5,
+   "within_365_days": 5,
+   "instances": [
+    {
+     "pair_id": "plre_00020",
+     "doc_id": "t_rawstory_2024b",
+     "edge_id": "E09",
+     "edge_date": "2025-02-20",
+     "query_date": "2024-12-01",
+     "margin_days": -81
+    },
+    {
+     "pair_id": "plre_00019",
+     "doc_id": "t_andersen_2023",
+     "edge_id": "E07",
+     "edge_date": "2024-08-12",
+     "query_date": "2024-09-01",
+     "margin_days": 20
+    },
+    {
+     "pair_id": "plre_00023",
+     "doc_id": "t_rawstory_2024",
+     "edge_id": "E08",
+     "edge_date": "2025-02-20",
+     "query_date": "2025-06-01",
+     "margin_days": 101
+    },
+    {
+     "pair_id": "plre_00020",
+     "doc_id": "t_andersen_2023",
+     "edge_id": "E07",
+     "edge_date": "2024-08-12",
+     "query_date": "2024-12-01",
+     "margin_days": 111
+    },
+    {
+     "pair_id": "plre_00029",
+     "doc_id": "t_andersen_2023",
+     "edge_id": "E07",
+     "edge_date": "2024-08-12",
+     "query_date": "2024-12-01",
+     "margin_days": 111
+    },
+    {
+     "pair_id": "plre_00060",
+     "doc_id": "t_andersen_2023",
+     "edge_id": "E07",
+     "edge_date": "2024-08-12",
+     "query_date": "2024-12-01",
+     "margin_days": 111
+    },
+    {
+     "pair_id": "plre_00061",
+     "doc_id": "d_gonzalez_2021",
+     "edge_id": "E05",
+     "edge_date": "2023-05-18",
+     "query_date": "2025-06-01",
+     "margin_days": 745
+    },
+    {
+     "pair_id": "plre_00063",
+     "doc_id": "d_gonzalez_2021",
+     "edge_id": "E05",
+     "edge_date": "2023-05-18",
+     "query_date": "2025-06-01",
+     "margin_days": 745
+    },
+    {
+     "pair_id": "plre_00062",
+     "doc_id": "d_gonzalez_2021b",
+     "edge_id": "E06",
+     "edge_date": "2023-05-18",
+     "query_date": "2025-07-01",
+     "margin_days": 775
+    },
+    {
+     "pair_id": "plre_00022",
+     "doc_id": "t_fox_2015b",
+     "edge_id": "E04",
+     "edge_date": "2018-02-27",
+     "query_date": "2020-06-01",
+     "margin_days": 825
+    },
+    {
+     "pair_id": "plre_00018",
+     "doc_id": "t_oracle_fedcir_2018b",
+     "edge_id": "E02",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-02-01",
+     "margin_days": 1032
+    },
+    {
+     "pair_id": "plre_00015",
+     "doc_id": "t_oracle_fedcir_2018",
+     "edge_id": "E01",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-05-01",
+     "margin_days": 1122
+    },
+    {
+     "pair_id": "plre_00012",
+     "doc_id": "t_oracle_fedcir_2018b",
+     "edge_id": "E02",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-06-01",
+     "margin_days": 1153
+    },
+    {
+     "pair_id": "plre_00016",
+     "doc_id": "t_oracle_fedcir_2018b",
+     "edge_id": "E02",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-06-01",
+     "margin_days": 1153
+    },
+    {
+     "pair_id": "plre_00028",
+     "doc_id": "t_oracle_fedcir_2018b",
+     "edge_id": "E02",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-07-01",
+     "margin_days": 1183
+    },
+    {
+     "pair_id": "plre_00059",
+     "doc_id": "t_oracle_fedcir_2018b",
+     "edge_id": "E02",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-07-01",
+     "margin_days": 1183
+    },
+    {
+     "pair_id": "plre_00017",
+     "doc_id": "t_oracle_fedcir_2018",
+     "edge_id": "E01",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-09-01",
+     "margin_days": 1245
+    },
+    {
+     "pair_id": "plre_00027",
+     "doc_id": "t_oracle_fedcir_2018",
+     "edge_id": "E01",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-09-01",
+     "margin_days": 1245
+    },
+    {
+     "pair_id": "plre_00058",
+     "doc_id": "t_oracle_fedcir_2018",
+     "edge_id": "E01",
+     "edge_date": "2021-04-05",
+     "query_date": "2024-09-01",
+     "margin_days": 1245
+    },
+    {
+     "pair_id": "plre_00033",
+     "doc_id": "t_oracle_fedcir_2018",
+     "edge_id": "E01",
+     "edge_date": "2021-04-05",
+     "query_date": "2025-01-01",
+     "margin_days": 1367
+    },
+    {
+     "pair_id": "plre_00021",
+     "doc_id": "t_fox_2015",
+     "edge_id": "E03",
+     "edge_date": "2018-02-27",
+     "query_date": "2025-05-01",
+     "margin_days": 2620
+    }
+   ]
+  }
+ },
+ "aggregation_rules": {
+  "treatment_status_counts": {
+   "open": 179,
+   "narrowed": 36,
+   "cautionary": 7,
+   "closed": 21
+  },
+  "post_query_instances": 11,
+  "post_query_pairs": 11,
+  "rank1_status": {
+   "open": 71,
+   "narrowed": 8,
+   "cautionary": 1,
+   "closed": 20
+  },
+  "pairs_with_any_status": {
+   "open": 98,
+   "narrowed": 31,
+   "cautionary": 7,
+   "closed": 20
+  },
+  "status_by_gold": {
+   "YES": {
+    "open": 66,
+    "narrowed": 7,
+    "cautionary": 3,
+    "closed": 6
+   },
+   "NO": {
+    "open": 113,
+    "narrowed": 29,
+    "cautionary": 4,
+    "closed": 15
+   }
+  },
+  "weight_schedule": {
+   "open": 1.0,
+   "cautionary": 0.75,
+   "narrowed": 0.5,
+   "closed": 0.0
+  },
+  "quorum_k_of_m": {
+   "max_closing_in_degree": 1,
+   "k_1": {
+    "closed_instances": 21,
+    "closed_pairs": 20
+   },
+   "k_ge_2": {
+    "closed_instances": 0,
+    "closed_pairs": 0,
+    "note": "every target has exactly one closing edge (max in-degree 1), so any quorum k>=2 closes nothing"
+   }
+  },
+  "relation_class_weight_thresholds": [
+   {
+    "threshold": 1.0,
+    "included_relations": [
+     "supersedes",
+     "reverses"
+    ],
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E07"
+    ],
+    "closed_instances": 16,
+    "closed_pairs": 16,
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 14
+   },
+   {
+    "threshold": 0.5,
+    "included_relations": [
+     "supersedes",
+     "reverses",
+     "vacates",
+     "not followed"
+    ],
+    "edge_ids": [
+     "E01",
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09"
+    ],
+    "closed_instances": 21,
+    "closed_pairs": 20,
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 14
+   }
+  ],
+  "pareto_requires_edge_level_selection": {
+   "minimal": [
+    {
+     "relation": "reverses",
+     "included": [
+      "E01",
+      "E02"
+     ],
+     "excluded": [
+      "E03",
+      "E04"
+     ]
+    }
+   ],
+   "max_instances": [
+    {
+     "relation": "not followed",
+     "included": [
+      "E09"
+     ],
+     "excluded": [
+      "E08"
+     ]
+    },
+    {
+     "relation": "reverses",
+     "included": [
+      "E01",
+      "E02"
+     ],
+     "excluded": [
+      "E03",
+      "E04"
+     ]
+    }
+   ],
+   "conclusion": "no relation-class-constant weight or threshold can express either Pareto member: the minimal set excludes E03/E04 while including E01/E02 (same class reverses), and the max-instance variant additionally excludes E08 while including E09 (same class not followed)"
+  },
+  "strict_vs_soft_on_exposed_pairs": {
+   "n_exposed_pairs": 20,
+   "hard_gate_top_weight_distribution": {
+    "0.5": 1,
+    "1.0": 19
+   },
+   "hard_gate_mean_normalized_weight": 0.8313,
+   "soft_weight_top_weight_distribution": {
+    "0.5": 1,
+    "1.0": 19
+   },
+   "soft_weight_mean_normalized_weight": 0.5479,
+   "mean_normalized_weight_gap": 0.2833,
+   "note": "soft closure keeps closed passages with weight 0 in the normalization denominator; the top authority is unchanged (19x1.0, 1x0.5) but the mean normalized passage weight drops by the gap purely through the denominator"
+  }
+ },
+ "rater_label_sensitivity": {
+  "note": "single non-author return (71/100, kappa=.303) mapped to pair ids by the deterministic blind kit (seed 20261222); a single rater with unverified expertise, not adjudication",
+  "rater_disagreements_with_author": 29,
+  "csl_exposure_split_author": {
+   "yes": 6,
+   "no": 14
+  },
+  "csl_exposure_split_rater": {
+   "yes": 7,
+   "no": 13
+  },
+  "author_yes_exposed_pairs_rater_confirmed_yes": [
+   "plre_00023",
+   "plre_00061",
+   "plre_00063"
+  ],
+  "author_yes_exposed_pairs_rater_no": [
+   "plre_00021",
+   "plre_00022",
+   "plre_00062"
+  ],
+  "author_no_exposed_pairs_rater_yes": [
+   "plre_00017",
+   "plre_00029",
+   "plre_00059",
+   "plre_00060"
+  ],
+  "rater_pareto": {
+   "edge_ids": [
+    "E03",
+    "E04",
+    "E06",
+    "E09"
+   ],
+   "closed_instances": 4,
+   "closed_pairs": 4,
+   "rater_yes_exposed": 0,
+   "rater_no_exposed": 4,
+   "disputes_exposed": 3,
+   "dispute_ids": [
+    "d_andersen",
+    "d_fox",
+    "d_gonzalez"
+   ],
+   "pair_ids": [
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00062"
+   ],
+   "gold_safe_max_gold_no": 4,
+   "n_gold_safe_solutions": 1,
+   "any_shared_solution_with_author_pareto": false
+  },
+  "edge_set_overlap_with_author_pareto": []
+ }
+}
