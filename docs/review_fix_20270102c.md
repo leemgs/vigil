@@ -66,7 +66,7 @@ flowchart LR
 
 - `python reproduce_vigil.py --mode bare`: **118/118 checks passed** (manifest committed rows, new R6 checks, closure/gate-exposure audits, data/graph/unit checks, doc-count consistency).
 - `python -m pytest -q tests`: **177 passed, 155 skipped, 0 failed** in the repository checkout; inside the extracted anonymous archive **175 passed, 157 skipped, 0 failed**.
-- `paper/main.pdf` rebuilt with Tectonic 0.15.0 (double rebuild byte-identical): 9 pp., 177,380 B, SHA-256 `4bd3d269174dcc10be133a93e407751505e9be8cf6a08203878b3795daf75001`; body + Limitations end p. 7 (line 676), Ethical Statement p. 7, Use of AI p. 8, References pp. 8–9; 0 overfull, 0 `??`, 0 undefined; pdflatex cross-build (TinyTeX 1.40.29) 9 pp., same section pages, 0 overfull, 0 undefined.
+- `paper/main.pdf` rebuilt with Tectonic 0.15.0 (double rebuild byte-identical): 9 pp., 177,380 B, SHA-256 `4bd3d269174dcc10be133a93e407751505e9be8cf6a08203878b3795daf75001`; body + Limitations end p. 7 (line 666), Ethical Statement p. 7, Use of AI p. 8, References pp. 8–9; 0 overfull, 0 `??`, 0 undefined; pdflatex cross-build (TinyTeX 1.40.29) 9 pp., same section pages, 0 overfull, 0 undefined.
 - `paper/appendix_slim.pdf` rebuilt: 27 pp., 345,324 B, SHA-256 `9d9e7d8e51babb2c615df0d752bef8e696d0df0386564c5079c4dc6ed2e2efad`, 0 overfull, 0 `??`; `python3 paper/make_slim_appendix.py --check` PASS.
 - `MANIFEST_SHA256.csv`: 547 rows = 307 committed (all verified) + 231 `outputs/` (reference only, byte-preserved) + 9 absent (byte-preserved).
 - `--mode full`: not run (requires `outputs/`, absent). `python reproduce_vigil.py --mode full` exits 2 on this snapshot by design.
