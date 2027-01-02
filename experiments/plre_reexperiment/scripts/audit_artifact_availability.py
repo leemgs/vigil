@@ -13,11 +13,21 @@ No network access and no model call are needed.
 
 Usage
   python scripts/audit_artifact_availability.py
+  python scripts/audit_artifact_availability.py --csv-only
+
+Guard (R6): when ``outputs/`` is absent from the checkout (the 2027-01-02
+snapshot), the existing non-repo rows of ``MANIFEST_SHA256.csv`` -- the 231
+``outputs/`` reference rows and the 9 withheld/lost rows -- are preserved
+byte-for-byte instead of being dropped.  ``--csv-only`` refreshes the committed
+rows of the manifest and leaves the hand-maintained ``ARTIFACT_AVAILABILITY.md``
+prose untouched.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
+import io
 import json
 import zipfile
 from collections import Counter
@@ -164,6 +174,27 @@ def category(rel: str) -> str:
     return "repo"
 
 
+def split_preserved_lines(text: str) -> list[str]:
+    """Return raw CSV lines for non-repo rows (outputs reference + absent rows).
+
+    Preserves the original line endings so the 231 outputs rows and 9
+    absent rows stay byte-identical across a manifest refresh.
+    """
+    lines = text.splitlines(keepends=True)
+    out: list[str] = []
+    for ln in lines[1:]:
+        try:
+            rec = next(csv.reader([ln]))
+        except Exception:
+            continue
+        if len(rec) < 2:
+            continue
+        path, cat = rec[0], rec[1]
+        if path.startswith("experiments/plre_reexperiment/outputs/") or not cat.startswith("repo"):
+            out.append(ln)
+    return out
+
+
 def collect_repo() -> list[Path]:
     files = []
     for p in sorted(ROOT.rglob("*")):
@@ -244,6 +275,10 @@ def verify_data() -> dict:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Audit artifact availability and write a SHA-256 manifest")
+    ap.add_argument("--csv-only", action="store_true",
+                    help="refresh MANIFEST_SHA256.csv only; leave ARTIFACT_AVAILABILITY.md untouched")
+    args = ap.parse_args()
     rows = []
     repo_files = collect_repo()
     for p in repo_files:
@@ -256,13 +291,27 @@ def main() -> None:
         rows.append({"path": rel, "category": category(rel), "bytes": p.stat().st_size,
                      "sha256": sha256(p),
                      "note": "staged into the anonymous supplement by experiments/make_supplementary.sh"})
-    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["path", "category", "bytes", "sha256", "note"])
-        w.writeheader()
-        for r in rows:
-            w.writerow(r)
+    # R6 guard: preserve existing outputs/ reference rows and absent rows when
+    # outputs/ is not on disk (byte-for-byte).
+    preserved: list[str] = []
+    if OUT_CSV.exists() and not out_files:
+        with OUT_CSV.open("r", encoding="utf-8", newline="") as f:
+            preserved = split_preserved_lines(f.read())
+    buf = io.StringIO(newline="")
+    w = csv.DictWriter(buf, fieldnames=["path", "category", "bytes", "sha256", "note"])
+    w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    if preserved:
+        buf.write("".join(preserved))
+    else:
         for name, status, note in ABSENT:
             w.writerow({"path": name, "category": status, "bytes": "", "sha256": "", "note": note})
+    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
+        f.write(buf.getvalue())
+    if args.csv_only:
+        print(f"wrote {OUT_CSV} ({len(rows)} fresh repo rows, {len(preserved)} preserved non-repo lines)")
+        return
 
     facts = verify_data()
     has_out = facts["output_files"] > 0

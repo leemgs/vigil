@@ -6,8 +6,8 @@
 > not on the build host). Their SHA-256 hashes are preserved as 231
 > external-verification rows in `MANIFEST_SHA256.csv`; no placeholder, empty or
 > synthesized prediction file was created. `python reproduce_vigil.py --mode
-> bare` verifies the committed files in this snapshot (103/103 checks pass, no
-> model call); `--mode full` (521 checks: 506 output-backed + 15 committed-data)
+> bare` verifies the committed files in this snapshot (118/118 checks pass, no
+> model call); `--mode full` (536 checks: 506 output-backed + 30 committed-data)
 > requires the 231 files to be restored under `outputs/` and cannot run here.
 > See `SUPPLEMENTARY_CONTENTS.md` for the exact bundle inventory and
 > `ARTIFACT_AVAILABILITY.md` for the availability audit. Paper §4.3 and Table 1
@@ -54,7 +54,7 @@ are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
 `data/authority_query_states.csv`, `data/dispute_clusters.csv` and
 `data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
 bare`, verifies the committed manifest checksums and data/graph checks in this
-snapshot (103/103); `--mode full` verifies every manifest checksum and recomputes
+snapshot (118/118); `--mode full` verifies every manifest checksum and recomputes
 the headline numbers from the stored files once `outputs/` is restored. Four deterministic derived summaries
 (`outputs/baselines_primary_summary.{csv,md}` and
 `outputs/support_gate_sensitivity_summary.{csv,md}`) are generated, not stored
@@ -93,8 +93,8 @@ withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 536 rows, of
-  which 527 are hashed rows (296 committed in the git repository and 231
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 547 rows, of
+  which 538 are hashed rows (307 committed in the git repository and 231
   stored under `outputs/`, kept as external-verification reference rows and not
   included in this snapshot) and 9 are withheld/lost items listed with an empty
   checksum and a reason (no checksum is invented for a missing file).
@@ -105,10 +105,10 @@ The archive root carries integrity files, identical to the ones committed at
   repository / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status (2027-01-02 R5 snapshot without `outputs/`): `pytest -q tests` 161 passed,
-  155 skipped, 0 failed (160 passed, 156 skipped in the extracted archive) and
-  `reproduce_vigil.py --mode bare` 103/103 checks (88 + 15 committed-data checks).
-  With `outputs/` restored, `--mode full` lists 521 checks (506 + 15); the earlier
+  status (2027-01-02 R5 snapshot without `outputs/`): `pytest -q tests` 177 passed,
+  155 skipped, 0 failed (175 passed, 157 skipped in the extracted archive) and
+  `reproduce_vigil.py --mode bare` 118/118 checks (88 + 30 committed-data checks).
+  With `outputs/` restored, `--mode full` lists 536 checks (506 + 30); the earlier
   pass-e run with `outputs/` recorded 303 passed (302 in the extracted archive)
   and 506/506 full checks.
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
@@ -540,6 +540,28 @@ dispute-level sign-flip resolution floor 2^(1-D) (1.0 / 0.125 / 0.0625 at
 D = 1 / 4 / 5). It is recomputed from the committed files by
 `scripts/analyze_gate_exposure.py` and checked by `reproduce_vigil.py` in both
 modes; no stored prediction is read.
+
+`data/closure_edge_criticality.json` (committed; R6, no `outputs/` needed) adds
+the closure-graph edge criticality and exposure-constrained F1 envelopes: all
+9 closing edges target 9 distinct authorities with no redundant closing support
+(5 closing sources, 0 active reinstatement chains); single-edge removal reduces
+21 CSL-closed instances by 5/5/1/1/2/1/4/1/1; the four-rung ladder (literal,
+supersedes+reverses, broad, CSL) closes 4/16/19/21 instances in 4/16/19/20
+pairs; the conditional seed-0 F1 envelope is [0.8108, 0.9091] literal,
+[0.6829, 1.0000] supersedes+reverses, [0.6329, 1.0000] broad, [0.6154, 1.0000]
+CSL; released closed instances by query date sum to 21 over 11 of 26 dates
+(dated 20), and CSL exposure is gold-balanced (6/20 vs 24/80, Fisher p=1.00).
+`data/committed_statistics_audit.json` (committed; R6) adds Clopper-Pearson /
+Jeffreys / Wilson intervals, dispute-cluster design effects (ICC 0.343 gold /
+0.799 exposure; deff 1.90 / 3.10; effective n 52.6 / 32.3), the sign-flip
+resolution table (alpha=0.05 needs D>=6), and a post hoc Holm/BH multiplicity
+sensitivity for the five reported cluster-level sign-flip p-values (none
+significant before or after correction). `data/claim_number_audit.json`
+(committed; R6) records the 59 claim-number checks that compare the needles
+built from these JSONs against the paper/appendix and supplementary docs;
+`scripts/audit_claim_numbers.py`, `scripts/analyze_closure_edge_criticality.py`
+and `scripts/analyze_committed_statistics.py` regenerate all three JSONs and
+are checked by `reproduce_vigil.py` in both modes.
 
 ## Blind annotation kit, 5-seed and open-weight readiness
 

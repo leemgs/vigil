@@ -1,0 +1,316 @@
+{
+ "analysis": "committed_statistics_audit",
+ "note": "Committed-data audit only (100-pair confirmed file, 49-authority closing-edge table, returned single non-author score JSON); offline, no model call, no new annotation, no stored prediction file is read; the five §5.2 p-values in the multiplicity section are quoted from the paper as printed and are not re-derived here.",
+ "proportion_intervals": {
+  "literal_instances": {
+   "label": "literal closed instances of 243",
+   "k": 4,
+   "n": 243,
+   "p": 0.0165,
+   "wilson95": [
+    0.0064,
+    0.0416
+   ],
+   "clopper_pearson95": [
+    0.0045,
+    0.0416
+   ],
+   "jeffreys95": [
+    0.0056,
+    0.0387
+   ]
+  },
+  "broad_instances": {
+   "label": "broad closed instances of 243",
+   "k": 19,
+   "n": 243,
+   "p": 0.0782,
+   "wilson95": [
+    0.0506,
+    0.1189
+   ],
+   "clopper_pearson95": [
+    0.0477,
+    0.1194
+   ],
+   "jeffreys95": [
+    0.0494,
+    0.117
+   ]
+  },
+  "csl_instances": {
+   "label": "CSL closed instances of 243",
+   "k": 21,
+   "n": 243,
+   "p": 0.0864,
+   "wilson95": [
+    0.0572,
+    0.1285
+   ],
+   "clopper_pearson95": [
+    0.0543,
+    0.1291
+   ],
+   "jeffreys95": [
+    0.0559,
+    0.1267
+   ]
+  },
+  "literal_pairs": {
+   "label": "literal exposed pairs of 100",
+   "k": 4,
+   "n": 100,
+   "p": 0.04,
+   "wilson95": [
+    0.0157,
+    0.0984
+   ],
+   "clopper_pearson95": [
+    0.011,
+    0.0993
+   ],
+   "jeffreys95": [
+    0.0136,
+    0.0923
+   ]
+  },
+  "supersedes_reverses_pairs": {
+   "label": "supersedes+reverses exposed pairs of 100",
+   "k": 16,
+   "n": 100,
+   "p": 0.16,
+   "wilson95": [
+    0.101,
+    0.2442
+   ],
+   "clopper_pearson95": [
+    0.0943,
+    0.2468
+   ],
+   "jeffreys95": [
+    0.0983,
+    0.2411
+   ]
+  },
+  "broad_pairs": {
+   "label": "broad exposed pairs of 100",
+   "k": 19,
+   "n": 100,
+   "p": 0.19,
+   "wilson95": [
+    0.1251,
+    0.2778
+   ],
+   "clopper_pearson95": [
+    0.1184,
+    0.2807
+   ],
+   "jeffreys95": [
+    0.1225,
+    0.2751
+   ]
+  },
+  "csl_pairs": {
+   "label": "CSL exposed pairs of 100",
+   "k": 20,
+   "n": 100,
+   "p": 0.2,
+   "wilson95": [
+    0.1334,
+    0.2888
+   ],
+   "clopper_pearson95": [
+    0.1267,
+    0.2918
+   ],
+   "jeffreys95": [
+    0.1308,
+    0.2863
+   ]
+  },
+  "csl_disputes": {
+   "label": "disputes with a CSL-closed passage of 27",
+   "k": 5,
+   "n": 27,
+   "p": 0.1852,
+   "wilson95": [
+    0.0818,
+    0.367
+   ],
+   "clopper_pearson95": [
+    0.063,
+    0.3808
+   ],
+   "jeffreys95": [
+    0.0744,
+    0.3593
+   ]
+  },
+  "contested_share_of_csl": {
+   "label": "contested of CSL-closed instances (5/21)",
+   "k": 5,
+   "n": 21,
+   "p": 0.2381,
+   "wilson95": [
+    0.1063,
+    0.4509
+   ],
+   "clopper_pearson95": [
+    0.0822,
+    0.4717
+   ],
+   "jeffreys95": [
+    0.0972,
+    0.4457
+   ]
+  },
+  "exposed_gold_yes": {
+   "label": "gold-YES among CSL-exposed pairs (6/20)",
+   "k": 6,
+   "n": 20,
+   "p": 0.3,
+   "wilson95": [
+    0.1455,
+    0.519
+   ],
+   "clopper_pearson95": [
+    0.1189,
+    0.5428
+   ],
+   "jeffreys95": [
+    0.1361,
+    0.5172
+   ]
+  }
+ },
+ "cluster_design": {
+  "disputes": 27,
+  "pairs": 100,
+  "cluster_size_min": 1,
+  "cluster_size_max": 11,
+  "cluster_size_mean": 3.7037,
+  "cluster_size_median": 3,
+  "k0_formula": "(N - sum n_i^2 / N) / (K - 1)",
+  "gold_yes": {
+   "prevalence": 0.3,
+   "k0": 3.6269,
+   "icc": 0.3428,
+   "design_effect": 1.9005,
+   "effective_n": 52.6,
+   "ms_between": 0.4098,
+   "ms_within": 0.1417
+  },
+  "csl_exposure": {
+   "prevalence": 0.2,
+   "k0": 3.6269,
+   "icc": 0.7991,
+   "design_effect": 3.099,
+   "effective_n": 32.3,
+   "ms_between": 0.5206,
+   "ms_within": 0.0338
+  },
+  "note": "binary one-way random-effects ICC (ANOVA estimator); design effect 1 + (k0 - 1) * ICC; effective_n = N / design_effect. The dispute-cluster bootstrap intervals in App. P.3 are the design-based intervals."
+ },
+ "exposure_nonzero_dispute_clusters": {
+  "d_andersen": 4,
+  "d_fox": 2,
+  "d_gonzalez": 3,
+  "d_oracle": 10,
+  "d_rawstory": 1
+ },
+ "sign_flip_resolution": {
+  "floor_formula": "2^(1-D) for the exact two-sided dispute-level sign-flip test over D informative clusters",
+  "by_D": {
+   "1": 1,
+   "2": 0.5,
+   "3": 0.25,
+   "4": 0.125,
+   "5": 0.0625,
+   "6": 0.03125,
+   "7": 0.015625,
+   "8": 0.007812,
+   "9": 0.003906,
+   "10": 0.001953,
+   "11": 0.000977,
+   "12": 0.000488
+  },
+  "min_D_for_alpha_0.05": 6,
+  "min_D_for_bonferroni_5_tests_threshold_0.01": 8,
+  "csl_D": 5,
+  "csl_floor": 0.0625
+ },
+ "multiplicity_reported_cluster_tests": {
+  "note": "five cluster-level sign-flip p-values reported in §5.2, reproduced as printed (they derive from the stored outputs, not in this snapshot; not re-derived here); Holm and Benjamini-Hochberg applied post hoc; pair-level McNemar p-values are explicitly descriptive in the paper and excluded from this family",
+  "family": [
+   {
+    "contrast": "announced-prompt gate only vs. no gate (pooled GPT-4o s0--s1 + Gemini s0--s1, n=300)",
+    "p": 0.055,
+    "source": "§4.2 (paper/050-experiments.tex), sign-flip",
+    "holm_adjusted_p": 0.275,
+    "bh_q": 0.235
+   },
+   {
+    "contrast": "label display: VIGIL Full vs. gate only (GPT-4o seeds 0--1, n=200)",
+    "p": 0.094,
+    "source": "§4.2, sign-flip",
+    "holm_adjusted_p": 0.376,
+    "bh_q": 0.235
+   },
+   {
+    "contrast": "VIGIL Full vs. no gate (GPT-4o seeds 0--1, n=200)",
+    "p": 0.375,
+    "source": "§4.2, sign-flip",
+    "holm_adjusted_p": 0.831,
+    "bh_q": 0.4688
+   },
+   {
+    "contrast": "label contrast across four API replications (GPT-4o + Gemini seeds 0--1)",
+    "p": 0.277,
+    "source": "§4.2, sign-flip",
+    "holm_adjusted_p": 0.831,
+    "bh_q": 0.4617
+   },
+   {
+    "contrast": "matched removal (pooled four replications: GPT-4o s0, Gemini s0--s1, GPT-OSS-20B s0)",
+    "p": 0.688,
+    "source": "§4.2, sign-flip",
+    "holm_adjusted_p": 0.831,
+    "bh_q": 0.688
+   }
+  ],
+  "min_uncorrected_p": 0.055,
+  "any_significant_uncorrected_0.05": false,
+  "any_significant_holm_0.05": false,
+  "any_significant_bh_0.05": false,
+  "max_holm_adjusted_p": 0.831
+ },
+ "label_agreement_precision": {
+  "source": "human_100_score.json (committed single non-author return)",
+  "n_scored": 100,
+  "accuracy": 0.71,
+  "accuracy_wilson95": [
+   0.614611,
+   0.789852
+  ],
+  "accuracy_clopper_pearson95": [
+   0.6107,
+   0.7964
+  ],
+  "cohen_kappa": 0.3029,
+  "kappa_pair_bootstrap95": [
+   0.098826,
+   0.496683
+  ],
+  "pabak": 0.42,
+  "pabak_from_accuracy_cp95": [
+   0.2214,
+   0.5928
+  ],
+  "gwet_ac1": 0.5035,
+  "high_vs_medium": {
+   "high_correct_n": "23/24",
+   "medium_correct_n": "48/76",
+   "fisher_exact_two_sided_p": 0.0016
+  }
+ }
+}

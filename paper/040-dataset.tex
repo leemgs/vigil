@@ -26,7 +26,7 @@ The frozen prospective set for the pre-registered single-look test (100 pairs, 2
 \subsection{Verification Audit}
 \label{sec:audit_matrix}
 
-The anonymous archive contains the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts, and the SHA-256 manifest of 231 per-run prediction/summary files under \texttt{outputs/}; the per-run files themselves are not included in this snapshot. \texttt{reproduce\_vigil.py --mode bare} checks the committed files (103/103); \texttt{--mode full} re-derives prediction-dependent numbers offline only after \texttt{outputs/} is restored.
+The anonymous archive contains the 100-pair set, labels, the 49-authority subgraph, the frozen prospective set, scripts, and the SHA-256 manifest of 231 per-run prediction/summary files under \texttt{outputs/}; the per-run files themselves are not included in this snapshot. \texttt{reproduce\_vigil.py --mode bare} checks the committed files (118/118); \texttt{--mode full} re-derives prediction-dependent numbers offline only after \texttt{outputs/} is restored.
 
 Under strict Eq.~\eqref{eq:end} only 4/243 passage instances in 4 gold-NO pairs would be closed---\texttt{plre\_00019}, \texttt{plre\_00020}, \texttt{plre\_00029} and \texttt{plre\_00060}, all in dispute \texttt{d\_andersen}, through the single \textsc{Supersedes} edge from \texttt{t\_andersen\_2024} closing rank-1 \texttt{t\_andersen\_2023} (2024-08-12).
 From the stored predictions (SHA-256 in the manifest) the matched-prompt gate returns F1 0.857 under this literal closure and 0.870 under the broad reading---equal to, or at most $+0.013$ over, no gate (0.857); Table~\ref{tab:readings} lists the three readings with the range over the one unrun input, \texttt{plre\_00020}.

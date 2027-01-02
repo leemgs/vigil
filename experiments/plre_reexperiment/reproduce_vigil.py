@@ -1854,6 +1854,102 @@ def gate_exposure_audit_checks(rep: Report, exp_dir: Path) -> None:
     rep.check(g, "committed gate_exposure_audit.json equals re-derived", recorded == res)
 
 
+def closure_edge_criticality_checks(rep: Report, exp_dir: Path) -> None:
+    """R6 committed-data edge criticality, four-rung ladder, F1 envelopes."""
+    import analyze_closure_edge_criticality as aec
+    g = "closure_edge_criticality"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader((exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    nodes = list(csv.DictReader((exp_dir / "data" / "authority_graph_nodes.csv").open(encoding="utf-8")))
+    qs = list(csv.DictReader((exp_dir / "data" / "authority_query_states.csv").open(encoding="utf-8")))
+    res = aec.compute(data, edges, nodes, qs)
+    rd = res["readings"]
+    rep.eq(g, "four-rung ladder (edges, instances, pairs, YES, NO, disputes) literal/sup+rev/broad/CSL",
+           tuple((rd[k]["closing_edges"], rd[k]["closed_instances"], rd[k]["closed_pairs"],
+                  rd[k]["pairs_gold_yes"], rd[k]["pairs_gold_no"], rd[k]["disputes_exposed"])
+                 for k in ("literal", "supersedes_reverses", "broad", "csl")),
+           ((1, 4, 4, 0, 4, 1), (5, 16, 16, 2, 14, 3), (7, 19, 19, 5, 14, 4), (9, 21, 20, 6, 14, 5)))
+    rep.eq(g, "graph closing support: 5 sources, 9 targets, 0 redundant, 0 source closures",
+           (res["graph"]["closing_source_nodes"], res["graph"]["closing_target_nodes"],
+            res["graph"]["targets_with_multiple_closing_edges"],
+            res["graph"]["closing_sources_closed_at_any_query_date"]), (5, 9, 0, 0))
+    rm = {r["removed_edge_id"]: r for r in res["single_edge_removal"]}
+    rep.eq(g, "single-edge removal: sum 21; E07 reopens 3 pairs; E09 reopens 0; E08 un-exposes 1 dispute",
+           (sum(r["instances_removed"] for r in rm.values()), rm["E07"]["pairs_reopened"],
+            rm["E09"]["pairs_reopened"], rm["E08"]["disputes_unexposed"]), (21, 3, 0, 1))
+    env = res["exposure_envelopes"]["by_reading"]
+    rep.eq(g, "exposure-constrained envelopes literal/sup+rev/broad/CSL",
+           tuple((env[k]["f1_min"], env[k]["f1_max"])
+                 for k in ("literal", "supersedes_reverses", "broad", "csl")),
+           ((0.8108, 0.9091), (0.6829, 1.0), (0.6329, 1.0), (0.6154, 1.0)))
+    rep.eq(g, "temporal sums (released 21 / dated 20) and gold balance (p=1.0)",
+           (res["temporal"]["released_sum"], res["temporal"]["dated_sum"],
+            res["temporal"]["dates_with_closed_instances_released"],
+            res["exposure_gold_balance"]["fisher_exact_two_sided_p"]), (21, 20, 11, 1.0))
+    rec_path = exp_dir / "data" / "closure_edge_criticality.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed closure_edge_criticality.json equals re-derived", recorded == res)
+
+
+def committed_statistics_checks(rep: Report, exp_dir: Path) -> None:
+    """R6 committed-data interval families, cluster design, multiplicity."""
+    import analyze_committed_statistics as acs
+    g = "committed_statistics"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader((exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    human_path = exp_dir / "human_eval_packet_100" / "returns" / "human_100_score.json"
+    human = json.loads(human_path.read_text(encoding="utf-8")) if human_path.exists() else None
+    res = acs.compute(data, edges, human)
+    pi = res["proportion_intervals"]
+    rep.eq(g, "interval families 21/243: Wilson, Clopper-Pearson, Jeffreys",
+           (pi["csl_instances"]["wilson95"], pi["csl_instances"]["clopper_pearson95"],
+            pi["csl_instances"]["jeffreys95"]),
+           ([0.0572, 0.1285], [0.0543, 0.1291], [0.0559, 0.1267]))
+    cd = res["cluster_design"]
+    rep.eq(g, "cluster design: ICC 0.343/0.799, deff 1.90/3.10, n_eff 52.6/32.3",
+           (cd["gold_yes"]["icc"], cd["csl_exposure"]["icc"],
+            cd["gold_yes"]["design_effect"], cd["csl_exposure"]["design_effect"],
+            cd["gold_yes"]["effective_n"], cd["csl_exposure"]["effective_n"]),
+           (0.3428, 0.7991, 1.9005, 3.099, 52.6, 32.3))
+    m = res["multiplicity_reported_cluster_tests"]
+    rep.eq(g, "multiplicity: min p 0.055; Holm/BH none significant at 0.05",
+           (m["min_uncorrected_p"], m["any_significant_uncorrected_0.05"],
+            m["any_significant_holm_0.05"], m["any_significant_bh_0.05"]),
+           (0.055, False, False, False))
+    r = res["sign_flip_resolution"]
+    rep.eq(g, "sign-flip resolution: D=5 floor .0625; alpha=.05 needs D>=6; Bonferroni .01 needs D>=8",
+           (r["by_D"]["5"], r["min_D_for_alpha_0.05"],
+            r["min_D_for_bonferroni_5_tests_threshold_0.01"]), (0.0625, 6, 8))
+    rep.eq(g, "label agreement: accuracy CP, PABAK exact, High-vs-Medium Fisher p",
+           (res["label_agreement_precision"]["accuracy_clopper_pearson95"],
+            res["label_agreement_precision"]["pabak_from_accuracy_cp95"],
+            res["label_agreement_precision"]["high_vs_medium"]["fisher_exact_two_sided_p"]),
+           ([0.6107, 0.7964], [0.2214, 0.5928], 0.0016))
+    rec_path = exp_dir / "data" / "committed_statistics_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed committed_statistics_audit.json equals re-derived", recorded == res)
+
+
+def claim_number_audit_checks(rep: Report, exp_dir: Path) -> None:
+    """R6 claim-number audit: paper/docs numbers vs committed audit JSONs + manifest."""
+    import audit_claim_numbers as acn
+    g = "claim_number_audit"
+    res = acn.compute(exp_dir)
+    rep.check(g, "all claim-number checks pass",
+              res["checks_failed"] == 0,
+              f"{res['checks_passed']}/{res['checks_total']} passed ({res['environment']}); failed {res['failed_ids']}")
+    rec_path = exp_dir / "data" / "claim_number_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    if res["environment"] == "repository":
+        rep.check(g, "committed claim_number_audit.json equals re-derived", recorded == res)
+    else:
+        rep.check(g, "supplementary claim-number checks pass without paper sources",
+                  res["checks_total"] >= 5 and recorded is not None,
+                  f"{res['checks_total']} checks in supplementary environment")
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that need the stored per-run predictions under outputs/ "
              "(not included in this snapshot; SHA-256 in MANIFEST_SHA256.csv; run --mode full "
@@ -1916,6 +2012,9 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     rep.check("closure", "committed audit equals re-derived", recorded == {"reference_relative":audit,"candidate_dag":lemma})
     closure_readings_audit_checks(rep, exp_dir)
     gate_exposure_audit_checks(rep, exp_dir)
+    closure_edge_criticality_checks(rep, exp_dir)
+    committed_statistics_checks(rep, exp_dir)
+    claim_number_audit_checks(rep, exp_dir)
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])
         support_gate_checks(rep, exp_dir, ctx["pairs"])
@@ -1934,6 +2033,13 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
         closure_reach_checks(rep, exp_dir)
     else:
         print_bare_scope(rep)
+    # Final check: the documented check counts must match the actual count
+    # (this check itself is included in the total, hence len(rep.checks) + 1).
+    import audit_claim_numbers as acn
+    planned_total = len(rep.checks) + 1
+    ok_doc, detail_doc, full_total = acn.check_doc_check_counts(exp_dir, planned_total)
+    rep.check("doc_consistency", "documented bare/full check counts match the actual script",
+              ok_doc, detail_doc)
     total = len(rep.checks)
     failed = rep.failed
     print(f"== {total - failed}/{total} checks passed"

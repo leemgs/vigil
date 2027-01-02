@@ -13,8 +13,8 @@ The target changed to IJCAI on 2026-12-29. See
 submission PDF is now built: `paper/main.pdf` is 9 pages (≤7 pages of body, then
 Ethical Statement, Use of AI and 30 references on the remaining pages), US
 Letter, two-column, anonymous, no broken references
-(SHA-256 `1f8966418e20d373c13038de94f56fdf1e0b85655d4713e52591fc4c678c8a6e`);
-the supplementary appendixes `paper/appendix_slim.pdf` (26 pp., the kept
+(SHA-256 `4bd3d269174dcc10be133a93e407751505e9be8cf6a08203878b3795daf75001`);
+the supplementary appendixes `paper/appendix_slim.pdf` (27 pp., the kept
 appendices) and `paper/appendix_moved/appendix_moved.pdf` (36 pp., the moved
 appendices) are rebuilt as well. This target change does not establish submission or withdrawal
 on any conference portal.
@@ -297,7 +297,7 @@ SHA-256 hashes are kept as 231 external-verification reference rows in
 `MANIFEST_SHA256.csv`. The ZIP contains scripts, tests, data, labels, the two
 appendix PDFs (`appendix_slim.pdf` and `appendix_moved/appendix_moved.pdf`), the
 manifest and `SUPPLEMENTARY_CONTENTS.md`. On this snapshot
-`python reproduce_vigil.py --mode bare` verifies the committed files (103/103);
+`python reproduce_vigil.py --mode bare` verifies the committed files (118/118);
 `--mode full` re-derives the prediction-dependent numbers only after the 231
 files are restored under `outputs/` (paper §4.3, Table 1 caption).
 
@@ -306,7 +306,7 @@ files are restored under `outputs/` (paper §4.3, Table 1 caption).
 ```bash
 cd experiments/plre_reexperiment
 pip install -r requirements.txt
-python -m pytest -q tests          # 161 passed, 155 skipped on this snapshot without outputs/ (2027-01-02 R5); with the stored predictions restored: 303 passed, 2 skipped
+python -m pytest -q tests          # 177 passed, 155 skipped on this snapshot without outputs/ (2027-01-02 R6); with the stored predictions restored: 303 passed, 2 skipped
 python scripts/validate_plre_100.py --data data/plre_test_100.confirmed.jsonl
 ```
 
@@ -416,6 +416,8 @@ PASS; `paper/appendix_moved/appendix_moved.pdf` rebuilt (36 pp., SHA-256
 supplementary ZIP was rebuilt (226 files, 0 scan hits; exact byte size and SHA-256
 recorded in the commit message and the task report). Details: `docs/review_fix_2027-01-01b.md`.
 
+**Latest verification (2027-01-02 R6 pass; closure-graph edge criticality, four-rung ladder, exposure-constrained F1 envelopes, committed statistics/multiplicity audit, claim-number audit, W7 manifest guard; no result number changed).** `reproduce_vigil.py --mode bare` 118/118 (15 new checks: `closure_edge_criticality`, `committed_statistics`, `claim_number_audit`, doc-count consistency), `pytest` 177 passed, 155 skipped, 0 failed; `paper/main.pdf` 9 pp., 177,380 bytes, SHA-256 `4bd3d269174dcc10be133a93e407751505e9be8cf6a08203878b3795daf75001` (Tectonic 0.15.0, reproducible rebuild; pdflatex cross-build 9 pp., 0 overfull, 0 undefined): body+Limitations end p. 7, Ethical Statement p. 7, Use of AI p. 8, References pp. 8–9; `paper/appendix_slim.pdf` 27 pp., 345,324 bytes, SHA-256 `9d9e7d8e51babb2c615df0d752bef8e696d0df0386564c5079c4dc6ed2e2efad` (new App. P.4); `MANIFEST_SHA256.csv` refreshed (547 rows = 307 committed + 231 outputs + 9 absent; outputs/absent rows byte-preserved); `experiments/dist/supplementary_anonymous.zip` rebuilt (exact bytes and SHA-256 in the commit message and task report). Details: `docs/review_fix_20270102c.md`.
+
 **Latest verification (2027-01-02 R5 pass; committed-data gate-exposure audit + manifest refresh + rebuilt ZIP; no result number changed).** `reproduce_vigil.py --mode bare` 103/103 (8 new committed-data checks, `gate_exposure_audit`), `pytest` 161 passed, 155 skipped, 0 failed; `paper/main.pdf` 9 pp. (body+Limitations end p. 7, Ethical Statement p. 7, Use of AI p. 8, References pp. 8–9), Tectonic 0.15.0 reproducible rebuild; `paper/appendix_slim.pdf` 26 pp. with the new App. P.3 gate-exposure subsection; `experiments/dist/supplementary_anonymous.zip` rebuilt; `MANIFEST_SHA256.csv` refreshed (docs at-a-glance hashes + `docs/README.md` + new audit files). Details: `docs/review_fix_20270102b.md`.
 
 **Latest verification (2027-01-02 reference audit; full live reference verification + claim-to-reference alignment; no result number changed).** All 73 `.bib` entries re-verified live (45 DOIs: 43 Crossref HTTP 200 + 2 arXiv DOIs via the arXiv API; 9 arXiv IDs; 23 ACL Anthology `.bib` records; 2 PMLR pages; 56 URLs, of which 5 publisher bot-blocked 403s resolved through doi.org targets/alternate sources; 3 CourtListener dockets and the registry case records named in the paper), 0 retractions, `.bib` metadata unchanged; 3 claim–reference wording fixes in `paper/060-related.tex` (Dahl et al. study public LLMs, not RAG tools; Xie et al. alone cited for memory over-reliance under knowledge conflicts, Lewis et al. remains cited in §1; HoH is a benchmark, hence "scores against timestamps or evaluates outdated evidence"). `paper/main.pdf` rebuilt (Tectonic 0.15.0, reproducible; pdflatex cross-build 9 pp., 0 overfull): 9 pp., 176,859 bytes, SHA-256 `1f8966418e20d373c13038de94f56fdf1e0b85655d4713e52591fc4c678c8a6e`, 30 references; `MANIFEST_SHA256.csv` rows for `paper/060-related.tex`, `paper/main.pdf`, `README.md` updated and `docs/reference_audit_2027-01-02.md` added; `reproduce_vigil.py --mode bare` 95/95; `pytest` 154 passed, 155 skipped, 0 failed; `reproduce_vigil.py --mode full` exits 2 because `outputs/` is absent from this snapshot (not runnable, as disclosed in §4.3). Details: `docs/reference_audit_2027-01-02.md`.
@@ -464,7 +466,7 @@ Earlier (2026-12-24, pre-IJCAI draft): 67 pages, `aclpubcheck -p long` All Clear
   file or IAA statistic is recorded (released with the dataset at publication).
   **Reproducibility boundary:** the released 100-pair set, labels and
   49-authority subgraph support the data/graph checks (`reproduce_vigil.py
-  --mode bare`, 103/103); the prediction-dependent benchmark tables and the
+  --mode bare`, 118/118); the prediction-dependent benchmark tables and the
   prospective single-look analysis are re-derived offline from the stored
   per-run predictions under `outputs/` (not included in this snapshot;
   `reproduce_vigil.py --mode full` runs once the 231 files are restored),

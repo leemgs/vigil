@@ -1,0 +1,993 @@
+{
+ "analysis": "claim_number_audit",
+ "note": "Committed-data/text consistency audit only; offline, no model call, no new annotation, no stored prediction file is read. Needles are built from the committed audit JSONs and the manifest, so a stale number in the checked text fails the audit.",
+ "environment": "repository",
+ "sources_available": [
+  "abstract",
+  "appendix",
+  "artifact",
+  "contents",
+  "dataset",
+  "docs_readme",
+  "experiments",
+  "intro",
+  "limitations",
+  "problem",
+  "readme_en",
+  "root_readme",
+  "toolkit_readme"
+ ],
+ "checks_total": 59,
+ "checks_passed": 59,
+ "checks_failed": 0,
+ "checks_skipped_no_paper": [],
+ "failed_ids": [],
+ "checks": [
+  {
+   "id": "abstract_literal_ratio",
+   "kind": "data_claim",
+   "description": "abstract literal closing covers 4/21 closed instances",
+   "needle": "4/21",
+   "sources": [
+    "abstract"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "abstract_broad_ratio",
+   "kind": "data_claim",
+   "description": "abstract broad appellate covers 19/21 closed instances",
+   "needle": "19/21",
+   "sources": [
+    "abstract"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "dataset_graph_statistics",
+   "kind": "data_claim",
+   "description": "dataset paragraph: 49 nodes, 9 closing + 3 weakening edges, 1,274 rows, 26 dates, 27 disputes",
+   "needle": "49 nodes, 9 closing $+$ 3 weakening edges, 1{,}274 query-state rows at 26 dates, and 27 dispute clusters",
+   "sources": [
+    "dataset"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "dataset"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "table2_row_literal",
+   "kind": "data_claim",
+   "description": "Table 2 literal row: closed/243, Wilson %, pairs (NO/YES), disputes",
+   "needle": "4/243 [0.6, 4.2] & 4 (4/0) & 1",
+   "sources": [
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "table2_row_broad",
+   "kind": "data_claim",
+   "description": "Table 2 broad row: closed/243, Wilson %, pairs (NO/YES), disputes",
+   "needle": "19/243 [5.1, 11.9] & 19 (14/5) & 4",
+   "sources": [
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "table2_row_csl",
+   "kind": "data_claim",
+   "description": "Table 2 CSL row: closed/243, Wilson %, pairs (NO/YES), disputes",
+   "needle": "21/243 [5.7, 12.8] & 20 (14/6) & 5",
+   "sources": [
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "appendix_exposure_instance_share",
+   "kind": "data_claim",
+   "description": "App. exposure: 21/243 = 8.6% with Wilson [5.7, 12.8]%",
+   "needle": "21/243 = 8.6\\% of instances (Wilson 95\\% [5.7, 12.8]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "appendix_exposure_pair_share",
+   "kind": "data_claim",
+   "description": "App. exposure: 20/100 = 20.0% with Wilson [13.3, 28.9]%",
+   "needle": "20/100 = 20.0\\% of pairs ([13.3, 28.9]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "appendix_exposure_cluster_boot",
+   "kind": "data_claim",
+   "description": "App. exposure: dispute-cluster bootstrap [1.6, 16.0]% and [3.5, 39.8]%",
+   "needle": "[1.6, 16.0]\\% and [3.5, 39.8]\\%",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "appendix_exposure_dispute_share",
+   "kind": "data_claim",
+   "description": "App. exposure: 5/27 = 18.5% [8.2, 36.7]%",
+   "needle": "5/27 = 18.5\\% of disputes (Wilson [8.2, 36.7]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "appendix_exposure_floors",
+   "kind": "data_claim",
+   "description": "App. exposure sign-flip floors 1.0, 0.125, 0.0625",
+   "needle": "1.0, 0.125 and 0.0625 for the literal, broad and CSL exposures",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_no_redundant_closing_support",
+   "kind": "data_claim",
+   "description": "9 closing edges target 9 nodes; 0 have redundant closing support",
+   "needle": "0 of 9 targets have redundant closing support",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_closing_sources_open",
+   "kind": "data_claim",
+   "description": "all 5 closing sources open at all 26 query dates; 0 active reinstatement chains",
+   "needle": "all 5 closing source authorities are open at every one of the 26 query dates (0 active reinstatement chains",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_edge_instance_counts",
+   "kind": "data_claim",
+   "description": "single-edge removal reduces the 21 CSL-closed instances by 5/5/1/1/2/1/4/1/1",
+   "needle": "reduces the 21 CSL-closed instances by its target count (5/5/1/1/2/1/4/1/1 for E01--E09)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_pair_closing_support",
+   "kind": "data_claim",
+   "description": "19 of 20 CSL-closed pairs have a single closed passage (plre_00020 has two)",
+   "needle": "19 of the 20 CSL-closed pairs have a single closed passage",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_edge07_reopens",
+   "kind": "data_claim",
+   "description": "removing E07 reopens 3 pairs; removing E09 reopens 0; E08 un-exposes 1 dispute",
+   "needle": "Removing E07 therefore reopens 3 pairs",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_edge09_reopens",
+   "kind": "data_claim",
+   "description": "removing E09 reopens 0 pairs",
+   "needle": "removing E09 reopens 0 pairs",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_edge08_dispute",
+   "kind": "data_claim",
+   "description": "removing E08 un-exposes 1 dispute (d_rawstory)",
+   "needle": "removing E08 un-exposes 1 dispute (\\texttt{d\\_rawstory}; 5$\\to$4 exposed disputes)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_active_query_dates",
+   "kind": "data_claim",
+   "description": "closing-edge active query dates 26/26, 25/26, 15/26, 8/26",
+   "needle": "26/26 (E03/E04), 25/26 (E01/E02/E05/E06), 15/26 (E07) and 8/26 (E08/E09) query dates",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_temporal_released",
+   "kind": "data_claim",
+   "description": "released closed instances by query date: 21 over 11 of 26 dates; max 4 at 2024-09-01 and 2024-12-01",
+   "needle": "sum to 21 over 11 of the 26 dates, with a maximum of 4 at 2024-09-01 and 2024-12-01",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_temporal_dated",
+   "kind": "data_claim",
+   "description": "dated query-state export gives 20 over 11 dates (3 at 2024-12-01)",
+   "needle": "gives 20 over the same 11 dates (3 at 2024-12-01",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_four_rung_ladder",
+   "kind": "data_claim",
+   "description": "four-rung ladder: literal, supersedes+reverses, broad, CSL rung counts",
+   "needle": "literal (1 edge) 4/243 instances, 4 pairs (4 NO/0 YES), 1 dispute; supersedes$+$reverses (5 edges) 16/243, 16 pairs (14 NO/2 YES), 3 disputes; broad appellate (7 edges) 19/243, 19 pairs (14 NO/5 YES), 4 disputes; CSL as shipped (9 edges) 21/243, 20 pairs (14 NO/6 YES), 5 disputes",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_contested_vacates_step",
+   "kind": "data_claim",
+   "description": "Vacates step adds 3 instances in 3 new gold-YES pairs",
+   "needle": "adds 3 instances in 3 new gold-YES pairs",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_contested_not_followed_step",
+   "kind": "data_claim",
+   "description": "Not followed step adds 2 instances: 1 new gold-YES pair + 1 existing gold-NO pair",
+   "needle": "adds 2 instances: 1 in the new gold-YES pair \\texttt{plre\\_00023} (\\texttt{d\\_rawstory}) and 1 extra closed passage in the already-exposed gold-NO pair \\texttt{plre\\_00020}",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_envelope_literal",
+   "kind": "data_claim",
+   "description": "exposure-constrained F1 envelope literal: [0.8108, 0.9091]",
+   "needle": "[0.8108, 0.9091]",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_envelope_supersedes_reverses",
+   "kind": "data_claim",
+   "description": "exposure-constrained F1 envelope supersedes_reverses: [0.6829, 1.0000]",
+   "needle": "[0.6829, 1.0000]",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_envelope_broad",
+   "kind": "data_claim",
+   "description": "exposure-constrained F1 envelope broad: [0.6329, 1.0000]",
+   "needle": "[0.6329, 1.0000]",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_envelope_csl",
+   "kind": "data_claim",
+   "description": "exposure-constrained F1 envelope csl: [0.6154, 1.0000]",
+   "needle": "[0.6154, 1.0000]",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_cluster_design_icc",
+   "kind": "data_claim",
+   "description": "ICC 0.343 for gold-YES and 0.799 for CSL exposure",
+   "needle": "0.343 for gold-YES (30/100) and 0.799 for CSL exposure (20/100)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_cluster_design_deff",
+   "kind": "data_claim",
+   "description": "design effects 1.90 and 3.10; effective n 52.6 and 32.3; k0 3.63",
+   "needle": "design effects of 1.90 and 3.10 and effective sample sizes of 52.6 and 32.3",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_cluster_k0",
+   "kind": "data_claim",
+   "description": "cluster k0 = 3.63, mean 3.70, sizes 1--11",
+   "needle": "(sizes 1--11, mean 3.70, $k_0=3.63$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_gold_balance",
+   "kind": "data_claim",
+   "description": "CSL exposure gold-balanced 6/20 vs 24/80, Fisher p=1.00",
+   "needle": "6/20 exposed pairs are gold-YES (30.0\\%) versus 24/80 unexposed (30.0\\%; difference 0.0; exact Fisher $p=1.00$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_ci_csl_instances",
+   "kind": "data_claim",
+   "description": "exact/Wilson/Jeffreys intervals for 21/243",
+   "needle": "21/243 [5.4, 12.9]\\% (Wilson [5.7, 12.8]\\%; Jeffreys [5.6, 12.7]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_ci_csl_pairs",
+   "kind": "data_claim",
+   "description": "exact/Wilson/Jeffreys intervals for 20/100",
+   "needle": "20/100 [12.7, 29.2]\\% ([13.3, 28.9]\\%; [13.1, 28.6]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_ci_disputes",
+   "kind": "data_claim",
+   "description": "exact/Wilson/Jeffreys intervals for 5/27",
+   "needle": "5/27 [6.3, 38.1]\\% ([8.2, 36.7]\\%; [7.4, 35.9]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_ci_contested",
+   "kind": "data_claim",
+   "description": "exact/Wilson/Jeffreys intervals for 5/21",
+   "needle": "5/21 [8.2, 47.2]\\% ([10.6, 45.1]\\%; [9.7, 44.6]\\%)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_multiplicity_raw",
+   "kind": "data_claim",
+   "description": "five reported cluster-level sign-flip p-values (sorted)",
+   "needle": "0.055, 0.094, 0.277, 0.375, 0.688",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_multiplicity_holm",
+   "kind": "data_claim",
+   "description": "Holm adjusted p-values (0.275, 0.376, 0.831, 0.831, 0.831)",
+   "needle": "0.275, 0.376, 0.831, 0.831, 0.831",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_multiplicity_bh",
+   "kind": "data_claim",
+   "description": "Benjamini-Hochberg q values sorted by raw p (0.235, 0.235, 0.462, 0.469, 0.688)",
+   "needle": "0.235, 0.235, 0.462, 0.469, 0.688",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_resolution_D6",
+   "kind": "data_claim",
+   "description": "sign-flip floor reaches alpha=.05 only at D>=6 (0.03125 at D=6; 0.015625 at D=7)",
+   "needle": "(0.03125 at $D=6$; 0.015625 at $D=7$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_resolution_D8",
+   "kind": "data_claim",
+   "description": "Bonferroni threshold 0.01 only at D>=8 (0.007812)",
+   "needle": "only at $D\\ge8$ (0.007812)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_label_accuracy_exact",
+   "kind": "data_claim",
+   "description": "non-author accuracy 71/100 exact [0.6107, 0.7964]",
+   "needle": "accuracy is 71/100 (exact [0.6107, 0.7964])",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_label_pabak_exact",
+   "kind": "data_claim",
+   "description": "PABAK 0.420 exact [0.2214, 0.5928]",
+   "needle": "PABAK 0.420 (exact interval [0.2214, 0.5928])",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "r6_label_high_medium",
+   "kind": "data_claim",
+   "description": "High vs Medium accuracy 23/24 vs 48/76, Fisher p=0.0016",
+   "needle": "(23/24 vs.\\ 48/76; exact Fisher $p=0.0016$)",
+   "sources": [
+    "appendix"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "appendix"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_0.853",
+   "kind": "cross_doc",
+   "description": "headline value 0.853 consistent across paper sections",
+   "needle": "0.853",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_0.857",
+   "kind": "cross_doc",
+   "description": "headline value 0.857 consistent across paper sections",
+   "needle": "0.857",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_0.870",
+   "kind": "cross_doc",
+   "description": "headline value 0.870 consistent across paper sections",
+   "needle": "0.870",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_9--18",
+   "kind": "cross_doc",
+   "description": "headline value 9--18 consistent across paper sections",
+   "needle": "9--18",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_0.0943",
+   "kind": "cross_doc",
+   "description": "headline value 0.0943 consistent across paper sections",
+   "needle": "0.0943",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_0.346",
+   "kind": "cross_doc",
+   "description": "headline value 0.346 consistent across paper sections",
+   "needle": "0.346",
+   "sources": [
+    "abstract",
+    "experiments"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "experiments"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_paper_4/21",
+   "kind": "cross_doc",
+   "description": "headline value 4/21 consistent across abstract/problem/limitations",
+   "needle": "4/21",
+   "sources": [
+    "abstract",
+    "problem",
+    "limitations"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "problem",
+    "limitations"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_paper_19/21",
+   "kind": "cross_doc",
+   "description": "headline value 19/21 consistent across abstract/problem/limitations",
+   "needle": "19/21",
+   "sources": [
+    "abstract",
+    "problem",
+    "limitations"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "problem",
+    "limitations"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_paper_0.303",
+   "kind": "cross_doc",
+   "description": "headline value 0.303 consistent across abstract/dataset/limitations",
+   "needle": "0.303",
+   "sources": [
+    "abstract",
+    "dataset",
+    "limitations"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "dataset",
+    "limitations"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "crossdoc_paper_0.050",
+   "kind": "cross_doc",
+   "description": "headline value 0.050 consistent across abstract/dataset/limitations",
+   "needle": "0.050",
+   "sources": [
+    "abstract",
+    "dataset",
+    "limitations"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "abstract",
+    "dataset",
+    "limitations"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "manifest_outputs_rows_231",
+   "kind": "doc_consistency",
+   "description": "MANIFEST_SHA256.csv has 231 outputs reference rows",
+   "needle": "231",
+   "sources": [],
+   "expected_value": 231,
+   "actual_value": 231,
+   "ok": true,
+   "evaluated": true,
+   "found_in": [],
+   "missing_in": []
+  },
+  {
+   "id": "manifest_absent_rows_9",
+   "kind": "doc_consistency",
+   "description": "MANIFEST_SHA256.csv has 9 absent/withheld rows",
+   "needle": "9",
+   "sources": [],
+   "expected_value": 9,
+   "actual_value": 9,
+   "ok": true,
+   "evaluated": true,
+   "found_in": [],
+   "missing_in": []
+  },
+  {
+   "id": "doc_manifest_contents",
+   "kind": "doc_consistency",
+   "description": "SUPPLEMENTARY_CONTENTS quotes the manifest row counts",
+   "needle": "547 rows: 307 committed rows",
+   "sources": [
+    "contents"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "contents"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "doc_manifest_readme",
+   "kind": "doc_consistency",
+   "description": "supplementary README quotes total/hashed/committed/outputs rows",
+   "needle": "547 rows, of which 538 are hashed rows (307 committed in the git repository and 231 stored under",
+   "sources": [
+    "readme_en"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "readme_en"
+   ],
+   "missing_in": [],
+   "ok": true
+  },
+  {
+   "id": "doc_manifest_artifact",
+   "kind": "doc_consistency",
+   "description": "ARTIFACT_AVAILABILITY quotes hashed/committed/outputs rows",
+   "needle": "Files hashed in this manifest: 538 (307 committed in git, 231 stored under",
+   "sources": [
+    "artifact"
+   ],
+   "evaluated": true,
+   "skipped": false,
+   "found_in": [
+    "artifact"
+   ],
+   "missing_in": [],
+   "ok": true
+  }
+ ]
+}

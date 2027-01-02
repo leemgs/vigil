@@ -1,0 +1,770 @@
+{
+ "analysis": "closure_edge_criticality",
+ "note": "Committed-data audit only (100-pair confirmed file, 49-authority subgraph exports: nodes, closing edges, query states); offline, no model call, no new annotation, no stored prediction file is read; the seed-0 confusion is an explicitly labelled assumption taken from Table 1 and no reported result number is changed.",
+ "inputs": {
+  "pairs": 100,
+  "passage_instances": 243,
+  "closing_edges": 9,
+  "weakening_edges": 3,
+  "nodes": 49,
+  "query_dates": 26,
+  "query_state_rows": 1274
+ },
+ "graph": {
+  "closing_source_nodes": 5,
+  "closing_target_nodes": 9,
+  "targets_with_multiple_closing_edges": 0,
+  "redundant_closing_targets": 0,
+  "closing_sources_closed_at_any_query_date": 0,
+  "grounded_equals_interval_all_query_states": true,
+  "pairs_with_single_closing_passage": 19,
+  "pairs_with_multiple_closing_passages": 1,
+  "multiple_closing_pair_ids": [
+   "plre_00020"
+  ]
+ },
+ "readings": {
+  "literal": {
+   "relations": [
+    "supersedes"
+   ],
+   "closing_edges": 1,
+   "edge_ids": [
+    "E07"
+   ],
+   "closed_instances": 4,
+   "instances_total": 243,
+   "instance_share": 0.0165,
+   "instance_wilson95": [
+    0.0064,
+    0.0416
+   ],
+   "closed_pairs": 4,
+   "pairs_total": 100,
+   "pairs_gold_yes": 0,
+   "pairs_gold_no": 4,
+   "pair_share": 0.04,
+   "pair_wilson95": [
+    0.0157,
+    0.0984
+   ],
+   "disputes_exposed": 1,
+   "dispute_ids": [
+    "d_andersen"
+   ],
+   "pair_ids": [
+    "plre_00019",
+    "plre_00020",
+    "plre_00029",
+    "plre_00060"
+   ],
+   "envelope_conditional_seed0": {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 4,
+    "f1_min": 0.8108,
+    "f1_max": 0.9091,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.0519,
+    "non_trivial_upper_bound": true
+   }
+  },
+  "supersedes_reverses": {
+   "relations": [
+    "supersedes",
+    "reverses"
+   ],
+   "closing_edges": 5,
+   "edge_ids": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E07"
+   ],
+   "closed_instances": 16,
+   "instances_total": 243,
+   "instance_share": 0.0658,
+   "instance_wilson95": [
+    0.0409,
+    0.1043
+   ],
+   "closed_pairs": 16,
+   "pairs_total": 100,
+   "pairs_gold_yes": 2,
+   "pairs_gold_no": 14,
+   "pair_share": 0.16,
+   "pair_wilson95": [
+    0.101,
+    0.2442
+   ],
+   "disputes_exposed": 3,
+   "dispute_ids": [
+    "d_andersen",
+    "d_fox",
+    "d_oracle"
+   ],
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060"
+   ],
+   "envelope_conditional_seed0": {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6829,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   }
+  },
+  "broad": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates"
+   ],
+   "closing_edges": 7,
+   "edge_ids": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07"
+   ],
+   "closed_instances": 19,
+   "instances_total": 243,
+   "instance_share": 0.0782,
+   "instance_wilson95": [
+    0.0506,
+    0.1189
+   ],
+   "closed_pairs": 19,
+   "pairs_total": 100,
+   "pairs_gold_yes": 5,
+   "pairs_gold_no": 14,
+   "pair_share": 0.19,
+   "pair_wilson95": [
+    0.1251,
+    0.2778
+   ],
+   "disputes_exposed": 4,
+   "dispute_ids": [
+    "d_andersen",
+    "d_fox",
+    "d_gonzalez",
+    "d_oracle"
+   ],
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ],
+   "envelope_conditional_seed0": {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6329,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   }
+  },
+  "csl": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates",
+    "not followed"
+   ],
+   "closing_edges": 9,
+   "edge_ids": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+   ],
+   "closed_instances": 21,
+   "instances_total": 243,
+   "instance_share": 0.0864,
+   "instance_wilson95": [
+    0.0572,
+    0.1285
+   ],
+   "closed_pairs": 20,
+   "pairs_total": 100,
+   "pairs_gold_yes": 6,
+   "pairs_gold_no": 14,
+   "pair_share": 0.2,
+   "pair_wilson95": [
+    0.1334,
+    0.2888
+   ],
+   "disputes_exposed": 5,
+   "dispute_ids": [
+    "d_andersen",
+    "d_fox",
+    "d_gonzalez",
+    "d_oracle",
+    "d_rawstory"
+   ],
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00023",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ],
+   "envelope_conditional_seed0": {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6154,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   }
+  }
+ },
+ "contested_step_additions": {
+  "vacates_step_broad_minus_supersedes_reverses": {
+   "edges": [
+    "E05",
+    "E06"
+   ],
+   "pair_ids": [
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ],
+   "gold_yes": 3,
+   "gold_no": 0,
+   "disputes": [
+    "d_gonzalez"
+   ],
+   "passage_instances": 3
+  },
+  "not_followed_step_csl_minus_broad": {
+   "edges": [
+    "E08",
+    "E09"
+   ],
+   "pair_ids": [
+    "plre_00023"
+   ],
+   "gold_yes": 1,
+   "gold_no": 0,
+   "disputes": [
+    "d_rawstory"
+   ],
+   "passage_instances": 1,
+   "all_exposed_pairs": [
+    "plre_00020",
+    "plre_00023"
+   ],
+   "all_passage_instances": 2,
+   "new_pair_instances": 1,
+   "extra_instances_in_existing_pairs": 1
+  },
+  "not_followed_extra_instances_in_existing_pairs": 1,
+  "not_followed_existing_pair_ids": [
+   "plre_00020"
+  ]
+ },
+ "per_edge": [
+  {
+   "edge_id": "E01",
+   "relation": "reverses",
+   "source_doc_id": "t_oracle_scotus_2021",
+   "target_doc_id": "t_oracle_fedcir_2018",
+   "edge_date": "2021-04-05",
+   "contested": false,
+   "closed_instances": 5,
+   "exposed_pairs": 5,
+   "pairs_gold_yes": 0,
+   "pairs_gold_no": 5,
+   "disputes": [
+    "d_oracle"
+   ],
+   "rank1_instances": 5,
+   "other_rank_instances": 0,
+   "active_query_dates": 25,
+   "closed_query_dates": 25,
+   "pair_ids": [
+    "plre_00015",
+    "plre_00017",
+    "plre_00027",
+    "plre_00033",
+    "plre_00058"
+   ]
+  },
+  {
+   "edge_id": "E02",
+   "relation": "reverses",
+   "source_doc_id": "t_oracle_scotus_2021",
+   "target_doc_id": "t_oracle_fedcir_2018b",
+   "edge_date": "2021-04-05",
+   "contested": false,
+   "closed_instances": 5,
+   "exposed_pairs": 5,
+   "pairs_gold_yes": 0,
+   "pairs_gold_no": 5,
+   "disputes": [
+    "d_oracle"
+   ],
+   "rank1_instances": 5,
+   "other_rank_instances": 0,
+   "active_query_dates": 25,
+   "closed_query_dates": 25,
+   "pair_ids": [
+    "plre_00012",
+    "plre_00016",
+    "plre_00018",
+    "plre_00028",
+    "plre_00059"
+   ]
+  },
+  {
+   "edge_id": "E03",
+   "relation": "reverses",
+   "source_doc_id": "t_fox_2018",
+   "target_doc_id": "t_fox_2015",
+   "edge_date": "2018-02-27",
+   "contested": false,
+   "closed_instances": 1,
+   "exposed_pairs": 1,
+   "pairs_gold_yes": 1,
+   "pairs_gold_no": 0,
+   "disputes": [
+    "d_fox"
+   ],
+   "rank1_instances": 1,
+   "other_rank_instances": 0,
+   "active_query_dates": 26,
+   "closed_query_dates": 26,
+   "pair_ids": [
+    "plre_00021"
+   ]
+  },
+  {
+   "edge_id": "E04",
+   "relation": "reverses",
+   "source_doc_id": "t_fox_2018",
+   "target_doc_id": "t_fox_2015b",
+   "edge_date": "2018-02-27",
+   "contested": false,
+   "closed_instances": 1,
+   "exposed_pairs": 1,
+   "pairs_gold_yes": 1,
+   "pairs_gold_no": 0,
+   "disputes": [
+    "d_fox"
+   ],
+   "rank1_instances": 1,
+   "other_rank_instances": 0,
+   "active_query_dates": 26,
+   "closed_query_dates": 26,
+   "pair_ids": [
+    "plre_00022"
+   ]
+  },
+  {
+   "edge_id": "E05",
+   "relation": "vacates",
+   "source_doc_id": "d_gonzalez_2023",
+   "target_doc_id": "d_gonzalez_2021",
+   "edge_date": "2023-05-18",
+   "contested": true,
+   "closed_instances": 2,
+   "exposed_pairs": 2,
+   "pairs_gold_yes": 2,
+   "pairs_gold_no": 0,
+   "disputes": [
+    "d_gonzalez"
+   ],
+   "rank1_instances": 2,
+   "other_rank_instances": 0,
+   "active_query_dates": 25,
+   "closed_query_dates": 25,
+   "pair_ids": [
+    "plre_00061",
+    "plre_00063"
+   ]
+  },
+  {
+   "edge_id": "E06",
+   "relation": "vacates",
+   "source_doc_id": "d_gonzalez_2023",
+   "target_doc_id": "d_gonzalez_2021b",
+   "edge_date": "2023-05-18",
+   "contested": true,
+   "closed_instances": 1,
+   "exposed_pairs": 1,
+   "pairs_gold_yes": 1,
+   "pairs_gold_no": 0,
+   "disputes": [
+    "d_gonzalez"
+   ],
+   "rank1_instances": 1,
+   "other_rank_instances": 0,
+   "active_query_dates": 25,
+   "closed_query_dates": 25,
+   "pair_ids": [
+    "plre_00062"
+   ]
+  },
+  {
+   "edge_id": "E07",
+   "relation": "supersedes",
+   "source_doc_id": "t_andersen_2024",
+   "target_doc_id": "t_andersen_2023",
+   "edge_date": "2024-08-12",
+   "contested": false,
+   "closed_instances": 4,
+   "exposed_pairs": 4,
+   "pairs_gold_yes": 0,
+   "pairs_gold_no": 4,
+   "disputes": [
+    "d_andersen"
+   ],
+   "rank1_instances": 4,
+   "other_rank_instances": 0,
+   "active_query_dates": 15,
+   "closed_query_dates": 15,
+   "pair_ids": [
+    "plre_00019",
+    "plre_00020",
+    "plre_00029",
+    "plre_00060"
+   ]
+  },
+  {
+   "edge_id": "E08",
+   "relation": "not followed",
+   "source_doc_id": "t_intercept_2025",
+   "target_doc_id": "t_rawstory_2024",
+   "edge_date": "2025-02-20",
+   "contested": true,
+   "closed_instances": 1,
+   "exposed_pairs": 1,
+   "pairs_gold_yes": 1,
+   "pairs_gold_no": 0,
+   "disputes": [
+    "d_rawstory"
+   ],
+   "rank1_instances": 1,
+   "other_rank_instances": 0,
+   "active_query_dates": 8,
+   "closed_query_dates": 8,
+   "pair_ids": [
+    "plre_00023"
+   ]
+  },
+  {
+   "edge_id": "E09",
+   "relation": "not followed",
+   "source_doc_id": "t_intercept_2025",
+   "target_doc_id": "t_rawstory_2024b",
+   "edge_date": "2025-02-20",
+   "contested": true,
+   "closed_instances": 1,
+   "exposed_pairs": 1,
+   "pairs_gold_yes": 0,
+   "pairs_gold_no": 1,
+   "disputes": [
+    "d_andersen"
+   ],
+   "rank1_instances": 0,
+   "other_rank_instances": 1,
+   "active_query_dates": 8,
+   "closed_query_dates": 8,
+   "pair_ids": [
+    "plre_00020"
+   ]
+  }
+ ],
+ "single_edge_removal": [
+  {
+   "removed_edge_id": "E01",
+   "target_doc_id": "t_oracle_fedcir_2018",
+   "closed_instances_after": 16,
+   "instances_removed": 5,
+   "pairs_after": 15,
+   "pairs_reopened": 5,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00015",
+    "plre_00017",
+    "plre_00027",
+    "plre_00033",
+    "plre_00058"
+   ]
+  },
+  {
+   "removed_edge_id": "E02",
+   "target_doc_id": "t_oracle_fedcir_2018b",
+   "closed_instances_after": 16,
+   "instances_removed": 5,
+   "pairs_after": 15,
+   "pairs_reopened": 5,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00012",
+    "plre_00016",
+    "plre_00018",
+    "plre_00028",
+    "plre_00059"
+   ]
+  },
+  {
+   "removed_edge_id": "E03",
+   "target_doc_id": "t_fox_2015",
+   "closed_instances_after": 20,
+   "instances_removed": 1,
+   "pairs_after": 19,
+   "pairs_reopened": 1,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00021"
+   ]
+  },
+  {
+   "removed_edge_id": "E04",
+   "target_doc_id": "t_fox_2015b",
+   "closed_instances_after": 20,
+   "instances_removed": 1,
+   "pairs_after": 19,
+   "pairs_reopened": 1,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00022"
+   ]
+  },
+  {
+   "removed_edge_id": "E05",
+   "target_doc_id": "d_gonzalez_2021",
+   "closed_instances_after": 19,
+   "instances_removed": 2,
+   "pairs_after": 18,
+   "pairs_reopened": 2,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00061",
+    "plre_00063"
+   ]
+  },
+  {
+   "removed_edge_id": "E06",
+   "target_doc_id": "d_gonzalez_2021b",
+   "closed_instances_after": 20,
+   "instances_removed": 1,
+   "pairs_after": 19,
+   "pairs_reopened": 1,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00062"
+   ]
+  },
+  {
+   "removed_edge_id": "E07",
+   "target_doc_id": "t_andersen_2023",
+   "closed_instances_after": 17,
+   "instances_removed": 4,
+   "pairs_after": 17,
+   "pairs_reopened": 3,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": [
+    "plre_00019",
+    "plre_00029",
+    "plre_00060"
+   ]
+  },
+  {
+   "removed_edge_id": "E08",
+   "target_doc_id": "t_rawstory_2024",
+   "closed_instances_after": 20,
+   "instances_removed": 1,
+   "pairs_after": 19,
+   "pairs_reopened": 1,
+   "disputes_after": 4,
+   "disputes_unexposed": 1,
+   "reopened_pair_ids": [
+    "plre_00023"
+   ]
+  },
+  {
+   "removed_edge_id": "E09",
+   "target_doc_id": "t_rawstory_2024b",
+   "closed_instances_after": 20,
+   "instances_removed": 1,
+   "pairs_after": 20,
+   "pairs_reopened": 0,
+   "disputes_after": 5,
+   "disputes_unexposed": 0,
+   "reopened_pair_ids": []
+  }
+ ],
+ "exposure_envelopes": {
+  "conditional_baseline": {
+   "source": "reported Table 1 GPT-4o seed-0 no-gate pair confusion (stored outputs); assumption only",
+   "tp": 30,
+   "fp": 10,
+   "fn": 0,
+   "tn": 60
+  },
+  "formula": {
+   "f1_min": "2(P-y)/(2P+F+n-y) with P=TP0=30, F=FP0=10",
+   "f1_max": "2P/(2P+max(0,F-n))",
+   "definitions": "y exposed gold-YES pairs, n exposed gold-NO pairs; gate changes only exposed pairs (arbitrary decisions on them)"
+  },
+  "by_reading": {
+   "literal": {
+    "gold_yes_exposed": 0,
+    "gold_no_exposed": 4,
+    "f1_min": 0.8108,
+    "f1_max": 0.9091,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.0519,
+    "non_trivial_upper_bound": true
+   },
+   "supersedes_reverses": {
+    "gold_yes_exposed": 2,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6829,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   },
+   "broad": {
+    "gold_yes_exposed": 5,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6329,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   },
+   "csl": {
+    "gold_yes_exposed": 6,
+    "gold_no_exposed": 14,
+    "f1_min": 0.6154,
+    "f1_max": 1.0,
+    "base_f1": 0.8571,
+    "best_delta_vs_base": 0.1429,
+    "non_trivial_upper_bound": false
+   }
+  }
+ },
+ "temporal": {
+  "query_dates": 26,
+  "first_query_date": "2020-06-01",
+  "last_query_date": "2025-09-01",
+  "dates_with_closed_instances_released": 11,
+  "released_closed_instances_by_query_date": {
+   "2020-06-01": 1,
+   "2024-02-01": 1,
+   "2024-05-01": 1,
+   "2024-06-01": 2,
+   "2024-07-01": 2,
+   "2024-09-01": 4,
+   "2024-12-01": 4,
+   "2025-01-01": 1,
+   "2025-05-01": 1,
+   "2025-06-01": 3,
+   "2025-07-01": 1
+  },
+  "released_sum": 21,
+  "max_released_closed_instances_at_a_date": 4,
+  "max_released_dates": [
+   "2024-09-01",
+   "2024-12-01"
+  ],
+  "dated_closed_instances_by_query_date": {
+   "2020-06-01": 1,
+   "2024-02-01": 1,
+   "2024-05-01": 1,
+   "2024-06-01": 2,
+   "2024-07-01": 2,
+   "2024-09-01": 4,
+   "2024-12-01": 3,
+   "2025-01-01": 1,
+   "2025-05-01": 1,
+   "2025-06-01": 3,
+   "2025-07-01": 1
+  },
+  "dated_sum": 20,
+  "dates_with_closed_instances_dated": 11,
+  "premature_date": [
+   "2024-12-01"
+  ]
+ },
+ "exposure_gold_balance": {
+  "csl_exposed_gold_yes": 6,
+  "csl_exposed_n": 20,
+  "csl_exposed_gold_yes_share": 0.3,
+  "csl_unexposed_gold_yes": 24,
+  "csl_unexposed_n": 80,
+  "csl_unexposed_gold_yes_share": 0.3,
+  "difference": 0.0,
+  "fisher_exact_two_sided_p": 1.0
+ }
+}
