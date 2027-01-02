@@ -1,0 +1,302 @@
+{
+ "analysis": "gate_exposure_audit",
+ "note": "Committed-data audit only (100-pair confirmed file, 49-authority closing-edge table); offline, no model call, no new annotation, no stored prediction file read; no reported result number is changed.",
+ "passage_instances_total": 243,
+ "pairs_total": 100,
+ "disputes_total": 27,
+ "post_query_instances": 11,
+ "post_query_pairs": 11,
+ "pairs_with_both_closed_and_post_query": 0,
+ "stale_distractor_pairs_total": 20,
+ "csl_closed_pairs_equal_stale_distractor_pairs": true,
+ "nested": {
+  "literal_subset_of_broad": true,
+  "broad_subset_of_csl": true
+ },
+ "exposed_gold_yes_after_removal": [
+  {
+   "pair_id": "plre_00021",
+   "dispute_id": "d_fox",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "open",
+    "open"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  },
+  {
+   "pair_id": "plre_00022",
+   "dispute_id": "d_fox",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "open",
+    "open"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  },
+  {
+   "pair_id": "plre_00023",
+   "dispute_id": "d_rawstory",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "open",
+    "open"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  },
+  {
+   "pair_id": "plre_00061",
+   "dispute_id": "d_gonzalez",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "cautionary",
+    "open"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  },
+  {
+   "pair_id": "plre_00062",
+   "dispute_id": "d_gonzalez",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "cautionary",
+    "open"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  },
+  {
+   "pair_id": "plre_00063",
+   "dispute_id": "d_gonzalez",
+   "n_passages": 3,
+   "n_dropped_closed": 1,
+   "remaining_statuses": [
+    "open",
+    "cautionary"
+   ],
+   "remaining_ranks": [
+    2,
+    3
+   ],
+   "keeps_an_open_passage": true
+  }
+ ],
+ "all_exposed_gold_yes_keep_an_open_passage": true,
+ "dispute_exposure_share": 0.1852,
+ "dispute_exposure_wilson95": [
+  0.0818,
+  0.367
+ ],
+ "cluster_bootstrap": {
+  "resamples": 10000,
+  "seed": 20270102,
+  "unit": "dispute (27 clusters resampled with replacement; ratio estimator)"
+ },
+ "readings": {
+  "literal": {
+   "relations": [
+    "supersedes"
+   ],
+   "closing_edges": 1,
+   "closed_instances": 4,
+   "instances_total": 243,
+   "closed_pairs": 4,
+   "pairs_total": 100,
+   "pairs_gold_no": 4,
+   "pairs_gold_yes": 0,
+   "disputes_exposed": 1,
+   "disputes_total": 27,
+   "dispute_pair_counts": {
+    "d_andersen": 4
+   },
+   "exposed_pairs_flagged_stale_distractor": 4,
+   "all_exposed_pairs_flagged_stale_distractor": true,
+   "instances_rank1": 4,
+   "instances_other_rank": 0,
+   "instance_share": 0.0165,
+   "instance_wilson95": [
+    0.0064,
+    0.0416
+   ],
+   "instance_cluster_boot95": [
+    0.0,
+    0.0508
+   ],
+   "pair_share": 0.04,
+   "pair_wilson95": [
+    0.0157,
+    0.0984
+   ],
+   "pair_cluster_boot95": [
+    0.0,
+    0.127
+   ],
+   "two_sided_exact_sign_flip_floor_at_exposed_clusters": 1,
+   "pair_ids": [
+    "plre_00019",
+    "plre_00020",
+    "plre_00029",
+    "plre_00060"
+   ]
+  },
+  "broad": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates"
+   ],
+   "closing_edges": 7,
+   "closed_instances": 19,
+   "instances_total": 243,
+   "closed_pairs": 19,
+   "pairs_total": 100,
+   "pairs_gold_no": 14,
+   "pairs_gold_yes": 5,
+   "disputes_exposed": 4,
+   "disputes_total": 27,
+   "dispute_pair_counts": {
+    "d_andersen": 4,
+    "d_fox": 2,
+    "d_gonzalez": 3,
+    "d_oracle": 10
+   },
+   "exposed_pairs_flagged_stale_distractor": 19,
+   "all_exposed_pairs_flagged_stale_distractor": true,
+   "instances_rank1": 19,
+   "instances_other_rank": 0,
+   "instance_share": 0.0782,
+   "instance_wilson95": [
+    0.0506,
+    0.1189
+   ],
+   "instance_cluster_boot95": [
+    0.011,
+    0.1502
+   ],
+   "pair_share": 0.19,
+   "pair_wilson95": [
+    0.1251,
+    0.2778
+   ],
+   "pair_cluster_boot95": [
+    0.025,
+    0.3879
+   ],
+   "two_sided_exact_sign_flip_floor_at_exposed_clusters": 0.125,
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ]
+  },
+  "csl": {
+   "relations": [
+    "supersedes",
+    "reverses",
+    "vacates",
+    "not followed"
+   ],
+   "closing_edges": 9,
+   "closed_instances": 21,
+   "instances_total": 243,
+   "closed_pairs": 20,
+   "pairs_total": 100,
+   "pairs_gold_no": 14,
+   "pairs_gold_yes": 6,
+   "disputes_exposed": 5,
+   "disputes_total": 27,
+   "dispute_pair_counts": {
+    "d_andersen": 4,
+    "d_fox": 2,
+    "d_gonzalez": 3,
+    "d_oracle": 10,
+    "d_rawstory": 1
+   },
+   "exposed_pairs_flagged_stale_distractor": 20,
+   "all_exposed_pairs_flagged_stale_distractor": true,
+   "instances_rank1": 20,
+   "instances_other_rank": 1,
+   "instance_share": 0.0864,
+   "instance_wilson95": [
+    0.0572,
+    0.1285
+   ],
+   "instance_cluster_boot95": [
+    0.0158,
+    0.1603
+   ],
+   "pair_share": 0.2,
+   "pair_wilson95": [
+    0.1334,
+    0.2888
+   ],
+   "pair_cluster_boot95": [
+    0.0353,
+    0.3976
+   ],
+   "two_sided_exact_sign_flip_floor_at_exposed_clusters": 0.0625,
+   "pair_ids": [
+    "plre_00012",
+    "plre_00015",
+    "plre_00016",
+    "plre_00017",
+    "plre_00018",
+    "plre_00019",
+    "plre_00020",
+    "plre_00021",
+    "plre_00022",
+    "plre_00023",
+    "plre_00027",
+    "plre_00028",
+    "plre_00029",
+    "plre_00033",
+    "plre_00058",
+    "plre_00059",
+    "plre_00060",
+    "plre_00061",
+    "plre_00062",
+    "plre_00063"
+   ]
+  }
+ }
+}

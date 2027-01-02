@@ -10,7 +10,7 @@ We evaluate the primary 100-pair prompt-matched set; the pre-loss 372-pair pipel
 
 The \plre{} pair pool (1{,}856; 28.4\% positive; 19.7\% stale distractors) was split 1{,}112/372/372.
 LLM systems share GPT-4o settings; we report P/R/F1 and stale-citation rate (citations to a closed authority).
-Protocol summary (supplementary material): conditions, prompts, and the single pre-registered support-gate test were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, dispute-level sign-flip tests, pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided tests (TOST, $\pm5$/$\pm10$) are post hoc with unregistered margins.
+Protocol summary (supplementary material): conditions, prompts, and the single pre-registered support-gate test were fixed before the primary runs; the dispute (27 clusters) is the inference unit (cluster-bootstrap 95\% CIs, exact dispute-level sign-flip tests on accuracy (net discordant count, not $\Delta$F1), pair-level McNemar descriptive only); at 80\% power the minimum detectable effect (MDE) is 9--18 F1 points, so nulls mean ``no large gain detected'' (underpowered for small effects), never equivalence; the two one-sided tests (TOST, $\pm5$/$\pm10$) are post hoc with unregistered margins.
 
 \subsection{Primary Controlled Benchmark (100-Pair Prompt-Matched Set)}
 \label{sec:controlled}
@@ -45,19 +45,19 @@ Date filter only & 0.769 & 1.000 & 0.870 & 39 (30/9) & 0.85 & $+0.064$ $[+0.003,
 \end{table*}
 
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{@{}lccc c@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Reading (edges) & Closed inst.\ [95\% CI] & Pairs & Gate F1 & $\Delta$ \\
+Reading (edges) & Closed inst.\ [95\% CI] & Pairs N/Y & Disp. & Gate F1 & $\Delta$ \\
 \midrule
-Literal Eq.~\eqref{eq:end} (1) & 4/243 [0.6, 4.2] & 4 & 0.857 [0.845, 0.857] & 0.000 \\
-Broad appellate (7) & 19/243 [5.1, 11.9] & 19 & 0.870 [0.857, 0.870] & $+0.013$ \\
-CSL as shipped (9) & 21/243 [5.7, 12.9] & 20 & 0.853 & $-0.004$ \\
+Literal Eq.~\eqref{eq:end} (1) & 4/243 [0.6, 4.2] & 4 (4/0) & 1 & 0.857 [.845, .857] & 0.000 \\
+Broad appellate (7) & 19/243 [5.1, 11.9] & 19 (14/5) & 4 & 0.870 [.857, .870] & $+0.013$ \\
+CSL as shipped (9) & 21/243 [5.7, 12.8] & 20 (14/6) & 5 & 0.853 & $-0.004$ \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Closure-reading ladder: closing edges (\texttt{authority\_graph\_edges.csv}), closed passage instances of 243 (Wilson 95\% CI, \%), closed pairs of 100; matched-prompt gate F1 (GPT-4o seed 0, stored predictions; range over the one unrun input \texttt{plre\_00020}); $\Delta$ from no gate (0.857). Contested: 5/21 CSL-closed instances (23.8\% [10.6, 45.1]\%). Announced-prompt runs exist only for the CSL closure.}
+\caption{Closure-reading ladder: closing edges (\texttt{authority\_graph\_edges.csv}), closed passage instances of 243 (Wilson 95\% CI, \%), closed pairs of 100 (``Pairs N/Y'': by gold; ``Disp.'': dispute clusters with a closed passage; all 20 CSL-closed pairs are flagged stale-distractor pairs); matched-prompt gate F1 (GPT-4o seed 0, stored predictions; range over the one unrun input \texttt{plre\_00020}); $\Delta$ from no gate (0.857). Contested: 5/21 CSL-closed instances (23.8\% [10.6, 45.1]\%). Announced-prompt runs exist only for the CSL closure.}
 \label{tab:readings}
 \end{table}
 

@@ -6,8 +6,8 @@
 > not on the build host). Their SHA-256 hashes are preserved as 231
 > external-verification rows in `MANIFEST_SHA256.csv`; no placeholder, empty or
 > synthesized prediction file was created. `python reproduce_vigil.py --mode
-> bare` verifies the committed files in this snapshot (95/95 checks pass, no
-> model call); `--mode full` (513 checks: 506 output-backed + 7 committed-data)
+> bare` verifies the committed files in this snapshot (103/103 checks pass, no
+> model call); `--mode full` (521 checks: 506 output-backed + 15 committed-data)
 > requires the 231 files to be restored under `outputs/` and cannot run here.
 > See `SUPPLEMENTARY_CONTENTS.md` for the exact bundle inventory and
 > `ARTIFACT_AVAILABILITY.md` for the availability audit. Paper §4.3 and Table 1
@@ -54,7 +54,7 @@ are in `data/authority_graph_*.csv`, `data/authority_validity_intervals.csv`,
 `data/authority_query_states.csv`, `data/dispute_clusters.csv` and
 `data/archetype_summary.csv`. One command, `python reproduce_vigil.py --mode
 bare`, verifies the committed manifest checksums and data/graph checks in this
-snapshot (95/95); `--mode full` verifies every manifest checksum and recomputes
+snapshot (103/103); `--mode full` verifies every manifest checksum and recomputes
 the headline numbers from the stored files once `outputs/` is restored. Four deterministic derived summaries
 (`outputs/baselines_primary_summary.{csv,md}` and
 `outputs/support_gate_sensitivity_summary.{csv,md}`) are generated, not stored
@@ -93,8 +93,8 @@ withheld boundary below).
 The archive root carries integrity files, identical to the ones committed at
 `experiments/plre_reexperiment/`:
 
-- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 530 rows, of
-  which 521 are hashed rows (290 committed in the git repository and 231
+- **`MANIFEST_SHA256.csv`** — the complete SHA-256 checksum list: 536 rows, of
+  which 527 are hashed rows (296 committed in the git repository and 231
   stored under `outputs/`, kept as external-verification reference rows and not
   included in this snapshot) and 9 are withheld/lost items listed with an empty
   checksum and a reason (no checksum is invented for a missing file).
@@ -105,11 +105,12 @@ The archive root carries integrity files, identical to the ones committed at
   repository / released at publication /
   withheld for licensing / lost, plus the content audit of the data files, the
   withheld-artifact schema/counts/reproduction boundary and the measured test
-  status (2027-01-02 snapshot without `outputs/`): `pytest -q tests` 154 passed,
-  155 skipped, 0 failed and `reproduce_vigil.py --mode bare` 95/95 checks
-  (88 + 7 committed-data checks). With `outputs/` restored, `--mode full` lists
-  513 checks (506 + 7); the earlier pass-e run with `outputs/` recorded 303
-  passed (302 in the extracted archive) and 506/506 full checks.
+  status (2027-01-02 R5 snapshot without `outputs/`): `pytest -q tests` 161 passed,
+  155 skipped, 0 failed (160 passed, 156 skipped in the extracted archive) and
+  `reproduce_vigil.py --mode bare` 103/103 checks (88 + 15 committed-data checks).
+  With `outputs/` restored, `--mode full` lists 521 checks (506 + 15); the earlier
+  pass-e run with `outputs/` recorded 303 passed (302 in the extracted archive)
+  and 506/506 full checks.
 - **`reproduce_vigil.py`** — the one-command reproduction entry point:
   `python reproduce_vigil.py --mode bare` (this snapshot, without `outputs/`) or
   `python reproduce_vigil.py --mode full` (after restoring the stored predictions
@@ -528,6 +529,17 @@ instances 4/19/21 of 243 with Wilson 95% CIs, pairs 4/19/20, contested
 annotation (PABAK 0.42, Gwet AC1 0.50, exact McNemar p = 1.00), recomputed by
 `scripts/analyze_closure_readings_audit.py` and checked by `reproduce_vigil.py`
 in both modes.
+
+`data/gate_exposure_audit.json` (committed; no `outputs/` needed) quantifies how
+much of the 100-pair benchmark a closing-edge gate can touch: exposed pairs by
+reading (4 / 19 / 20 of 100; gold split 4-0 / 14-5 / 14-6), exposed dispute
+clusters (1 / 4 / 5 of 27), identity of the 20 CSL-closed pairs with the 20
+flagged stale-distractor pairs, closed-instance rank profile (20 of 21 rank-1),
+Wilson and dispute-cluster bootstrap 95% intervals, and the exact two-sided
+dispute-level sign-flip resolution floor 2^(1-D) (1.0 / 0.125 / 0.0625 at
+D = 1 / 4 / 5). It is recomputed from the committed files by
+`scripts/analyze_gate_exposure.py` and checked by `reproduce_vigil.py` in both
+modes; no stored prediction is read.
 
 ## Blind annotation kit, 5-seed and open-weight readiness
 

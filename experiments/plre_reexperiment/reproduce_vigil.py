@@ -1804,6 +1804,56 @@ def closure_readings_audit_checks(rep: Report, exp_dir: Path) -> None:
     rep.check(g, "committed closure_readings_audit.json equals re-derived", recorded == res)
 
 
+def gate_exposure_audit_checks(rep: Report, exp_dir: Path) -> None:
+    """Gate-exposure audit from committed data only (no prediction file read).
+
+    Quantifies how much of the 100-pair benchmark a closing-edge gate can
+    touch: exposed pairs (gold split), exposed dispute clusters, the identity
+    of the 20 CSL-closed pairs with the 20 flagged stale-distractor pairs, and
+    the exact two-sided dispute-level sign-flip resolution floor 2^(1-D).
+    """
+    import analyze_gate_exposure as age
+    g = "gate_exposure_audit"
+    data = [json.loads(l) for l in (exp_dir / "data" / "plre_test_100.confirmed.jsonl")
+            .read_text(encoding="utf-8").splitlines() if l.strip()]
+    edges = list(csv.DictReader(
+        (exp_dir / "data" / "authority_graph_edges.csv").open(encoding="utf-8")))
+    res = age.compute(data, edges)
+    rd = res["readings"]
+    rep.eq(g, "exposure ladder (edges, closed instances, exposed pairs): literal/broad/CSL",
+           ((rd["literal"]["closing_edges"], rd["literal"]["closed_instances"], rd["literal"]["closed_pairs"]),
+            (rd["broad"]["closing_edges"], rd["broad"]["closed_instances"], rd["broad"]["closed_pairs"]),
+            (rd["csl"]["closing_edges"], rd["csl"]["closed_instances"], rd["csl"]["closed_pairs"])),
+           ((1, 4, 4), (7, 19, 19), (9, 21, 20)))
+    rep.eq(g, "exposed pairs by gold (NO/YES) and dispute clusters: literal/broad/CSL",
+           ((rd["literal"]["pairs_gold_no"], rd["literal"]["pairs_gold_yes"], rd["literal"]["disputes_exposed"]),
+            (rd["broad"]["pairs_gold_no"], rd["broad"]["pairs_gold_yes"], rd["broad"]["disputes_exposed"]),
+            (rd["csl"]["pairs_gold_no"], rd["csl"]["pairs_gold_yes"], rd["csl"]["disputes_exposed"])),
+           ((4, 0, 1), (14, 5, 4), (14, 6, 5)))
+    rep.eq(g, "CSL-closed pairs equal flagged stale-distractor pairs; nested; rank-1 closed instances",
+           (res["csl_closed_pairs_equal_stale_distractor_pairs"],
+            res["nested"]["literal_subset_of_broad"], res["nested"]["broad_subset_of_csl"],
+            rd["csl"]["instances_rank1"], rd["csl"]["closed_instances"]),
+           (True, True, True, 20, 21))
+    rep.eq(g, "closed and post-query instances are pair-disjoint (11 in 11 pairs)",
+           (res["post_query_instances"], res["post_query_pairs"],
+            res["pairs_with_both_closed_and_post_query"]), (11, 11, 0))
+    rep.eq(g, "every exposed gold-YES pair keeps an open passage after removal",
+           (len(res["exposed_gold_yes_after_removal"]),
+            res["all_exposed_gold_yes_keep_an_open_passage"]), (6, True))
+    rep.eq(g, "dispute-cluster bootstrap 95% (instances; pairs), CSL",
+           (rd["csl"]["instance_cluster_boot95"], rd["csl"]["pair_cluster_boot95"]),
+           ([0.0158, 0.1603], [0.0353, 0.3976]))
+    rep.eq(g, "exact two-sided sign-flip floor at exposed clusters (literal/broad/CSL)",
+           (rd["literal"]["two_sided_exact_sign_flip_floor_at_exposed_clusters"],
+            rd["broad"]["two_sided_exact_sign_flip_floor_at_exposed_clusters"],
+            rd["csl"]["two_sided_exact_sign_flip_floor_at_exposed_clusters"]),
+           (1.0, 0.125, 0.0625))
+    rec_path = exp_dir / "data" / "gate_exposure_audit.json"
+    recorded = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
+    rep.check(g, "committed gate_exposure_audit.json equals re-derived", recorded == res)
+
+
 def print_bare_scope(rep: Report) -> None:
     rep.info("output-backed tables that need the stored per-run predictions under outputs/ "
              "(not included in this snapshot; SHA-256 in MANIFEST_SHA256.csv; run --mode full "
@@ -1865,6 +1915,7 @@ def run(mode: str = "auto", exp_dir: Path | None = None, outputs_dir: Path | Non
     recorded = json.loads((exp_dir/"data"/"closure_semantics_audit.json").read_text())
     rep.check("closure", "committed audit equals re-derived", recorded == {"reference_relative":audit,"candidate_dag":lemma})
     closure_readings_audit_checks(rep, exp_dir)
+    gate_exposure_audit_checks(rep, exp_dir)
     if mode == "full":
         primary_checks(rep, exp_dir, ctx["pairs"])
         support_gate_checks(rep, exp_dir, ctx["pairs"])

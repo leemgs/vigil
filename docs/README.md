@@ -1,18 +1,18 @@
 # vigil docs
 
-> **What this folder is:** the dated, author-side records of the IJCAI 2027 review loop for this submission — a Round 3 → 4 hardening map, seven review-fix passes, and two live reference audits (the audits are written in Korean). Read it to see what each round checked and changed, how the reproducibility boundary moved, and what still needs new data.
+> **What this folder is:** the dated, author-side records of the IJCAI 2027 review loop for this submission — a Round 3 → 4 hardening map, eight review-fix passes, and two live reference audits (the audits are written in Korean). Read it to see what each round checked and changed, how the reproducibility boundary moved, and what still needs new data.
 
 ## At a glance
 
 | Item | Value | Source |
 |---|---|---|
-| Records | **10** markdown files (1 hardening map · 7 review-fix passes · 2 reference audits) (산출) | file list below |
+| Records | **11** markdown files (1 hardening map · 8 review-fix passes · 2 reference audits) (산출) | file list below |
 | Period covered | **2026-12-31 → 2027-01-02** | file names |
 | Submission PDF | **9 pages** at the end of every round (body + Limitations end p.7) | all records |
-| Latest checks | ✅ `reproduce_vigil.py --mode bare` 95/95 · `pytest` 154 passed, 155 skipped, 0 failed | [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) |
+| Latest checks | ✅ `reproduce_vigil.py --mode bare` 103/103 · `pytest` 161 passed, 155 skipped, 0 failed | [`review_fix_20270102b.md`](review_fix_20270102b.md) |
 | Bibliography | **73** entries live-verified, 0 retracted; 30 cited in the 9-page PDF | [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) |
 | Stored predictions | 231 `outputs/` files hashed in the manifest, not in the current snapshot | [`review_fix_20270102.md`](review_fix_20270102.md) |
-| Last stated mock-review Overall | 2.5 (Weak Reject) | [`review_fix_2027-01-01.md`](review_fix_2027-01-01.md) |
+| Last stated mock-review Overall | 3.0 (Borderline; author-side R4 estimate; last independent review on `c88f4cc` 2.0 Reject) | [`review_fix_20270101e.md`](review_fix_20270101e.md) |
 
 > [!NOTE]
 > These are working records for the authors, not part of the submission PDF. Each pass states that no number, prediction, label, citation or expert judgement was invented.
@@ -33,6 +33,7 @@ flowchart TD
     end
     subgraph D3["2027-01-02"]
         FF["review_fix_20270102<br/>snapshot without outputs"] --> RA2["reference_audit_2027-01-02<br/>73 entries + claim alignment"]
+        RA2 --> FG["review_fix_20270102b<br/>R5 gate-exposure audit, manifest refresh, ZIP rebuild"]
     end
     F0 --> F1
     FE --> FF
@@ -59,7 +60,7 @@ timeline
     title Review and audit rounds
     2026-12-31 : Reference audit, 71 entries : Round 3 to 4 hardening map : Round 4 review fixes
     2027-01-01 : Loop iteration 1 : c88f4cc repair, back to 9 pages : Stored predictions restored : Round 3 readability : Round 4 closure-reading ladder
-    2027-01-02 : Snapshot availability alignment : Reference audit + claim alignment, 73 entries
+    2027-01-02 : Snapshot availability alignment : Reference audit + claim alignment, 73 entries : R5 gate-exposure audit and manifest refresh
 ```
 
 **Reproducibility checks per round** (values stated in each record; "—" = not stated):
@@ -75,6 +76,7 @@ timeline
 | Round 4 ladder | 95/95 | not run | 154 / 155 | [`review_fix_20270101e.md`](review_fix_20270101e.md) |
 | Snapshot alignment | 95/95 | not run | 154 / 155 | [`review_fix_20270102.md`](review_fix_20270102.md) |
 | Reference audit 01-02 | 95/95 | exit 2 (no `outputs/`) | 154 / 155 | [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) |
+| R5 exposure audit | **103/103** | not run | **161 / 155** | [`review_fix_20270102b.md`](review_fix_20270102b.md) |
 
 ```mermaid
 xychart-beta
@@ -98,11 +100,12 @@ xychart-beta
 | [`review_fix_20270101e.md`](review_fix_20270101e.md) | Closure-reading ladder Table 2, literal bound ≤ 0.909, agreement diagnostics | 2027-01-01 | you need the latest analysis |
 | [`review_fix_20270102.md`](review_fix_20270102.md) | "Stored, not included" wording for the 231 `outputs/` files | 2027-01-02 | you check what the snapshot ships |
 | [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) | (Korean) 73 entries live + claim alignment; 3 wording fixes in related work | 2027-01-02 | you need the latest bibliography state |
+| [`review_fix_20270102b.md`](review_fix_20270102b.md) | R5: manifest refresh after docs edits, gate-exposure audit (Table 2 columns, App. P.3), rebuilt main/slim PDFs and anonymous ZIP | 2027-01-02 | you need the current check count, Table 2 exposure, or ZIP state |
 
 ## Where to start
 
-1. **Latest state in 2 minutes** → the *At a glance* blocks of [`review_fix_20270101e.md`](review_fix_20270101e.md), [`review_fix_20270102.md`](review_fix_20270102.md) and [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md).
+1. **Latest state in 2 minutes** → the *At a glance* block of [`review_fix_20270102b.md`](review_fix_20270102b.md), then [`review_fix_20270101e.md`](review_fix_20270101e.md), [`review_fix_20270102.md`](review_fix_20270102.md) and [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md).
 2. **Review history** → [`r3_hardening_2026-12-31.md`](r3_hardening_2026-12-31.md) → [`review_fix_2026-12-31.md`](review_fix_2026-12-31.md) → the 2027-01-01 passes in alphabetical order (iteration 1, b, c, d, e).
-3. **Reproducibility boundary** → pass c (predictions restored, full mode 506/506), then pass e and f (predictions not on disk; bare mode only).
+3. **Reproducibility boundary** → pass c (predictions restored, full mode 506/506), then pass e, f and R5 (predictions not on disk; bare mode only, 103/103 at R5).
 4. **Citations** → the two reference audits in date order; the 2027-01-02 one adds the claim-to-reference layer.
 5. **What still needs the authors** → the *What was NOT changed* / *Author-action-required* rows: independent legal-expert labels, a larger benchmark, a P2-quality extractor run, and portal actions.
